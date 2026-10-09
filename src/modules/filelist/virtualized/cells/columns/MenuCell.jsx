@@ -23,10 +23,12 @@ const MenuCell = ({ row, actions }) => {
   return (
     <>
       <FileAction
-        file={row}
         ref={filerowMenuToggleRef}
         disabled={isInSyncFromSharing}
-        onClick={toggleShowActionMenu}
+        onClick={event => {
+          event.stopPropagation()
+          toggleShowActionMenu()
+        }}
       />
       {showActionMenu && (
         <ActionMenuWithHeader
