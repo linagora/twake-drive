@@ -1,6 +1,5 @@
 import { USERS } from '../helpers/config'
 import { expect, stamp, test } from '../helpers/fixtures'
-import { DEFAULT_FLAGS, setFlags } from '../helpers/flags'
 import { createFile, createFolder } from '../helpers/stack'
 
 const ALICE = USERS.alice
@@ -8,20 +7,6 @@ const ALICE = USERS.alice
 const FILE_COUNT = 120
 
 test.describe('Virtualized list', () => {
-  test.beforeAll(() => {
-    setFlags(ALICE.instance, {
-      ...DEFAULT_FLAGS,
-      'drive.virtualization.enabled': true
-    })
-  })
-  test.afterAll(() => {
-    // Setting flags merges them: the flag has to be turned off by name
-    setFlags(ALICE.instance, {
-      ...DEFAULT_FLAGS,
-      'drive.virtualization.enabled': false
-    })
-  })
-
   test('scrolls through a large folder down to its last file', async ({
     alicePage,
     aliceDrive
