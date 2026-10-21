@@ -1,6 +1,6 @@
-import { isUnreadableRecent } from '@/modules/filelist/helpers'
+import { DOUBLE_CLICK_DELAY } from './constants'
 
-const DOUBLECLICKDELAY = 400
+import { isUnreadableRecent } from '@/modules/filelist/helpers'
 
 export const handleClick = ({
   event,
@@ -23,7 +23,7 @@ export const handleClick = ({
   clearHighlightedItems?.()
 
   const currentTime = Date.now()
-  const isDoubleClick = currentTime - lastClickTime < DOUBLECLICKDELAY
+  const isDoubleClick = currentTime - lastClickTime < DOUBLE_CLICK_DELAY
 
   if (isUnreadableRecent(file)) {
     if (isDoubleClick) openLink(event)

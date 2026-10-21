@@ -6,6 +6,8 @@ import { ShareModalPage } from './ShareModalPage'
 import { escapeRegExp, expect } from '../helpers/fixtures'
 import { t } from '../helpers/i18n'
 
+import { DOUBLE_CLICK_DELAY } from '@/hooks/useOnLongPress/constants'
+
 interface ConfirmDialog {
   button: RegExp
   /** `required`: the dialog always shows up. `optional`: only confirm when
@@ -48,7 +50,7 @@ export class FileRow {
 
   private get rowEl(): Locator {
     return this.cell.locator(
-      `xpath=ancestor::*[.//button[@aria-label="${t('Toolbar.more')}" or @arial-label="${t('Toolbar.more')}"]][1]`
+      `xpath=ancestor::*[.//button[@aria-label="${t('Toolbar.more')}"]][1]`
     )
   }
 
@@ -76,7 +78,11 @@ export class FileRow {
   }
 
   async select(): Promise<void> {
-    await this.rowEl.getByRole('checkbox').click()
+    await this.waitVisible()
+    await this.rowEl
+      .getByRole('link')
+      .first()
+      .click({ modifiers: ['ControlOrMeta'] })
   }
 
   async menuItems(): Promise<string[]> {
@@ -88,13 +94,20 @@ export class FileRow {
     return items.map(item => item.trim())
   }
 
-  /** cozy-drive desktop semantics: single-click selects, double-click
-   * navigates / opens. See src/hooks/useOnLongPress/helpers.js handleClick. */
   async open(): Promise<void> {
-    // The row's link includes the value of every column in its accessible
-    // name ("Foo — — —"), so we locate the row through the filename cell
-    // and dblclick whichever link sits inside.
-    await this.rowEl.getByRole('link').first().dblclick()
+    await this.waitVisible()
+    const link = this.rowEl.getByRole('link').first()
+    // FileOpener uses cozy-ui's desktop breakpoint, not touch capability.
+    const isDesktop: boolean = await this.page.evaluate(
+      () => window.matchMedia('(min-width: 1024px)').matches
+    )
+    if (!isDesktop) {
+      await link.click()
+      return
+    }
+    // Virtuoso can reuse a row whose last click just opened its parent.
+    await this.page.waitForTimeout(DOUBLE_CLICK_DELAY)
+    await link.dblclick()
   }
 
   async openOnMobile(): Promise<void> {
@@ -102,6 +115,7 @@ export class FileRow {
   }
 
   async openMenu(): Promise<Locator> {
+    await this.waitVisible()
     await this.rowEl.getByRole('button', { name: t('Toolbar.more') }).click()
     return this.page.getByRole('menu')
   }
