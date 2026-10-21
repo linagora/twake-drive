@@ -35,7 +35,7 @@ export class PublicLinkPage {
 
   /** The Drive public folder view's file list once access is granted. */
   get fileList(): Locator {
-    return this.page.getByTestId('fil-content-body')
+    return this.drive.fileList
   }
 
   /** Shown when the link is expired or revoked (Error.public_unshared_title). */
