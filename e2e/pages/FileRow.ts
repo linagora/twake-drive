@@ -43,13 +43,12 @@ export class FileRow {
     return this.fileList
       .getByTestId('fil-file-filename-and-ext')
       .filter({ hasText: this.anchored })
+      .or(this.fileList.getByTitle(this.name, { exact: true }))
   }
 
   private get rowEl(): Locator {
-    // Each row is a plain <div> with no semantic role; locate the closest
-    // ancestor that contains the per-row "More" button — that's the row.
     return this.cell.locator(
-      `xpath=ancestor::*[.//button[@aria-label="${t('Toolbar.more')}"]][1]`
+      `xpath=ancestor::*[.//button[@aria-label="${t('Toolbar.more')}" or @arial-label="${t('Toolbar.more')}"]][1]`
     )
   }
 
@@ -171,8 +170,12 @@ export class FileRow {
     await input.fill(newName)
     await input.press('Enter')
     await this.fileList
-      .getByTestId('fil-file-filename-and-ext')
-      .filter({ hasText: new RegExp(`^${escapeRegExp(newName)}$`) })
+      .getByTitle(newName, { exact: true })
+      .or(
+        this.fileList
+          .getByTestId('fil-file-filename-and-ext')
+          .filter({ hasText: new RegExp(`^${escapeRegExp(newName)}$`) })
+      )
       .waitFor({ state: 'visible' })
   }
 
