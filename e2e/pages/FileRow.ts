@@ -1,8 +1,9 @@
-import type { Download, Page, Locator, Request } from '@playwright/test'
+import type { Download, Page, Locator } from '@playwright/test'
 
 import { HistoryModalPage } from './HistoryModalPage'
 import { MoveToPage } from './MoveToPage'
 import { ShareModalPage } from './ShareModalPage'
+import type { FileListRequests } from '../helpers/fileListRequests'
 import { escapeRegExp, expect } from '../helpers/fixtures'
 import { t } from '../helpers/i18n'
 
@@ -18,6 +19,13 @@ interface ConfirmDialog {
   title?: string
 }
 
+type FileRowOptions = {
+  page: Page
+  fileList: Locator
+  name: string
+  fileRequests: FileListRequests
+}
+
 const OPTIONAL_DIALOG_TIMEOUT = 2_000
 
 /**
@@ -30,11 +38,16 @@ const OPTIONAL_DIALOG_TIMEOUT = 2_000
 export class FileRow {
   private readonly anchored: RegExp
 
-  constructor(
-    private readonly page: Page,
-    private readonly fileList: Locator,
-    private readonly name: string
-  ) {
+  private readonly page: Page
+  private readonly fileList: Locator
+  private readonly name: string
+  private readonly fileRequests: FileListRequests
+
+  constructor({ page, fileList, name, fileRequests }: FileRowOptions) {
+    this.page = page
+    this.fileList = fileList
+    this.name = name
+    this.fileRequests = fileRequests
     this.anchored = new RegExp(`^${escapeRegExp(name)}$`)
   }
 
@@ -144,17 +157,6 @@ export class FileRow {
       const scrollTop: number = await scroller.evaluate(
         (element: HTMLElement) => element.scrollTop
       )
-      const requests: Request[] = []
-      const trackRequest = (request: Request): void => {
-        if (
-          /^\/(files|sharings\/drives|data\/io\.cozy\.files)(\/|$)/.test(
-            new URL(request.url()).pathname
-          )
-        ) {
-          requests.push(request)
-        }
-      }
-      this.page.on('request', trackRequest)
       try {
         await scroller.evaluate((element: HTMLElement) => {
           element.scrollTop = 0
@@ -167,12 +169,12 @@ export class FileRow {
           ).toBe(0)
           if (await isAtEnd()) {
             // Wait for pagination, not DataProxy's long-lived script requests.
-            await Promise.all(
-              requests.map(async request => {
-                const response = await request.response()
-                await response?.finished()
+            await expect
+              .poll(() => this.fileRequests.pending.size, {
+                intervals: [50],
+                timeout
               })
-            )
+              .toBe(0)
             await waitForRows()
             expect(
               await this.cell.count(),
@@ -188,7 +190,6 @@ export class FileRow {
           })
         }
       } finally {
-        this.page.off('request', trackRequest)
         await scroller.evaluate((element: HTMLElement, top: number) => {
           element.scrollTop = top
         }, scrollTop)
