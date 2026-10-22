@@ -184,8 +184,8 @@ test.describe('Share by link', () => {
 
       const url = await createEditableLink(alicePage, aliceDrive)
 
-      await publicPage.goto(url)
       const publicLink = new PublicLinkPage(publicPage)
+      await publicPage.goto(url)
       await expect(publicLink.fileList).toBeVisible({ timeout: 15_000 })
 
       const moveTo = await publicLink.openMoveTo(sourceFile)

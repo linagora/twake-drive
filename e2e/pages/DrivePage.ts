@@ -3,6 +3,7 @@ import type { Download, Page, Locator } from '@playwright/test'
 import { FileRow } from './FileRow'
 import { MoveToPage } from './MoveToPage'
 import { ShareModalPage } from './ShareModalPage'
+import { FileListRequests } from '../helpers/fileListRequests'
 import { escapeRegExp, expect } from '../helpers/fixtures'
 import { t } from '../helpers/i18n'
 
@@ -15,9 +16,11 @@ import { t } from '../helpers/i18n'
  */
 export class DrivePage {
   private readonly page: Page
+  private readonly fileRequests: FileListRequests
 
   constructor(page: Page) {
     this.page = page
+    this.fileRequests = new FileListRequests(page)
   }
 
   /** Legacy empty views nest the message inside the table; prefer that ancestor. */
@@ -29,7 +32,12 @@ export class DrivePage {
   }
 
   row(name: string): FileRow {
-    return new FileRow(this.page, this.fileList, name)
+    return new FileRow({
+      page: this.page,
+      fileList: this.fileList,
+      name,
+      fileRequests: this.fileRequests
+    })
   }
 
   get createButton(): Locator {
