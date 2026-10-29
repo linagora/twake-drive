@@ -150,3 +150,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Anton Shepilov, in an agent session on 2026-12-01, [review](https://github.com/linagora/twake-drive/pull/4609#issuecomment-7306597375)
 - Why: the hits have no `metadata`, and reading each file would cost one request per hit; only a file named `.cozy-note` that is not a note opens in the wrong app.
 - Scope: `makeNormalizedStackHit`; the exact routes need new fields in the hits of cozy-stack.
+
+## 2026-12-01, [UX] Local move destinations list folders before files
+
+- Decision: the local destination list uses Drive’s separate folder and file queries and shows folders before disabled files in either sort direction, keeping the chosen sort within each group.
+- Decided by: Bobpodvalnyi (product owner), [#4485](https://github.com/linagora/twake-drive/pull/4485).
+- Why: only folders are destinations; reversing a mixed query’s sort by type would put files first.
+- Scope: desktop and mobile web, browsing local folders in the Move dialog and MOVE intent.

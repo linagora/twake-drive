@@ -8,6 +8,7 @@ import { useBreakpoints } from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
 import { FilePickerSharingsContent } from './FilePickerSharingsContent'
+import MoveLocalFolderContent from './MoveLocalFolderContent'
 import {
   filePickerItemTypes,
   filePickerModes,
@@ -46,6 +47,7 @@ const filePickerContentPropTypes = {
     getItemDisabledReason: PropTypes.func,
     withFilePath: PropTypes.bool,
     isFetchingMore: PropTypes.bool,
+    isReady: PropTypes.bool,
     keepItemsOnError: PropTypes.bool,
     emptyMessageKey: PropTypes.string,
     errorMessageKey: PropTypes.string
@@ -219,8 +221,9 @@ const FilePickerContent = props => {
   const { source, onReadyToUse } = props
   // The intent client must wait for committed content, including empty/error views.
   useEffect(() => {
-    if (source.fetchStatus !== 'loading') onReadyToUse?.()
-  }, [source.fetchStatus, onReadyToUse])
+    if (source.fetchStatus !== 'loading' && source.isReady !== false)
+      onReadyToUse?.()
+  }, [source.fetchStatus, source.isReady, onReadyToUse])
 
   return props.mode === filePickerModes.CURRENT_FOLDER ? (
     <CurrentFolderContent {...props} />
@@ -280,10 +283,7 @@ const LocalFolderContent = ({
     source.items
   ])
 
-  return renderFilePickerContent({
-    ...source,
-    items
-  })
+  return renderFilePickerContent({ ...source, items })
 }
 
 LocalFolderContent.propTypes = {
@@ -494,6 +494,11 @@ export const FilePickerBody = ({
     )
   }
 
+  const isMoveBrowser =
+    mode === filePickerModes.CURRENT_FOLDER &&
+    displayedTypes.includes(filePickerItemTypes.FOLDER) &&
+    displayedTypes.includes(filePickerItemTypes.FILE)
+
   if (driveId) {
     return (
       <SharedDriveFolderContent
@@ -512,8 +517,12 @@ export const FilePickerBody = ({
     )
   }
 
+  const LocalContent = isMoveBrowser
+    ? MoveLocalFolderContent
+    : LocalFolderContent
   return (
-    <LocalFolderContent
+    <LocalContent
+      key={`${section}/${folderId}/${sortOrder.attribute}/${sortOrder.order}`}
       folderId={folderId}
       displayedTypes={displayedTypes}
       rootBreadcrumbPath={rootBreadcrumbPath}
