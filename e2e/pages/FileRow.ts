@@ -98,6 +98,10 @@ export class FileRow {
     await this.rowEl.getByRole('link').first().dblclick()
   }
 
+  async openOnMobile(): Promise<void> {
+    await this.rowEl.getByRole('link').first().tap()
+  }
+
   async openMenu(): Promise<Locator> {
     await this.rowEl.getByRole('button', { name: t('Toolbar.more') }).click()
     return this.page.getByRole('menu')
