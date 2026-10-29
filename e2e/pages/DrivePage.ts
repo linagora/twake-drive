@@ -248,6 +248,15 @@ export class DrivePage {
     await desktopBreadcrumb.or(mobileHeading).waitFor({ state: 'attached' })
   }
 
+  async openFolderOnMobile(name: string): Promise<void> {
+    await this.row(name).openOnMobile()
+    await this.page.waitForURL(/\/folder\/[^/]+$/)
+    await this.page
+      .getByRole('banner')
+      .getByRole('heading', { name, exact: true })
+      .waitFor({ state: 'attached' })
+  }
+
   async cutSelection(): Promise<void> {
     await this.page.keyboard.press('ControlOrMeta+x')
     await expect(
