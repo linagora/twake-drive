@@ -157,3 +157,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Bobpodvalnyi (product owner), [#4485](https://github.com/linagora/twake-drive/pull/4485).
 - Why: only folders are destinations; reversing a mixed query’s sort by type would put files first.
 - Scope: desktop and mobile web, browsing local folders in the Move dialog and MOVE intent.
+
+## 2026-12-01, [UX] Shared-drive move destinations appear as pages load
+
+- Decision: the picker sorts the shared-drive items loaded so far with folders first and continues past fully filtered pages rather than treating them as an empty folder.
+- Decided by: doubleface, [#4485](https://github.com/linagora/twake-drive/pull/4485).
+- Why: users can browse without waiting for every page, even though a folder from a later page can appear above files already on screen.
+- Scope: desktop and mobile web, browsing shared drives in the Move dialog and MOVE intent.

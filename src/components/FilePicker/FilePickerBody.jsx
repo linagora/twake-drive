@@ -316,8 +316,11 @@ const SharedDriveFolderContent = ({
   isItemIncluded,
   renderFilePickerContent,
   additionalItems,
-  sortOrder
+  sortOrder,
+  reportPageErrors
 }) => {
+  const [autoFetching, setAutoFetching] = useState(false)
+  const [pageFetchFailed, setPageFetchFailed] = useState(false)
   const path = useBreadcrumbPath({
     currentFolderId: folderId,
     rootBreadcrumbPath,
@@ -326,6 +329,14 @@ const SharedDriveFolderContent = ({
   })
   const { sharedDriveResult, fetchStatus, hasMore, fetchMore } =
     useSharedDriveFolder({ driveId, folderId })
+  useEffect(() => {
+    setPageFetchFailed(false)
+  }, [sharedDriveResult])
+  const fetchNextPage = useCallback(async () => {
+    const result = await fetchMore()
+    if (reportPageErrors && result === false) setPageFetchFailed(true)
+    return result
+  }, [fetchMore, reportPageErrors])
   const items = useMemo(() => {
     const fetchedItems = (sharedDriveResult.included ?? []).map(item => ({
       ...item,
@@ -354,11 +365,41 @@ const SharedDriveFolderContent = ({
     sortOrder
   ])
 
-  return renderFilePickerContent({
-    items,
+  useEffect(() => {
+    if (
+      !reportPageErrors ||
+      items.length > 0 ||
+      fetchStatus !== 'loaded' ||
+      !hasMore ||
+      autoFetching ||
+      pageFetchFailed
+    )
+      return
+    setAutoFetching(true)
+    const fetchNext = async () => {
+      await fetchNextPage()
+      setAutoFetching(false)
+    }
+    void fetchNext()
+  }, [
+    reportPageErrors,
+    items.length,
     fetchStatus,
     hasMore,
-    fetchMore,
+    autoFetching,
+    pageFetchFailed,
+    fetchNextPage
+  ])
+
+  return renderFilePickerContent({
+    items,
+    fetchStatus: pageFetchFailed
+      ? 'failed'
+      : autoFetching || (reportPageErrors && items.length === 0 && hasMore)
+        ? 'loading'
+        : fetchStatus,
+    hasMore,
+    fetchMore: fetchNextPage,
     breadcrumbPath: path,
     isItemDisabled,
     getItemDisabledReason
@@ -375,6 +416,7 @@ SharedDriveFolderContent.propTypes = {
   getItemDisabledReason: PropTypes.func,
   isItemIncluded: PropTypes.func.isRequired,
   renderFilePickerContent: PropTypes.func.isRequired,
+  reportPageErrors: PropTypes.bool,
   additionalItems: PropTypes.arrayOf(PropTypes.object),
   sortOrder: PropTypes.shape({
     attribute: PropTypes.string.isRequired,
@@ -502,6 +544,8 @@ export const FilePickerBody = ({
   if (driveId) {
     return (
       <SharedDriveFolderContent
+        key={`${driveId}/${folderId}`}
+        reportPageErrors={isMoveBrowser}
         driveId={driveId}
         folderId={folderId}
         displayedTypes={displayedTypes}
