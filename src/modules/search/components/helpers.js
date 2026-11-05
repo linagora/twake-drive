@@ -9,6 +9,7 @@ import {
   getSharedDriveRootFilePath,
   getSharedDriveViewerPath
 } from '@/modules/routeUtils'
+import { isInTrashDir } from '@/modules/trash/helpers'
 import { makeOnlyOfficeFileRoute } from '@/modules/views/OnlyOffice/helpers'
 import { isPdf } from '@/modules/views/Pdf/helpers'
 
@@ -96,7 +97,7 @@ export const indexFiles = async client => {
   const files = resp.rows.map(row => ({ id: row.id, ...row.doc }))
   const folders = files.filter(file => file.type === TYPE_DIRECTORY)
 
-  const notInTrash = file => !file.trashed && !/^\/\.cozy_trash/.test(file.path)
+  const notInTrash = file => !file.trashed && !isInTrashDir(file.path)
   const notOrphans = file =>
     folders.find(folder => folder._id === file.dir_id) !== undefined
   const notRoot = file => file._id !== ROOT_DIR_ID
