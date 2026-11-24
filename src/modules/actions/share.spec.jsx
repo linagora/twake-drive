@@ -1,6 +1,39 @@
+import flag from 'cozy-flags'
+
 import { share } from './share'
 
 describe('share action', () => {
+  it.each([true, false])(
+    'only hides candidate pointers with Docs enabled (%p)',
+    enabled => {
+      flag.mockImplementation(
+        name => name === 'drive.docs-v2.enabled' && enabled
+      )
+      const action = share({
+        allLoaded: true,
+        hasWriteAccess: true,
+        t: key => key
+      })
+      const file = {
+        _type: 'io.cozy.files',
+        mime: 'application/vnd.twake.docs'
+      }
+
+      expect(action.displayCondition([{ ...file, pointer: {} }])).toBe(!enabled)
+      expect(action.displayCondition([file])).toBe(true)
+      expect(
+        action.displayCondition([
+          {
+            ...file,
+            mime: 'application/vnd.example.board',
+            metadata: { externalId: 'board-id' }
+          }
+        ])
+      ).toBe(!enabled)
+    }
+  )
+
+  afterEach(() => flag.mockReset())
   it('preserves search params when opening the share modal', () => {
     const navigate = jest.fn()
     const action = share({

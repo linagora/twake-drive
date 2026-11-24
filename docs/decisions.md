@@ -367,3 +367,53 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the requester of the 2026-12-23 Drive session, pending maintainer review.
 - Why: skip the manual Edit step without changing the existing editor or granting access.
 - Scope: Drive web file lists, excluding public, embedded and trash views. Preview links and manual Edit are unchanged.
+
+## 2026-12-01, [Product] Put the pointer files behind drive.docs-v2.enabled
+
+- Decision: Drive reads the pointer files that apps declare in their manifest only with the flag `drive.docs-v2.enabled`. Without it, Drive reads no app catalog and treats a pointer as a plain file: no app link.
+- Decided by: Crash-- (CTO), 2026-12-01.
+- Why: the Docs work ships in steps; with the flag off, Drive behaves as it did before.
+- Scope: desktop and mobile web, every entry point that reads the pointers of the apps.
+- Drive ignores malformed pointer declarations independently. A valid MIME still counts as an app claim even when its opening path is unusable. Navigation must stay under the configured HTTP(S) client URL, including its path prefix.
+- Pointer consumers observe the same app catalogue query. A mount during a catalogue load or refresh subscribes to its result instead of starting another load; a failure is reported through the shared query state.
+
+## 2026-12-08, [Architecture] Resolve pointer opening routes within the owning app
+
+- Decision: for a given MIME type, use the app claim selected by the 2026-12-01 pointer decision. For opening, use the first usable route declared for that MIME by that owner. If none works, keep the Drive fallback.
+- Decided by: the project owner in the review of Drive #4676, 2026-12-08.
+- Why: a manifest can declare creation and opening separately. A declaration without a usable opening URL must not hide a later one or transfer the document to another app.
+- Scope: pointer opening from Drive file-list links.
+
+## 2026-12-10, [UI] A Docs document shows the Twake Docs icon
+
+- Decision: with `drive.docs-v2.enabled`, a `.docs-note` file shows the Twake Docs icon (the icon of the `docsng` app, `public/twake-theme/docs-icon.svg` of linagora/twake-docs) instead of the La Suite Docs one, wherever Drive draws a file icon. Without the flag the icon stays the La Suite one.
+- Decided by: Crash-- (CTO), 2026-12-10.
+- Why: these files are documents of Twake Docs; `@linagora/twake-icons` has no Docs icon yet.
+- Scope: `getMimeTypeIcon`, so the file list and grid, the action menu, the folder picker and the sharing shortcuts.
+
+## 2026-12-10, [Product] A Docs document Drive cannot open says where it opens
+
+- Decision: with `drive.docs-v2.enabled`, a `.docs-note` file that no installed app opens never links to the `docs` app of the instance. Its link stays on the page, and opening it shows "This document opens in Twake Docs, with a Twake Workplace account."
+- Decided by: agent, to be confirmed by Crash-- (CTO).
+- Why: the old fallback opened `<instance>-docs`, which serves nothing. Building the Docs URL without the catalog would copy the flag name and the route of the `docsng` manifest into Drive.
+- Scope: `useFileLink`, `FileOpener`. The explicit download of a selected file is unchanged.
+
+## 2026-12-22, [Architecture] Refuse ambiguous pointer app claims
+
+- Decision: when multiple app slugs declare a MIME, Drive marks pointers of that MIME unavailable for opening from its file lists, with no ordinary-file or legacy route fallback. A claim still counts when its paths are unusable. Multiple routes in one app do not create ambiguity.
+- Decided by: the project owner in the follow-up to Drive #4752.
+- Why: the MIME alone does not establish which app owns the document. Rather than guessing from catalogue order or route availability, Drive can refuse without introducing an identity or authorization contract.
+- Scope: authenticated pointer paths with `drive.docs-v2.enabled`.
+
+## 2026-12-22, [Architecture] Disable sharing for protected Docs pointers
+
+- Decision: with `drive.docs-v2.enabled`, Drive hides the Share action for protected Docs pointers and the direct share route reports unavailability instead of sharing the file or using its ordinary document ID.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: neither the Drive file nor the ordinary metadata ID proves which Docs document can be shared or by whom.
+- Scope: this does not add a SHARE contract for protected Docs. Plain file sharing remains unchanged; see the temporary candidate refusal below.
+
+## 2026-12-22, [Architecture] Refuse file sharing before pointer SHARE is available
+
+- Decision: with `drive.docs-v2.enabled`, hide the row Share action and refuse the direct Share route for a file with candidate external-document metadata until app-owned SHARE is available. Plain files and flag-off behavior are unchanged.
+- Why: sharing the Drive file does not share the underlying document; a refusal avoids depending on a later commit for this distinction.
+- Scope: the file Share action and modal, before manifest-owned SHARE. Protected Docs remain unavailable when ordinary pointer delegation is added.

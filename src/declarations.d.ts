@@ -86,7 +86,7 @@ declare module 'cozy-client/dist/models/file' {
     file: import('components/FolderPicker/types').File
   ) => boolean
   export const isDocs: (
-    file: import('components/FolderPicker/types').File
+    file: import('@/components/FolderPicker/types').File
   ) => boolean
   export const shouldBeOpenedByOnlyOffice: (
     file: import('components/FolderPicker/types').File

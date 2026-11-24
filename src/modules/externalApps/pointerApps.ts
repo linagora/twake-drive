@@ -1,0 +1,193 @@
+import flag from 'cozy-flags'
+
+type PointerFile = {
+  _type?: string
+  mime?: unknown
+  metadata?: unknown
+}
+
+/**
+ * A kind of pointer file an app declares in the `pointers` field of its
+ * manifest: a file of this mime type whose `metadata.externalId` is the id of
+ * a document of the app. The paths are relative to the client URL of the app.
+ */
+export interface PointerRoute {
+  mime: string
+  /** Opens the document; `{externalId}` is replaced */
+  open?: string
+}
+
+export interface PointerAppManifest {
+  slug: string
+  name?: string
+  client_url_flag?: string
+  pointers?: PointerRoute[]
+}
+
+export interface PointerApp {
+  app: PointerAppManifest
+  route: PointerRoute
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0
+
+const isPointerPath = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  value.startsWith('/') &&
+  !value.startsWith('//') &&
+  !value.includes('\\')
+
+export const normalizePointerApps = (
+  catalogue: unknown
+): PointerAppManifest[] => {
+  if (!Array.isArray(catalogue)) return []
+  return catalogue.flatMap((app: unknown) => {
+    if (
+      !isRecord(app) ||
+      !isNonEmptyString(app.slug) ||
+      !Array.isArray(app.pointers)
+    )
+      return []
+    const pointers = app.pointers.flatMap((route: unknown): PointerRoute[] => {
+      if (!isRecord(route) || !isNonEmptyString(route.mime)) return []
+      return [
+        {
+          mime: route.mime,
+          ...(isPointerPath(route.open) && { open: route.open })
+        }
+      ]
+    })
+    if (!pointers.length) return []
+    const { client_url_flag, ...manifest } = app
+    return [
+      {
+        ...manifest,
+        slug: app.slug,
+        name: typeof app.name === 'string' ? app.name : app.slug,
+        ...(isNonEmptyString(client_url_flag) && { client_url_flag }),
+        pointers
+      }
+    ]
+  })
+}
+
+/** A path of the manifest with its placeholders replaced, each value URL-encoded. */
+export const fillRoute = (
+  template: string,
+  values: Record<string, string>
+): string =>
+  template.replace(/\{(\w+)\}/g, (placeholder, key: string) =>
+    Object.prototype.hasOwnProperty.call(values, key)
+      ? encodeURIComponent(values[key])
+      : placeholder
+  )
+
+const routeOf = (
+  app: PointerAppManifest,
+  mime: string
+): PointerRoute | undefined => app.pointers?.find(p => p.mime === mime)
+
+export const isPointerShareCandidate = (file?: PointerFile | null): boolean =>
+  isProtectedDocsPointer(file) ||
+  (Boolean(flag('drive.docs-v2.enabled')) &&
+    isRecord(file?.metadata) &&
+    Boolean(file.metadata.externalId))
+
+export const isProtectedDocsPointer = (
+  file?: PointerFile | null
+): file is PointerFile & { pointer: unknown } =>
+  Boolean(flag('drive.docs-v2.enabled')) &&
+  file?._type === 'io.cozy.files' &&
+  file.mime === 'application/vnd.twake.docs' &&
+  'pointer' in file
+
+const getExternalId = (file?: PointerFile | null): string | null => {
+  if (isProtectedDocsPointer(file)) return null
+  const metadata = file?.metadata
+  return isRecord(metadata) && isNonEmptyString(metadata.externalId)
+    ? metadata.externalId
+    : null
+}
+
+type PointerAppClaim = PointerApp | 'ambiguous' | null
+
+type Catalogue = PointerAppManifest[] | null | undefined
+
+const getMimeClaim = (apps: Catalogue, mime: string): PointerAppClaim => {
+  let claim: PointerApp | null = null
+  for (const app of apps ?? []) {
+    const route = routeOf(app, mime)
+    if (!route) continue
+    if (claim && claim.app.slug !== app.slug) return 'ambiguous'
+    claim ??= { app, route }
+  }
+  return claim
+}
+
+/** Resolve a pointer's MIME claim without treating ambiguity as an unclaimed file. */
+export const pointerAppOf = (
+  apps: Catalogue,
+  file?: PointerFile | null
+): PointerAppClaim => {
+  const externalId = getExternalId(file)
+  const mime = file?.mime
+  return externalId && typeof mime === 'string'
+    ? getMimeClaim(apps, mime)
+    : null
+}
+
+/** Where a pointer file opens: the open path of its app, on the client URL of the app. */
+export const pointerOpenURLOf = (
+  apps: Catalogue,
+  file?: PointerFile | null
+): string | null => {
+  const externalId = getExternalId(file)
+  const pointer = pointerAppOf(apps, file)
+  if (!pointer || pointer === 'ambiguous' || !externalId) return null
+  for (const route of pointer.app.pointers ?? []) {
+    if (route.mime !== pointer.route.mime || !route.open) continue
+    const url = buildPointerURL(pointer.app, route.open, { externalId })
+    if (url !== null) return url
+  }
+  return null
+}
+
+/**
+ * The client URL of an app, without trailing slash: the value of the flag its
+ * manifest names, as the stack resolves it. Null when the app is served by the
+ * stack, or when the flag is not set.
+ */
+export const clientURLOf = (app: PointerAppManifest): string | null => {
+  const value: unknown = app.client_url_flag ? flag(app.client_url_flag) : null
+  if (typeof value !== 'string') return null
+  try {
+    const url = new URL(value)
+    if (
+      !['https:', 'http:'].includes(url.protocol) ||
+      url.href !== url.origin + url.pathname
+    )
+      return null
+    return url.href.replace(/\/+$/, '')
+  } catch {
+    return null
+  }
+}
+
+const buildPointerURL = (
+  app: PointerAppManifest,
+  path: string,
+  values: Record<string, string>
+): string | null => {
+  const base = clientURLOf(app)
+  if (!base || !isPointerPath(path)) return null
+  try {
+    const url = new URL(base + fillRoute(path, values))
+    return url.href.startsWith(base + '/') ? url.href : null
+  } catch {
+    return null
+  }
+}
