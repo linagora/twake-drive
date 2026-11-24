@@ -8,6 +8,13 @@ import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import type { File } from '@/components/FolderPicker/types'
 import { joinPath } from '@/lib/path'
+import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
+import {
+  isProtectedDocsPointer,
+  pointerAppOf,
+  pointerOpenURLOf
+} from '@/modules/externalApps/pointerApps'
+import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import {
   computeFileType,
   computeApp,
@@ -28,6 +35,8 @@ export interface LinkResult {
   href: string
   to: Path
   openInNewTab: boolean
+  unavailable: boolean
+  isPointerAmbiguous: boolean
 }
 
 interface UseFileLinkResult {
@@ -107,23 +116,43 @@ const useFileLink = (
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   const cozyUrl = client?.getStackClient().uri as string
 
-  const type = computeFileType(file, {
-    isOfficeEnabled,
-    isExcalidrawEnabled,
-    isPublic,
-    cozyUrl
-  })
-  const app = computeApp(type)
-  const path = computePath(file, {
-    type,
-    pathname,
-    isPublic,
-    client,
-    isOwner: isSharingsOwner
-  })
+  const protectedDocs = isProtectedDocsPointer(file)
+  const type = protectedDocs
+    ? 'docs'
+    : computeFileType(file, {
+        isOfficeEnabled,
+        isExcalidrawEnabled,
+        isPublic,
+        cozyUrl
+      })
+  // A pointer file is opened by the app that declares its mime type, at the
+  // path of its manifest, on its client URL (ADR 052)
+  const { apps } = usePointerApps({ enabled: !protectedDocs })
+  const pointer = pointerAppOf(apps, file)
+  const pointerHref = pointerOpenURLOf(apps, file)
+  const isPointerAmbiguous = pointer === 'ambiguous'
+  // Without its app, the document stays where it is: the click tells why
+  const unavailable = isPointerAmbiguous || isDocsWithoutApp(file, pointerHref)
+  const app =
+    pointerHref && pointer && pointer !== 'ambiguous'
+      ? pointer.app.slug
+      : unavailable
+        ? 'drive'
+        : computeApp(type)
+  const path = isPointerAmbiguous
+    ? pathname
+    : unavailable
+      ? '.'
+      : computePath(file, {
+          type,
+          pathname,
+          isPublic,
+          client,
+          isOwner: isSharingsOwner
+        })
 
   const shouldBeOpenedInNewTab =
-    type === 'shortcut' || type === 'nextcloud-file'
+    !isPointerAmbiguous && (type === 'shortcut' || type === 'nextcloud-file')
 
   const currentURL = new URL(window.location.href)
   const currentPathname = currentURL.pathname
@@ -139,7 +168,12 @@ const useFileLink = (
   // that already resolve to an absolute route (e.g. shared-drive-file ->
   // /shareddrive/...) must be left untouched, otherwise the prefix produces a
   // malformed /folder/<dir_id>/shareddrive/... link.
-  if (forceFolderPath && !shouldBeOpenedInNewTab && !path.startsWith('/')) {
+  if (
+    forceFolderPath &&
+    !unavailable &&
+    !shouldBeOpenedInNewTab &&
+    !path.startsWith('/')
+  ) {
     to = {
       ...to,
       pathname:
@@ -161,8 +195,9 @@ const useFileLink = (
 
   // nextcloud-file is a special case because Nextcloud are not in cozy ecosystem
   // so we open their link directly
-  const href =
-    type === 'nextcloud-file'
+  const href = pointerHref
+    ? pointerHref
+    : type === 'nextcloud-file'
       ? path
       : generateWebLink({
           slug: app,
@@ -182,7 +217,9 @@ const useFileLink = (
   const listPdfId = fromFileList && !isPublic && isPdf(file) ? file._id : null
   const openLink = useCallback(
     (evt: React.MouseEvent<HTMLElement>) => {
-      if (
+      if (unavailable) {
+        return
+      } else if (
         evt.ctrlKey ||
         evt.metaKey ||
         evt.shiftKey ||
@@ -209,7 +246,8 @@ const useFileLink = (
       shouldBeOpenedInNewTab,
       listPdfId,
       pathname,
-      search
+      search,
+      unavailable
     ]
   )
 
@@ -218,7 +256,9 @@ const useFileLink = (
       app,
       href,
       to,
-      openInNewTab: shouldBeOpenedInNewTab
+      openInNewTab: shouldBeOpenedInNewTab,
+      unavailable,
+      isPointerAmbiguous
     },
     openLink
   }

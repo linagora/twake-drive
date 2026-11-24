@@ -15,9 +15,11 @@ import {
   FileTypeVideo,
   FileTypeZip
 } from '@linagora/twake-icons'
+import flag from 'cozy-flags'
 
 import IconDocs from '@/assets/icons/icon-docs.svg'
 import IconExcalidraw from '@/assets/icons/icon-excalidraw.svg'
+import IconTwakeDocs from '@/assets/icons/icon-twake-docs.svg'
 import { getFileMimetype } from '@/lib/getFileMimetype'
 
 export const MIME_TYPE_ICONS = {
@@ -47,7 +49,7 @@ const getMimeTypeIcon = (isDirectory, name, mime) => {
   } else if (/\.cozy-note$/.test(name)) {
     return FileTypeNote
   } else if (/\.docs-note$/.test(name)) {
-    return IconDocs
+    return flag('drive.docs-v2.enabled') ? IconTwakeDocs : IconDocs
   } else if (/\.excalidraw$/.test(name)) {
     return IconExcalidraw
   } else if (/\.(vcf|ics)$/i.test(name)) {

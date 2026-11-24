@@ -4,8 +4,11 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { hasQueryBeenLoaded, useQuery } from 'cozy-client'
 import flag from 'cozy-flags'
 import { ShareModal } from 'cozy-sharing'
+import { Dialog } from 'cozy-ui/transpiled/react/CozyDialogs'
+import { useI18n } from 'twake-i18n'
 
 import { LoaderModal } from '@/components/LoaderModal'
+import { isPointerShareCandidate } from '@/modules/externalApps/pointerApps'
 import { getSharingsRootRoute } from '@/modules/views/Sharings/routes'
 import {
   buildFileOrFolderByIdQuery,
@@ -13,6 +16,7 @@ import {
 } from '@/queries'
 
 const ShareFileView = () => {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
   const { fileId, driveId } = useParams()
@@ -31,6 +35,16 @@ const ShareFileView = () => {
   }
 
   if (hasQueryBeenLoaded(fileResult) && fileResult.data) {
+    if (isPointerShareCandidate(fileResult.data)) {
+      return (
+        <Dialog
+          open
+          title={t('FileOpenerExternal.unavailable')}
+          onClose={handleExit}
+        />
+      )
+    }
+
     return (
       <ShareModal
         enableActivityReport={flag('drive.public_link_events.enabled') === true}

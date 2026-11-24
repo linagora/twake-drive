@@ -2,11 +2,16 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 
 import { hasQueryBeenLoaded, useQuery } from 'cozy-client'
+import flag from 'cozy-flags'
 import { ShareModal } from 'cozy-sharing'
+import { BreakpointsProvider } from 'cozy-ui/transpiled/react/providers/Breakpoints'
+import CozyTheme from 'cozy-ui/transpiled/react/providers/CozyTheme'
+import { I18n } from 'twake-i18n'
 
 import { ShareFileView } from './ShareFileView'
 
 import { SHARING_TAB_BY_ME, SHARING_TAB_WITH_ME } from '@/constants/config'
+import en from '@/locales/en.json'
 
 const mockNavigate = jest.fn()
 const mockUseLocation = jest.fn()
@@ -49,9 +54,21 @@ jest.mock('@/queries', () => ({
   }))
 }))
 
+const renderShareFileView = () =>
+  render(
+    <CozyTheme>
+      <I18n lang="en" dictRequire={() => en}>
+        <BreakpointsProvider>
+          <ShareFileView />
+        </BreakpointsProvider>
+      </I18n>
+    </CozyTheme>
+  )
+
 describe('ShareFileView', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    flag.mockReturnValue(false)
     mockUseLocation.mockReturnValue({
       pathname: '/folder/folder-id',
       search: ''
@@ -72,7 +89,7 @@ describe('ShareFileView', () => {
     })
     mockUseParams.mockReturnValue({ driveId: 'drive-id', fileId: 'file-id' })
 
-    render(<ShareFileView />)
+    renderShareFileView()
 
     fireEvent.click(screen.getByText('Revoke self'))
 
@@ -87,7 +104,7 @@ describe('ShareFileView', () => {
   it('should redirect to the sharings section after leaving a regular sharing', () => {
     mockUseParams.mockReturnValue({ fileId: 'file-id' })
 
-    render(<ShareFileView />)
+    renderShareFileView()
 
     fireEvent.click(screen.getByText('Revoke self'))
 
@@ -97,6 +114,30 @@ describe('ShareFileView', () => {
     )
   })
 
+  it.each([
+    { mime: 'application/vnd.example.board', metadata: { externalId: 'b1' } },
+    { mime: 'application/vnd.twake.docs', pointer: {} },
+    {
+      mime: 'application/vnd.twake.docs',
+      pointer: {},
+      metadata: { externalId: 'ordinary-id' }
+    }
+  ])('refuses the direct Share route for a candidate pointer (%p)', attrs => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    useQuery.mockReturnValue({
+      data: { id: 'file-id', _type: 'io.cozy.files', ...attrs },
+      fetchStatus: 'loaded'
+    })
+
+    renderShareFileView()
+
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'This file is not available'
+    )
+    expect(screen.queryByText('Revoke self')).toBe(null)
+  })
+
   it('should preserve search params when closing the modal', () => {
     mockUseLocation.mockReturnValue({
       pathname: '/sharings/with-me/file/file-id/share',
@@ -104,7 +145,7 @@ describe('ShareFileView', () => {
     })
     mockUseParams.mockReturnValue({ fileId: 'file-id' })
 
-    render(<ShareFileView />)
+    renderShareFileView()
 
     ShareModal.mock.calls[0][0].onClose()
 
