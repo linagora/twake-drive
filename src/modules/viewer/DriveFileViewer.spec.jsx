@@ -2,8 +2,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 
-import { createMockClient, useQuery } from 'cozy-client'
+import CozyClient, { createMockClient, useQuery } from 'cozy-client'
 import flag from 'cozy-flags'
+import CozyRealtime from 'cozy-realtime'
 
 import { DriveFileViewer } from './DriveFileViewer'
 import AppLike from 'test/components/AppLike'
@@ -19,6 +20,14 @@ jest.mock('@/modules/viewer/FilesViewer', () => ({
 }))
 
 jest.mock('cozy-client/dist/hooks/useQuery', () => jest.fn())
+jest.mock('cozy-realtime', () =>
+  jest.fn().mockImplementation(() => ({
+    subscribe: jest.fn(),
+    on: jest.fn(),
+    removeListener: jest.fn(),
+    stop: jest.fn()
+  }))
+)
 // Use the library's actual footer slot, without requiring a PDF renderer.
 // The desktop PDF toolbar and mobile footer are exercised in Playwright.
 jest.mock('cozy-viewer', () => {
@@ -70,7 +79,9 @@ const setup = ({
   filePath = '/share/nested/report.pdf',
   rootCanWrite = canWrite,
   fileCanWrite = true,
-  loaded = true
+  loaded = true,
+  fetchRecipients = async () => ({ data: [] }),
+  member
 }) => {
   const file = {
     id: 'report',
@@ -82,9 +93,16 @@ const setup = ({
   const parent = driveId ? `/shareddrive/${driveId}` : '/folder'
   const viewer = `${parent}/file/report?tab=mine`
   window.location.hash = `#${viewer}`
-  const makeSharing = () => ({
+  const makeSharing = currentMember => ({
+    sharings: currentMember ? [{ id: 'child' }] : [],
     allLoaded: loaded,
     getSharedParentPath: () => sharedPath,
+    getSharingById: id =>
+      id === 'child'
+        ? {
+            attributes: { active: true, owner: false, members: [currentMember] }
+          }
+        : null,
     hasWriteAccess: (id, scope) => {
       if (driveId) return scope === driveId && canWrite
       if (sharedPath)
@@ -109,8 +127,14 @@ const setup = ({
   const client = createMockClient({
     clientOptions: { uri: 'https://bob.example' }
   })
-  const page = () => (
-    <AppLike client={client} sharingContextValue={makeSharing()}>
+  const query = client.query.bind(client)
+  client.requestQuery = fetchRecipients
+  client.query = (definition, options) =>
+    definition.doctype === 'io.cozy.sharings.recipients'
+      ? CozyClient.prototype.query.call(client, definition, options)
+      : query(definition, options)
+  const page = currentMember => (
+    <AppLike client={client} sharingContextValue={makeSharing(currentMember)}>
       <Routes>
         <Route
           path={
@@ -124,8 +148,8 @@ const setup = ({
       </Routes>
     </AppLike>
   )
-  render(page())
-  return { viewer }
+  const { rerender } = render(page(member))
+  return { viewer, updateMember: value => rerender(page(value)) }
 }
 
 it('keeps the displayed PDF and the Edit destination together when the old URL resolves last', async () => {
@@ -229,6 +253,62 @@ it.each([
     expect(params.get('fromEdit')).toBe(editor === 'onlyoffice' ? 'true' : null)
   }
 )
+
+const scopedAccess = readOnly => ({
+  data: [
+    {
+      id: 'team/report/bob',
+      _id: 'team/report/bob',
+      _type: 'io.cozy.sharings.recipients',
+      drive_id: 'team',
+      file_id: 'report',
+      sources: [{ sharing_id: 'child', member_index: 0, read_only: readOnly }]
+    }
+  ]
+})
+
+it('revalidates a promotion and a move without granting access from the old scope', async () => {
+  const reader = {
+    status: 'ready',
+    instance: 'https://bob.example',
+    read_only: true
+  }
+  let request = Promise.withResolvers()
+  const { updateMember } = setup({
+    driveId: 'team',
+    canWrite: false,
+    pdf: true,
+    member: reader,
+    fetchRecipients: () => request.promise
+  })
+  await act(async () => request.resolve(scopedAccess(true)))
+  expect(screen.queryByTestId('pdf-edit-button')).toBe(null)
+
+  request = Promise.withResolvers()
+  updateMember({ ...reader, read_only: false })
+  expect(screen.queryByTestId('pdf-edit-button')).toBe(null)
+  await act(async () => request.resolve(scopedAccess(false)))
+  expect(screen.getByTestId('pdf-edit-button')).toBeInTheDocument()
+
+  const socket = CozyRealtime.mock.results.at(-1).value
+  const [, , updateFile] = socket.subscribe.mock.calls.find(
+    ([event]) => event === 'updated'
+  )
+  act(() => updateFile({ _id: 'unrelated', type: 'file' }))
+  expect(screen.getByTestId('pdf-edit-button')).toBeInTheDocument()
+
+  const moved = Promise.withResolvers()
+  request = moved
+  act(() => updateFile({ _id: 'report', dir_id: 'outside' }))
+  expect(screen.queryByTestId('pdf-edit-button')).toBe(null)
+
+  request = Promise.withResolvers()
+  act(() => updateFile({ _id: 'outside', type: 'directory' }))
+  await act(async () => moved.resolve(scopedAccess(false)))
+  expect(screen.queryByTestId('pdf-edit-button')).toBe(null)
+  await act(async () => request.resolve({ data: [] }))
+  expect(screen.queryByTestId('pdf-edit-button')).toBe(null)
+})
 
 it.each([
   ['read-only drive', { driveId: 'team', canWrite: false }, false],

@@ -281,6 +281,18 @@ interface BuildSharedDriveFileOrFolderByIdQuery {
   driveId: string
 }
 
+export const buildEffectiveRecipientsQuery: QueryBuilder<
+  BuildSharedDriveFileOrFolderByIdQuery
+> = ({ fileId, driveId }) => ({
+  definition: () =>
+    Q('io.cozy.sharings.recipients').effectiveRecipients(fileId, { driveId }),
+  options: {
+    as: `io.cozy.sharings.recipients/${driveId}/${fileId}`,
+    fetchPolicy: () => true,
+    backgroundFetching: false
+  }
+})
+
 export const buildSharedDriveFileOrFolderByIdQuery: QueryBuilder<
   BuildSharedDriveFileOrFolderByIdQuery
 > = ({ fileId, driveId }) => ({

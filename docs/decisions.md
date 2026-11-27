@@ -97,10 +97,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-11-27, [UX] Open PDFs for reading before editing
 
-- Decision: opening a PDF shows the Drive viewer. Its Edit button opens OnlyOffice if PDF editing and Office writing are enabled on this device, otherwise the Drive PDF editor if enabled. Neither action is offered without write access.
+- Decision: opening a PDF shows the Drive viewer. Its Edit button opens OnlyOffice if PDF editing and Office writing are enabled on this device, otherwise the Drive PDF editor if enabled. Neither action is offered without write access. In a received drive this includes an accepted writable share of a subfolder containing the PDF, even when the enclosing drive is read-only; opening an editor is never used to probe for that permission.
 - Decided by: project owner, 2026-11-27.
 - Why: reading is the usual reason to open a PDF; an editor session should start only on request.
-- Scope: desktop, phone and tablet web, including shared files. Touch keeps its thumbnail and download; other Office documents and the native app are unchanged.
+- Scope: desktop, phone and tablet web, including shared and public files. Touch keeps its thumbnail and download; other Office documents and the native app are unchanged.
 
 ## 2026-11-30, [Tech] Keep review-only rules in REVIEW.md
 
@@ -241,3 +241,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-07, [PR](https://github.com/linagora/twake-drive/pull/4696)
 - Why: the switch to twake-mui removes the cozy-ui stylus path; the mixins keep the media queries readable in one place, and the CSS variables can be mapped to the twake-mui scale at the switch.
 - Scope: desktop and mobile, every Drive stylesheet.
+
+## 2026-11-30, [Architecture] Use the same PDF write check in the viewer and editors for received drives
+
+- Decision: The viewer and both PDF editors use the same write check in a received drive. An accepted writable subfolder share can grant write access to its PDFs even when the drive is read-only. Recheck that access when sharing or the file’s location changes. For a classic shared folder, checking the shared root can only hide Edit in the viewer; it cannot grant access or change what the editor routes allow.
+- Decided by: doubleface, 2026-11-30.
+- Why: The viewer must not offer an edit that the editor will reject, or use a stale permission after a file moves out of a writable folder.
+- Scope: the web PDF viewer and editors. The native mobile client uses a separate sharing write-access policy and PDF preview; its behavior is unchanged.
