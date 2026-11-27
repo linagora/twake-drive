@@ -364,6 +364,33 @@ describe('useConfig', () => {
     expect(result.current.config.docEditorConfig.editorConfig.mode).toBe('view')
   })
 
+  it('honors a view-only PDF session returned by the server after requesting Edit', async () => {
+    flag.mockImplementation(
+      name => name === 'drive.onlyoffice.pdf-editing.enabled'
+    )
+    const { attributes } = pdfOfficeDoc.data
+    const { result } = setup({
+      data: {
+        data: {
+          ...pdfOfficeDoc.data,
+          attributes: {
+            ...attributes,
+            onlyoffice: {
+              ...attributes.onlyoffice,
+              editorConfig: { mode: 'view' }
+            }
+          }
+        }
+      }
+    })
+
+    await waitFor(() =>
+      expect(result.current.config?.docEditorConfig.editorConfig.mode).toBe(
+        'view'
+      )
+    )
+  })
+
   it('selects the viewer without treating disabled Office as an error', async () => {
     isOfficeEnabled.mockReturnValue(false)
     const { result } = setup({ data: pdfOfficeDoc })

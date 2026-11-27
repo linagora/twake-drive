@@ -95,6 +95,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: make the Drive convention explicit so reviews do not request the opposite based on the shared guidelines.
 - Scope: changed Twake Drive web code and its code reviews, not a repository-wide rewrite.
 
+## 2026-11-27, [UX] Open PDFs for reading before editing
+
+- Decision: opening a PDF shows the Drive viewer. Its Edit button opens OnlyOffice if PDF editing and Office writing are enabled on this device, otherwise the Drive PDF editor if enabled. Neither action is offered without write access.
+- Decided by: project owner, 2026-11-27.
+- Why: reading is the usual reason to open a PDF; an editor session should start only on request.
+- Scope: desktop, phone and tablet web, including shared files. Touch keeps its thumbnail and download; other Office documents and the native app are unchanged.
+
 ## 2026-11-30, [Tech] Keep review-only rules in REVIEW.md
 
 - Decision: `REVIEW.md` is the sole record of rules that only govern how reviewers assess changes or write remarks; repository decisions still go in `docs/decisions.md` even when they leave `AGENTS.md` unchanged.

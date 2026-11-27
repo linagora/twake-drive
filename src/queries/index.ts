@@ -366,7 +366,7 @@ export const buildFolderByPathQuery: QueryBuilder<string> = path => ({
         type: 'directory',
         path
       })
-      .indexFields(['type', ' path']),
+      .indexFields(['type', 'path']),
   options: {
     as: `io.cozy.files/path${path}`,
     fetchPolicy: defaultFetchPolicy

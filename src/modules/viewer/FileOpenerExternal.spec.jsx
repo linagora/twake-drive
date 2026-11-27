@@ -23,10 +23,11 @@ jest.mock('cozy-flags', () => {
   return { __esModule: true, default: flag }
 })
 
-const mockViewer = jest.fn(({ files }) => (
+const mockViewer = jest.fn(({ files, children }) => (
   <div>
     <span>Viewer</span>
     {files[0].name}
+    {children}
   </div>
 ))
 
@@ -136,13 +137,13 @@ describe('FileOpenerExternal', () => {
     expect(mockViewer).not.toHaveBeenCalled()
   })
 
-  it('redirects a PDF straight to OnlyOffice when PDF editing is explicitly enabled', async () => {
+  it('opens a PDF in the viewer even when PDF editing is explicitly enabled', async () => {
     flag('drive.onlyoffice.pdf-editing.enabled', true)
 
     setup({ file: pdfFile })
 
-    expect(await screen.findByText('OnlyOffice editor')).toBeInTheDocument()
-    expect(mockViewer).not.toHaveBeenCalled()
+    expect(await screen.findByText('Viewer')).toBeInTheDocument()
+    expect(screen.queryByText('OnlyOffice editor')).toBe(null)
   })
 
   it('renders the viewer for a PDF when PDF editing flag is absent or disabled', async () => {
@@ -197,7 +198,6 @@ describe('FileOpenerExternal', () => {
     }
 
     it('offers to open the file in a new tab', async () => {
-      mockViewer.mockImplementationOnce(({ children }) => <div>{children}</div>)
       setupIntent({ query: jest.fn().mockResolvedValue({ data: pdfFile }) })
 
       expect(

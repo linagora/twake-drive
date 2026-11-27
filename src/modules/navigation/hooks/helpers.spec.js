@@ -396,97 +396,47 @@ describe('computeFileType', () => {
     expect(computeFileType(file, { isOfficeEnabled: true })).toBe('onlyoffice')
   })
 
-  it('should return "onlyoffice" for PDFs when Office and PDF editing flag are enabled', () => {
+  it('keeps PDFs in the appropriate viewer even with Office PDF editing', () => {
     flag.mockImplementation(
       name => name === 'drive.onlyoffice.pdf-editing.enabled'
     )
     const file = {
       _id: 'pdf-1',
       _type: 'io.cozy.files',
-      class: 'pdf',
-      mime: 'application/pdf',
-      name: 'contract.pdf',
-      type: 'file'
-    }
-
-    expect(computeFileType(file, { isOfficeEnabled: true })).toBe('onlyoffice')
-  })
-
-  it('should keep PDFs in the file viewer when PDF editing flag is disabled', () => {
-    flag.mockReturnValue(false)
-    const file = {
-      _id: 'pdf-1',
-      _type: 'io.cozy.files',
-      class: 'pdf',
-      mime: 'application/pdf',
-      name: 'contract.pdf',
-      type: 'file'
-    }
-
-    expect(computeFileType(file, { isOfficeEnabled: true })).toBe('file')
-    expect(computeFileType(file, { isOfficeEnabled: false })).toBe('file')
-  })
-
-  it('should route a shared-drive PDF through OnlyOffice when enabled', () => {
-    flag.mockImplementation(
-      name => name === 'drive.onlyoffice.pdf-editing.enabled'
-    )
-    const file = {
-      _id: 'pdf-1',
-      _type: 'io.cozy.files',
-      class: 'pdf',
-      mime: 'application/pdf',
-      name: 'contract.pdf',
       type: 'file',
-      dir_id: 'shared-folder',
-      driveId: 'drive-1'
+      name: 'contract.pdf',
+      mime: 'application/pdf',
+      class: 'pdf'
     }
-
-    const type = computeFileType(file, { isOfficeEnabled: true })
-    makeOnlyOfficeFileRoute.mockReturnValue('/onlyoffice/drive-1/pdf-1')
-
-    expect(type).toBe('onlyoffice')
+    const options = { isOfficeEnabled: true }
+    expect(computeFileType(file, options)).toBe('file')
+    expect(computeFileType(file, { ...options, isPublic: true })).toBe(
+      'onlyoffice'
+    )
+    const shared = { ...file, driveId: 'drive-1', dir_id: 'folder-1' }
     expect(
-      computePath(file, {
-        type,
-        pathname: '/shareddrive/drive-1/shared-folder',
-        isPublic: false
+      computePath(shared, {
+        type: computeFileType(shared, options),
+        pathname: '/sharings/with-me'
       })
-    ).toBe('/onlyoffice/drive-1/pdf-1')
-  })
-
-  it('should route a file-root shared-drive PDF shortcut through OnlyOffice only when Office and PDF editing flag are enabled', () => {
-    const file = {
-      driveId: 'sharing-1',
-      _id: 'shortcut-1',
-      name: 'contract.pdf',
-      mime: 'application/internet-shortcut',
-      class: 'shortcut',
-      dir_id: SHARED_DRIVES_DIR_ID,
-      _type: 'io.cozy.files',
-      type: 'file',
-      metadata: {
-        target: {
-          _type: 'io.cozy.files',
-          drive_root_type: DRIVE_ROOT_TYPE.FILE,
-          class: 'pdf',
-          mime: 'application/pdf'
-        }
-      }
-    }
-
-    flag.mockImplementation(
-      name => name === 'drive.onlyoffice.pdf-editing.enabled'
-    )
-    expect(computeFileType(file, { isOfficeEnabled: true })).toBe('onlyoffice')
-    expect(computeFileType(file, { isOfficeEnabled: false })).toBe(
-      'shared-drive-root-file'
-    )
-
-    flag.mockReturnValue(false)
-    expect(computeFileType(file, { isOfficeEnabled: true })).toBe(
-      'shared-drive-root-file'
-    )
+    ).toBe('/sharings/with-me/shareddrive/drive-1/folder-1/file/pdf-1')
+    expect(
+      computeFileType(
+        {
+          ...shared,
+          class: 'shortcut',
+          mime: 'application/internet-shortcut',
+          metadata: {
+            target: {
+              drive_root_type: DRIVE_ROOT_TYPE.FILE,
+              class: 'pdf',
+              mime: 'application/pdf'
+            }
+          }
+        },
+        options
+      )
+    ).toBe('shared-drive-root-file')
   })
 
   it.each([
