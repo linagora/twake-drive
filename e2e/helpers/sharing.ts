@@ -193,15 +193,18 @@ export async function openOwnerFolder(
  */
 export async function createEditableLink(
   page: Page,
-  drive: DrivePage
+  drive: DrivePage,
+  fileName?: string
 ): Promise<string> {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-  await drive.openShareModal()
+  const openShare = () =>
+    fileName ? drive.row(fileName).share() : drive.openShareModal()
+  await openShare()
   const link = new ShareByLinkPage(page)
   const url = await link.createLink()
   // The role of the link only shows once the modal reads it again
   await new ShareModalPage(page).dismiss()
-  await drive.openShareModal()
+  await openShare()
   await link.waitForLinkRow()
   await link.allowEditing()
   await new ShareModalPage(page).dismiss()
