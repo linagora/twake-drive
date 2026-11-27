@@ -101,3 +101,17 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: doubleface, in an agent session on 2026-11-30, accepting the intent of [JF-Cozy's review comment](https://github.com/linagora/twake-drive/pull/4505#discussion_r4737064340).
 - Why: avoid duplicating review rules without losing decisions that apply beyond the review itself.
 - Scope: Twake Drive web code reviews and the repository decision log.
+
+## 2026-11-27, [Architecture] The LOOKUP intent tells an app which files it stored
+
+- Decision: Drive serves a `LOOKUP` intent on `io.cozy.files`, with no interface: it takes 1 to 100 references with the rules of the UPLOAD intent and answers, for each id, `{ fileId }` of a file out of the trash that references it, or `null`. Nothing else about the file is given: no name, no folder, no path, so that a caller cannot walk up the folders of a file by asking again.
+- Decided by: Crash-- (CTO), 2026-11-27; reduced to the file id on 2026-11-30
+- Why: Twake Mail (web and Flutter) shows "See in Drive" on an attachment already saved without calling the Stack itself nor holding a permission on its references; Drive, which reads the files anyway, leaves out a file in the trash.
+- Scope: the LOOKUP intent (`docs/lookup-intent.md`); it replaces the reading of the references by the app in the UPLOAD decision of 2026-11-26.
+
+## 2026-11-27, [Security] The LOOKUP intent is open to every app
+
+- Decision: as every intent of Drive, `LOOKUP` answers any app, with no list of allowed origins.
+- Decided by: Crash-- (CTO), 2026-11-27
+- Why: an app learns about a file only if it knows the id of the item it comes from, and the answer goes to its own origin only; a list of origins would have to be kept per environment.
+- Scope: the LOOKUP intent.

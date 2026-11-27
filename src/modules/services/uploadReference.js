@@ -22,13 +22,9 @@ function isReferenceId(type, id) {
   )
 }
 
-function isReference(reference) {
-  return (
-    typeof reference === 'object' &&
-    isReferenceType(reference.type) &&
-    isReferenceId(reference.type, reference.id)
-  )
-}
+export const isReference = reference =>
+  isReferenceType(reference?.type) &&
+  isReferenceId(reference.type, reference.id)
 
 export function getUploadReference(reference) {
   if (reference === undefined || reference === null) return null
