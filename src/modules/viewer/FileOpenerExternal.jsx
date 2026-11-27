@@ -5,7 +5,7 @@
  *  - via cozydrive://
  */
 
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { RemoveScroll } from 'react-remove-scroll'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 
@@ -68,39 +68,43 @@ const FileOpener = props => {
   const isInIntent = service !== undefined
   const { file, loading, fileNotFound, error } = state
 
-  const loadFileInfo = useCallback(
-    async id => {
+  const requestedFileId = fileId ?? props.fileId
+  useEffect(() => {
+    if (!requestedFileId) return
+    let active = true
+    const loadFileInfo = async () => {
       try {
         setState({ fileNotFound: false, loading: true })
-        const query = buildFileOrFolderByIdQuery(id)
-        const result = await client.query(query.definition(), query.options)
+        const query = buildFileOrFolderByIdQuery(requestedFileId)
+        const { data } = await client.fetchQueryAndGetFromState({
+          definition: query.definition(),
+          options: query.options
+        })
+        if (!active) return
+        const file = await ensureFileHasPath(data, client)
 
-        const file = await ensureFileHasPath(result.data, client)
-
-        setState({ file, loading: false })
+        if (active) setState({ file, loading: false })
       } catch (error) {
+        if (!active) return
         setState({ fileNotFound: true, loading: false, error })
         if (isInIntent) return
         showAlert({
           message: t('alert.could_not_open_file')
         })
       }
-    },
-    [client, isInIntent, showAlert, t]
-  )
+
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadFileInfo()
+    return () => {
+      active = false
+    }
+  }, [client, isInIntent, requestedFileId, showAlert, t])
 
   // The caller of an intent shows its loading state until the file shows
   useEffect(() => {
     if (!loading) onReadyToUse?.()
   }, [loading, onReadyToUse])
-
-  useEffect(() => {
-    const requestedFileId = fileId ?? props.fileId
-    if (requestedFileId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      loadFileInfo(requestedFileId)
-    }
-  }, [fileId, props.fileId, loadFileInfo])
 
   // An Office document does not need the intermediate viewer with its
   // "Open with Only Office" button: go straight to the editor, like the
@@ -109,6 +113,7 @@ const FileOpener = props => {
     !loading &&
     !fileNotFound &&
     file &&
+    file.id === requestedFileId &&
     officeEnabled &&
     shouldOpenWithOnlyOffice(file, officeEnabled)
   ) {
@@ -136,7 +141,7 @@ const FileOpener = props => {
       )}
       {fileNotFound && isInIntent && <IntentFileError status={error.status} />}
       {fileNotFound && !isInIntent && <FileNotFoundError />}
-      {!loading && !fileNotFound && (
+      {!loading && !fileNotFound && file?.id === requestedFileId && (
         <RemoveScroll>
           <Viewer
             files={[file]}

@@ -3,7 +3,7 @@ import { RemoveScroll } from 'react-remove-scroll'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { Icon, Share } from '@linagora/twake-icons'
-import { Q, useClient } from 'cozy-client'
+import { useClient } from 'cozy-client'
 import flag from 'cozy-flags'
 import Button from 'cozy-ui/transpiled/react/Buttons'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -30,7 +30,15 @@ import {
   isOfficeEnabled,
   makeOnlyOfficeFileRoute
 } from '@/modules/views/OnlyOffice/helpers'
-import { isPdfEditorEnabled, makePdfRoute } from '@/modules/views/Pdf/helpers'
+import {
+  isPdf,
+  isPdfEditorEnabled,
+  makePdfRoute
+} from '@/modules/views/Pdf/helpers'
+import {
+  buildFileOrFolderByIdQuery,
+  buildSharedDriveFileOrFolderByIdQuery
+} from '@/queries'
 
 /**
  * Shows a set of files through cozy-ui's Viewer
@@ -40,11 +48,19 @@ import { isPdfEditorEnabled, makePdfRoute } from '@/modules/views/Pdf/helpers'
  * - If the file to show is not present in the query results, will call
  *   fetchMore() on the query
  */
-const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
+const FilesViewer = ({
+  filesQuery,
+  files,
+  onClose,
+  onChange,
+  viewerProps,
+  resolvedFileId
+}) => {
   const [currentFile, setCurrentFile] = useState(null)
   const [fetchingMore, setFetchingMore] = useState(false)
   const { isDesktop } = useBreakpoints()
-  const fileId = useCurrentFileId()
+  const routeFileId = useCurrentFileId()
+  const fileId = resolvedFileId || routeFileId
   const client = useClient()
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -87,17 +103,21 @@ const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
     // directly as a contingency measure
     const fetchFileIfNecessary = async () => {
       if (hasCurrentIndex) return
-      if (currentFile && isMounted) {
-        setCurrentFile(null)
-      }
 
       try {
-        const { data } = await client.query(
-          Q('io.cozy.files').getById(fileId).sharingById(driveId)
-        )
-        const fileWithPath = await ensureFileHasPath(data, client)
-        isMounted && setCurrentFile(fileWithPath)
+        const query = driveId
+          ? buildSharedDriveFileOrFolderByIdQuery({ fileId, driveId })
+          : buildFileOrFolderByIdQuery(fileId)
+        const { data } = await client.fetchQueryAndGetFromState({
+          definition: query.definition(),
+          options: query.options
+        })
+        const fileWithPath =
+          driveId && isPdf(data) ? data : await ensureFileHasPath(data, client)
+        isMounted &&
+          setCurrentFile(driveId ? { ...fileWithPath, driveId } : fileWithPath)
       } catch (_e) {
+        if (!isMounted) return
         logger.warn("can't find the file")
         handleOnClose()
       }
@@ -108,7 +128,7 @@ const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
     return () => {
       isMounted = false
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fileId, driveId, hasCurrentIndex, client, handleOnClose])
 
   useEffect(() => {
     let isMounted = true
@@ -157,7 +177,12 @@ const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
 
   // If we can't find the file, we fallback to the (potentially loading)
   // direct stat made by the viewer
-  if (currentIndex === -1 && !currentFile) {
+  if (
+    currentIndex === -1 &&
+    (!currentFile ||
+      currentFile.id !== fileId ||
+      (driveId && currentFile.driveId !== driveId))
+  ) {
     return <FilesViewerLoading />
   }
 
