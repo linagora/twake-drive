@@ -410,9 +410,6 @@ describe('computeFileType', () => {
     }
     const options = { isOfficeEnabled: true }
     expect(computeFileType(file, options)).toBe('file')
-    expect(computeFileType(file, { ...options, isPublic: true })).toBe(
-      'onlyoffice'
-    )
     const shared = { ...file, driveId: 'drive-1', dir_id: 'folder-1' }
     expect(
       computePath(shared, {

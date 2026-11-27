@@ -1,49 +1,19 @@
-import React, { useMemo, useEffect, useState, useCallback } from 'react'
-import { useParams, useNavigate, useLocation } from 'react-router-dom'
+import React, { useMemo, useEffect, useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
 
-import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
-import Viewer, {
-  FooterActionButtons,
-  ForwardOrDownloadButton
-} from 'cozy-viewer'
+import { ForwardOrDownloadButton } from 'cozy-viewer'
 
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import useHead from '@/components/useHead'
 import { useCurrentFolderId } from '@/hooks'
-import {
-  canOpenPdfWithOnlyOffice,
-  isOfficeEnabled,
-  makeOnlyOfficeFileRoute
-} from '@/modules/views/OnlyOffice/helpers'
-import { isPdfEditorEnabled, makePdfRoute } from '@/modules/views/Pdf/helpers'
+import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
+import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import usePublicFilesQuery from '@/modules/views/Public/usePublicFilesQuery'
 
-const PublicFileViewer = () => {
+const PublicFileViewer = ({ isReadOnly }) => {
   const { fileId } = useParams()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const { isDesktop } = useBreakpoints()
-  const canEditPdfWithOnlyOffice = canOpenPdfWithOnlyOffice(
-    isOfficeEnabled(isDesktop)
-  )
   useHead()
-
-  const pdfOpener = useCallback(
-    file => {
-      navigate(
-        canEditPdfWithOnlyOffice
-          ? makeOnlyOfficeFileRoute(file.id, {
-              fromPathname: pathname,
-              fromPublicFolder: true
-            })
-          : makePdfRoute(file.id, {
-              fromPathname: pathname,
-              fromPublicFolder: true
-            })
-      )
-    },
-    [canEditPdfWithOnlyOffice, navigate, pathname]
-  )
 
   const [fetchingMore, setFetchingMore] = useState(false)
 
@@ -55,6 +25,10 @@ const PublicFileViewer = () => {
   const currentIndex = useMemo(() => {
     return viewableFiles.findIndex(f => f.id === fileId)
   }, [viewableFiles, fileId])
+  const canWritePdf = usePublicPdfWriteAccess(
+    viewableFiles[currentIndex],
+    isReadOnly
+  )
   const hasCurrentIndex = useMemo(() => currentIndex != -1, [currentIndex])
   const viewerIndex = useMemo(
     () => (hasCurrentIndex ? currentIndex : 0),
@@ -111,26 +85,20 @@ const PublicFileViewer = () => {
   }
 
   return (
-    <Viewer
+    <DriveFileViewer
+      footerActions={<ForwardOrDownloadButton />}
       files={viewableFiles}
       currentIndex={viewerIndex}
       isPublic={true}
-      onChangeRequest={handleChange}
-      onCloseRequest={handleClose}
+      canWritePdf={canWritePdf}
       componentsProps={{
-        PdfViewer: {
-          isPdfEditorEnabled: canEditPdfWithOnlyOffice || isPdfEditorEnabled(),
-          opener: pdfOpener
-        },
         toolbarProps: {
           hideSummarizeBtn: true
         }
       }}
-    >
-      <FooterActionButtons>
-        <ForwardOrDownloadButton />
-      </FooterActionButtons>
-    </Viewer>
+      onChangeRequest={handleChange}
+      onCloseRequest={handleClose}
+    />
   )
 }
 
