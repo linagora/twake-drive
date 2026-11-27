@@ -51,6 +51,7 @@ const FilesViewerSharedDriveRootFile = ({ file, fileResult, driveId }) => {
   return (
     <FilesViewer
       files={filesQuery.data}
+      resolvedFileId={file.id}
       filesQuery={filesQuery}
       onClose={() => navigate(closePath)}
       onChange={nextFileId =>
