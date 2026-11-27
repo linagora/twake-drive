@@ -56,6 +56,8 @@ const init = async () => {
   const { sharecode, isOnlyOfficeDocShared, onlyOfficeDocId, username } =
     getQueryParameter()
 
+  const sharedOfficeFileId =
+    isOnlyOfficeDocShared === 'true' ? onlyOfficeDocId : null
   const protocol = window.location ? window.location.protocol : 'https:'
   const cozyUrl = `${protocol}//${dataset.domain}`
 
@@ -83,7 +85,7 @@ const init = async () => {
     // not the id of the shared document (that is the folder)
     const { data } = await client
       .collection('io.cozy.files')
-      .get(isOnlyOfficeDocShared ? onlyOfficeDocId : sharedDocumentId)
+      .get(sharedOfficeFileId || sharedDocumentId)
 
     const isNote = models.file.isNote(data)
 
@@ -102,10 +104,10 @@ const init = async () => {
         >
           <HashRouter future={ROUTER_FUTURE_FLAGS}>
             <AppRouter
-              isReadOnly={isReadOnly}
+              isReadOnly={Boolean(isReadOnly)}
               username={username}
               data={data}
-              isOnlyOfficeDocShared={isOnlyOfficeDocShared}
+              sharedOfficeFileId={sharedOfficeFileId}
               sharedDocumentId={sharedDocumentId}
             />
           </HashRouter>

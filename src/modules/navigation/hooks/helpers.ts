@@ -36,11 +36,7 @@ import {
   isExcalidraw,
   makeExcalidrawFileRoute
 } from '@/modules/views/Excalidraw/helpers'
-import {
-  canOpenPdfWithOnlyOffice,
-  makeOnlyOfficeFileRoute
-} from '@/modules/views/OnlyOffice/helpers'
-import { isPdf } from '@/modules/views/Pdf/helpers'
+import { makeOnlyOfficeFileRoute } from '@/modules/views/OnlyOffice/helpers'
 import {
   getSharingsSharedDrivePath,
   getSharingsSharedDriveRootFilePath,
@@ -124,12 +120,6 @@ export const computeFileType = (
       return 'onlyoffice'
     }
     return 'shared-drive-root-file'
-  } else if (
-    isPublic &&
-    isPdf(file) &&
-    canOpenPdfWithOnlyOffice(isOfficeEnabled)
-  ) {
-    return 'onlyoffice'
   } else if (shouldBeOpenedByOnlyOffice(file) && isOfficeEnabled) {
     // Load-bearing: this branch runs before `isFileRootSharedDrive` below, so
     // an Office file shared as a drive root routes through OnlyOffice (its own
