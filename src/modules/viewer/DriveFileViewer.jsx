@@ -7,6 +7,7 @@ import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { DriveFileViewerPresentation } from './DriveFileViewerPresentation'
 import { useClassicPdfWriteAccess } from './useClassicPdfWriteAccess'
 
+import { useSharedPdfWriteAccess } from '@/modules/shareddrives/useSharedPdfWriteAccess'
 import { canEditPdfWithOnlyOffice } from '@/modules/views/OnlyOffice/helpers'
 import { isPdf, isPdfEditorEnabled } from '@/modules/views/Pdf/helpers'
 
@@ -75,6 +76,11 @@ export const DriveFileViewer = ({
     file,
     isDesktop
   )
+  const { canWrite } = useSharedPdfWriteAccess({
+    fileId: file?.id,
+    driveId: file?.driveId,
+    enabled: !isPublic && hasEditor
+  })
   const classicCanWrite = useClassicPdfWriteAccess({
     file,
     isPublic,
@@ -86,7 +92,7 @@ export const DriveFileViewer = ({
         isPublic,
         canWritePdf,
         sharing,
-        canWrite: sharing?.hasWriteAccess(file?.id, file?.driveId)
+        canWrite
       })
   })
   const enabled = Boolean(classicCanWrite)
