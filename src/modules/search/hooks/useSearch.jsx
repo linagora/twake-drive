@@ -1,16 +1,12 @@
 import { useState, useEffect, useMemo } from 'react'
 
 import { useClient } from 'cozy-client'
-import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import useDebounce from '@/hooks/useDebounce'
 import { indexFiles } from '@/modules/search/components/helpers'
-import { isOfficeEnabled } from '@/modules/views/OnlyOffice/helpers'
 
 const useSearch = (searchTerm, { limit = 10 } = {}) => {
   const client = useClient()
-  const { isDesktop } = useBreakpoints()
-  const officeEnabled = isOfficeEnabled(isDesktop)
   const [allSuggestions, setAllSuggestions] = useState([])
   const [suggestions, setSuggestions] = useState([])
   const [fuzzy, setFuzzy] = useState(null)
@@ -23,20 +19,18 @@ const useSearch = (searchTerm, { limit = 10 } = {}) => {
   })
 
   const makeIndexes = async () => {
-    if (fuzzy?.officeEnabled !== officeEnabled) {
-      const index = await indexFiles(client, officeEnabled)
-      setFuzzy({ index, officeEnabled })
+    if (!fuzzy) {
+      setFuzzy(await indexFiles(client))
     }
   }
 
   useEffect(() => {
     const fetchSuggestions = async value => {
       setBusy(true)
-      let currentFuzzy =
-        fuzzy?.officeEnabled === officeEnabled ? fuzzy.index : null
+      let currentFuzzy = fuzzy
       if (currentFuzzy == null) {
-        currentFuzzy = await indexFiles(client, officeEnabled)
-        setFuzzy({ index: currentFuzzy, officeEnabled })
+        currentFuzzy = await indexFiles(client)
+        setFuzzy(currentFuzzy)
       }
       const suggestions = currentFuzzy.search(value).map(result => ({
         id: result.id,
@@ -62,7 +56,7 @@ const useSearch = (searchTerm, { limit = 10 } = {}) => {
       // eslint-disable-next-line react-hooks/immutability
       clearSuggestions()
     }
-  }, [client, debouncedSearchTerm, fuzzy, limit, officeEnabled])
+  }, [client, debouncedSearchTerm, fuzzy, limit])
 
   const hasSuggestions = useMemo(() => suggestions.length > 0, [suggestions])
 

@@ -1,6 +1,7 @@
 import React from 'react'
 import { Route, Navigate } from 'react-router-dom'
 
+import { shouldBeOpenedByOnlyOffice } from 'cozy-client/dist/models/file'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import FileHistory from '@/components/FileHistory'
@@ -9,6 +10,7 @@ import ExternalRedirect from '@/modules/navigation/ExternalRedirect'
 import { PublicNoteRedirect } from '@/modules/navigation/PublicNoteRedirect'
 import LightFileViewer from '@/modules/public/LightFileViewer'
 import PublicLayout from '@/modules/public/PublicLayout'
+import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import {
   isExcalidraw,
   isExcalidrawEnabled
@@ -21,7 +23,8 @@ import OnlyOfficeCreateView from '@/modules/views/OnlyOffice/Create'
 import OnlyOfficePaywallView from '@/modules/views/OnlyOffice/OnlyOfficePaywallView'
 import {
   isOfficeEnabled,
-  shouldOpenWithOnlyOffice
+  canEditPdfWithOnlyOffice,
+  makeOnlyOfficeFileRoute
 } from '@/modules/views/OnlyOffice/helpers'
 import { isPdfEditorEnabled } from '@/modules/views/Pdf/helpers'
 import { getPublicPdfRoutes } from '@/modules/views/Pdf/routes'
@@ -44,14 +47,27 @@ const getPublicEditorRoutes = ({ isReadOnly, isExcalidrawShared, data }) => (
 const AppRouter = ({
   isReadOnly,
   username,
-  isOnlyOfficeDocShared,
+  sharedOfficeFileId,
   sharedDocumentId,
   data
 }) => {
   const { isDesktop } = useBreakpoints()
   const officeEnabled = isOfficeEnabled(isDesktop)
+  const canWritePdf = usePublicPdfWriteAccess(data, isReadOnly)
+  const isOnlyOfficeDocShared = Boolean(
+    sharedOfficeFileId && sharedOfficeFileId === data?.id
+  )
+  const resumePdfEdit =
+    isOnlyOfficeDocShared && canWritePdf && canEditPdfWithOnlyOffice(isDesktop)
   const isFile = data && data.type === 'file'
   const isExcalidrawShared = isExcalidrawEnabled() && isExcalidraw(data)
+  const shouldRedirectToOffice =
+    officeEnabled &&
+    (shouldBeOpenedByOnlyOffice(data) || resumePdfEdit) &&
+    !isExcalidrawShared
+  const officeRoute = shouldRedirectToOffice
+    ? makeOnlyOfficeFileRoute(data.id, { fromEdit: resumePdfEdit })
+    : null
 
   return (
     <SentryRoutes>
@@ -79,13 +95,9 @@ const AppRouter = ({
               path="onlyoffice/create/:folderId/:fileClass"
               element={<OnlyOfficeCreateView isPublic={true} />}
             />
-            {shouldOpenWithOnlyOffice(data, officeEnabled) &&
-              !isExcalidrawShared && (
-                <Route
-                  path="/"
-                  element={<Navigate to={`onlyoffice/${data.id}`} replace />}
-                />
-              )}
+            {shouldRedirectToOffice && (
+              <Route path="/" element={<Navigate to={officeRoute} replace />} />
+            )}
           </>
         ) : (
           <Route path="onlyoffice/*" element={<Navigate to="/" />} />
@@ -96,7 +108,13 @@ const AppRouter = ({
         {isFile && (
           <Route
             path="/"
-            element={<LightFileViewer files={[data]} isPublic={true} />}
+            element={
+              <LightFileViewer
+                files={[data]}
+                isPublic={true}
+                canWritePdf={canWritePdf}
+              />
+            }
           />
         )}
 
@@ -120,7 +138,10 @@ const AppRouter = ({
               path="folder/:folderId"
               element={<PublicFolderView sharedDocumentId={sharedDocumentId} />}
             >
-              <Route path="file/:fileId" element={<PublicFileViewer />} />
+              <Route
+                path="file/:fileId"
+                element={<PublicFileViewer isReadOnly={isReadOnly} />}
+              />
               <Route path="file/:fileId/revision" element={<FileHistory />} />
               <Route
                 path="paywall"

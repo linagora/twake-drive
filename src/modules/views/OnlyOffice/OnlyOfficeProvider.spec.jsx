@@ -15,6 +15,14 @@ jest.mock('cozy-client', () => ({
   useClient: jest.fn(),
   useQuery: jest.fn()
 }))
+jest.mock('cozy-realtime', () =>
+  jest.fn().mockImplementation(() => ({
+    subscribe: jest.fn(),
+    on: jest.fn(),
+    removeListener: jest.fn(),
+    stop: jest.fn()
+  }))
+)
 jest.mock('cozy-sharing', () => ({
   ...jest.requireActual('cozy-sharing'),
   useSharingContext: jest.fn()
@@ -34,6 +42,38 @@ const wrapper = ({ children }) => (
 )
 
 describe('OnlyOfficeProvider', () => {
+  it('switches a received PDF to view mode when access is revoked and back when restored', async () => {
+    let writable = true
+    const sharing = {
+      allLoaded: true,
+      sharings: [],
+      hasWriteAccess: () => writable
+    }
+    useSharingContext.mockReturnValue(sharing)
+    useBreakpoints.mockReturnValue({ isDesktop: true, isMobile: false })
+    useQuery.mockReturnValue({
+      data: { class: 'pdf', mime: 'application/pdf' }
+    })
+    useClient.mockReturnValue({
+      plugins: { realtime: { subscribe: jest.fn(), unsubscribe: jest.fn() } },
+      getQueryFromState: () => null,
+      query: async () => ({ data: [] })
+    })
+
+    const { result, rerender } = renderHook(() => useOnlyOfficeContext(), {
+      wrapper
+    })
+    await waitFor(() => expect(result.current.editorMode).toBe('edit'))
+    writable = false
+    rerender()
+    expect(result.current.editorMode).toBe('view')
+    expect(result.current.isReadOnly).toBe(true)
+    writable = true
+    rerender()
+    expect(result.current.editorMode).toBe('edit')
+    expect(result.current.isReadOnly).toBe(false)
+  })
+
   it('switches to view mode when write access is revoked and back when restored', async () => {
     const hasWriteAccess = jest.fn(() => true)
     useSharingContext.mockReturnValue({ hasWriteAccess })

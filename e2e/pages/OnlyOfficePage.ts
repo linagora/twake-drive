@@ -5,6 +5,13 @@ import { ShareModalPage } from './ShareModalPage'
 import { escapeRegExp, expect } from '../helpers/fixtures'
 import { t } from '../helpers/i18n'
 
+declare global {
+  interface Window {
+    __officeDocumentReady?: boolean
+    __officeDocumentMode?: string
+  }
+}
+
 export class OnlyOfficePage {
   constructor(private readonly page: Page) {}
 
@@ -13,7 +20,6 @@ export class OnlyOfficePage {
    * onDocumentReady leaves a mark. Call it before the page opens the editor. */
   async watchDocumentReady(): Promise<void> {
     await this.page.addInitScript(() => {
-      const marked = window as unknown as Record<string, unknown>
       let api: Record<string, unknown> | undefined
       Object.defineProperty(window, 'DocsAPI', {
         configurable: true,
@@ -26,13 +32,17 @@ export class OnlyOfficePage {
             set: (Original: new (id: string, config: object) => object) => {
               const Wrapped = function (
                 id: string,
-                config: { events?: Record<string, unknown> }
+                config: {
+                  events?: Record<string, unknown>
+                  editorConfig?: { mode?: string }
+                }
               ): object {
                 const ownHandler = config.events?.onDocumentReady
                 config.events = {
                   ...config.events,
                   onDocumentReady: (...args: unknown[]) => {
-                    marked.__officeDocumentReady = true
+                    window.__officeDocumentReady = true
+                    window.__officeDocumentMode = config.editorConfig?.mode
                     if (typeof ownHandler === 'function') ownHandler(...args)
                   }
                 }
@@ -52,18 +62,18 @@ export class OnlyOfficePage {
   }
 
   /** Waits for the document itself, once watchDocumentReady is set. */
-  async waitForDocumentReady(): Promise<void> {
+  async waitForDocumentReady(mode?: 'edit' | 'view'): Promise<void> {
     await expect
       .poll(
-        () =>
-          this.page.evaluate(
-            () =>
-              (window as unknown as Record<string, unknown>)
-                .__officeDocumentReady === true
-          ),
+        () => this.page.evaluate(() => window.__officeDocumentReady === true),
         { timeout: 90_000 }
       )
       .toBe(true)
+    if (mode) {
+      expect(await this.page.evaluate(() => window.__officeDocumentMode)).toBe(
+        mode
+      )
+    }
   }
 
   /** The Share button of the toolbar of Drive above the editor. */
@@ -80,11 +90,7 @@ export class OnlyOfficePage {
     return modal
   }
 
-  async openFromRow(
-    row: FileRow,
-    fileId: string,
-    documentType: 'word' | 'pdf' = 'word'
-  ): Promise<void> {
+  async openFromRow(row: FileRow, fileId: string): Promise<void> {
     const configResponse = this.page.waitForResponse(
       response => response.url().includes(`/office/${fileId}/open`),
       { timeout: 60_000 }
@@ -100,7 +106,7 @@ export class OnlyOfficePage {
     const body = (await response.json()) as {
       data: { attributes: { onlyoffice: { documentType: string } } }
     }
-    expect(body.data.attributes.onlyoffice.documentType).toBe(documentType)
+    expect(body.data.attributes.onlyoffice.documentType).toBe('word')
 
     await expect(this.page.getByTestId('onlyoffice-title')).toBeVisible()
     await expect(this.page.locator('iframe[name="frameEditor"]')).toBeVisible({
@@ -149,6 +155,13 @@ export class OnlyOfficePage {
     await expect(this.editor.getByText('All changes saved')).toBeVisible({
       timeout: 30_000
     })
+  }
+
+  async backToViewer(): Promise<void> {
+    await this.page
+      .getByRole('button', { name: t('button.back') })
+      .first()
+      .click()
   }
 
   async back(): Promise<void> {

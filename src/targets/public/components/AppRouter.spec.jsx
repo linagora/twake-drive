@@ -1,9 +1,10 @@
 // app.test.js
 import '@testing-library/jest-dom'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import React from 'react'
 
 import { createMockClient } from 'cozy-client'
+import { fetchOwn } from 'cozy-client/dist/models/permission'
 import flag from 'cozy-flags'
 
 import AppRouter from './AppRouter'
@@ -11,6 +12,11 @@ import AppLike from 'test/components/AppLike'
 
 import { isExcalidrawEnabled } from '@/modules/views/Excalidraw/helpers'
 import { isOfficeEnabled } from '@/modules/views/OnlyOffice/helpers'
+
+jest.mock('cozy-client/dist/models/permission', () => ({
+  ...jest.requireActual('cozy-client/dist/models/permission'),
+  fetchOwn: jest.fn()
+}))
 
 const client = createMockClient({})
 
@@ -61,11 +67,11 @@ describe('Public AppRouter', () => {
   })
 
   // AppLike mounts a HashRouter: a pathname would leave every render on '/'.
-  const setupRouter = ({ route = '/', data = {} } = {}) => {
+  const setupRouter = ({ route = '/', data = {}, ...props } = {}) => {
     window.location.hash = `#${route}`
     render(
       <AppLike client={client}>
-        <AppRouter history={history} data={data} />
+        <AppRouter history={history} data={data} {...props} />
       </AppLike>
     )
   }
@@ -103,22 +109,86 @@ describe('Public AppRouter', () => {
     expect(screen.getByText('OnlyOfficeView')).toBeInTheDocument()
   })
 
-  it('should render OnlyOffice for a public PDF when Office is enabled', () => {
-    flag.mockImplementation(
-      name => name === 'drive.onlyoffice.pdf-editing.enabled'
-    )
-    setupRouter({
-      data: {
-        id: 'pdf-id',
-        name: 'contract.pdf',
-        type: 'file',
-        class: 'pdf',
-        mime: 'application/pdf'
+  it.each([
+    ['ordinary writable link', null, false, ['ALL'], false],
+    ['explicit relay', 'pdf-id', false, ['PUT'], true],
+    ['relay for another file', 'other', false, ['ALL'], false],
+    ['read-only page', 'pdf-id', true, ['ALL'], false],
+    ['read-only document', 'pdf-id', false, ['GET'], false],
+    [
+      'permission inherited from a folder',
+      'pdf-id',
+      false,
+      ['PUT'],
+      true,
+      'parent-id'
+    ],
+    [
+      'permission for another document',
+      'pdf-id',
+      false,
+      ['PUT'],
+      false,
+      'other-id'
+    ]
+  ])(
+    'opens OnlyOffice only for a writable PDF relay: %s',
+    async (
+      _,
+      sharedOfficeFileId,
+      isReadOnly,
+      verbs,
+      resumes,
+      permittedId = 'pdf-id'
+    ) => {
+      flag.mockImplementation(name =>
+        [
+          'drive.onlyoffice.pdf-editing.enabled',
+          'drive.office.enabled',
+          'drive.office.touchScreen.enabled',
+          'drive.office.write'
+        ].includes(name)
+      )
+      fetchOwn.mockResolvedValue([
+        { type: 'io.cozy.files', values: [permittedId], verbs }
+      ])
+      await act(async () => {
+        setupRouter({
+          data: {
+            id: 'pdf-id',
+            type: 'file',
+            class: 'pdf',
+            dir_id: permittedId === 'parent-id' ? 'parent-id' : null
+          },
+          sharedOfficeFileId,
+          isReadOnly
+        })
+      })
+      if (resumes) {
+        expect(await screen.findByText('OnlyOfficeView')).toBeInTheDocument()
+        expect(window.location.hash).toBe('#/onlyoffice/pdf-id?fromEdit=true')
+      } else {
+        expect(await screen.findByText('LightFileViewer')).toBeInTheDocument()
+        expect(window.location.hash).toBe('#/')
       }
-    })
+    }
+  )
 
-    expect(screen.queryByText('OnlyOfficeView')).toBeInTheDocument()
-    expect(screen.queryByText('LightFileViewer')).toBe(null)
+  it('does not let a read-only rule mask a writable folder rule on an editable page', async () => {
+    flag.mockImplementation(() => true)
+    fetchOwn.mockResolvedValue([
+      { type: 'io.cozy.files', values: ['pdf-id'], verbs: ['GET'] },
+      { type: 'io.cozy.files', values: ['root'], verbs: ['PUT'] }
+    ])
+    client.fetchQueryAndGetFromState = async ({ definition }) => ({
+      data: definition.id === 'parent' ? { id: 'parent', dir_id: 'root' } : null
+    })
+    setupRouter({
+      data: { id: 'pdf-id', type: 'file', class: 'pdf', dir_id: 'parent' },
+      sharedOfficeFileId: 'pdf-id',
+      isReadOnly: false
+    })
+    expect(await screen.findByText('OnlyOfficeView')).toBeInTheDocument()
   })
 
   it('should keep the public PDF viewer when Office is disabled', () => {

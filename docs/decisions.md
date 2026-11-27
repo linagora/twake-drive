@@ -95,6 +95,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: make the Drive convention explicit so reviews do not request the opposite based on the shared guidelines.
 - Scope: changed Twake Drive web code and its code reviews, not a repository-wide rewrite.
 
+## 2026-11-27, [UX] Open PDFs for reading before editing
+
+- Decision: opening a PDF shows the Drive viewer. Its Edit button opens OnlyOffice if PDF editing and Office writing are enabled on this device, otherwise the Drive PDF editor if enabled. Neither action is offered without write access. In a received drive this includes an accepted writable share of a subfolder containing the PDF, even when the enclosing drive is read-only; opening an editor is never used to probe for that permission.
+- Decided by: project owner, 2026-11-27.
+- Why: reading is the usual reason to open a PDF; an editor session should start only on request.
+- Scope: desktop, phone and tablet web, including shared and public files. Touch keeps its thumbnail and download; other Office documents and the native app are unchanged.
+
 ## 2026-11-30, [Tech] Keep review-only rules in REVIEW.md
 
 - Decision: `REVIEW.md` is the sole record of rules that only govern how reviewers assess changes or write remarks; repository decisions still go in `docs/decisions.md` even when they leave `AGENTS.md` unchanged.
@@ -136,3 +143,9 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, [review comment](https://github.com/linagora/twake-drive/pull/4675#discussion_r4755832915)
 - Why: the previous wording read as one test per touched file, and led to tests that only checked that a view called the filter.
 - Scope: Twake Drive web code and its tests.
+## 2026-11-30, [Architecture] Separate PDF write policies from their lifecycle
+
+- Decision: Keep received-drive recipient membership policy separate from its asynchronous authorization lifecycle, and keep classic inherited-root restrictions in a viewer-local hook that can only restrict an existing grant. Editor route permissions remain unchanged.
+- Decided by: project owner, 2026-11-30.
+- Why: Recipient matching, query/realtime validity, and classic ancestor restrictions have distinct responsibilities without requiring a general permissions framework.
+- Scope: web PDF viewer and received-drive PDF write access. The native mobile client uses a separate sharing write-access policy and PDF preview; no native behavior changes.

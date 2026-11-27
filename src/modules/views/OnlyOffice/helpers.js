@@ -4,11 +4,8 @@ import {
   FileTypeSlide,
   FileTypeText
 } from '@linagora/twake-icons'
-import { shouldBeOpenedByOnlyOffice } from 'cozy-client/dist/models/file'
 import { isMobile } from 'cozy-device-helper'
 import flag from 'cozy-flags'
-
-import { isPdf } from '@/modules/views/Pdf/helpers'
 
 /**
  * Checks if the Office feature is enabled.
@@ -77,9 +74,9 @@ export const isOfficeEditingEnabled = isDesktop => {
 export const canOpenPdfWithOnlyOffice = (officeEnabled = false) =>
   officeEnabled && flag('drive.onlyoffice.pdf-editing.enabled') === true
 
-export const shouldOpenWithOnlyOffice = (file, officeEnabled = false) =>
-  shouldBeOpenedByOnlyOffice(file) ||
-  (canOpenPdfWithOnlyOffice(officeEnabled) && isPdf(file))
+export const canEditPdfWithOnlyOffice = isDesktop =>
+  canOpenPdfWithOnlyOffice(isOfficeEditingEnabled(isDesktop)) &&
+  canWriteOfficeDocument()
 
 /**
  * @typedef {Object} OnlyOfficeFileRouteOptions

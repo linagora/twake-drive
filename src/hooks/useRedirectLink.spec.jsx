@@ -15,7 +15,8 @@ jest.mock('cozy-client', () => ({
 
 jest.mock('react-router-dom', () => ({
   useSearchParams: jest.fn(),
-  useNavigate: jest.fn()
+  useNavigate: jest.fn(),
+  useLocation: () => ({ state: null })
 }))
 
 const originalHistory = window.history
