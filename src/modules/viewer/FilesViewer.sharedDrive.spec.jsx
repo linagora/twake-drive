@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
@@ -58,7 +58,6 @@ it.each([false, true])(
       _type: 'io.cozy.files',
       name: 'report.pdf',
       mime: 'application/pdf',
-      class: 'pdf',
       dir_id: 'remote-parent'
     }
     const client = new CozyClient({ uri: 'https://bob.example' })
@@ -73,12 +72,7 @@ it.each([false, true])(
         data: {
           id: file.id,
           type: file._type,
-          attributes: {
-            name: file.name,
-            mime: file.mime,
-            class: file.class,
-            dir_id: file.dir_id
-          }
+          attributes: { name: file.name, mime: file.mime, dir_id: file.dir_id }
         }
       }
     })
@@ -123,6 +117,7 @@ it.each([false, true])(
               />
             }
           />
+          <Route path="/pdf/:driveId/:fileId" element={<span>Editor</span>} />
         </Routes>
       </AppLike>
     )
@@ -134,5 +129,12 @@ it.each([false, true])(
       )
     ).toHaveLength(1)
     expect(window.location.hash).toBe(`#${viewerPath}`)
+    fireEvent.click(screen.getByTestId('pdf-edit-button'))
+    expect(screen.getByText('Editor')).toBeInTheDocument()
+    const [path, search] = window.location.hash.slice(1).split('?')
+    expect(path).toBe('/pdf/team/report')
+    expect(new URLSearchParams(search).get('redirectLink')).toBe(
+      `drive#${viewerPath}`
+    )
   }
 )

@@ -1,0 +1,110 @@
+import React, { useMemo } from 'react'
+import { useParams } from 'react-router-dom'
+
+import { useSharingContext } from 'cozy-sharing'
+import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
+
+import { DriveFileViewerPresentation } from './DriveFileViewerPresentation'
+import { useClassicPdfWriteAccess } from './useClassicPdfWriteAccess'
+
+import { canEditPdfWithOnlyOffice } from '@/modules/views/OnlyOffice/helpers'
+import { isPdf, isPdfEditorEnabled } from '@/modules/views/Pdf/helpers'
+
+// The viewer dispatches on class and uses the file's driveId to download it.
+function normalizeViewerFiles({ files, currentIndex, driveId }) {
+  const file = files[currentIndex]
+  if (!isPdf(file)) return files
+  if (file.class === 'pdf') {
+    if (!driveId) return files
+    if (file.driveId) return files
+  }
+
+  const normalized = [...files]
+  normalized[currentIndex] = {
+    ...file,
+    class: 'pdf',
+    driveId: file.driveId || driveId
+  }
+  return normalized
+}
+
+function isEditablePdf(file) {
+  return (
+    file?.class === 'pdf' &&
+    !file.trashed &&
+    !file.metadata?.paperProps?.isBlank
+  )
+}
+
+function getPdfEditorAvailability(file, isDesktop) {
+  const editablePdf = isEditablePdf(file)
+  const openWithOffice = editablePdf && canEditPdfWithOnlyOffice(isDesktop)
+  const hasEditor = editablePdf && (openWithOffice || isPdfEditorEnabled())
+  return { hasEditor, openWithOffice }
+}
+
+function hasPdfWriteAccess({ file, isPublic, canWritePdf, sharing, canWrite }) {
+  if (isPublic) return canWritePdf === true
+  if (!sharing?.allLoaded) return false
+  if (!file.driveId && !file.path) return false
+  return Boolean(canWrite)
+}
+
+export const DriveFileViewer = ({
+  files,
+  currentIndex,
+  componentsProps,
+  isPublic,
+  canWritePdf,
+  footerActions,
+  children,
+  disableModal,
+  renderFallbackExtraContent,
+  onChangeRequest,
+  onCloseRequest
+}) => {
+  const { isDesktop } = useBreakpoints()
+  const { driveId } = useParams()
+  const sharing = useSharingContext()
+  const viewerFiles = useMemo(
+    () => normalizeViewerFiles({ files, currentIndex, driveId }),
+    [files, currentIndex, driveId]
+  )
+  const file = viewerFiles[currentIndex]
+  const { hasEditor, openWithOffice } = getPdfEditorAvailability(
+    file,
+    isDesktop
+  )
+  const classicCanWrite = useClassicPdfWriteAccess({
+    file,
+    isPublic,
+    sharing,
+    canWrite:
+      hasEditor &&
+      hasPdfWriteAccess({
+        file,
+        isPublic,
+        canWritePdf,
+        sharing,
+        canWrite: sharing?.hasWriteAccess(file?.id, file?.driveId)
+      })
+  })
+  const enabled = Boolean(classicCanWrite)
+  return (
+    <DriveFileViewerPresentation
+      files={viewerFiles}
+      currentIndex={currentIndex}
+      componentsProps={componentsProps}
+      isPublic={isPublic}
+      footerActions={footerActions}
+      disableModal={disableModal}
+      renderFallbackExtraContent={renderFallbackExtraContent}
+      enabled={enabled}
+      openWithOffice={openWithOffice}
+      onChangeRequest={onChangeRequest}
+      onCloseRequest={onCloseRequest}
+    >
+      {children}
+    </DriveFileViewerPresentation>
+  )
+}

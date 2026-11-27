@@ -8,17 +8,6 @@ import AppLike from 'test/components/AppLike'
 import { generateFile } from 'test/generate'
 
 import { useCurrentFileId } from '@/hooks'
-import {
-  isOfficeEnabled,
-  canOpenPdfWithOnlyOffice
-} from '@/modules/views/OnlyOffice/helpers'
-
-jest.mock('@/modules/views/OnlyOffice/helpers', () => ({
-  ...jest.requireActual('@/modules/views/OnlyOffice/helpers'),
-  isOfficeEnabled: jest.fn(() => true),
-  canOpenPdfWithOnlyOffice: jest.fn(() => false)
-}))
-
 jest.mock('cozy-client/dist/hooks/useQuery', () => jest.fn())
 jest.mock('lib/logger', () => ({
   error: jest.fn()
@@ -187,7 +176,7 @@ describe('FilesViewer', () => {
 
   it('should fetch more files if necessary', async () => {
     const client = new CozyClient({})
-    client.fetchQueryAndGetFromState = jest.fn().mockResolvedValue({
+    client.query = jest.fn().mockResolvedValue({
       data: generateFile({ i: '51' })
     })
     const fetchMore = jest.fn().mockImplementation(async () => {
@@ -210,30 +199,6 @@ describe('FilesViewer', () => {
     const viewer = await screen.findByText('Viewer')
     expect(viewer).toBeInTheDocument()
     expect(fetchMore).toHaveBeenCalledTimes(1)
-  })
-
-  it('disables OnlyOffice as PDF editor when PDF editing flag is off while keeping office enabled for other formats', async () => {
-    isOfficeEnabled.mockReturnValue(true)
-    canOpenPdfWithOnlyOffice.mockReturnValue(false)
-
-    setup()
-
-    await screen.findByText('Viewer')
-    const { componentsProps } = mockViewer.mock.calls[0][0]
-    expect(componentsProps.PdfViewer.isPdfEditorEnabled).toBe(false)
-    expect(componentsProps.OnlyOfficeViewer.isEnabled).toBe(true)
-  })
-
-  it('enables OnlyOffice as PDF editor when PDF editing flag is explicitly on', async () => {
-    isOfficeEnabled.mockReturnValue(true)
-    canOpenPdfWithOnlyOffice.mockReturnValue(true)
-
-    setup()
-
-    await screen.findByText('Viewer')
-    const { componentsProps } = mockViewer.mock.calls[0][0]
-    expect(componentsProps.PdfViewer.isPdfEditorEnabled).toBe(true)
-    expect(componentsProps.OnlyOfficeViewer.isEnabled).toBe(true)
   })
 
   it('fetches more files near the end of the list when the query holds hidden files', async () => {

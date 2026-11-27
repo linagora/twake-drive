@@ -66,6 +66,15 @@ export class OnlyOfficePage {
       .toBe(true)
   }
 
+  async enterPdfEditingMode(): Promise<void> {
+    await this.editor.getByRole('button', { name: /Edit\s*PDF/i }).click({
+      timeout: 90_000
+    })
+    await expect(
+      this.editor.getByRole('button', { name: 'Editing', exact: true })
+    ).toBeVisible()
+  }
+
   /** The Share button of the toolbar of Drive above the editor. */
   async openShareModal(): Promise<ShareModalPage> {
     await this.page.getByTestId('onlyoffice-sharing-button').click()
@@ -80,11 +89,7 @@ export class OnlyOfficePage {
     return modal
   }
 
-  async openFromRow(
-    row: FileRow,
-    fileId: string,
-    documentType: 'word' | 'pdf' = 'word'
-  ): Promise<void> {
+  async openFromRow(row: FileRow, fileId: string): Promise<void> {
     const configResponse = this.page.waitForResponse(
       response => response.url().includes(`/office/${fileId}/open`),
       { timeout: 60_000 }
@@ -100,7 +105,7 @@ export class OnlyOfficePage {
     const body = (await response.json()) as {
       data: { attributes: { onlyoffice: { documentType: string } } }
     }
-    expect(body.data.attributes.onlyoffice.documentType).toBe(documentType)
+    expect(body.data.attributes.onlyoffice.documentType).toBe('word')
 
     await expect(this.page.getByTestId('onlyoffice-title')).toBeVisible()
     await expect(this.page.locator('iframe[name="frameEditor"]')).toBeVisible({
@@ -149,6 +154,13 @@ export class OnlyOfficePage {
     await expect(this.editor.getByText('All changes saved')).toBeVisible({
       timeout: 30_000
     })
+  }
+
+  async backToViewer(): Promise<void> {
+    await this.page
+      .getByRole('button', { name: t('button.back') })
+      .first()
+      .click()
   }
 
   async back(): Promise<void> {

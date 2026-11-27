@@ -91,6 +91,24 @@ describe('makeNormalizedStackHit', () => {
     })
   })
 
+  it('routes PDFs to the viewer even if Office recognizes them', () => {
+    models.file.shouldBeOpenedByOnlyOffice.mockReturnValue(true)
+    const pdf = {
+      _id: 'pdf',
+      type: 'file',
+      name: 'a.pdf',
+      mime: 'application/pdf',
+      class: 'pdf',
+      dir_id: 'd1',
+      path: '/a.pdf'
+    }
+    expect(makeNormalizedStackHit(pdf).url).toBe('/folder/d1/file/pdf')
+    expect(makeNormalizedStackHit({ ...pdf, driveId: 's1' }).url).toBe(
+      '/shareddrive/s1/d1/file/pdf'
+    )
+    models.file.shouldBeOpenedByOnlyOffice.mockReturnValue(false)
+  })
+
   it('routes the OnlyOffice files to the editor', () => {
     models.file.shouldBeOpenedByOnlyOffice.mockReturnValueOnce(true)
     const file = makeNormalizedStackHit(
@@ -143,6 +161,34 @@ describe('searchFilesOnStack', () => {
     expect(search).toHaveBeenCalledWith('a', { limit: 25, cursor: 'c1' })
     expect(page.cursor).toBe('next')
     expect(page.files[0].url).toBe('/folder/d1/file/f1')
+  })
+
+  it('routes PDFs from both stack pages to their viewers', async () => {
+    const pdf = {
+      _id: 'p1',
+      type: 'file',
+      name: 'a.pdf',
+      mime: 'application/pdf',
+      class: 'pdf',
+      dir_id: 'd1',
+      path: '/a.pdf'
+    }
+    const search = jest
+      .fn()
+      .mockResolvedValueOnce({ data: [pdf], cursor: 'next' })
+      .mockResolvedValueOnce({
+        data: [{ ...pdf, _id: 'p2', driveId: 's1' }],
+        cursor: null
+      })
+    const client = makeClient(search)
+    const first = await searchFilesOnStack(client, 'pdf', { limit: 1 })
+    const second = await searchFilesOnStack(client, 'pdf', {
+      limit: 1,
+      cursor: first.cursor
+    })
+    expect(first.files[0].url).toBe('/folder/d1/file/p1')
+    expect(second.files[0].url).toBe('/shareddrive/s1/d1/file/p2')
+    expect(second.cursor).toBe(null)
   })
 
   it.each([

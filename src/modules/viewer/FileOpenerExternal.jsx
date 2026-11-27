@@ -10,12 +10,12 @@ import { RemoveScroll } from 'react-remove-scroll'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 
 import { useClient } from 'cozy-client'
+import { shouldBeOpenedByOnlyOffice } from 'cozy-client/dist/models/file'
 import Box from 'cozy-ui/transpiled/react/Box'
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
-import Viewer, {
-  FooterActionButtons,
+import {
   ForwardOrDownloadButton,
   ToolbarButtons,
   SharingButton
@@ -25,11 +25,11 @@ import { translate, useI18n } from 'twake-i18n'
 import OpenInNewTabButton from '@/components/EditorToolbar/OpenInNewTabButton'
 import { ensureFileHasPath } from '@/components/FilesRealTimeQueries'
 import IntentError from '@/modules/services/components/IntentError'
+import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
 import {
   isOfficeEnabled,
-  makeOnlyOfficeFileRoute,
-  shouldOpenWithOnlyOffice
+  makeOnlyOfficeFileRoute
 } from '@/modules/views/OnlyOffice/helpers'
 import { buildFileOrFolderByIdQuery } from '@/queries'
 
@@ -92,7 +92,6 @@ const FileOpener = props => {
           message: t('alert.could_not_open_file')
         })
       }
-
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadFileInfo()
@@ -115,7 +114,7 @@ const FileOpener = props => {
     file &&
     file.id === requestedFileId &&
     officeEnabled &&
-    shouldOpenWithOnlyOffice(file, officeEnabled)
+    shouldBeOpenedByOnlyOffice(file)
   ) {
     return (
       <Navigate
@@ -143,7 +142,13 @@ const FileOpener = props => {
       {fileNotFound && !isInIntent && <FileNotFoundError />}
       {!loading && !fileNotFound && file?.id === requestedFileId && (
         <RemoveScroll>
-          <Viewer
+          <DriveFileViewer
+            footerActions={
+              <>
+                <SharingButton />
+                <ForwardOrDownloadButton variant="buttonIcon" />
+              </>
+            }
             files={[file]}
             currentIndex={0}
             onChangeRequest={() => {}}
@@ -168,11 +173,7 @@ const FileOpener = props => {
               )}
               <SharingButton variant="iconButton" />
             </ToolbarButtons>
-            <FooterActionButtons>
-              <SharingButton />
-              <ForwardOrDownloadButton variant="buttonIcon" />
-            </FooterActionButtons>
-          </Viewer>
+          </DriveFileViewer>
         </RemoveScroll>
       )}
     </Box>

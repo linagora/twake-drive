@@ -2,9 +2,10 @@ import { readFile } from 'fs/promises'
 import path from 'path'
 
 import { USERS } from '../helpers/config'
-import { stamp, test } from '../helpers/fixtures'
+import { escapeRegExp, expect, stamp, test } from '../helpers/fixtures'
 import { DEFAULT_FLAGS, setFlags } from '../helpers/flags'
 import { createFile, createFolder } from '../helpers/stack'
+import { FileViewerPage } from '../pages/FileViewerPage'
 import { OnlyOfficePage } from '../pages/OnlyOfficePage'
 
 const ALICE = USERS.alice
@@ -25,7 +26,7 @@ test.describe('PDF in OnlyOffice', () => {
     })
   })
 
-  test('opens a PDF in OnlyOffice and loads it', async ({
+  test('reads the PDF before opening OnlyOffice on Edit, then returns to the viewer', async ({
     alicePage,
     aliceDrive
   }) => {
@@ -43,9 +44,34 @@ test.describe('PDF in OnlyOffice', () => {
     })
 
     const office = new OnlyOfficePage(alicePage)
-    await office.watchDocumentReady()
+    const viewer = new FileViewerPage(alicePage)
+    const editorOpens: string[] = []
+    alicePage.on('request', request => {
+      if (
+        /\/(office|editor)\/[^/]+\/open$/.test(new URL(request.url()).pathname)
+      )
+        editorOpens.push(request.url())
+    })
     await alicePage.goto(`${ALICE.appUrl}/#/folder/${folderId}`)
-    await office.openFromRow(aliceDrive.row(name), fileId, 'pdf')
-    await office.waitForDocumentReady()
+    await aliceDrive.row(name).open()
+    const viewerUrl = new RegExp(
+      `/folder/${escapeRegExp(folderId)}/file/${escapeRegExp(fileId)}$`
+    )
+    await expect(alicePage).toHaveURL(viewerUrl)
+    await viewer.expectPdfPage()
+    expect(editorOpens).toEqual([])
+    await viewer.editPdf()
+    await expect(alicePage).toHaveURL(
+      new RegExp(`/onlyoffice/${escapeRegExp(fileId)}\\?`)
+    )
+    await office.enterPdfEditingMode()
+    expect(
+      editorOpens.some(
+        url => new URL(url).pathname === `/office/${fileId}/open`
+      )
+    ).toBe(true)
+    await office.backToViewer()
+    await expect(alicePage).toHaveURL(viewerUrl)
+    await viewer.expectPdfPage()
   })
 })
