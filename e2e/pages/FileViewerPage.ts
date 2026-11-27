@@ -21,6 +21,45 @@ export class FileViewerPage {
     await expect(this.page.getByRole('heading', { name })).toBeVisible()
   }
 
+  async expectPdfPage({ editable = true } = {}): Promise<void> {
+    await expect(
+      this.page.getByTestId('pdfjs-viewer').locator('canvas').first()
+    ).toBeVisible()
+    const edit = this.page.getByTestId('pdf-edit-button')
+    if (editable) await expect(edit).toBeVisible()
+    else await expect(edit).toHaveCount(0)
+  }
+
+  async expectPdfDownload(): Promise<void> {
+    await expect(
+      this.page
+        .getByRole('button', {
+          name: t('cozy-viewer:Viewer.download'),
+          exact: true
+        })
+        .first()
+    ).toBeVisible()
+    await expect(this.page.getByTestId('pdf-edit-button')).toHaveCount(1)
+  }
+
+  async expectThumbnail(name: string): Promise<void> {
+    const image = this.page.getByRole('img', { name, exact: true })
+    await expect(image).toBeVisible()
+    await expect
+      .poll(() => image.evaluate(el => (el as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0)
+  }
+
+  async expectDrivePdfEditorPage(): Promise<void> {
+    await expect(
+      this.page.locator('.pdf-editor img[src^="blob:"]').first()
+    ).toBeVisible({ timeout: 30_000 })
+  }
+
+  async editPdf(): Promise<void> {
+    await this.page.getByTestId('pdf-edit-button').click()
+  }
+
   async expectTextContent(content: string): Promise<void> {
     await expect(this.page.getByTestId('viewer-plaintext')).toHaveText(content)
   }

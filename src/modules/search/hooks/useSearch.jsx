@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 
 import { useClient } from 'cozy-client'
-import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import useDebounce from '@/hooks/useDebounce'
 import logger from '@/lib/logger'
@@ -10,7 +9,6 @@ import {
   isStackSearchUnavailable,
   searchFilesOnStack
 } from '@/modules/search/components/helpers'
-import { isOfficeEnabled } from '@/modules/views/OnlyOffice/helpers'
 
 const toSuggestion = result => ({
   id: result.id,
@@ -30,8 +28,6 @@ const toSuggestion = result => ({
  */
 const useSearch = (searchTerm, { limit = 10 } = {}) => {
   const client = useClient()
-  const { isDesktop } = useBreakpoints()
-  const officeEnabled = isOfficeEnabled(isDesktop)
   const [allSuggestions, setAllSuggestions] = useState([])
   const [suggestions, setSuggestions] = useState([])
   const [stackCursor, setStackCursor] = useState(null)
@@ -49,9 +45,8 @@ const useSearch = (searchTerm, { limit = 10 } = {}) => {
   // The local index downloads all the files: it is only built when the stack
   // cannot search
   const makeIndexes = async () => {
-    if (isStackSearchUnavailable() && fuzzy?.officeEnabled !== officeEnabled) {
-      const index = await indexFiles(client, officeEnabled)
-      setFuzzy({ index, officeEnabled })
+    if (isStackSearchUnavailable() && !fuzzy) {
+      setFuzzy(await indexFiles(client))
     }
   }
 
@@ -59,11 +54,10 @@ const useSearch = (searchTerm, { limit = 10 } = {}) => {
     latestTerm.current = debouncedSearchTerm
 
     const searchLocally = async value => {
-      let currentFuzzy =
-        fuzzy?.officeEnabled === officeEnabled ? fuzzy.index : null
+      let currentFuzzy = fuzzy
       if (currentFuzzy == null) {
-        currentFuzzy = await indexFiles(client, officeEnabled)
-        setFuzzy({ index: currentFuzzy, officeEnabled })
+        currentFuzzy = await indexFiles(client)
+        setFuzzy(currentFuzzy)
       }
       return currentFuzzy.search(value).map(toSuggestion)
     }
@@ -72,10 +66,7 @@ const useSearch = (searchTerm, { limit = 10 } = {}) => {
       setBusy(true)
       let page
       try {
-        page = await searchFilesOnStack(client, value, {
-          limit,
-          officeEnabled
-        })
+        page = await searchFilesOnStack(client, value, { limit })
       } catch (err) {
         logger.error(
           'Stack search failed, falling back on the local index',
@@ -104,7 +95,7 @@ const useSearch = (searchTerm, { limit = 10 } = {}) => {
       // eslint-disable-next-line react-hooks/immutability
       clearSuggestions()
     }
-  }, [client, debouncedSearchTerm, fuzzy, limit, officeEnabled])
+  }, [client, debouncedSearchTerm, fuzzy, limit])
 
   const hasSuggestions = useMemo(() => suggestions.length > 0, [suggestions])
 
@@ -121,8 +112,7 @@ const useSearch = (searchTerm, { limit = 10 } = {}) => {
     try {
       const page = await searchFilesOnStack(client, query, {
         limit,
-        cursor: stackCursor,
-        officeEnabled
+        cursor: stackCursor
       })
       if (latestTerm.current !== query) return
       // null: the stack can no longer search, so there is no next page

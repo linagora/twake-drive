@@ -1,16 +1,13 @@
 import pick from 'lodash/pick'
 
-import { createMockClient, models } from 'cozy-client'
+import { models } from 'cozy-client'
 import flag from 'cozy-flags'
 
 import { indexFiles, makeNormalizedFile, TYPE_DIRECTORY } from './helpers'
 
 import { ROOT_DIR_ID } from '@/constants/config'
 
-models.note.fetchURL = jest.fn(() => 'noteUrl')
 models.file.shouldBeOpenedByOnlyOffice = jest.fn(() => false)
-
-const client = createMockClient({})
 
 const noteFileProps = {
   name: 'note.cozy-note',
@@ -86,7 +83,7 @@ describe('makeNormalizedFile', () => {
       name: 'fileName'
     }
 
-    const normalizedFile = makeNormalizedFile(client, folders, file)
+    const normalizedFile = makeNormalizedFile(folders, file)
 
     expect(normalizedFile).toEqual({
       id: 'fileId',
@@ -109,7 +106,7 @@ describe('makeNormalizedFile', () => {
       name: 'fileName'
     }
 
-    const normalizedFile = makeNormalizedFile(client, folders, file)
+    const normalizedFile = makeNormalizedFile(folders, file)
 
     expect(normalizedFile).toEqual({
       id: 'fileId',
@@ -123,7 +120,7 @@ describe('makeNormalizedFile', () => {
     })
   })
 
-  it('should return correct values for a note with on Select function - better for performance', () => {
+  it('should return correct values for a note', () => {
     const folders = [{ _id: 'folderId', path: 'folderPath' }]
     const file = {
       _id: 'fileId',
@@ -134,7 +131,7 @@ describe('makeNormalizedFile', () => {
       ...noteFileProps
     }
 
-    const normalizedFile = makeNormalizedFile(client, folders, file)
+    const normalizedFile = makeNormalizedFile(folders, file)
 
     expect(normalizedFile).toEqual({
       id: 'fileId',
@@ -148,7 +145,7 @@ describe('makeNormalizedFile', () => {
     })
   })
 
-  it('should not return filled onSelect for a note without metadata', () => {
+  it('should treat a note without metadata as a file', () => {
     const folders = [{ _id: 'folderId', path: 'folderPath' }]
     const file = {
       _id: 'fileId',
@@ -158,7 +155,7 @@ describe('makeNormalizedFile', () => {
       name: 'note.cozy-note'
     }
 
-    const normalizedFile = makeNormalizedFile(client, folders, file)
+    const normalizedFile = makeNormalizedFile(folders, file)
 
     expect(normalizedFile).toEqual({
       id: 'fileId',
@@ -186,76 +183,22 @@ describe('makeNormalizedFile', () => {
       driveId: 'drive123'
     }
 
-    const normalizedFile = makeNormalizedFile(client, folders, file)
+    const normalizedFile = makeNormalizedFile(folders, file)
 
     expect(normalizedFile.url).toContain('/onlyoffice/drive123/')
   })
 
-  it('should route a PDF search result to OnlyOffice only when Office is available', () => {
-    const folders = [{ _id: 'folderId', path: 'folderPath' }]
-    flag.mockImplementation(
-      name => name === 'drive.onlyoffice.pdf-editing.enabled'
-    )
+  it('opens PDF results in the personal or shared drive viewer', () => {
     const file = {
       _id: 'pdfId',
-      id: 'pdfId',
       dir_id: 'folderId',
       type: 'file',
       name: 'contract.pdf',
-      mime: 'application/pdf',
-      class: 'pdf',
-      driveId: 'drive123'
+      class: 'pdf'
     }
-
-    const enabledFile = makeNormalizedFile(client, folders, file, true)
-    const disabledFile = makeNormalizedFile(client, folders, file, false)
-
-    expect(enabledFile.url).toBe(
-      '/onlyoffice/drive123/pdfId?redirectLink=drive%23%2Ffolder%2FfolderId'
-    )
-    expect(disabledFile.url).toBe('/folder/folderId/file/pdfId')
-
-    flag.mockReturnValue(false)
-    const flagDisabledFile = makeNormalizedFile(client, folders, file, true)
-    expect(flagDisabledFile.url).toBe('/folder/folderId/file/pdfId')
-  })
-
-  it('indexes PDF results with the Office availability of the current device', async () => {
-    flag.mockImplementation(
-      name => name === 'drive.onlyoffice.pdf-editing.enabled'
-    )
-    const rows = [
-      {
-        id: 'folderId',
-        doc: { _id: 'folderId', type: TYPE_DIRECTORY, path: '/documents' }
-      },
-      {
-        id: 'pdfId',
-        doc: {
-          _id: 'pdfId',
-          id: 'pdfId',
-          dir_id: 'folderId',
-          type: 'file',
-          path: '/documents/contract.pdf',
-          name: 'contract.pdf',
-          mime: 'application/pdf',
-          class: 'pdf'
-        }
-      }
-    ]
-    const searchClient = createMockClient({})
-    searchClient.getStackClient = () => ({
-      fetchJSON: jest.fn().mockResolvedValue({ rows })
-    })
-
-    const enabledIndex = await indexFiles(searchClient, true)
-    const disabledIndex = await indexFiles(searchClient, false)
-
-    expect(enabledIndex.search('contract')[0].url).toContain(
-      '/onlyoffice/pdfId'
-    )
-    expect(disabledIndex.search('contract')[0].url).toBe(
-      '/folder/folderId/file/pdfId'
+    expect(makeNormalizedFile([], file).url).toBe('/folder/folderId/file/pdfId')
+    expect(makeNormalizedFile([], { ...file, driveId: 'drive123' }).url).toBe(
+      '/shareddrive/drive123/folderId/file/pdfId'
     )
   })
 
@@ -268,7 +211,7 @@ describe('makeNormalizedFile', () => {
       name: 'External link.url'
     }
 
-    expect(makeNormalizedFile(client, [], file).url).toBe(
+    expect(makeNormalizedFile([], file).url).toBe(
       '/external/sharing-1/remote-shortcut'
     )
   })
@@ -283,11 +226,11 @@ describe('makeNormalizedFile', () => {
       type: 'file',
       name: 'kept.txt'
     }
-    expect(makeNormalizedFile(client, folders, file).url).toBe(
+    expect(makeNormalizedFile(folders, file).url).toBe(
       `/folder/${dirId}/file/kept-file`
     )
     expect(
-      makeNormalizedFile(client, folders, {
+      makeNormalizedFile(folders, {
         ...file,
         class: 'shortcut'
       }).url

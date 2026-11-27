@@ -56,8 +56,7 @@ describe('useSearch', () => {
     await act(() => result.current.fetchMore())
     expect(searchFilesOnStack).toHaveBeenLastCalledWith({}, 'rep', {
       limit: 1,
-      cursor: 'c1',
-      officeEnabled: false
+      cursor: 'c1'
     })
     expect(result.current.suggestions.map(s => s.title)).toEqual([
       'a.txt',

@@ -48,6 +48,7 @@ const mockSharingContextValue = {
   isOwner: jest.fn(),
   allLoaded: jest.fn(),
   hasSharedParent: jest.fn(),
+  getSharedParentPath: () => null,
   getSharingLink: jest.fn()
 }
 

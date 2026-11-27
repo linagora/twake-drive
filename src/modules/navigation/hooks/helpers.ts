@@ -120,14 +120,15 @@ export const computeFileType = (
       class: targetClass as string,
       mime: targetMime as string
     })
-    if (
-      (isOfficeTarget && isOfficeEnabled) ||
-      (targetClass === 'pdf' && canOpenPdfWithOnlyOffice(isOfficeEnabled))
-    ) {
+    if (isOfficeTarget && isOfficeEnabled) {
       return 'onlyoffice'
     }
     return 'shared-drive-root-file'
-  } else if (isPdf(file) && canOpenPdfWithOnlyOffice(isOfficeEnabled)) {
+  } else if (
+    isPublic &&
+    isPdf(file) &&
+    canOpenPdfWithOnlyOffice(isOfficeEnabled)
+  ) {
     return 'onlyoffice'
   } else if (shouldBeOpenedByOnlyOffice(file) && isOfficeEnabled) {
     // Load-bearing: this branch runs before `isFileRootSharedDrive` below, so

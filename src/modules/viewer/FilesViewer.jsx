@@ -7,8 +7,7 @@ import { useClient } from 'cozy-client'
 import flag from 'cozy-flags'
 import Button from 'cozy-ui/transpiled/react/Buttons'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
-import Viewer, {
-  FooterActionButtons,
+import {
   ForwardOrDownloadButton,
   ToolbarButtons,
   SharingButton
@@ -22,19 +21,15 @@ import { useCurrentFileId } from '@/hooks'
 import { useMoreMenuActions } from '@/hooks/useMoreMenuActions'
 import logger from '@/lib/logger'
 import { navigateToModal } from '@/modules/actions/helpers'
+import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
 import MoreMenu from '@/modules/viewer/MoreMenu'
 import { resolveShouldHideSharingActions } from '@/modules/viewer/shouldHideSharingActions'
 import {
-  canOpenPdfWithOnlyOffice,
   isOfficeEnabled,
   makeOnlyOfficeFileRoute
 } from '@/modules/views/OnlyOffice/helpers'
-import {
-  isPdf,
-  isPdfEditorEnabled,
-  makePdfRoute
-} from '@/modules/views/Pdf/helpers'
+import { isPdf } from '@/modules/views/Pdf/helpers'
 import {
   buildFileOrFolderByIdQuery,
   buildSharedDriveFileOrFolderByIdQuery
@@ -66,9 +61,6 @@ const FilesViewer = ({
   const navigate = useNavigate()
   const location = useLocation()
   const { driveId } = useParams()
-  const canEditPdfWithOnlyOffice = canOpenPdfWithOnlyOffice(
-    isOfficeEnabled(isDesktop)
-  )
 
   const handleOnClose = useCallback(() => {
     if (onClose) {
@@ -198,7 +190,13 @@ const FilesViewer = ({
       prefixMenuId="FileViewerMenu"
     >
       <RemoveScroll>
-        <Viewer
+        <DriveFileViewer
+          footerActions={
+            <>
+              {!shouldHideSharingActions && <SharingButton />}
+              <ForwardOrDownloadButton variant="buttonIcon" />
+            </>
+          }
           files={viewerFiles}
           currentIndex={viewerIndex}
           onChangeRequest={handleOnChange}
@@ -210,22 +208,6 @@ const FilesViewer = ({
               opener: file =>
                 navigate(
                   makeOnlyOfficeFileRoute(file.id, { driveId: file.driveId })
-                )
-            },
-            PdfViewer: {
-              isPdfEditorEnabled:
-                canEditPdfWithOnlyOffice || isPdfEditorEnabled(),
-              opener: file =>
-                navigate(
-                  canEditPdfWithOnlyOffice
-                    ? makeOnlyOfficeFileRoute(file.id, {
-                        driveId: file.driveId,
-                        fromPathname: location.pathname
-                      })
-                    : makePdfRoute(file.id, {
-                        driveId: file.driveId,
-                        fromPathname: location.pathname
-                      })
                 )
             },
             ...viewerComponentProps,
@@ -265,11 +247,7 @@ const FilesViewer = ({
                 />
               )}
           </ToolbarButtons>
-          <FooterActionButtons>
-            {!shouldHideSharingActions && <SharingButton />}
-            <ForwardOrDownloadButton variant="buttonIcon" />
-          </FooterActionButtons>
-        </Viewer>
+        </DriveFileViewer>
       </RemoveScroll>
     </RightClickFileMenu>
   )
