@@ -5,15 +5,18 @@ import { ShareModalPage } from './ShareModalPage'
 import { escapeRegExp, expect } from '../helpers/fixtures'
 import { t } from '../helpers/i18n'
 
+declare global {
+  interface Window {
+    __officeDocumentReady?: boolean
+  }
+}
+
 export class OnlyOfficePage {
   constructor(private readonly page: Page) {}
 
-  /** Drive only listens to onAppReady, which the editor sends before the
-   * Document Server has fetched the file: wrap the editor of the page so its
-   * onDocumentReady leaves a mark. Call it before the page opens the editor. */
+  /** The Word editor shows its page count before fetching the document. */
   async watchDocumentReady(): Promise<void> {
     await this.page.addInitScript(() => {
-      const marked = window as unknown as Record<string, unknown>
       let api: Record<string, unknown> | undefined
       Object.defineProperty(window, 'DocsAPI', {
         configurable: true,
@@ -32,7 +35,7 @@ export class OnlyOfficePage {
                 config.events = {
                   ...config.events,
                   onDocumentReady: (...args: unknown[]) => {
-                    marked.__officeDocumentReady = true
+                    window.__officeDocumentReady = true
                     if (typeof ownHandler === 'function') ownHandler(...args)
                   }
                 }
@@ -55,12 +58,7 @@ export class OnlyOfficePage {
   async waitForDocumentReady(): Promise<void> {
     await expect
       .poll(
-        () =>
-          this.page.evaluate(
-            () =>
-              (window as unknown as Record<string, unknown>)
-                .__officeDocumentReady === true
-          ),
+        () => this.page.evaluate(() => window.__officeDocumentReady === true),
         { timeout: 90_000 }
       )
       .toBe(true)

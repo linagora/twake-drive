@@ -173,6 +173,11 @@ export class MoveToPage {
     return folderId
   }
 
+  async openAncestor(name: string): Promise<void> {
+    await this.breadcrumb.getByText(name, { exact: true }).click()
+    await expect(this.moveButton).toBeEnabled()
+  }
+
   async openFolder(name: string): Promise<void> {
     const row: Locator = await this.folderRow(name)
     await row.getByTestId('choice-onclick').click()

@@ -12,6 +12,10 @@ jest.mock('react-router-dom', () => ({
   useParams: jest.fn(),
   Navigate: () => <div data-testid="navigate" />
 }))
+jest.mock('cozy-client/dist/hooks/useQuery', () => () => ({
+  fetchStatus: 'loaded',
+  data: []
+}))
 jest.mock('cozy-sharing', () => ({ useSharingContext: jest.fn() }))
 jest.mock('@/components/useHead', () => jest.fn())
 jest.mock('@/modules/views/editor/useEditorOpen', () => ({
