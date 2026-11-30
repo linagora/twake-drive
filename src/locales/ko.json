@@ -108,6 +108,7 @@
     "paste_not_allowed": "이 폴더에 붙여넣을 수 없습니다"
   },
   "History": {
+    "loadError": "이 파일의 기록을 불러올 수 없습니다.",
     "loading": "불러오는 중..."
   },
   "Excalidraw": {

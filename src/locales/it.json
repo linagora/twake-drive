@@ -586,6 +586,7 @@
     }
   },
   "History": {
+    "loadError": "Impossibile caricare la cronologia di questo file.",
     "description": "Le ultime 20 versioni dei tuoi file vengono conservate automaticamente. Seleziona una versione per scaricarla.",
     "current_version": "Versione corrente",
     "loading": "Caricamento...",

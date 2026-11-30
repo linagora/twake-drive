@@ -27,6 +27,9 @@
     "clearDirectory": "Wyczyść folder początkowy",
     "invalidDirectory": "Wybierz jeden lokalny folder. Pliki i foldery zdalne nie mogą być folderem początkowym."
   },
+  "History": {
+    "loadError": "Nie udało się wczytać historii tego pliku."
+  },
   "Excalidraw": {
     "createFileName": "Nowy rysunek"
   },

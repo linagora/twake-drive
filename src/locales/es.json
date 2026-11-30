@@ -586,6 +586,7 @@
     }
   },
   "History": {
+    "loadError": "No se ha podido cargar el historial de este archivo.",
     "description": "Las últimas 20 versiones de sus archivos se guardan automáticamente. Seleccione una versión para descargarla.",
     "current_version": "Versión actual",
     "loading": "Cargando...",

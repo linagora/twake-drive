@@ -27,6 +27,9 @@
     "clearDirectory": "清除初始文件夹",
     "invalidDirectory": "请选择一个本地文件夹。文件和远程文件夹不能用作初始文件夹。"
   },
+  "History": {
+    "loadError": "无法加载此文件的历史记录。"
+  },
   "Excalidraw": {
     "createFileName": "新建绘图"
   },

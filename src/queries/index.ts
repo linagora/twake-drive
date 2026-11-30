@@ -270,6 +270,24 @@ export const buildSharedDriveFileOrFolderByIdQuery: QueryBuilder<
   }
 })
 
+// A member gets no realtime update of drive files in the store, so the
+// history fetches the versions of a drive file each time it opens.
+const fetchOnEachOpening = (): boolean => true
+
+export const buildSharedDriveFileWithVersionsQuery: QueryBuilder<
+  BuildSharedDriveFileOrFolderByIdQuery
+> = ({ fileId, driveId }) => ({
+  definition: () => Q('io.cozy.files').getById(fileId).sharingById(driveId),
+  options: {
+    as: `io.cozy.files/${driveId}/${fileId}/versions`,
+    fetchPolicy: fetchOnEachOpening,
+    // The history reports a failure from the query state.
+    onError: (): null => null,
+    singleDocData: true,
+    enabled: !!fileId && !!driveId
+  }
+})
+
 // this query should use `getById` instead of `where` as `buildFileOrFolderByIdQuery` does.
 // But in this case, due to a stack limitation, the `file.path` is not returned.
 // As we need the `file.path` we do this trick until the stack is updated

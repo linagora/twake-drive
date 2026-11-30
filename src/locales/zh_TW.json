@@ -27,6 +27,9 @@
     "clearDirectory": "清除初始資料夾",
     "invalidDirectory": "請選擇一個本機資料夾。檔案和遠端資料夾不能作為初始資料夾。"
   },
+  "History": {
+    "loadError": "無法載入此檔案的歷史記錄。"
+  },
   "Excalidraw": {
     "createFileName": "新增繪圖"
   },

@@ -472,6 +472,7 @@
     }
   },
   "History": {
+    "loadError": "De geschiedenis van dit bestand kon niet worden geladen.",
     "description": "De laatste 20 versies van je bestanden worden automatisch bewaard. Selecteer een versie om deze te downloaden.",
     "current_version": "Huidige versie",
     "loading": "Bezig met laden…",
