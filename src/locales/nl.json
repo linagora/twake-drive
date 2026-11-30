@@ -27,6 +27,9 @@
     "clearDirectory": "Startmap wissen",
     "invalidDirectory": "Kies één lokale map. Bestanden en externe mappen kunnen niet als startmap worden gebruikt."
   },
+  "History": {
+    "loadError": "De geschiedenis van dit bestand kon niet worden geladen."
+  },
   "Excalidraw": {
     "createFileName": "Nieuwe tekening"
   },

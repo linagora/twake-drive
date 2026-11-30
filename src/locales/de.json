@@ -586,6 +586,7 @@
     }
   },
   "History": {
+    "loadError": "Der Verlauf dieser Datei konnte nicht geladen werden.",
     "description": "Die letzten 20 Versionen Ihrer Dateien werden automatisch behalten. Wählen Sie eine Version aus, um sie herunterzuladen.",
     "current_version": "Aktuelle Version",
     "loading": "Lädt...",

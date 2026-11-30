@@ -586,6 +586,7 @@
     }
   },
   "History": {
+    "loadError": "Không thể tải lịch sử của tệp này.",
     "description": "20 phiên bản gần nhất của tệp sẽ được lưu tự động. Chọn một phiên bản để tải về.",
     "current_version": "Phiên bản hiện tại",
     "loading": "Đang tải...",
