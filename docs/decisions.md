@@ -87,3 +87,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-11-27
 - Why: an app learns about a file only if it knows the id of the item it comes from, and the answer goes to its own origin only; a list of origins would have to be kept per environment.
 - Scope: the LOOKUP intent.
+
+## 2026-11-30, [Tech] Drive serves its intents from one intents host (intents V2)
+
+- Decision: the manifest declares `"intents_host": "/intents/host"`, a page that serves `LOOKUP`, `UPLOAD`, `PICK` and `MOVE` through an intent channel of `@linagora/twake-sdk` (`serveIntents`). It eagerly loads cozy-client only; each handler loads its code on first use, and `PICK` and `MOVE` reuse the V1 components under providers mounted once, with a fresh subtree per request. `OPEN` has no handler and is answered "method not found". The V1 page at `/intents` is unchanged.
+- Decided by: Théo Poizat, design of intents V2, 2026-11-30 (proof of concept)
+- Why: a caller that keeps the frame (Mail opening email after email) pays one stack call and one load of Drive per page instead of per intent.
+- Scope: web intents. The mobile app has no intents host.

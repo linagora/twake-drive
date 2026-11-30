@@ -92,6 +92,7 @@
     "@excalidraw/excalidraw": "0.18.1",
     "@linagora/twake-embed": "^3.4.0",
     "@linagora/twake-icons": "^2.13.1",
+    "@linagora/twake-sdk": "^1.4.0",
     "@sentry/react": "7.120.4",
     "classnames": "2.3.1",
     "cozy-bar": "^37.0.5",

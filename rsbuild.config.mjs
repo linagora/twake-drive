@@ -29,7 +29,9 @@ const { main, public: publicEnv, intents, services } = config.environments
 const templates = {
   main: main.html.template,
   public: publicEnv.html.template,
-  intents: intents.html.template
+  intents: intents.html.template,
+  // The intents host (intents V2): every intent of Drive through one channel
+  'intents-host': './src/targets/intents-host/index.ejs'
 }
 
 config.environments = {
@@ -41,7 +43,8 @@ config.environments = {
       entry: {
         main: main.source.entry.main,
         public: publicEnv.source.entry.public,
-        intents: intents.source.entry.intents
+        intents: intents.source.entry.intents,
+        'intents-host': './src/targets/intents-host/index.jsx'
       }
     },
     output: {
