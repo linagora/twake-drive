@@ -285,6 +285,38 @@ it('recovers when a successful realtime refresh supersedes an automatic file loa
   expect(statById).toHaveBeenCalledTimes(4)
 })
 
+it.each([
+  ['a visible folder', [makeItem('fresh', 'directory', 'Fresh')], 'list-item'],
+  ['an empty folder', [], 'file-picker-empty']
+])(
+  'shows %s from realtime while an obsolete page is pending',
+  async (_label, included, testId) => {
+    const statById = jest
+      .fn()
+      .mockResolvedValueOnce({
+        included: [],
+        links: { next: '/files?page[cursor]=old' }
+      })
+      .mockReturnValueOnce(new Promise(() => {}))
+      .mockResolvedValueOnce({ included, links: {} })
+    useClient.mockReturnValue({ collection: () => ({ statById }) })
+    render(
+      <FilePickerBody
+        mode={filePickerModes.CURRENT_FOLDER}
+        section={filePickerSections.DRIVE}
+        folderId="folder-id"
+        driveId="drive-id"
+        navigateTo={() => {}}
+        displayedTypes={[filePickerItemTypes.FOLDER, filePickerItemTypes.FILE]}
+        selectableTypes={[]}
+      />
+    )
+    await waitFor(() => expect(statById).toHaveBeenCalledTimes(2))
+    await act(async () => mockRealtimeCallback())
+    expect(await screen.findByTestId(testId)).toBeInTheDocument()
+  }
+)
+
 it('reports a file page failure when folders are visible', async () => {
   const folder = makeItem('folder', 'directory', 'Folder')
   const file = makeItem('file-1', 'file', 'file-1.txt')

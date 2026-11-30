@@ -365,12 +365,11 @@ const SharedDriveFolderContent = ({
     sortOrder
   ])
 
+  const needsNextPage = reportPageErrors && items.length === 0 && hasMore
   useEffect(() => {
     if (
-      !reportPageErrors ||
-      items.length > 0 ||
+      !needsNextPage ||
       fetchStatus !== 'loaded' ||
-      !hasMore ||
       autoFetching ||
       pageFetchFailed
     )
@@ -381,23 +380,17 @@ const SharedDriveFolderContent = ({
       setAutoFetching(false)
     }
     void fetchNext()
-  }, [
-    reportPageErrors,
-    items.length,
-    fetchStatus,
-    hasMore,
-    autoFetching,
-    pageFetchFailed,
-    fetchNextPage
-  ])
+  }, [needsNextPage, fetchStatus, autoFetching, pageFetchFailed, fetchNextPage])
+
+  const displayStatus = pageFetchFailed
+    ? 'failed'
+    : needsNextPage
+      ? 'loading'
+      : fetchStatus
 
   return renderFilePickerContent({
     items,
-    fetchStatus: pageFetchFailed
-      ? 'failed'
-      : autoFetching || (reportPageErrors && items.length === 0 && hasMore)
-        ? 'loading'
-        : fetchStatus,
+    fetchStatus: displayStatus,
     hasMore,
     fetchMore: fetchNextPage,
     breadcrumbPath: path,
