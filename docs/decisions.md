@@ -94,3 +94,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: doubleface, in an agent session on 2026-11-27, accepting [JF-Cozy's review suggestion](https://github.com/linagora/twake-drive/pull/4505#pullrequestreview-6036439527).
 - Why: make the Drive convention explicit so reviews do not request the opposite based on the shared guidelines.
 - Scope: changed Twake Drive web code and its code reviews, not a repository-wide rewrite.
+
+## 2026-11-30, [Tech] Keep review-only rules in REVIEW.md
+
+- Decision: `REVIEW.md` is the sole record of rules that only govern how reviewers assess changes or write remarks; repository decisions still go in `docs/decisions.md` even when they leave `AGENTS.md` unchanged.
+- Decided by: doubleface, in an agent session on 2026-11-30, accepting the intent of [JF-Cozy's review comment](https://github.com/linagora/twake-drive/pull/4505#discussion_r4737064340).
+- Why: avoid duplicating review rules without losing decisions that apply beyond the review itself.
+- Scope: Twake Drive web code reviews and the repository decision log.

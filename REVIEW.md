@@ -16,8 +16,9 @@ rules are not a request for repository-wide rewrites or changes to external APIs
 - State the concrete fix directly, with a snippet or GitHub suggestion when
   useful. Do not phrase a finding as a question.
 - Do not flag a branch solely for being behind the default branch.
-- When a review remark becomes an agreed rule, add it here and record the
-  decision in [docs/decisions.md](docs/decisions.md).
+- When a review remark becomes an agreed review rule, add it here. If it also
+  sets a repository decision, record that decision in
+  [docs/decisions.md](docs/decisions.md) as required by [AGENTS.md](AGENTS.md).
 
 ## JSX and component APIs
 
