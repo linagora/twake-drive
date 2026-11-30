@@ -128,3 +128,7 @@ the change in the commit message.
   to render, a component that only forwards props, a callback passed through,
   or a case already covered by the helper's or the library's own tests. This
   applies to tests carried over or moved with code too.
+- Exception: if a PR introduces a regression found by a peer, a bot,
+  self-review, or CI, require a test that fails without the fix even if these
+  rules would otherwise exclude it. Test the observable behavior at the
+  appropriate level (unit, integration, or E2E).
