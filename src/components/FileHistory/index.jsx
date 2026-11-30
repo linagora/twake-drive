@@ -68,7 +68,7 @@ const FileHistory = () => {
       revisions={
         driveId
           ? sortByMostRecent(file.old_versions?.data ?? [])
-          : instanceRevisions
+          : sortByMostRecent(instanceRevisions ?? [])
       }
       revisionsFetchStatus={
         driveId ? fileFetchStatus : instanceRevisionsFetchStatus
