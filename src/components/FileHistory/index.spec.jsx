@@ -409,4 +409,23 @@ describe('FileHistory', () => {
     const [, versionRow] = findRowTexts()
     expect(versionRow).toContain(formatHistoryDate(OLDER_VERSION_DATE))
   })
+
+  it('lists the versions of a personal file by instant, whatever their UTC offset', async () => {
+    renderFileHistory({
+      path: INSTANCE_PATH,
+      fileResponse: makeFileResponse(),
+      // In the string order CouchDB sorts them by
+      instanceVersions: [
+        makeInstanceVersion('file-id/1-earlier', EARLIER_OFFSET_DATE),
+        makeInstanceVersion('file-id/2-later', LATER_UTC_DATE)
+      ]
+    })
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId('history-row-download')).toHaveLength(3)
+    })
+    const [, firstVersionRow, secondVersionRow] = findRowTexts()
+    expect(firstVersionRow).toContain(formatHistoryDate(LATER_UTC_DATE))
+    expect(secondVersionRow).toContain(formatHistoryDate(EARLIER_OFFSET_DATE))
+  })
 })
