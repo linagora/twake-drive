@@ -7,8 +7,12 @@ import { sortFiles } from '@/modules/views/Folder/sortFiles'
 import { filterOutReceivedShares } from '@/modules/views/Folder/syncHelpers'
 
 const getNextMovePage = results => {
-  const source = results.find(result => result.hasMore) ?? null
-  return { hasMore: Boolean(source), fetchNext: source?.fetchMore }
+  const [folders, files] = results
+  const hasLoadedAllFolders =
+    folders.fetchStatus === 'loaded' && !folders.hasMore
+  const source = hasLoadedAllFolders ? files : folders
+  const hasMore = Boolean(source.hasMore)
+  return { hasMore, fetchNext: hasMore ? source.fetchMore : null }
 }
 
 const useMovePageLoading = (nextPage, shouldFillList) => {

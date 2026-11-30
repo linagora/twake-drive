@@ -1489,6 +1489,36 @@ describe('MOVE intent navigation integration', () => {
     expect(await waitForRow('second-folder')).toBeInTheDocument()
   })
 
+  it('shows loaded files but waits for the first folder page before paginating files', async () => {
+    let resolveFolders
+    const folderPage = new Promise(resolve => {
+      resolveFolders = resolve
+    })
+    const file = {
+      ...invoice,
+      _id: 'file-1',
+      id: 'file-1',
+      dir_id: ROOT_DIR_ID
+    }
+    const secondFile = { ...file, _id: 'file-2', id: 'file-2' }
+    setupMove(
+      {},
+      {
+        files: [root, projects, file, secondFile, invoice],
+        pageSize: 1,
+        beforeList: operation =>
+          operation.selector?.type === 'directory' ? folderPage : null
+      }
+    )
+    expect(await waitForRow('file-1')).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.queryByRole('button', { name: 'Load next page' })).toBe(null)
+
+    resolveFolders()
+    expect(await waitForRow('projects')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Load next page' }))
+    expect(await waitForRow('file-2')).toHaveAttribute('aria-disabled', 'true')
+  })
+
   it('shows folders while the first file page is still loading', async () => {
     let resolveFiles
     const filePage = new Promise(resolve => {
