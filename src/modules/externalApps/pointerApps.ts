@@ -36,18 +36,22 @@ export const fillRoute = (
     key in values ? encodeURIComponent(values[key]) : placeholder
   )
 
+const routeOf = (
+  app: PointerAppManifest,
+  mime: string
+): PointerRoute | undefined => app.pointers?.find(p => p.mime === mime)
+
 /** The app that owns a pointer file, from the mime type of the file. */
 export const pointerAppOf = (
   apps: PointerAppManifest[] | null | undefined,
   file?: Partial<File> | null
 ): PointerApp | null => {
-  const metadata = file?.metadata as { externalId?: string } | undefined
-  if (!metadata?.externalId || !file?.mime) return null
-  for (const app of apps ?? []) {
-    const route = app.pointers?.find(p => p.mime === file.mime)
-    if (route) return { app, route }
-  }
-  return null
+  const { externalId } = (file?.metadata ?? {}) as { externalId?: string }
+  const mime = externalId ? (file?.mime as string | undefined) : undefined
+  if (!mime) return null
+  const app = (apps ?? []).find(candidate => routeOf(candidate, mime))
+  const route = app && routeOf(app, mime)
+  return app && route ? { app, route } : null
 }
 
 /** Where a pointer file opens: the open path of its app, on the client URL of the app. */
