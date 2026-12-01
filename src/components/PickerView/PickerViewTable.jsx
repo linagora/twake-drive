@@ -1,6 +1,13 @@
 import cx from 'classnames'
 import PropTypes from 'prop-types'
-import React, { forwardRef, memo, useCallback, useMemo } from 'react'
+import React, {
+  forwardRef,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef
+} from 'react'
 
 import Box from 'cozy-ui/transpiled/react/Box'
 import VirtualizedTable from 'cozy-ui/transpiled/react/Table/Virtualized'
@@ -148,6 +155,26 @@ export const PickerViewTable = memo(
       return isMobile ? defaultColumns.slice(0, 1) : defaultColumns
     }, [isMobile, t])
 
+    // A folder response can unlock file pagination without adding a row.
+    // Virtuoso won't signal the same end again, even if the user is still there.
+    const pendingEnd = useRef(null)
+    const handleRangeChanged = ({ endIndex }) => {
+      pendingEnd.current =
+        !fetchMore && endIndex === items.length - 1 ? endIndex : null
+    }
+    const handleEndReached = index => {
+      pendingEnd.current = null
+      fetchMore(index)
+    }
+    useEffect(() => {
+      if (pendingEnd.current !== items.length - 1) pendingEnd.current = null
+      if (fetchMore && pendingEnd.current !== null) {
+        const index = pendingEnd.current
+        pendingEnd.current = null
+        fetchMore(index)
+      }
+    }, [fetchMore, items.length])
+
     const selectionModeActive = itemsIdsSelected.length > 0
     const isSelectedItem = useCallback(
       item => Boolean(item && itemsIdsSelected.includes(item._id)),
@@ -228,7 +255,8 @@ export const PickerViewTable = memo(
           components={isMobile ? mobileTableComponents : tableComponents}
           rows={items}
           columns={columns}
-          endReached={fetchMore}
+          rangeChanged={handleRangeChanged}
+          endReached={fetchMore ? handleEndReached : null}
           scrollerRef={scrollerRef}
           selectedItems={selectedItems}
           isSelectedItem={isSelectedItem}

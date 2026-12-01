@@ -7,6 +7,7 @@ import {
   within
 } from '@testing-library/react'
 import React from 'react'
+import { VirtuosoMockContext } from 'react-virtuoso'
 
 import CozyClient from 'cozy-client'
 import { useDataProxy } from 'cozy-dataproxy-lib'
@@ -54,10 +55,14 @@ jest.mock('cozy-dataproxy-lib', () => ({
   useDataProxy: jest.fn()
 }))
 
-// JSDOM has no viewport: replace virtualization only, keeping the real rows,
-// cells, selection, navigation and confirmation handlers.
+// Use real virtualization when a test supplies viewport dimensions. Otherwise
+// render all rows so selection, navigation and confirmation need no scrolling.
 jest.mock('cozy-ui/transpiled/react/Table/Virtualized', () => {
   const React = require('react')
+  const { VirtuosoMockContext } = require('react-virtuoso')
+  const RealTable = jest.requireActual(
+    'cozy-ui/transpiled/react/Table/Virtualized'
+  ).default
   const VirtualizedTable = React.forwardRef(
     (
       {
@@ -112,7 +117,14 @@ jest.mock('cozy-ui/transpiled/react/Table/Virtualized', () => {
     }
   )
   VirtualizedTable.displayName = 'VirtualizedTable'
-  return { __esModule: true, default: VirtualizedTable }
+  const ViewportTable = React.forwardRef((props, ref) => {
+    const Table = React.useContext(VirtuosoMockContext)
+      ? RealTable
+      : VirtualizedTable
+    return <Table {...props} ref={ref} />
+  })
+  ViewportTable.displayName = 'ViewportTable'
+  return { __esModule: true, default: ViewportTable }
 })
 
 jest.mock('cozy-ui/transpiled/react/GridList/Virtualized', () => ({
@@ -248,6 +260,7 @@ function setup(
     beforeRead = null,
     beforeList = null,
     sharing = {},
+    wrapper,
     pageSize = null
   } = {}
 ) {
@@ -370,7 +383,8 @@ function setup(
       >
         <IntentHandler intentId="intent-id" />
       </SharingContext.Provider>
-    </IntentLike>
+    </IntentLike>,
+    { wrapper }
   )
   return {
     ...rendered,
@@ -1517,6 +1531,47 @@ describe('MOVE intent navigation integration', () => {
     expect(await waitForRow('projects')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Load next page' }))
     expect(await waitForRow('file-2')).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('loads the next file when the list reached the end before empty folders resolved', async () => {
+    let resolveFolders
+    const folderPage = new Promise(resolve => {
+      resolveFolders = resolve
+    })
+    const files = ['first', 'second'].map(id => ({
+      ...invoice,
+      _id: id,
+      id,
+      dir_id: ROOT_DIR_ID
+    }))
+    const { requests } = setupMove(
+      {},
+      {
+        files: [root, files[0], { ...invoice, dir_id: ROOT_DIR_ID }, files[1]],
+        pageSize: 2,
+        wrapper: ({ children }) => (
+          <VirtuosoMockContext.Provider
+            value={{ viewportHeight: 200, itemHeight: 40 }}
+          >
+            {children}
+          </VirtuosoMockContext.Provider>
+        ),
+        beforeList: operation =>
+          operation.selector?.type === 'directory' ? folderPage : null
+      }
+    )
+    const nextFileOffsets = () =>
+      requests
+        .filter(
+          request => request.selector?.type === 'file' && request.skip > 0
+        )
+        .map(request => request.skip)
+    expect(await waitForRow('first')).toHaveAttribute('aria-disabled', 'true')
+    expect(getRow('second')).toBe(null)
+    expect(nextFileOffsets()).toEqual([])
+    await act(async () => resolveFolders())
+    expect(await waitForRow('second')).toHaveAttribute('aria-disabled', 'true')
+    expect(nextFileOffsets()).toEqual([2])
   })
 
   it('shows folders while the first file page is still loading', async () => {
