@@ -115,3 +115,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-11-27
 - Why: an app learns about a file only if it knows the id of the item it comes from, and the answer goes to its own origin only; a list of origins would have to be kept per environment.
 - Scope: the LOOKUP intent.
+
+## 2026-12-01, [Architecture] A stale response may list a deleted version again
+
+- Decision: deleting a version of a drive file removes it from the `old_versions` relationship in the store and nothing more; a response read before the deletion and received after it may list the version again until the file is fetched anew, and deleting a version that no longer exists is a success.
+- Decided by: Erwan Guyader, in a session with an agent (Claude Code), 2026-12-01, on the reviews of [doubleface](https://github.com/linagora/twake-drive/pull/4648#discussion_r4695170299) and [OpenCode](https://github.com/linagora/twake-drive/pull/4648#issuecomment-7289103188)
+- Why: it takes a request on the same file in flight through the whole deletion, guarding against it means keeping deleted versions outside the store, and a second deletion clears the row.
+- Scope: desktop and mobile, the history of a file; the deletion of a version that no longer exists covers personal files too.
