@@ -87,8 +87,9 @@ solves the same problem, and vice versa.
 
 - Cache and realtime stay consistent after the mutation, with no manual
   refetch that realtime already covers.
-- Sharing and shared-drive changes are covered by tests, including the
-  recipient side.
+- Sharing and shared-drive logic is covered by tests, including the recipient
+  side: test the helper that decides (ownership, filtering, permissions), not
+  each view that only calls it.
 - New UI uses `cozy-ui` components, with no inline style and no raw MUI.
 - Every new string has a key in all 15 language files.
 - The mobile counterpart was considered.

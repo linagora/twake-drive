@@ -129,3 +129,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Anton Shepilov, in an agent session on 2026-12-01, [#4674](https://github.com/linagora/twake-drive/issues/4674).
 - Why: they are internal files that showed for a moment then disappeared; the document alone tells them apart, before the sharings are loaded.
 - Scope: Twake Drive web; search and the trash are unchanged.
+
+## 2026-12-01, [Tech] Test the helper that decides, not each view that calls it
+
+- Decision: sharing and shared-drive logic is covered by tests of the helper that decides (ownership, filtering, permissions), including the recipient side; a view that only calls it has no test for that call. The "Before opening a PR" list of `AGENTS.md` says so.
+- Decided by: JF-Cozy, [review comment](https://github.com/linagora/twake-drive/pull/4675#discussion_r4755832915)
+- Why: the previous wording read as one test per touched file, and led to tests that only checked that a view called the filter.
+- Scope: Twake Drive web code and its tests.
