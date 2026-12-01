@@ -10,6 +10,8 @@ jest.mock('cozy-client', () => ({
   useQuery: jest.fn()
 }))
 
+jest.mock('@/lib/logger', () => ({ warn: jest.fn() }))
+
 const makeFile = id => ({
   _id: id,
   _type: 'io.cozy.files',
