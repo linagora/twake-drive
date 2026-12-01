@@ -162,6 +162,33 @@ describe('FilesViewer', () => {
       expect(screen.queryByText('Viewer')).toBe(null)
     })
 
+    it('keeps the pointers out of the arrows of the viewer', async () => {
+      const [before, after] = ['before', 'after'].map(i =>
+        generateFile({ i, type: 'file' })
+      )
+      const files = [before, pointer, after]
+      mockUsePointerApps.mockReturnValue({
+        apps: [boards],
+        loaded: true,
+        failed: false
+      })
+      useQuery.mockReturnValue({ data: files, count: 3 })
+      useCurrentFileId.mockReturnValue(before.id)
+
+      await act(async () => {
+        render(
+          <AppLike client={new CozyClient({})}>
+            <FilesViewer files={files} filesQuery={{ data: files, count: 3 }} />
+          </AppLike>
+        )
+      })
+
+      expect(mockViewer).toHaveBeenLastCalledWith(
+        expect.objectContaining({ files: [before, after], currentIndex: 0 })
+      )
+      expect(replaceLocation).not.toHaveBeenCalled()
+    })
+
     it('waits for the apps before showing a file that may be a pointer', async () => {
       mockUsePointerApps.mockReturnValue({
         apps: [],
