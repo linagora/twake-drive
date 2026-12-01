@@ -65,6 +65,7 @@ export const DriveFileViewer = ({
   isPublic,
   canWritePdf,
   supportsDrivePdfEditor = true,
+  disablePdfEditing = false,
   footerActions,
   children,
   disableModal,
@@ -81,11 +82,9 @@ export const DriveFileViewer = ({
     [files, currentIndex, driveId]
   )
   const file = viewerFiles[currentIndex]
-  const { hasEditor, openWithOffice } = getPdfEditorAvailability(
-    file,
-    isDesktop,
-    supportsDrivePdfEditor
-  )
+  const { hasEditor, openWithOffice } = disablePdfEditing
+    ? { hasEditor: false, openWithOffice: false }
+    : getPdfEditorAvailability(file, isDesktop, supportsDrivePdfEditor)
   const { canWrite, pending } = useSharedPdfWriteAccess({
     fileId: file?.id,
     driveId: file?.driveId,
