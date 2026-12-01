@@ -445,7 +445,8 @@ export const FilePickerBody = ({
   isSectionChanging,
   onSectionReady,
   sortOrder,
-  restrictedRoot
+  restrictedRoot,
+  sharingsTabs
 }) => {
   const { t } = useI18n()
   const { allLoaded, byDocId, isOwner } = useSharingContext()
@@ -529,6 +530,7 @@ export const FilePickerBody = ({
         isItemDisabled={isItemDisabled}
         getItemDisabledReason={externalGetItemDisabledReason}
         sortOrder={sortOrder}
+        sharingsTabs={sharingsTabs}
         renderFilePickerContent={renderFilePickerContent}
       />
     )
@@ -617,7 +619,8 @@ FilePickerBody.propTypes = {
   restrictedRoot: PropTypes.shape({
     id: PropTypes.string,
     name: PropTypes.string
-  })
+  }),
+  sharingsTabs: PropTypes.arrayOf(PropTypes.string)
 }
 
 FilePickerBody.defaultProps = {

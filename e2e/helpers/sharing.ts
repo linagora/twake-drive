@@ -1,9 +1,18 @@
 import type { Page, Response, Route } from '@playwright/test'
 
-import { USERS, User } from './config'
+import {
+  ADMIN_PASSPHRASE,
+  ADMIN_USER,
+  ORG_DOMAIN,
+  USERS,
+  User,
+  getAdminUrl,
+  stackExec
+} from './config'
 import { escapeRegExp, expect } from './fixtures'
 import { t } from './i18n'
 import { DrivePage } from '../pages/DrivePage'
+import { InvitationBannerPage } from '../pages/InvitationBannerPage'
 import { ShareByLinkPage } from '../pages/ShareByLinkPage'
 import { ShareModalPage } from '../pages/ShareModalPage'
 
@@ -206,4 +215,159 @@ export async function createEditableLink(
   await link.allowEditing()
   await new ShareModalPage(page).dismiss()
   return url
+}
+
+const ADMIN_AUTH = `Basic ${Buffer.from(`${ADMIN_USER}:${ADMIN_PASSPHRASE}`).toString('base64')}`
+
+// An organization of its own, apart from the users' one: the stack would
+// otherwise read the contacts of its instance first for every user. Instance
+// names allow letters and digits only.
+const DRIVES_ORG_ID = 'e2eorgdrives'
+
+/** The instance named after the organization: the stack makes the drives it
+ * creates organization drives. */
+export async function ensureOrgInstance(member: User): Promise<string> {
+  const instance = member.instance.replace(/^[^.]+/, DRIVES_ORG_ID)
+  const existing = await fetch(`${getAdminUrl()}/instances/${instance}`, {
+    headers: { Authorization: ADMIN_AUTH, Accept: 'application/json' }
+  })
+  if (existing.ok) return instance
+  const params = new URLSearchParams({
+    Domain: instance,
+    Email: `${DRIVES_ORG_ID}@${ORG_DOMAIN}`,
+    Locale: 'en',
+    ContextName: 'default',
+    OrgID: DRIVES_ORG_ID,
+    OrgDomain: ORG_DOMAIN
+  })
+  const res = await fetch(`${getAdminUrl()}/instances?${params}`, {
+    method: 'POST',
+    headers: { Authorization: ADMIN_AUTH, Accept: 'application/json' }
+  })
+  // Another worker may have created it in the meantime
+  if (!res.ok && res.status !== 409) {
+    throw new Error(
+      `Create organization instance ${instance} failed (${res.status}): ${await res.text()}`
+    )
+  }
+  return instance
+}
+
+function makeSharingsToken(instance: string): string {
+  return stackExec(
+    'instances',
+    'token-cli',
+    instance,
+    'io.cozy.files io.cozy.sharings io.cozy.contacts'
+  )
+}
+
+/** Creates an organization drive named `name` on `orgInstance`, with `member`,
+ * who still has to accept the invitation. The stack makes the folder and the
+ * sharing first: trash the folder by its name if this fails. */
+export async function createOrgDrive({
+  orgInstance,
+  member,
+  name,
+  readOnly = false
+}: {
+  orgInstance: string
+  member: User
+  name: string
+  readOnly?: boolean
+}): Promise<void> {
+  const token = makeSharingsToken(orgInstance)
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/vnd.api+json',
+    Accept: 'application/vnd.api+json'
+  }
+  const contactId = `e2e-org-contact-${member.instance.split('.')[0]}`
+  const contact = await fetch(
+    `http://${orgInstance}/data/io.cozy.contacts/${contactId}`,
+    {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullname: member.label,
+        email: [{ address: member.email, primary: true }],
+        cozy: [{ url: `http://${member.instance}`, primary: true }]
+      })
+    }
+  )
+  // A prior persistent run has already created this contact.
+  if (!contact.ok && contact.status !== 409) {
+    throw new Error(
+      `Create organization contact failed (${contact.status}): ${await contact.text()}`
+    )
+  }
+  const drive = await fetch(`http://${orgInstance}/sharings/drives`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      data: {
+        type: 'io.cozy.sharings',
+        attributes: { name, description: name },
+        relationships: {
+          [readOnly ? 'read_only_recipients' : 'recipients']: {
+            data: [{ id: contactId, type: 'io.cozy.contacts' }]
+          }
+        }
+      }
+    })
+  })
+  if (!drive.ok) {
+    throw new Error(
+      `Create organization drive failed (${drive.status}): ${await drive.text()}`
+    )
+  }
+}
+
+/** Accepts the invitation to the organization drive named `name`. */
+export async function acceptOrgDrive(
+  page: Page,
+  member: User,
+  drive: DrivePage,
+  name: string
+): Promise<void> {
+  // Banners left by other specs on this worker are older: close them first
+  const invitation = new InvitationBannerPage(page)
+  await expect(async () => {
+    await page.goto(`${member.appUrl}/#/folder`)
+    let shown = await invitation.sharedName()
+    while (shown !== '' && shown !== name) {
+      await invitation.close()
+      shown = await invitation.sharedName()
+    }
+    expect(shown).toBe(name)
+  }).toPass({ timeout: 60_000 })
+  await invitation.accept()
+  await waitForSharingRow(page, member, drive, name, 'drives')
+}
+
+/** Creates a shared drive named `name` that the user of `instance` owns, with
+ * no member yet. */
+export async function createOwnedDrive(
+  instance: string,
+  name: string
+): Promise<void> {
+  const res = await fetch(`http://${instance}/sharings/drives`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${makeSharingsToken(instance)}`,
+      'Content-Type': 'application/vnd.api+json',
+      Accept: 'application/vnd.api+json'
+    },
+    body: JSON.stringify({
+      data: {
+        type: 'io.cozy.sharings',
+        attributes: { name, description: name }
+      }
+    })
+  })
+  if (!res.ok) {
+    throw new Error(
+      `Create shared drive failed (${res.status}): ${await res.text()}`
+    )
+  }
 }

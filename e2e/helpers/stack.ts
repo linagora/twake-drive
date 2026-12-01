@@ -371,6 +371,17 @@ export async function trashById(
   }
 }
 
+/** Trash a file or folder by its root-relative path. Like trashByName, it
+ * revokes the members of a shared folder, but reads no list, which has pages.
+ * No-op when the path does not exist. */
+export async function trashByPath(
+  instance: string,
+  path: string
+): Promise<void> {
+  const { data } = await fetchFileMetadataByPath({ instance, path })
+  if (data) await trashById(instance, data.id)
+}
+
 /** Download a file from its owner instance to verify its stored bytes. */
 export async function fetchFileBytes({
   instance,

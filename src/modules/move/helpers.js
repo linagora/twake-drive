@@ -35,16 +35,11 @@ function isCozyItem(item) {
 }
 
 export function isMoveBrowserItem(item) {
-  return Boolean(item) && isCozyItem(item) && !item.orgDrive && !item.driveOwner
+  return Boolean(item) && isCozyItem(item) && !item.driveOwner
 }
 
 export function isMoveDestinationFolder(item) {
-  return (
-    isDirectoryItem(item) &&
-    isCozyItem(item) &&
-    !item.orgDrive &&
-    !item.driveOwner
-  )
+  return isDirectoryItem(item) && isCozyItem(item) && !item.driveOwner
 }
 
 function isSameDrive(firstItem, secondItem) {

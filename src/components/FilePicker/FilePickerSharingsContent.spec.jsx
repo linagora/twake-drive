@@ -119,7 +119,7 @@ describe('FilePickerSharingsContent', () => {
     expect(useFilteredSharings).toHaveBeenCalledWith(
       expect.objectContaining({
         sharedDocumentIds: ['shared-id', 'duplicate'],
-        tab: SHARING_TAB_WITH_ME
+        tab: [SHARING_TAB_WITH_ME]
       })
     )
     expect(screen.getByRole('button', { name: 'Received file' })).toBeEnabled()

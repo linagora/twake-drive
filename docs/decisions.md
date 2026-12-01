@@ -213,3 +213,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4669](https://github.com/linagora/twake-drive/pull/4669).
 - Why: replacing puts in the trash a file the other members of the drive work on; drag and drop replaced it in a subfolder and failed in the root.
 - Scope: Twake Drive web, the shared drives the user owns; moves between personal folders and into plain shares are unchanged.
+
+## 2026-12-01, [UX] Offer organization drives as move destinations
+
+- Decision: the Sharings tab of the MoveTo dialog and of the MOVE intent lists the organization drives the user is a member of, next to what is shared with them. A drive the user can only read stays listed and disabled, like a read-only received sharing. Drives the user owns stay out, as they are reachable from My Drive. The PICK picker is unchanged.
+- Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO).
+- Why: with no organization drive among the destinations, a member cannot put a file into a drive of the organization from Drive (QA cases MOV-01, MOV-05, MOV-08 and INH-03).
+- Scope: desktop and mobile, the MoveTo dialog and the MOVE intent; it replaces the exclusion of organization drives from the move destinations.

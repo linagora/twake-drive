@@ -23,6 +23,7 @@ import {
 } from '@/components/FilePicker/constants'
 import { buildCurrentFolderQuery } from '@/components/FilePicker/queries'
 import { FolderPickerAddFolderItem } from '@/components/FolderPicker/FolderPickerAddFolderItem'
+import { SHARING_TAB_DRIVES, SHARING_TAB_WITH_ME } from '@/constants/config'
 import { MoveDestinationActions } from '@/modules/move/components/MoveDestinationActions'
 
 const MOVE_TO_SECTIONS = [filePickerSections.DRIVE, filePickerSections.SHARINGS]
@@ -30,6 +31,8 @@ const MOVE_TO_DISPLAYED_TYPES = [
   filePickerItemTypes.FOLDER,
   filePickerItemTypes.FILE
 ]
+// What the user shared is already in My Drive
+const MOVE_TO_SHARINGS_TABS = [SHARING_TAB_WITH_ME, SHARING_TAB_DRIVES]
 
 function useMoveDestinationReadiness({
   onReadyToUse,
@@ -328,6 +331,7 @@ export function useMoveDestinationPicker({
             </header>
           )}
           displayedTypes={MOVE_TO_DISPLAYED_TYPES}
+          sharingsTabs={MOVE_TO_SHARINGS_TABS}
           selectableTypes={[]}
           isItemIncluded={isItemIncluded}
           isItemDisabled={isItemDisabled}

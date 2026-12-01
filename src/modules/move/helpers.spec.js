@@ -4,9 +4,11 @@ import { move } from 'cozy-client/dist/models/file'
 import {
   cancelMove,
   computeNextcloudMoveDirections,
+  getMoveDestinationDisabledReason,
   hasOneOfEntriesShared,
   isDirectoryItem,
   isMoveBrowserItem,
+  isMoveDestination,
   isMoveDestinationFolder
 } from '@/modules/move/helpers'
 
@@ -162,7 +164,7 @@ describe('isMoveBrowserItem', () => {
     )
   })
 
-  it('returns false for non-local, nextcloud, or team-drive items', () => {
+  it('returns false for non-local, nextcloud, or owned-drive items', () => {
     expect(isMoveBrowserItem(null)).toBe(false)
     expect(
       isMoveBrowserItem({
@@ -175,13 +177,6 @@ describe('isMoveBrowserItem', () => {
         _type: 'io.cozy.files',
         type: 'file',
         cozyMetadata: { createdByApp: 'nextcloud' }
-      })
-    ).toBe(false)
-    expect(
-      isMoveBrowserItem({
-        _type: 'io.cozy.files',
-        type: 'file',
-        orgDrive: true
       })
     ).toBe(false)
     expect(
@@ -202,5 +197,38 @@ describe('isMoveDestinationFolder', () => {
     expect(
       isMoveDestinationFolder({ _type: 'io.cozy.files', type: 'file' })
     ).toBe(false)
+    expect(
+      isMoveDestinationFolder({
+        _type: 'io.cozy.files',
+        type: 'directory',
+        driveOwner: true
+      })
+    ).toBe(false)
+  })
+})
+
+describe('organization drives as destinations', () => {
+  const orgDrive = {
+    _id: 'org-drive-root',
+    _type: 'io.cozy.files',
+    type: 'directory',
+    driveId: 'org-sharing',
+    orgDrive: true,
+    driveOwner: false
+  }
+  const entries = [{ _id: 'file-id', type: 'file', dir_id: 'source' }]
+
+  it('lists an organization drive and accepts it as a destination', () => {
+    expect(isMoveBrowserItem(orgDrive)).toBe(true)
+    expect(isMoveDestination(orgDrive, entries, () => true)).toBe(true)
+  })
+
+  it('disables an organization drive the user can only read', () => {
+    const hasWriteAccess = (id, driveId) =>
+      !(id === orgDrive._id && driveId === orgDrive.driveId)
+
+    expect(
+      getMoveDestinationDisabledReason(orgDrive, entries, hasWriteAccess)
+    ).toBe('Move.destinationReadOnly')
   })
 })
