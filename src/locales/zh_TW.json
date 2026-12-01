@@ -330,6 +330,7 @@
     }
   },
   "FilePicker": {
+    "retry": "再試一次",
     "footer": {
       "buttons": {
         "documents": "選取"

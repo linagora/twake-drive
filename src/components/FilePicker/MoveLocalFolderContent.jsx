@@ -12,11 +12,15 @@ const getNextMovePage = results => {
     folders.fetchStatus === 'loaded' && !folders.hasMore
   const source = hasLoadedAllFolders ? files : folders
   const hasMore = Boolean(source.hasMore)
-  return { hasMore, fetchNext: hasMore ? source.fetchMore : null }
+  return {
+    hasMore,
+    fetchNext: hasMore ? source.fetchMore : null,
+    canRetry: source.fetchStatus === 'failed' && hasMore
+  }
 }
 
 const useMovePageLoading = (nextPage, shouldFillList) => {
-  const { fetchNext, hasMore } = nextPage
+  const { fetchNext, hasMore, canRetry } = nextPage
   const [fetchingMore, setFetchingMore] = useState(false)
   const fetchingRef = useRef(false)
   const fetchMore = useCallback(async () => {
@@ -38,7 +42,8 @@ const useMovePageLoading = (nextPage, shouldFillList) => {
   }, [shouldFillList, canLoadMore, fetchMore])
   return {
     fetchMore,
-    fetchingMore
+    fetchingMore,
+    onRetry: canRetry ? fetchMore : null
   }
 }
 
@@ -48,7 +53,7 @@ const useMovePagination = (queries, hasItems) => {
   const awaitingResults = isLoading || isPending
   const needsFirstRow = !hasItems && !isInError
   const shouldFillList = needsFirstRow && !awaitingResults
-  const { fetchMore, fetchingMore } = useMovePageLoading(
+  const { fetchMore, fetchingMore, onRetry } = useMovePageLoading(
     nextPage,
     shouldFillList
   )
@@ -63,7 +68,8 @@ const useMovePagination = (queries, hasItems) => {
     isReady: !awaitingResults,
     fetchStatus,
     hasMore: nextPage.hasMore,
-    fetchMore
+    fetchMore,
+    onRetry
   }
 }
 

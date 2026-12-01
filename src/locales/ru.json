@@ -899,6 +899,7 @@
     }
   },
   "FilePicker": {
+    "retry": "Повторить",
     "linkTitle": "Ссылка для %{name}",
     "close": "Закрыть",
     "recents": {

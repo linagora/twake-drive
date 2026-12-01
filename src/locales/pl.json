@@ -241,6 +241,7 @@
     }
   },
   "FilePicker": {
+    "retry": "Spróbuj ponownie",
     "footer": {
       "buttons": {
         "documents": "Wybierz"

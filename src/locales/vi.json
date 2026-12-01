@@ -899,6 +899,7 @@
     }
   },
   "FilePicker": {
+    "retry": "Thử lại",
     "linkTitle": "Liên kết cho %{name}",
     "close": "Đóng",
     "recents": {

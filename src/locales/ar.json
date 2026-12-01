@@ -296,6 +296,7 @@
     }
   },
   "FilePicker": {
+    "retry": "إعادة المحاولة",
     "footer": {
       "buttons": {
         "documents": "اختيار"

@@ -261,6 +261,7 @@
     }
   },
   "FilePicker": {
+    "retry": "Opnieuw proberen",
     "footer": {
       "buttons": {
         "documents": "Selecteren"
