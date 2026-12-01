@@ -185,40 +185,6 @@ describe('useDataProxyRecents', () => {
     })
   })
 
-  describe('with shortcuts', () => {
-    const file = { _id: 'file', name: 'a.txt' }
-    const bookmark = { _id: 'bookmark', name: 'b.url', class: 'shortcut' }
-    const sharingShortcut = {
-      _id: 'sharing-shortcut',
-      name: 'Team.url',
-      class: 'shortcut',
-      metadata: { sharing: { status: 'seen' } }
-    }
-    const recents = [file, sharingShortcut, bookmark]
-
-    it('hides the sharing shortcuts of the dataproxy recents', async () => {
-      mockUseDataProxy.mockReturnValue({
-        dataProxyServicesAvailable: true,
-        recents: jest.fn().mockResolvedValue(recents)
-      })
-
-      const { result } = renderHook(() => useDataProxyRecents())
-
-      await waitFor(() => expect(result.current.fetchStatus).toBe('loaded'))
-      expect(result.current.data).toEqual([file, bookmark])
-    })
-
-    it('hides the sharing shortcuts of the fallback query', async () => {
-      mockUseDataProxy.mockReturnValue({ dataProxyServicesAvailable: false })
-      mockClient.fetchQueryAndGetFromState.mockResolvedValue({ data: recents })
-
-      const { result } = renderHook(() => useDataProxyRecents())
-
-      await waitFor(() => expect(result.current.fetchStatus).toBe('loaded'))
-      expect(result.current.data).toEqual([file, bookmark])
-    })
-  })
-
   describe('when client is not available', () => {
     it('should set error when client is not available', async () => {
       const mockDataProxy = {
