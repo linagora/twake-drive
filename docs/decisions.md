@@ -290,3 +290,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-09, [PR](https://github.com/linagora/twake-drive/pull/4704)
 - Why: both libraries build the same ramp (in dark, only the 0.5px hairline differs: white 8% in twake-css, black 12% in cozy-ui), while `.u-elevation-1` renders differently in each (a fixed `0 4px 12px` shadow with a 1px border in cozy-ui, `--twake-shadows-1` in twake-css).
 - Scope: desktop and mobile, every shadow Drive styles by hand.
+
+## 2026-12-01, [Product] Put the pointer files behind drive.docs-v2.enabled
+
+- Decision: Drive reads the pointer files that apps declare in their manifest only with the flag `drive.docs-v2.enabled`. Without it, Drive reads no app catalog and treats a pointer as a plain file: no app link, no share through the app, no hand-over from the viewer, no creation entry.
+- Decided by: Crash-- (CTO), 2026-12-01.
+- Why: the Docs work ships in steps; with the flag off, Drive behaves as it did before.
+- Scope: desktop and mobile web, every entry point that reads the pointers of the apps.
