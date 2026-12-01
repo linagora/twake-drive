@@ -138,6 +138,7 @@ export function useMoveDestinationPicker({
   isBusy = false,
   isDestinationLocked = false,
   initialLocation: configuredInitialLocation = null,
+  initialSort,
   availableSections = MOVE_TO_SECTIONS,
   restrictedRoot = null,
   canNavigateTo = null,
@@ -316,6 +317,7 @@ export function useMoveDestinationPicker({
         <FilePicker
           mode={filePickerModes.CURRENT_FOLDER}
           initialLocation={initialLocation}
+          initialSort={initialSort}
           availableSections={availableSections}
           restrictedRoot={restrictedRoot}
           canNavigateTo={canNavigateTo}

@@ -11,6 +11,7 @@ import { VirtuosoMockContext } from 'react-virtuoso'
 
 import CozyClient from 'cozy-client'
 import { useDataProxy } from 'cozy-dataproxy-lib'
+import flag from 'cozy-flags'
 import { SharingContext } from 'cozy-sharing'
 import { SharingProvider } from 'cozy-sharing/dist/SharingProvider'
 
@@ -258,6 +259,7 @@ function setup(
     hasWriteAccess = () => true,
     beforeRead = null,
     beforeList = null,
+    savedSort = null,
     sharing = {},
     wrapper,
     pageSize = null
@@ -285,6 +287,19 @@ function setup(
             )
             if (!file) throw new Error('Document not found')
             return { data: { ...file } }
+          }
+          if (operation.doctype === 'io.cozy.drive.settings') {
+            return {
+              data: savedSort
+                ? [
+                    {
+                      _id: 'sort',
+                      _type: operation.doctype,
+                      attributes: savedSort
+                    }
+                  ]
+                : []
+            }
           }
           if (beforeList) await beforeList(operation)
           if (rejectWarmupListing && !rejectedWarmup) {
@@ -1347,6 +1362,68 @@ describe('MOVE intent navigation integration', () => {
     })
     return { ...context, failedIds }
   }
+
+  it('reuses the two warmed pages for the saved Move sort', async () => {
+    flag.mockImplementation(name => name === 'drive.save-sort-choice.enabled')
+    try {
+      const { requests } = setupMove(
+        {},
+        {
+          savedSort: { attribute: 'size', order: 'desc' },
+          files: [root, projects, { ...invoice, dir_id: ROOT_DIR_ID }]
+        }
+      )
+      expect(await waitForRow('projects')).toBeInTheDocument()
+      expect(await waitForRow('invoice')).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      )
+      const listings = requests.filter(r => r.selector?.dir_id === ROOT_DIR_ID)
+      expect(listings.map(r => [r.selector.type, r.sort.slice(-1)[0]])).toEqual(
+        [
+          ['directory', { name: 'asc' }],
+          ['file', { size: 'desc' }]
+        ]
+      )
+      expect(
+        requests.filter(r => r.doctype === 'io.cozy.drive.settings')
+      ).toHaveLength(1)
+    } finally {
+      flag.mockImplementation(() => false)
+    }
+  })
+
+  it('opens the intent with usable folders and retries an unavailable first file page', async () => {
+    let rejectFiles
+    const pendingFiles = new Promise((resolve, reject) => {
+      rejectFiles = reject
+    })
+    let fileAttempts = 0
+    const { service } = setupMove(
+      {},
+      {
+        files: [root, projects, { ...invoice, dir_id: ROOT_DIR_ID }],
+        beforeList: operation => {
+          if (operation.selector?.type === 'file') {
+            fileAttempts++
+            if (fileAttempts === 1) return pendingFiles
+            if (fileAttempts === 2) throw new Error('Still offline')
+          }
+          return null
+        }
+      }
+    )
+    expect(await waitForRow('projects')).toBeInTheDocument()
+    expect(getRow('invoice')).toBe(null)
+    await waitFor(() =>
+      expect(service.notifyReadyToUse).toHaveBeenCalledTimes(1)
+    )
+    await act(async () => rejectFiles(new Error('File prefetch failed')))
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    expect(getRow('projects')).toBeInTheDocument()
+    fireEvent.click(retry)
+    expect(await waitForRow('invoice')).toHaveAttribute('aria-disabled', 'true')
+  })
 
   it('shows folders and files immediately while later pages remain available', async () => {
     jest

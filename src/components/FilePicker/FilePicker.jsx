@@ -124,6 +124,7 @@ const FilePickerController = ({
   mode,
   viewType,
   initialLocation,
+  initialSort,
   availableSections,
   displayedTypes,
   selectableTypes,
@@ -145,7 +146,7 @@ const FilePickerController = ({
   canNavigateTo
 }) => {
   const { clearSelection } = useSelectionContext()
-  const [sortOrder] = useFolderSort(ROOT_DIR_ID)
+  const [sortOrder] = useFolderSort(ROOT_DIR_ID, initialSort)
   const initialSection = availableSections.includes(initialLocation.section)
     ? initialLocation.section
     : availableSections[0]
@@ -285,7 +286,13 @@ const FilePickerController = ({
   )
 }
 
+const sortPropType = PropTypes.shape({
+  attribute: PropTypes.string.isRequired,
+  order: PropTypes.string.isRequired
+})
+
 FilePickerController.propTypes = {
+  initialSort: sortPropType,
   viewType: PropTypes.oneOf(Object.values(filePickerViewTypes)),
   mode: PropTypes.oneOf(Object.values(filePickerModes)).isRequired,
   initialLocation: PropTypes.shape({
@@ -339,6 +346,7 @@ export const FilePicker = ({ selectedItems, onSelectionChange, ...props }) => {
 }
 
 FilePicker.propTypes = {
+  initialSort: sortPropType,
   viewType: PropTypes.oneOf(Object.values(filePickerViewTypes)),
   mode: PropTypes.oneOf(Object.values(filePickerModes)).isRequired,
   initialLocation: PropTypes.shape({

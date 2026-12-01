@@ -1,10 +1,15 @@
 import { useQuery } from 'cozy-client'
 
-import { DEFAULT_SORT } from '@/config/sort'
-import { buildDriveQuery } from '@/queries'
+import { buildDriveFolderQueries } from '@/queries'
 
-const resolveFolderSort = sortOrder =>
-  sortOrder.attribute === 'size' ? DEFAULT_SORT : sortOrder
+function useDriveQuery({ definition, options }) {
+  return useQuery(definition, {
+    ...options,
+    // Subscribe to an in-flight prefetch without taking ownership of its rejection.
+    fetchPolicy: state =>
+      state?.fetchStatus !== 'loading' && options.fetchPolicy(state)
+  })
+}
 
 const fetchStatusMatches = (results, predicate) => results.some(predicate)
 
@@ -16,21 +21,12 @@ const fetchStatusMatches = (results, predicate) => results.some(predicate)
  * sorting directories by size has no meaningful definition.
  */
 export const useDriveQueries = (currentFolderId, sortOrder) => {
-  const folderSort = resolveFolderSort(sortOrder)
-  const folderQuery = buildDriveQuery({
+  const [folderQuery, fileQuery] = buildDriveFolderQueries(
     currentFolderId,
-    type: 'directory',
-    sortAttribute: folderSort.attribute,
-    sortOrder: folderSort.order
-  })
-  const fileQuery = buildDriveQuery({
-    currentFolderId,
-    type: 'file',
-    sortAttribute: sortOrder.attribute,
-    sortOrder: sortOrder.order
-  })
-  const foldersResult = useQuery(folderQuery.definition, folderQuery.options)
-  const filesResult = useQuery(fileQuery.definition, fileQuery.options)
+    sortOrder
+  )
+  const foldersResult = useDriveQuery(folderQuery)
+  const filesResult = useDriveQuery(fileQuery)
 
   const allResults = [foldersResult, filesResult]
   return {

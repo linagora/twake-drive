@@ -59,8 +59,7 @@ async function fetchStartingFolder(client, config) {
   return null
 }
 
-async function prefetchStartingFolder(client, folderId) {
-  const query = buildContentFolderQuery(folderId)
+export async function prefetchPickerQuery(client, query) {
   try {
     await client.query(query.definition(), query.options)
   } catch (error) {
@@ -80,7 +79,7 @@ function getRestrictedRoot(folderId, folder, restrictToDefaultDir) {
     : null
 }
 
-export async function initializePickerNavigation(client, config) {
+export async function resolvePickerNavigation(client, config) {
   const tabs = getFilePickerTabs(config)
   if (
     config.restrictToDefaultDir &&
@@ -106,15 +105,21 @@ export async function initializePickerNavigation(client, config) {
     config.restrictToDefaultDir
   )
 
-  if (section === filePickerSections.DRIVE) {
-    await prefetchStartingFolder(client, folderId)
-  }
   return {
     ...config,
     tabs,
     initialLocation: { section, folderId, driveId: null },
     restrictedRoot
   }
+}
+
+export async function initializePickerNavigation(client, config) {
+  const navigation = await resolvePickerNavigation(client, config)
+  const { section, folderId } = navigation.initialLocation
+  if (section === filePickerSections.DRIVE) {
+    await prefetchPickerQuery(client, buildContentFolderQuery(folderId))
+  }
+  return navigation
 }
 
 export async function canNavigateToPickerFolder(client, folder, rootId) {
