@@ -8512,7 +8512,7 @@ __metadata:
     redux-mock-store: "npm:1.5.4"
     redux-thunk: "npm:2.4.2"
     rsbuild-config-cozy-app: "npm:^0.11.0"
-    rslint-config-cozy-app: "npm:^0.2.0"
+    rslint-config-cozy-app: "npm:^0.3.1"
     rstack: "npm:0.8.5"
     stylint: "npm:1.5.9"
     stylus-config-cozy-app: "npm:^0.1.0"
@@ -16263,12 +16263,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rslint-config-cozy-app@npm:^0.2.0":
-  version: 0.2.0
-  resolution: "rslint-config-cozy-app@npm:0.2.0"
+"rslint-config-cozy-app@npm:^0.3.1":
+  version: 0.3.1
+  resolution: "rslint-config-cozy-app@npm:0.3.1"
   peerDependencies:
-    rstack: ">=0.8.5 <0.9.0"
-  checksum: 10/d0b3ad4721f83ce77cd1d523693909b5b82a5af5f3b444719f93e1aa0d64324f0032827b05e8a1917c714396bade1b6ad4bb37a2457df53fb1ab6315073e4409
+    rstack: ">=0.8.5 <0.10.0"
+  checksum: 10/5251ff027a99d8aa417e7ec2791eeeb5be7ed1d30a58f3d7a612a6cd77cc999e0f1aa1931f3980c7fe46ca351bc2db498aef1cb91d527ba70a1e2a233c3227a7
   languageName: node
   linkType: hard
 
