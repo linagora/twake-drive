@@ -125,7 +125,7 @@ const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
         const currentIndex = files.findIndex(f => f.id === fileId)
 
         if (
-          (filesQuery.data.length - currentIndex <= 5 || currentIndex === -1) &&
+          (files.length - currentIndex <= 5 || currentIndex === -1) &&
           filesQuery.hasMore &&
           isMounted
         ) {
