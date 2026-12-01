@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { useClient, Q } from 'cozy-client'
+import CozyClient, { useClient, Q } from 'cozy-client'
 import flag from 'cozy-flags'
 
 import { DEFAULT_SORT, SORT_BY_UPDATE_DATE } from '@/config/sort'
@@ -28,48 +28,63 @@ interface QueryResult {
   fetchStatus?: string
 }
 
-const useFolderSort = (
-  folderId: string
-): [Sort, (props: Sort) => void, boolean] => {
-  const defaultSort: Sort =
-    folderId === TRASH_DIR_ID ||
+export function getDefaultFolderSort(folderId: string): Sort {
+  return folderId === TRASH_DIR_ID ||
     folderId === RECENT_FOLDER_ID ||
     folderId === SHARINGS_VIEW_ID ||
     flag('drive.default-updated-at-sort.enabled')
-      ? SORT_BY_UPDATE_DATE
-      : DEFAULT_SORT
+    ? SORT_BY_UPDATE_DATE
+    : DEFAULT_SORT
+}
 
+export async function fetchSavedFolderSort(
+  client: CozyClient
+): Promise<Sort | null> {
+  if (flag('drive.save-sort-choice.enabled')) {
+    try {
+      const { data } = (await client.query(
+        Q(DOCTYPE_DRIVE_SETTINGS)
+      )) as QueryResult
+      const saved = data?.[0]?.attributes
+      if (saved?.attribute && saved?.order) return saved
+    } catch (error) {
+      logger.error('Failed to load settings:', error)
+    }
+  }
+  return null
+}
+
+const useFolderSort = (
+  folderId: string,
+  initialSort?: Sort
+): [Sort, (props: Sort) => void, boolean] => {
   const client = useClient()
   const { isPublic } = usePublicContext()
-  const [isSettingsLoaded, setIsSettingsLoaded] = useState(false)
-  const [currentSort, setCurrentSort] = useState<Sort>(defaultSort)
+  const [isSettingsLoaded, setIsSettingsLoaded] = useState(Boolean(initialSort))
+  const [currentSort, setCurrentSort] = useState<Sort>(
+    initialSort ?? getDefaultFolderSort(folderId)
+  )
   const [isSaving, setIsSaving] = useState<boolean>(false)
 
   useEffect(() => {
     const load = async (): Promise<void> => {
-      if (!client || !flag('drive.save-sort-choice.enabled') || isPublic) {
+      if (
+        initialSort ||
+        !client ||
+        !flag('drive.save-sort-choice.enabled') ||
+        isPublic
+      ) {
         setIsSettingsLoaded(true)
         return
       }
 
-      try {
-        const { data } = (await client.query(
-          Q(DOCTYPE_DRIVE_SETTINGS)
-        )) as QueryResult
-
-        const savedSort = data?.[0]?.attributes
-        if (savedSort?.attribute && savedSort?.order) {
-          setCurrentSort(savedSort)
-        }
-      } catch (error) {
-        logger.error('Failed to load settings:', error)
-      } finally {
-        setIsSettingsLoaded(true)
-      }
+      const savedSort = await fetchSavedFolderSort(client)
+      if (savedSort) setCurrentSort(savedSort)
+      setIsSettingsLoaded(true)
     }
 
     void load()
-  }, [client, isPublic])
+  }, [client, initialSort, isPublic])
 
   const setSortOrder = useCallback(
     async ({ attribute, order }: Sort) => {

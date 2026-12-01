@@ -64,6 +64,7 @@ export function MoveIntent({ service, moveIntentConfig, onReadyToUse }) {
   const destinationPicker = useMoveDestinationPicker({
     entries: operation.remainingEntries,
     initialLocation: moveIntentConfig.initialLocation,
+    initialSort: moveIntentConfig.initialSort,
     availableSections: moveIntentConfig.tabs,
     restrictedRoot: moveIntentConfig.restrictedRoot,
     confirmLabel: moveIntentConfig.confirmLabel,

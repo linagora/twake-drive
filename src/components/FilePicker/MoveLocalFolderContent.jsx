@@ -10,12 +10,13 @@ const getNextMovePage = results => {
   const [folders, files] = results
   const hasLoadedAllFolders =
     folders.fetchStatus === 'loaded' && !folders.hasMore
-  const source = hasLoadedAllFolders ? files : folders
+  const failedSource = results.find(result => result.fetchStatus === 'failed')
+  const source = failedSource ?? (hasLoadedAllFolders ? files : folders)
   const hasMore = Boolean(source.hasMore)
   return {
     hasMore,
-    fetchNext: hasMore ? source.fetchMore : null,
-    canRetry: source.fetchStatus === 'failed' && hasMore
+    fetchNext: hasMore || failedSource ? source.fetchMore : null,
+    canRetry: Boolean(failedSource)
   }
 }
 
@@ -65,7 +66,7 @@ const useMovePagination = (queries, hasItems) => {
       ? 'loading'
       : 'loaded'
   return {
-    isReady: !awaitingResults,
+    isReady: hasItems || !awaitingResults,
     fetchStatus,
     hasMore: nextPage.hasMore,
     fetchMore,

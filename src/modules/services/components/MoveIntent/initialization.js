@@ -3,9 +3,18 @@ import {
   fetchPickerDocumentWithPath
 } from '../FilePicker/documents'
 import { getIntentData, getPickerNavigationConfig } from '../intentConfig'
-import { initializePickerNavigation } from '../pickerNavigation'
+import {
+  prefetchPickerQuery,
+  resolvePickerNavigation
+} from '../pickerNavigation'
 
+import { ROOT_DIR_ID } from '@/constants/config'
+import {
+  fetchSavedFolderSort,
+  getDefaultFolderSort
+} from '@/hooks/useFolderSort'
 import { isNextcloudFile } from '@/modules/nextcloud/helpers'
+import { buildDriveFolderQueries } from '@/queries'
 
 const MOVE_TABS = ['drive', 'sharings']
 const MAX_CONFIRM_LABEL_LENGTH = 256
@@ -86,6 +95,13 @@ export async function initializeMoveIntent(client, config) {
   const entries = await Promise.all(
     [...new Set(config.fileIds)].map(id => fetchMoveSource(client, id))
   )
-  const navigation = await initializePickerNavigation(client, config)
-  return { ...navigation, entries }
+  const navigation = await resolvePickerNavigation(client, config)
+  const { folderId } = navigation.initialLocation
+
+  const initialSort =
+    (await fetchSavedFolderSort(client)) ?? getDefaultFolderSort(ROOT_DIR_ID)
+  const queries = buildDriveFolderQueries(folderId, initialSort)
+  // Show the first available rows without waiting for the slower half of the listing.
+  await Promise.race(queries.map(query => prefetchPickerQuery(client, query)))
+  return { ...navigation, entries, initialSort }
 }

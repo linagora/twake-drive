@@ -4,6 +4,7 @@ import flag from 'cozy-flags'
 
 import { getFolderContentPartialFilter } from './getFolderContentPartialFilter'
 
+import { DEFAULT_SORT } from '@/config/sort'
 import { ROOT_DIR_ID, TRASH_DIR_ID } from '@/constants/config'
 import {
   DOCTYPE_AI_CHAT_ASSISTANTS,
@@ -65,6 +66,28 @@ export const buildDriveQuery: QueryBuilder<buildDriveQueryParams> = ({
     fetchPolicy: defaultFetchPolicy
   }
 })
+
+/** Directories have no sortable size; use their normal name order instead. */
+export function buildDriveFolderQueries(
+  currentFolderId: string,
+  sort: { attribute: string; order: string }
+): [QueryConfig, QueryConfig] {
+  const folderSort = sort.attribute === 'size' ? DEFAULT_SORT : sort
+  return [
+    buildDriveQuery({
+      currentFolderId,
+      type: 'directory',
+      sortAttribute: folderSort.attribute,
+      sortOrder: folderSort.order
+    }),
+    buildDriveQuery({
+      currentFolderId,
+      type: 'file',
+      sortAttribute: sort.attribute,
+      sortOrder: sort.order
+    })
+  ]
+}
 
 export const buildRecentQuery: QueryBuilder = () => ({
   definition: () =>
