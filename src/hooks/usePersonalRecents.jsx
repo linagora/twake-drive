@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useClient, useQuery } from 'cozy-client'
 
+import logger from '@/lib/logger'
 import { buildPersonalRecentsQuery } from '@/queries'
 
 const recentsQuery = buildPersonalRecentsQuery()
@@ -27,8 +28,8 @@ const fetchMoreUntilRows = async (client, fetchMore) => {
 const loadAndForget = async load => {
   try {
     await load()
-  } catch {
-    // Shown through the query
+  } catch (error) {
+    logger.warn('Failed to load more recents', error)
   }
 }
 
