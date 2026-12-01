@@ -136,3 +136,17 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, [review comment](https://github.com/linagora/twake-drive/pull/4675#discussion_r4755832915)
 - Why: the previous wording read as one test per touched file, and led to tests that only checked that a view called the filter.
 - Scope: Twake Drive web code and its tests.
+
+## 2026-12-01, [Architecture] The search asks the stack behind a flag, and falls back on the local index
+
+- Decision: with `cozy.search.stack.enabled`, off by default, the search page asks the stack (`POST /files/search`); when the stack cannot answer, it searches the local index: a 404 stops asking the stack until the page is reloaded, any other error falls back for that search only.
+- Decided by: Anton Shepilov, in an agent session on 2026-12-01, [PR](https://github.com/linagora/twake-drive/pull/4609)
+- Why: an instance whose files are not indexed yet answers an empty list and not an error, so the flag stays off until its files are indexed; a 503 or a 500 can come from one failed request.
+- Scope: `useSearch`, `searchFilesOnStack`; cozy-search makes the same choice with DataProxy ([cozy-libs#3253](https://github.com/linagora/cozy-libs/pull/3253)); twake-drive-mobile keeps its own local index.
+
+## 2026-12-01, [Tech] A stack hit opens from the fields of the hit only
+
+- Decision: Drive builds the link of a stack hit only from its fields (`type`, `name`, `mime`, `dir_id`, `driveId`, `path`): a file named `.cozy-note` opens as a note, a note of a shared drive opens without the link back to its folder, and a Nextcloud entry opens as a shortcut.
+- Decided by: Anton Shepilov, in an agent session on 2026-12-01, [review](https://github.com/linagora/twake-drive/pull/4609#issuecomment-7306597375)
+- Why: the hits have no `metadata`, and reading each file would cost one request per hit; only a file named `.cozy-note` that is not a note opens in the wrong app.
+- Scope: `makeNormalizedStackHit`; the exact routes need new fields in the hits of cozy-stack.
