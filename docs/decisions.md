@@ -360,3 +360,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the requester of the Claude Code session of 2026-12-16, who asked for the type check in `yarn lint`; wording by the agent, pending Drive maintainer review.
 - Why: the type check was a separate script, outside `yarn lint`, and the project had 140 type errors that nothing reported. Once at zero, only a check that fails with the lint keeps it there. Measured on the same machine, `rs lint` takes about 1.8 s without the type check and 3.3 s with it.
 - Scope: Drive web, `package.json` scripts and every TypeScript file under `src`, `test`, `plugins` and `e2e`.
+
+## 2026-12-01, [Product] Put the pointer files behind drive.docs-v2.enabled
+
+- Decision: Drive reads the pointer files that apps declare in their manifest only with the flag `drive.docs-v2.enabled`. Without it, Drive reads no app catalog and treats a pointer as a plain file: no app link, no share through the app, no hand-over from the viewer, no creation entry.
+- Decided by: Crash-- (CTO), 2026-12-01.
+- Why: the Docs work ships in steps; with the flag off, Drive behaves as it did before.
+- Scope: desktop and mobile web, every entry point that reads the pointers of the apps.
