@@ -365,6 +365,33 @@ describe('FileHistory', () => {
       ).toBeInTheDocument()
       expect(screen.getAllByTestId('history-row-download')).toHaveLength(3)
     })
+
+    it('removes a version that no longer exists from the history without an error', async () => {
+      renderFileHistory({
+        path: DRIVE_PATH,
+        fileResponse: makeFileResponse({
+          versions: [
+            makeVersion('file-id/1-older', OLDER_VERSION_DATE),
+            makeVersion('file-id/2-newer', NEWER_VERSION_DATE)
+          ]
+        }),
+        deleteVersion: async () => {
+          throw Object.assign(new Error('Not Found'), { status: 404 })
+        }
+      })
+      await waitFor(() => {
+        expect(screen.getAllByTestId('history-row-delete')).toHaveLength(2)
+      })
+
+      await deleteVersionAt(0)
+
+      await waitFor(() => {
+        expect(screen.getAllByTestId('history-row-download')).toHaveLength(2)
+      })
+      expect(screen.queryByText('This version could not be deleted.')).toBe(
+        null
+      )
+    })
   })
 
   it('keeps listing the versions of a personal file from the instance', async () => {
