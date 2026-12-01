@@ -64,6 +64,7 @@ const FilesViewer = ({
   const navigate = useNavigate()
   const location = useLocation()
   const { driveId } = useParams()
+  const { apps, loaded: appsLoaded, failed: appsFailed } = usePointerApps()
 
   const handleOnClose = useCallback(() => {
     if (onClose) {
@@ -80,13 +81,18 @@ const FilesViewer = ({
     [onChange]
   )
 
+  // The arrows skip the pointers: each one would leave Drive for its app
+  const browsableFiles = useMemo(
+    () => files.filter(f => f.id === fileId || !pointerOpenURLOf(apps, f)),
+    [files, fileId, apps]
+  )
   const currentIndex = useMemo(() => {
-    return files.findIndex(f => f.id === fileId)
-  }, [files, fileId])
+    return browsableFiles.findIndex(f => f.id === fileId)
+  }, [browsableFiles, fileId])
   const hasCurrentIndex = useMemo(() => currentIndex != -1, [currentIndex])
   const viewerFiles = useMemo(
-    () => (hasCurrentIndex ? files : [currentFile]),
-    [hasCurrentIndex, files, currentFile]
+    () => (hasCurrentIndex ? browsableFiles : [currentFile]),
+    [hasCurrentIndex, browsableFiles, currentFile]
   )
 
   useEffect(() => {
@@ -172,7 +178,6 @@ const FilesViewer = ({
 
   // A pointer opens in its app, as from a list, whatever led here: a search
   // result or a link. Until the apps are known, a pointer looks like a plain file.
-  const { apps, loaded: appsLoaded, failed: appsFailed } = usePointerApps()
   const shownFile = viewerFiles[viewerIndex]
   const pointerURL = pointerOpenURLOf(apps, shownFile)
   const isPointerPending =
