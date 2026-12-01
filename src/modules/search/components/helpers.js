@@ -1,4 +1,5 @@
 import { models } from 'cozy-client'
+import flag from 'cozy-flags'
 
 import { ROOT_DIR_ID } from '@/constants/config'
 import FuzzyPathSearch from '@/lib/FuzzyPathSearch.js'
@@ -119,7 +120,8 @@ export const indexFiles = async (client, officeEnabled = false) => {
 // Set once the stack has answered that it cannot search
 let stackSearchUnavailable = false
 
-export const isStackSearchUnavailable = () => stackSearchUnavailable
+export const isStackSearchUnavailable = () =>
+  stackSearchUnavailable || !flag('cozy.search.stack.enabled')
 
 // For the tests
 export const resetStackSearchAvailability = () => {
@@ -194,7 +196,7 @@ export const searchFilesOnStack = async (
   { limit, cursor, officeEnabled = false } = {}
 ) => {
   const collection = client.collection('io.cozy.files')
-  if (stackSearchUnavailable || typeof collection.search !== 'function') {
+  if (isStackSearchUnavailable() || typeof collection.search !== 'function') {
     return null
   }
   try {
