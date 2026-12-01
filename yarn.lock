@@ -4468,35 +4468,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rsdoctor/client@npm:2.0.1":
-  version: 2.0.1
-  resolution: "@rsdoctor/client@npm:2.0.1"
-  checksum: 10/da50725a5afdf570abab1605afc88e446a440383de091a870598e8f5ed0aac25922e51788ce61e045183ee95884659dd827e4290e3182b3257d9830620719af7
-  languageName: node
-  linkType: hard
-
 "@rsdoctor/client@npm:2.0.4":
   version: 2.0.4
   resolution: "@rsdoctor/client@npm:2.0.4"
   checksum: 10/73fc508471526c472df5d92e465432caea18f98c7c5add84561073af88188e149131bdee4fcc2e6f7fddf3ba275c9dc0e6313d808456dc8de74d39b11ee651ce
-  languageName: node
-  linkType: hard
-
-"@rsdoctor/core@npm:2.0.1":
-  version: 2.0.1
-  resolution: "@rsdoctor/core@npm:2.0.1"
-  dependencies:
-    "@rsdoctor/client": "npm:2.0.1"
-    "@rsdoctor/shared": "npm:2.0.1"
-    caniuse-lite: "npm:^1.0.30001815"
-    sirv: "npm:3.0.2"
-    source-map: "npm:^0.8.0"
-  peerDependencies:
-    "@rspack/core": ^2.0.0
-  peerDependenciesMeta:
-    "@rspack/core":
-      optional: true
-  checksum: 10/32f47a68bc2fa89a411e45d40bca8ad48799fc6353dae92124ea7faad47715f52666f194247ce7d6cfb43eb393a17f74f91febf0bab17ddae3f372f806908385
   languageName: node
   linkType: hard
 
@@ -4516,26 +4491,6 @@ __metadata:
     "@rspack/core":
       optional: true
   checksum: 10/32f98e716f850cc50c62c79642f9b83460ec41230a62d931fd013d8c72cbb746bb9d312881c8ab96573dfd3ce7f87c05e96d652b9253bac580c043e794e24e08
-  languageName: node
-  linkType: hard
-
-"@rsdoctor/shared@npm:2.0.1":
-  version: 2.0.1
-  resolution: "@rsdoctor/shared@npm:2.0.1"
-  dependencies:
-    "@rspack/lite-tapable": "npm:^1.3.0"
-    "@types/estree": "npm:1.0.5"
-    buffer: "npm:6.0.3"
-    connect-next: "npm:5.0.0"
-    path-browserify: "npm:1.0.1"
-    source-map: "npm:^0.8.0"
-  peerDependencies:
-    "@rspack/core": ^2.0.0
-    "@types/node": ">=20"
-  peerDependenciesMeta:
-    "@rspack/core":
-      optional: true
-  checksum: 10/e110f0f29ce92e54bb709f5b50f4840a390df023ee804ff13165e7a509f49950a09bb5fc3d53d295ff04160a05bda2a53af480a9ae70ba197a10b9af680f41ce
   languageName: node
   linkType: hard
 
@@ -7619,13 +7574,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"caniuse-lite@npm:^1.0.30001815":
-  version: 1.0.30001819
-  resolution: "caniuse-lite@npm:1.0.30001819"
-  checksum: 10/3ddcc8c96dab52d87c76caee88afd2409b0e66b4b67c9ce9dfe98b84a16b90f1d931ea0c31f52693d45b4318aaa25965b75ab51c1f12d03e261531d716cb34cd
-  languageName: node
-  linkType: hard
-
 "caniuse-lite@npm:^1.0.30001826":
   version: 1.0.30001829
   resolution: "caniuse-lite@npm:1.0.30001829"
@@ -8294,7 +8242,7 @@ __metadata:
     "@linagora/twake-icons": "npm:^2.13.1"
     "@playwright/test": "npm:1.64.1"
     "@rsbuild/core": "npm:^2.3.7"
-    "@rsdoctor/core": "npm:2.0.1"
+    "@rsdoctor/core": "npm:2.0.4"
     "@sentry/react": "npm:7.120.4"
     "@swc-contrib/mut-cjs-exports": "npm:^14.7.0"
     "@swc/core": "npm:^1.15.18"
