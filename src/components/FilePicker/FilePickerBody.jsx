@@ -41,6 +41,7 @@ const filePickerContentPropTypes = {
     items: PropTypes.arrayOf(PropTypes.object),
     fetchStatus: PropTypes.string.isRequired,
     hasMore: PropTypes.bool,
+    nextPageKey: PropTypes.string,
     fetchMore: PropTypes.func,
     breadcrumbPath: PropTypes.array,
     isItemDisabled: PropTypes.func.isRequired,
@@ -96,6 +97,7 @@ const CurrentFolderContent = ({
       fetchStatus={source.fetchStatus}
       hasMore={source.hasMore}
       fetchMore={source.fetchMore}
+      nextPageKey={source.nextPageKey}
       onRetry={source.onRetry}
       isItemDisabled={source.isItemDisabled}
       getItemDisabledReason={source.getItemDisabledReason}

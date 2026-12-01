@@ -143,6 +143,7 @@ export const PickerViewTable = memo(
     isItemDisabled = () => false,
     getItemDisabledReason = () => null,
     fetchMore,
+    nextPageKey = null,
     scrollerRef,
     virtuosoRef,
     withFilePath,
@@ -155,25 +156,24 @@ export const PickerViewTable = memo(
       return isMobile ? defaultColumns.slice(0, 1) : defaultColumns
     }, [isMobile, t])
 
-    // A folder response can unlock file pagination without adding a row.
-    // Virtuoso won't signal the same end again, even if the user is still there.
+    // An empty folder page can unlock file pagination without moving the visible end.
     const pendingEnd = useRef(null)
     const handleRangeChanged = ({ endIndex }) => {
-      pendingEnd.current =
-        !fetchMore && endIndex === items.length - 1 ? endIndex : null
+      if (endIndex !== items.length - 1) pendingEnd.current = null
+      else if (!fetchMore) pendingEnd.current = { index: endIndex }
     }
     const handleEndReached = index => {
-      pendingEnd.current = null
+      pendingEnd.current = { index, requested: nextPageKey }
       fetchMore(index)
     }
     useEffect(() => {
-      if (pendingEnd.current !== items.length - 1) pendingEnd.current = null
-      if (fetchMore && pendingEnd.current !== null) {
-        const index = pendingEnd.current
-        pendingEnd.current = null
-        fetchMore(index)
+      const end = pendingEnd.current
+      if (!end || end.index !== items.length - 1) return
+      if (fetchMore && end.requested !== nextPageKey) {
+        end.requested = nextPageKey
+        fetchMore(end.index)
       }
-    }, [fetchMore, items.length])
+    }, [fetchMore, items.length, nextPageKey])
 
     const selectionModeActive = itemsIdsSelected.length > 0
     const isSelectedItem = useCallback(
@@ -278,6 +278,7 @@ PickerViewTable.propTypes = {
   isItemDisabled: PropTypes.func.isRequired,
   getItemDisabledReason: PropTypes.func,
   fetchMore: PropTypes.func,
+  nextPageKey: PropTypes.string,
   scrollerRef: PropTypes.func,
   virtuosoRef: PropTypes.object,
   withFilePath: PropTypes.bool,

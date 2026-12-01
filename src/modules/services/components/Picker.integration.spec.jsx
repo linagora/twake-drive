@@ -10,6 +10,7 @@ import React from 'react'
 import { VirtuosoMockContext } from 'react-virtuoso'
 
 import CozyClient from 'cozy-client'
+import { receiveQueryResult } from 'cozy-client/dist/store'
 import { useDataProxy } from 'cozy-dataproxy-lib'
 import flag from 'cozy-flags'
 import { SharingContext } from 'cozy-sharing'
@@ -21,6 +22,7 @@ import { IntentLike } from 'test/components/IntentLike'
 
 import { ROOT_DIR_ID, TRASH_DIR_ID, TRASH_DIR_PATH } from '@/constants/config'
 import * as folderSort from '@/hooks/useFolderSort'
+import * as folderSorting from '@/modules/views/Folder/sortFiles'
 
 const mockCreateService = jest.fn()
 const mockGetIntent = jest.fn()
@@ -1601,6 +1603,86 @@ describe('MOVE intent navigation integration', () => {
     expect(await waitForRow('file-2')).toHaveAttribute('aria-disabled', 'true')
   })
 
+  function PickerViewport({ children }) {
+    return (
+      <VirtuosoMockContext.Provider
+        value={{ viewportHeight: 200, itemHeight: 40 }}
+      >
+        {children}
+      </VirtuosoMockContext.Provider>
+    )
+  }
+
+  it('does not sort the same Move rows again when the create-folder input opens', async () => {
+    const sort = jest.spyOn(folderSorting, 'sortFiles')
+    const { client } = setupMove()
+    await waitForRow('projects')
+    const create = await screen.findByRole('button', { name: /create folder/i })
+    await waitFor(() => expect(create).not.toBeDisabled())
+    sort.mockClear()
+    fireEvent.click(create)
+    expect(create).toBeDisabled()
+    expect(getRow('projects')).toBeInTheDocument()
+    expect(sort).not.toHaveBeenCalled()
+
+    act(() => {
+      client.store.dispatch(
+        receiveQueryResult(null, { data: { ...projects, name: 'Archive' } })
+      )
+    })
+    expect(
+      await within(getRow('projects')).findByTitle('Archive')
+    ).toBeInTheDocument()
+  })
+
+  it.each(['immediate', 'delayed'])(
+    'continues to files after an %s empty folder page at the visible end',
+    async timing => {
+      let releasePage
+      const emptyFolderPage = new Promise(resolve => {
+        releasePage = resolve
+      })
+      const files = ['first', 'second'].map(id => ({
+        ...invoice,
+        _id: id,
+        id,
+        dir_id: ROOT_DIR_ID
+      }))
+      const lastFolder = { ...projects, id: 'last', _id: 'last' }
+      const { requests, documents } = setupMove(
+        {},
+        {
+          files: [root, projects, lastFolder, ...files, invoice],
+          pageSize: 1,
+          wrapper: PickerViewport,
+          beforeList: op => {
+            if (op.selector?.type !== 'directory' || !op.skip) return null
+            documents.delete('last')
+            return timing === 'delayed' ? emptyFolderPage : null
+          }
+        }
+      )
+      if (timing === 'delayed') {
+        await waitFor(() =>
+          expect(
+            requests.some(
+              op => op.selector?.type === 'directory' && op.skip === 1
+            )
+          ).toBe(true)
+        )
+        expect(getRow('second')).toBe(null)
+        await act(async () => releasePage())
+      }
+      expect(await waitForRow('second')).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      )
+      expect(
+        requests.filter(op => op.selector?.type === 'file' && op.skip === 1)
+      ).toHaveLength(1)
+    }
+  )
+
   it('loads the next file when the list reached the end before empty folders resolved', async () => {
     let resolveFolders
     const folderPage = new Promise(resolve => {
@@ -1617,13 +1699,7 @@ describe('MOVE intent navigation integration', () => {
       {
         files: [root, files[0], { ...invoice, dir_id: ROOT_DIR_ID }, files[1]],
         pageSize: 2,
-        wrapper: ({ children }) => (
-          <VirtuosoMockContext.Provider
-            value={{ viewportHeight: 200, itemHeight: 40 }}
-          >
-            {children}
-          </VirtuosoMockContext.Provider>
-        ),
+        wrapper: PickerViewport,
         beforeList: operation =>
           operation.selector?.type === 'directory' ? folderPage : null
       }
