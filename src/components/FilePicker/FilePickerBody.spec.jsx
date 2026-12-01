@@ -14,6 +14,7 @@ import {
   FILE_PICKER_SHARINGS_ROOT_ID
 } from './constants'
 
+import { SHARING_TAB_WITH_ME } from '@/constants/config'
 import { useBreadcrumbPath } from '@/modules/breadcrumb/hooks/useBreadcrumbPath'
 import { useSharedDriveFolder } from '@/modules/shareddrives/hooks/useSharedDriveFolder'
 import { useDriveQueries } from '@/modules/views/Drive/useDriveQueries'
@@ -155,7 +156,7 @@ describe('FilePickerBody', () => {
     expect(useFilteredSharings).toHaveBeenCalledWith(
       expect.objectContaining({
         sharedDocumentIds: ['shared-root'],
-        tab: expect.any(String)
+        tab: [SHARING_TAB_WITH_ME]
       })
     )
     expect(useQuery).not.toHaveBeenCalled()

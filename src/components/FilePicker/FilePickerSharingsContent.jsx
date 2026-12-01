@@ -23,7 +23,8 @@ export const FilePickerSharingsContent = ({
   isItemIncluded,
   isItemDisabled: externalIsItemDisabled,
   getItemDisabledReason,
-  sortOrder
+  sortOrder,
+  sharingsTabs
 }) => {
   const { allLoaded } = useSharingContext()
   const isItemDisabled = item =>
@@ -33,7 +34,7 @@ export const FilePickerSharingsContent = ({
     useFilteredSharings({
       result: sharingsResult,
       sharedDocumentIds,
-      tab: SHARING_TAB_WITH_ME
+      tab: sharingsTabs
     })
 
   const fetchStatus = getSharingsFetchStatus({
@@ -92,12 +93,15 @@ FilePickerSharingsContent.propTypes = {
   sortOrder: PropTypes.shape({
     attribute: PropTypes.string.isRequired,
     order: PropTypes.string.isRequired
-  }).isRequired
+  }).isRequired,
+  /** Tabs of the Sharings view listed here */
+  sharingsTabs: PropTypes.arrayOf(PropTypes.string)
 }
 
 FilePickerSharingsContent.defaultProps = {
   isItemIncluded: () => true,
   isItemDisabled: () => false,
   getItemDisabledReason: () => null,
-  sortOrder: DEFAULT_SORT
+  sortOrder: DEFAULT_SORT,
+  sharingsTabs: [SHARING_TAB_WITH_ME]
 }

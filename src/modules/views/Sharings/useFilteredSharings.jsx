@@ -127,7 +127,8 @@ const computeData = ({
  * shortcuts into the result. Then drops transient duplicate representations of
  * the same document, preferring the real Drive entry over the shared-drives
  * synthetic entry. When `tab` is provided, keeps only the entries belonging
- * to that tab (see getSharingsTabForEntry).
+ * to that tab, or to one of the tabs when it is a list (see
+ * getSharingsTabForEntry).
  *
  * Also exposes `hasDrives`: whether any entry classifies onto the drives
  * tab, computed from the same deduplicated list regardless of the active
@@ -166,7 +167,9 @@ export const useFilteredSharings = ({
       nonSharedDriveList
     })
     const tabData = tab
-      ? combined.filter(entry => getSharingsTabForEntry(entry, isOwner) === tab)
+      ? combined.filter(entry =>
+          [tab].flat().includes(getSharingsTabForEntry(entry, isOwner))
+        )
       : combined
     const contactFilterData = getSharingsContactFilterData(
       tabData,
