@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import React, { forwardRef, useEffect, useState } from 'react'
 
 import { Dialog } from 'cozy-ui/transpiled/react/CozyDialogs'
+import Grow from 'cozy-ui/transpiled/react/Grow'
 import Typography from 'cozy-ui/transpiled/react/Typography'
 import IntentIframe from 'cozy-ui-plus/dist/Intent/IntentIframe'
 import { useI18n } from 'twake-i18n'
@@ -15,6 +16,14 @@ import styles from './styles.styl'
 // cozy-interapp waits for the `ready` of the service forever: a service that
 // never loads would leave an empty dialog
 const READY_TIMEOUT = 20000
+
+// cozy-ui slides in a full-screen dialog and grows the others: two transition
+// components, so turning a phone remounts the dialog and reloads the frame of
+// the app with what was typed in it. One transition keeps it mounted.
+const StableTransition = forwardRef(
+  ({ fullScreen, isFullscreen, ...props }, ref) => <Grow ref={ref} {...props} />
+)
+StableTransition.displayName = 'StableTransition'
 
 export const PointerShareDialog = ({ file, onClose }) => {
   const { t } = useI18n()
@@ -34,6 +43,7 @@ export const PointerShareDialog = ({ file, onClose }) => {
       size="large"
       title={t('Files.share.cta')}
       onClose={onClose}
+      TransitionComponent={StableTransition}
       content={
         unavailable ? (
           <Typography variant="body1">
