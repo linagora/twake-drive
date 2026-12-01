@@ -19,15 +19,16 @@ import { ensureFileHasPath } from '@/components/FilesRealTimeQueries'
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import RightClickFileMenu from '@/components/RightClick/RightClickFileMenu'
 import { useCurrentFileId } from '@/hooks'
-import { replaceLocation } from '@/hooks/helpers'
 import { useMoreMenuActions } from '@/hooks/useMoreMenuActions'
 import logger from '@/lib/logger'
 import { navigateToModal } from '@/modules/actions/helpers'
-import { pointerOpenURLOf } from '@/modules/externalApps/pointerApps'
-import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import Fallback from '@/modules/viewer/Fallback'
 import MoreMenu from '@/modules/viewer/MoreMenu'
 import { resolveShouldHideSharingActions } from '@/modules/viewer/shouldHideSharingActions'
+import {
+  useBrowsableFiles,
+  usePointerHandOver
+} from '@/modules/viewer/usePointerHandOver'
 import {
   canOpenPdfWithOnlyOffice,
   isOfficeEnabled,
@@ -53,7 +54,6 @@ const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const { driveId } = useParams()
-  const { apps, loaded: appsLoaded, failed: appsFailed } = usePointerApps()
   const canEditPdfWithOnlyOffice = canOpenPdfWithOnlyOffice(
     isOfficeEnabled(isDesktop)
   )
@@ -73,14 +73,7 @@ const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
     [onChange]
   )
 
-  // The arrows skip the pointers: each one would leave Drive for its app
-  const browsableFiles = useMemo(
-    () => files.filter(f => f.id === fileId || !pointerOpenURLOf(apps, f)),
-    [files, fileId, apps]
-  )
-  const currentIndex = useMemo(() => {
-    return browsableFiles.findIndex(f => f.id === fileId)
-  }, [browsableFiles, fileId])
+  const { browsableFiles, currentIndex } = useBrowsableFiles(files, fileId)
   const hasCurrentIndex = useMemo(() => currentIndex != -1, [currentIndex])
   const viewerFiles = useMemo(
     () => (hasCurrentIndex ? browsableFiles : [currentFile]),
@@ -164,19 +157,12 @@ const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
     shouldHideIfSharedDriveRecipient: shouldHideSharingActions
   })
 
-  // A pointer opens in its app, as from a list, whatever led here: a search
-  // result or a link. Until the apps are known, a pointer looks like a plain file.
   const shownFile = viewerFiles[viewerIndex]
-  const pointerURL = pointerOpenURLOf(apps, shownFile)
-  const isPointerPending =
-    Boolean(shownFile?.metadata?.externalId) && !appsLoaded && !appsFailed
-  useEffect(() => {
-    if (pointerURL) replaceLocation(pointerURL)
-  }, [pointerURL])
+  const isHandingOver = usePointerHandOver(shownFile)
 
   // If we can't find the file, we fallback to the (potentially loading)
   // direct stat made by the viewer
-  if ((currentIndex === -1 && !currentFile) || pointerURL || isPointerPending) {
+  if (!shownFile || isHandingOver) {
     return <FilesViewerLoading />
   }
 
