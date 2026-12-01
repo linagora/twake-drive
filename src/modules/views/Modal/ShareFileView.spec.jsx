@@ -222,4 +222,20 @@ describe('ShareFileView', () => {
       { replace: true }
     )
   })
+
+  it('shares a pointer as a file when Drive knows no pointer, as with drive.docs-v2.enabled off', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: true,
+      failed: false
+    })
+    useQuery.mockReturnValue({ data: pointerFile, fetchStatus: 'loaded' })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+    expect(screen.queryByText('Intent')).toBe(null)
+    expect(screen.queryByText('Loading')).toBe(null)
+  })
 })

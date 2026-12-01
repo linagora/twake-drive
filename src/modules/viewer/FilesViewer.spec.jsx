@@ -189,6 +189,31 @@ describe('FilesViewer', () => {
       expect(replaceLocation).not.toHaveBeenCalled()
     })
 
+    it('shows a pointer like any file when Drive knows no pointer, as with drive.docs-v2.enabled off', async () => {
+      const before = generateFile({ i: 'before', type: 'file' })
+      const files = [before, pointer]
+      mockUsePointerApps.mockReturnValue({
+        apps: [],
+        loaded: true,
+        failed: false
+      })
+      useQuery.mockReturnValue({ data: files, count: 2 })
+      useCurrentFileId.mockReturnValue(pointer.id)
+
+      await act(async () => {
+        render(
+          <AppLike client={new CozyClient({})}>
+            <FilesViewer files={files} filesQuery={{ data: files, count: 2 }} />
+          </AppLike>
+        )
+      })
+
+      expect(replaceLocation).not.toHaveBeenCalled()
+      expect(mockViewer).toHaveBeenLastCalledWith(
+        expect.objectContaining({ files, currentIndex: 1 })
+      )
+    })
+
     it('waits for the apps before showing a file that may be a pointer', async () => {
       mockUsePointerApps.mockReturnValue({
         apps: [],
