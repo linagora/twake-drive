@@ -18,6 +18,7 @@ jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => () => ({
   isDesktop: true
 }))
 jest.mock('@/hooks/useDebounce', () => value => value)
+jest.mock('@/lib/logger', () => ({ error: jest.fn() }))
 jest.mock('@/modules/views/OnlyOffice/helpers', () => ({
   isOfficeEnabled: () => false
 }))
@@ -107,5 +108,15 @@ describe('useSearch', () => {
 
     await act(() => result.current.fetchMore())
     expect(result.current.suggestions).toHaveLength(2)
+  })
+
+  it('falls back on the local index when the stack search fails', async () => {
+    isStackSearchUnavailable.mockReturnValue(false)
+    searchFilesOnStack.mockRejectedValue({ status: 500 })
+    indexFiles.mockResolvedValue({ search: () => [file('a')] })
+
+    const { result } = renderHook(() => useSearch('rep'))
+    await waitFor(() => expect(result.current.suggestions).toHaveLength(1))
+    expect(indexFiles).toHaveBeenCalled()
   })
 })
