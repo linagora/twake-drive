@@ -145,15 +145,18 @@ describe('searchFilesOnStack', () => {
     expect(page.files[0].url).toBe('/folder/d1/file/f1')
   })
 
-  it.each([404, 503])(
-    'returns null and stops asking the stack after a %s',
-    async status => {
+  it.each([
+    [404, true, 1],
+    [503, false, 2]
+  ])(
+    'returns null after a %s, stops asking the stack: %s',
+    async (status, unavailable, calls) => {
       const search = jest.fn().mockRejectedValue({ status })
       const client = makeClient(search)
       expect(await searchFilesOnStack(client, 'a')).toBe(null)
-      expect(isStackSearchUnavailable()).toBe(true)
+      expect(isStackSearchUnavailable()).toBe(unavailable)
       expect(await searchFilesOnStack(client, 'b')).toBe(null)
-      expect(search).toHaveBeenCalledTimes(1)
+      expect(search).toHaveBeenCalledTimes(calls)
     }
   )
 
