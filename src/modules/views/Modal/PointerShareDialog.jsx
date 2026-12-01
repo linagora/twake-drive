@@ -25,10 +25,14 @@ const StableTransition = forwardRef(
 )
 StableTransition.displayName = 'StableTransition'
 
-export const PointerShareDialog = ({ file, onClose }) => {
+export const PointerShareDialog = ({
+  file,
+  onClose,
+  unavailable: isAppUnknown = false
+}) => {
   const { t } = useI18n()
   // The app does not answer: nothing is changed, the dialog says so (F1)
-  const [unavailable, setUnavailable] = useState(false)
+  const [unavailable, setUnavailable] = useState(isAppUnknown)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {

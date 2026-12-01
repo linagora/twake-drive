@@ -27,6 +27,10 @@ const file = {
 }
 
 describe('PointerShareDialog', () => {
+  beforeEach(() => {
+    mockFrameMounts.mockClear()
+  })
+
   it('keeps the frame of the app when a phone turns', () => {
     useBreakpoints.mockReturnValue({ isMobile: true })
     const { rerender } = render(
@@ -47,5 +51,23 @@ describe('PointerShareDialog', () => {
     )
 
     expect(mockFrameMounts).toHaveBeenCalledTimes(1)
+  })
+
+  it('says sharing is unavailable without loading the app when asked to', () => {
+    useBreakpoints.mockReturnValue({ isMobile: false })
+    const { getByText } = render(
+      <CozyTheme>
+        <TestI18n>
+          <PointerShareDialog file={file} onClose={jest.fn()} unavailable />
+        </TestI18n>
+      </CozyTheme>
+    )
+
+    expect(
+      getByText(
+        'Sharing is unavailable for the moment. Nothing has been changed.'
+      )
+    ).toBeInTheDocument()
+    expect(mockFrameMounts).not.toHaveBeenCalled()
   })
 })
