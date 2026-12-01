@@ -1,4 +1,5 @@
 import { models } from 'cozy-client'
+import flag from 'cozy-flags'
 
 import {
   makeNormalizedStackHit,
@@ -109,6 +110,23 @@ describe('makeNormalizedStackHit', () => {
 describe('searchFilesOnStack', () => {
   beforeEach(() => {
     resetStackSearchAvailability()
+    flag.mockImplementation(name => name === 'cozy.search.stack.enabled')
+  })
+
+  afterEach(() => {
+    flag.mockReturnValue(false)
+  })
+
+  it('does not ask the stack when the flag is off', async () => {
+    flag.mockReturnValue(false)
+    const search = jest.fn()
+    expect(isStackSearchUnavailable()).toBe(true)
+    expect(await searchFilesOnStack(makeClient(search), 'a')).toBe(null)
+    expect(search).not.toHaveBeenCalled()
+  })
+
+  it('can ask the stack when the flag is on', () => {
+    expect(isStackSearchUnavailable()).toBe(false)
   })
 
   it('returns a page of normalized files', async () => {

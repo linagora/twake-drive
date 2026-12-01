@@ -93,7 +93,10 @@ const LayoutContent = () => {
     <LayoutUI onContextMenu={handleContextMenu}>
       <NewItemHighlightProvider>
         <BarComponent
-          searchOptions={{ enabled: !isMobile }}
+          searchOptions={{
+            enabled: !isMobile,
+            stackSearch: flag('cozy.search.stack.enabled')
+          }}
           componentsProps={{ BarSearch: { disabledAssistantButton: true } }}
           disableInternalStore
           appIcon={Drive}
