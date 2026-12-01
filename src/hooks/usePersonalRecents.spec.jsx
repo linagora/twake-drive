@@ -263,6 +263,27 @@ describe('usePersonalRecents', () => {
       expect(fetchMore).toHaveBeenCalledTimes(2)
     })
 
+    it('does not leave a failed load of the next page unhandled', async () => {
+      const fetchMore = jest.fn().mockRejectedValue(new Error('Network error'))
+      mockQueryResult({
+        data: [makeRecent('hidden-1')],
+        hasMore: true,
+        fetchMore
+      })
+      const unhandled = jest.fn()
+      process.on('unhandledRejection', unhandled)
+
+      try {
+        renderHook(() => usePersonalRecents({ isVisible }))
+        await act(() => new Promise(resolve => setTimeout(resolve)))
+      } finally {
+        process.off('unhandledRejection', unhandled)
+      }
+
+      expect(fetchMore).toHaveBeenCalledTimes(1)
+      expect(unhandled).not.toHaveBeenCalled()
+    })
+
     it('stops loading more at the last page, even if its rows are hidden', async () => {
       const fetchMore = mockPages([
         { data: [makeRecent('a'), makeRecent('hidden-1')], hasMore: false }
