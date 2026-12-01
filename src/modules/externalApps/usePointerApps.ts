@@ -7,6 +7,7 @@ import { buildAppsQuery } from '@/queries'
 export const usePointerApps = (): {
   apps: PointerAppManifest[]
   loaded: boolean
+  failed: boolean
 } => {
   const appsQuery = buildAppsQuery()
   const result = useQuery(appsQuery.definition, appsQuery.options) as {
@@ -17,6 +18,7 @@ export const usePointerApps = (): {
   return {
     apps: result.data ?? [],
     // As hasQueryBeenLoaded: loaded once, even while it refreshes
-    loaded: result.fetchStatus === 'loaded' || Boolean(result.lastFetch)
+    loaded: result.fetchStatus === 'loaded' || Boolean(result.lastFetch),
+    failed: result.fetchStatus === 'failed'
   }
 }

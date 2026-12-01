@@ -24,7 +24,7 @@ const ShareFileView = () => {
     ? buildSharedDriveFileOrFolderByIdQuery({ fileId, driveId })
     : buildFileOrFolderByIdQuery(fileId)
   const fileResult = useQuery(fileQuery.definition, fileQuery.options)
-  const { apps, loaded: appsLoaded } = usePointerApps()
+  const { apps, loaded: appsLoaded, failed: appsFailed } = usePointerApps()
 
   const handleExit = () => {
     navigate({ pathname: '..', search }, { replace: true })
@@ -43,8 +43,11 @@ const ShareFileView = () => {
     return <PointerShareDialog file={fileResult.data} onClose={handleExit} />
   }
 
-  // Until the apps are known, a pointer could be taken for a plain file
-  if (hasQueryBeenLoaded(fileResult) && fileResult.data && appsLoaded) {
+  // Until the apps are known, a pointer could be taken for a plain file. Only
+  // a file with an externalId can be one, and a failed catalog shares it as a file.
+  const isPointerKnown =
+    !fileResult.data?.metadata?.externalId || appsLoaded || appsFailed
+  if (hasQueryBeenLoaded(fileResult) && fileResult.data && isPointerKnown) {
     return (
       <ShareModal
         enableActivityReport={flag('drive.public_link_events.enabled') === true}
