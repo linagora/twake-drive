@@ -50,9 +50,17 @@ const mockApps = [
     ]
   }
 ]
+const mockUsePointerApps = jest.fn()
 jest.mock('@/modules/externalApps/usePointerApps', () => ({
-  usePointerApps: () => ({ apps: mockApps, loaded: true })
+  usePointerApps: () => mockUsePointerApps()
 }))
+
+const pointerFile = {
+  id: 'file-id',
+  name: 'Plan',
+  mime: 'application/vnd.example.board',
+  metadata: { externalId: 'b1' }
+}
 
 jest.mock('@/queries', () => ({
   buildFileOrFolderByIdQuery: jest.fn(() => ({
@@ -73,6 +81,11 @@ describe('ShareFileView', () => {
       search: ''
     })
     hasQueryBeenLoaded.mockReturnValue(true)
+    mockUsePointerApps.mockReturnValue({
+      apps: mockApps,
+      loaded: true,
+      failed: false
+    })
     useQuery.mockReturnValue({
       data: {
         id: 'file-id',
@@ -129,6 +142,50 @@ describe('ShareFileView', () => {
 
     expect(screen.getByText('Intent')).toBeInTheDocument()
     expect(ShareModal).not.toHaveBeenCalled()
+  })
+
+  it('shares a plain file without waiting for the apps', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: false
+    })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+    expect(screen.queryByText('Loading')).toBe(null)
+  })
+
+  it('waits for the apps before sharing a file that may be a pointer', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: false
+    })
+    useQuery.mockReturnValue({ data: pointerFile, fetchStatus: 'loaded' })
+
+    render(<ShareFileView />)
+
+    expect(screen.getByText('Loading')).toBeInTheDocument()
+    expect(ShareModal).not.toHaveBeenCalled()
+  })
+
+  it('shares the file when the apps cannot be loaded', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: true
+    })
+    useQuery.mockReturnValue({ data: pointerFile, fetchStatus: 'loaded' })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+    expect(screen.queryByText('Loading')).toBe(null)
   })
 
   it('should preserve search params when closing the modal', () => {
