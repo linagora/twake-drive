@@ -43,11 +43,25 @@ const ShareFileView = () => {
     return <PointerShareDialog file={fileResult.data} onClose={handleExit} />
   }
 
-  // Until the apps are known, a pointer could be taken for a plain file. Only
-  // a file with an externalId can be one, and a failed catalog shares it as a file.
-  const isPointerKnown =
-    !fileResult.data?.metadata?.externalId || appsLoaded || appsFailed
-  if (hasQueryBeenLoaded(fileResult) && fileResult.data && isPointerKnown) {
+  const mayBePointer = Boolean(fileResult.data?.metadata?.externalId)
+  // Without the apps, a file that may be a pointer is not shared as a file:
+  // its document would not open for the recipients
+  if (hasQueryBeenLoaded(fileResult) && mayBePointer && appsFailed) {
+    return (
+      <PointerShareDialog
+        file={fileResult.data}
+        onClose={handleExit}
+        unavailable
+      />
+    )
+  }
+
+  // Until the apps are known, a pointer could be taken for a plain file
+  if (
+    hasQueryBeenLoaded(fileResult) &&
+    fileResult.data &&
+    (!mayBePointer || appsLoaded)
+  ) {
     return (
       <ShareModal
         enableActivityReport={flag('drive.public_link_events.enabled') === true}
