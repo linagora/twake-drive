@@ -10,6 +10,12 @@ import {
   buildCurrentFolderQuery
 } from '@/components/FilePicker/queries'
 
+jest.mock('./Embeder', () => ({
+  __esModule: true,
+  default: ({ service }) => (
+    <div data-testid="open-service">{service.getData().id}</div>
+  )
+}))
 jest.mock('./Upload', () => ({
   Upload: ({ service }) => (
     <div data-testid="upload-service">{service.getData().name}</div>
@@ -285,9 +291,26 @@ describe('IntentHandler', () => {
     }
   )
 
+  it('routes OPEN files to the viewer without picker initialization', async () => {
+    const intent = { attributes: { action: 'OPEN', type: 'io.cozy.files' } }
+    mockGetIntent.mockResolvedValue(intent)
+    mockCreateService.mockResolvedValue({
+      getIntent: () => intent,
+      getData: () => ({ id: 'file-1' })
+    })
+
+    const { queryByTestId } = render(<IntentHandler intentId="open-id" />)
+
+    await waitFor(() =>
+      expect(queryByTestId('open-service')).toHaveTextContent('file-1')
+    )
+    expect(queryByTestId('picker')).toBe(null)
+    expect(buildContentFolderQuery).not.toHaveBeenCalled()
+  })
+
   it('does not prefetch the root folder for unrelated intents', async () => {
     const intent = {
-      attributes: { action: 'OPEN', type: 'io.cozy.files' }
+      attributes: { action: 'OPEN', type: 'io.cozy.suggestions' }
     }
     const getIntent = jest.fn(() => intent)
     mockGetIntent.mockResolvedValue(intent)

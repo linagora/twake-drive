@@ -178,3 +178,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-02, [PR](https://github.com/linagora/twake-drive/pull/4683)
 - Why: an override in Drive hides the gap from cozy-ui and has to be removed at the switch to twake-mui.
 - Scope: desktop and mobile, every Drive screen rendered with cozy-ui.
+
+## 2026-12-01, [Product] The OPEN intent shows a file in the Drive viewer
+
+- Decision: Drive serves the `OPEN` intent on `io.cozy.files` again: it takes `{ id }` and shows the file in the Drive viewer, full frame, in the calling app; closing the viewer ends the intent.
+- Decided by: Crash-- (CTO), 2026-12-01
+- Why: Twake Mail opens an attachment saved to Drive in place, instead of a new tab of Drive.
+- Scope: the OPEN intent (`docs/open-intent.md`).

@@ -48,7 +48,7 @@ const FileOpener = props => {
     file: null
   })
 
-  const { service } = props
+  const { service, onReadyToUse } = props
   const { file, loading, fileNotFound } = state
 
   const loadFileInfo = useCallback(
@@ -70,6 +70,11 @@ const FileOpener = props => {
     },
     [client, showAlert, t]
   )
+
+  // The caller of an intent shows its loading state until the file shows
+  useEffect(() => {
+    if (!loading) onReadyToUse?.()
+  }, [loading, onReadyToUse])
 
   useEffect(() => {
     const requestedFileId = fileId ?? props.fileId
