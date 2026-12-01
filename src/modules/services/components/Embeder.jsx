@@ -3,8 +3,11 @@ import { HashRouter, Routes, Route } from 'react-router-dom'
 
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
 import withBreakpoints from 'cozy-ui/transpiled/react/helpers/withBreakpoints'
+import 'cozy-ui-plus/dist/stylesheet.css'
+import 'cozy-viewer/dist/stylesheet.css'
 
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
+import '@/lib/pdfjsWorker'
 import FileOpenerExternal from '@/modules/viewer/FileOpenerExternal'
 import OnlyOfficeView from '@/modules/views/OnlyOffice'
 import { isOfficeEnabled } from '@/modules/views/OnlyOffice/helpers'
@@ -61,6 +64,7 @@ class Embeder extends React.Component {
                   <FileOpenerExternal
                     service={service}
                     fileId={this.state.fileId}
+                    onReadyToUse={this.props.onReadyToUse}
                   />
                 }
               />

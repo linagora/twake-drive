@@ -66,7 +66,7 @@ describe('FileOpenerExternal', () => {
     flag('drive.onlyoffice.pdf-editing.enabled', null)
   })
 
-  const setup = ({ file }) => {
+  const setup = ({ file, onReadyToUse }) => {
     const client = new CozyClient({})
     client.query = jest.fn().mockResolvedValue({ data: file })
     window.location.hash = `#/file/${file._id}`
@@ -74,7 +74,10 @@ describe('FileOpenerExternal', () => {
     return render(
       <AppLike client={client}>
         <Routes>
-          <Route path="/file/:fileId" element={<FileOpenerExternal />} />
+          <Route
+            path="/file/:fileId"
+            element={<FileOpenerExternal onReadyToUse={onReadyToUse} />}
+          />
           <Route
             path="/onlyoffice/:fileId"
             element={<div>OnlyOffice editor</div>}
@@ -83,6 +86,15 @@ describe('FileOpenerExternal', () => {
       </AppLike>
     )
   }
+
+  it('tells the caller of an intent once the file shows', async () => {
+    const onReadyToUse = jest.fn()
+
+    setup({ file: pdfFile, onReadyToUse })
+
+    expect(await screen.findByText('Viewer')).toBeInTheDocument()
+    expect(onReadyToUse).toHaveBeenCalledTimes(1)
+  })
 
   it('redirects an Office file straight to the OnlyOffice editor', async () => {
     setup({ file: docxFile })
