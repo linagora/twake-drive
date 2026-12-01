@@ -214,6 +214,12 @@ describe('FilePickerRecentsContent', () => {
       type: 'directory',
       path: '/.cozy_trash/Old'
     }
+    const sharingShortcut = {
+      _id: 'sharing-shortcut-id',
+      type: 'file',
+      class: 'shortcut',
+      metadata: { sharing: { status: 'seen' } }
+    }
     const unreadable = {
       _id: 'gone-id',
       _type: 'io.cozy.files.recents',
@@ -253,7 +259,15 @@ describe('FilePickerRecentsContent', () => {
 
     it('lists the readable files and folders of the recents, in their order', () => {
       setupPersonal({
-        rows: [driveFile, folder, unreadable, trashedFile, trashedFolder, file]
+        rows: [
+          driveFile,
+          folder,
+          unreadable,
+          sharingShortcut,
+          trashedFile,
+          trashedFolder,
+          file
+        ]
       })
 
       expect(useRecentFiles).not.toHaveBeenCalled()

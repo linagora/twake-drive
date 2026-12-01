@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
 import React, { useCallback, useEffect } from 'react'
 
+import { isSharingShortcut } from 'cozy-client/dist/models/file'
 import useFlag from 'cozy-flags/dist/useFlag'
 
 import { isItemTypeDisplayed } from '@/components/FilePicker/helpers'
@@ -80,6 +81,7 @@ const PersonalRecentsContent = ({
     item =>
       !isUnreadableRecent(item) &&
       !isTrashedDocument(item) &&
+      !isSharingShortcut(item) &&
       isItemTypeDisplayed(item, displayedTypes) &&
       isItemIncluded(item),
     [displayedTypes, isItemIncluded]

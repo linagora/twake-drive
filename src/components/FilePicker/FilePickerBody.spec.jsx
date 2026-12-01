@@ -34,6 +34,7 @@ jest.mock('cozy-client', () => ({
 jest.mock('cozy-client/dist/models/file', () => ({
   isDirectory: item => item.type === 'directory',
   isFile: item => item.type === 'file',
+  isSharingShortcut: item => Boolean(item.metadata?.sharing?.status),
   isSharingShortcutNew: item => item.metadata?.sharing?.status === 'new'
 }))
 jest.mock('cozy-sharing', () => ({ useSharingContext: jest.fn() }))

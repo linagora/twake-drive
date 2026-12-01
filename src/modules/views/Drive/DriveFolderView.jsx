@@ -83,10 +83,9 @@ const DriveFolderView = () => {
   // and may be materialised among the recipient's own files; they belong in the
   // Sharings section, not My Drive. Wait until the sharing context is fully
   // loaded so isOwner can tell a received share from the user's own folders;
-  // filtering earlier sees an incomplete picture and would show-then-hide them.
+  // until then only the sharing shortcuts are known to be received.
   const allResults = useMemo(
-    () =>
-      allLoaded ? filterOutReceivedShares(rawResults, isOwner) : rawResults,
+    () => filterOutReceivedShares(rawResults, allLoaded ? isOwner : null),
     [allLoaded, rawResults, isOwner]
   )
   const [foldersResult, filesResult] = allResults

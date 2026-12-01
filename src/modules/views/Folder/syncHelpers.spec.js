@@ -244,6 +244,29 @@ describe('syncHelpers', () => {
       }
       expect(isReceivedShare(file, () => false)).toBe(false)
     })
+
+    it('returns true for a sharing shortcut cozy-sharing takes for an owned file', () => {
+      const shortcut = {
+        ...sharingRoot,
+        class: 'shortcut',
+        metadata: { sharing: { status: 'seen' } }
+      }
+      expect(isReceivedShare(shortcut, () => true)).toBe(true)
+    })
+
+    it('returns false for a shortcut created by the user', () => {
+      const bookmark = { _id: 'x', class: 'shortcut', metadata: {} }
+      expect(isReceivedShare(bookmark, () => true)).toBe(false)
+    })
+
+    it('only recognizes the sharing shortcuts while the sharings are loading', () => {
+      const shortcut = {
+        ...sharingRoot,
+        metadata: { sharing: { status: 'new' } }
+      }
+      expect(isReceivedShare(shortcut, null)).toBe(true)
+      expect(isReceivedShare(sharingRoot, null)).toBe(false)
+    })
   })
 
   describe('filterOutReceivedShares', () => {

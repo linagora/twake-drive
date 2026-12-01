@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 
+import { isSharingShortcut } from 'cozy-client/dist/models/file'
 import flag from 'cozy-flags'
 import {
   useSharingContext,
@@ -181,9 +182,11 @@ const DataProxyRecentView = () => {
   )
 }
 
+const isVisibleRecent = item => !isSharingShortcut(item)
+
 const PersonalRecentView = () => {
   const { t } = useI18n()
-  const recentsResult = usePersonalRecents()
+  const recentsResult = usePersonalRecents({ isVisible: isVisibleRecent })
   const { sharedDrives } = useSharedDrives()
 
   const getParentFolderPath = useCallback(

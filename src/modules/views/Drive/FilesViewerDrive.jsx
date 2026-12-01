@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useQuery } from 'cozy-client'
+import { isSharingShortcut } from 'cozy-client/dist/models/file'
 
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import { useCurrentFolderId, useFolderSort } from '@/hooks'
@@ -26,7 +27,10 @@ const FilesViewerDrive = () => {
     buildedFilesQuery.options
   )
 
-  const viewableFiles = filesQuery.data
+  const viewableFiles = useMemo(
+    () => filesQuery.data?.filter(file => !isSharingShortcut(file)),
+    [filesQuery.data]
+  )
 
   if (viewableFiles) {
     return (

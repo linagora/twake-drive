@@ -1,5 +1,7 @@
 import get from 'lodash/get'
 
+import { isSharingShortcut } from 'cozy-client/dist/models/file'
+
 /**
  * Whether there is a file referenced by a share id
  * @param {array} queryResults - List of folders and files
@@ -143,11 +145,17 @@ export const computeSyncingFakeFile = ({
  * an io.cozy.sharings reference, so ownership is what tells them apart: the
  * recipient must not see the received share among their own files (it belongs
  * in the Sharings section), while the owner keeps their folder in place.
+ *
+ * A sharing shortcut only exists on the recipient side. It does not go through
+ * `isOwner`, which answers true for the files it has no sharing for.
  * @param {object} file - An io.cozy.files doc
- * @param {function} isOwner - cozy-sharing predicate, true when the instance owns the sharing of the given file id
+ * @param {function|null} isOwner - cozy-sharing predicate, true when the instance owns the sharing of the given file id, null until the sharings are loaded
  * @returns {bool}
  */
 export const isReceivedShare = (file, isOwner) => {
+  if (isSharingShortcut(file)) return true
+  if (!isOwner) return false
+
   const fileReferences = get(file, 'relationships.referenced_by.data') || []
   const isSharingReferenced = fileReferences.some(
     reference => reference.type === 'io.cozy.sharings'
@@ -162,7 +170,7 @@ export const isReceivedShare = (file, isOwner) => {
  * among the user's own files. Returns new result objects with a filtered
  * `data` (and matching `count`), preserving the rest of each query result.
  * @param {array} queryResults - cozy-client query results (folders, files)
- * @param {function} isOwner - cozy-sharing ownership predicate
+ * @param {function|null} isOwner - cozy-sharing ownership predicate, null until the sharings are loaded
  * @returns {array} query results without received shares
  */
 export const filterOutReceivedShares = (queryResults, isOwner) =>
