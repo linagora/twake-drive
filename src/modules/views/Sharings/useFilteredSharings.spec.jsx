@@ -405,6 +405,19 @@ describe('useFilteredSharings', () => {
       expect(data).toEqual([orgDrive])
     })
 
+    it('keeps the entries of every tab of a list, like the file picker', () => {
+      setupTabMocks()
+
+      const { data } = renderFiltered([SHARING_TAB_WITH_ME, SHARING_TAB_DRIVES])
+
+      expect(data).toEqual([
+        orgDrive,
+        receivedFederatedDrive,
+        receivedFolder,
+        invitationShortcut
+      ])
+    })
+
     it('returns the full combined list when no tab is given', () => {
       setupTabMocks()
 

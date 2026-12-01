@@ -374,3 +374,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-11.
 - Why: the selector engine of jsdom 26 dominated the CPU of the Testing Library queries, and jsdom 31 drops it.
 - Scope: test environment, devDependencies, and the specs that relied on jsdom 26 behaviours.
+
+## 2026-12-30, [UX] Offer organization drives as move destinations
+
+- Decision: the Sharings tab of the MoveTo dialog and of the MOVE intent lists the organization drives the user is a member of, next to what is shared with them. A drive the user can only read stays listed and disabled, like a read-only received sharing. Drives the user owns stay out, as they are reachable from My Drive. The PICK picker is unchanged.
+- Decided by: Crash-- (CTO), 2026-12-30, [#4792](https://github.com/linagora/twake-drive/issues/4792).
+- Why: with no organization drive among the destinations, a member cannot put a file into a drive of the organization from Drive, nor move a folder of such a drive to its root (QA cases MOV-01, MOV-05, MOV-08 and INH-03).
+- Scope: desktop and mobile, the MoveTo dialog and the MOVE intent; it replaces the exclusion of organization drives from the move destinations.
