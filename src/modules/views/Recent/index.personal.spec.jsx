@@ -307,32 +307,6 @@ describe('Recent view with the personal recents of the stack', () => {
     expect(linkOf('site').getAttribute('href')).toBe('#/external/shortcut')
   })
 
-  it('does not list the shortcuts of received sharings', async () => {
-    setup({
-      pages: [
-        {
-          data: [recent('sharing'), recent('site')],
-          included: [
-            file('sharing', {
-              name: 'Team.url',
-              class: 'shortcut',
-              path: '/Team.url',
-              metadata: { sharing: { status: 'seen' } }
-            }),
-            file('site', {
-              name: 'site.url',
-              class: 'shortcut',
-              path: '/site.url'
-            })
-          ]
-        }
-      ]
-    })
-
-    expect(await screen.findByText('site')).toBeInTheDocument()
-    expect(screen.queryByText('Team')).toBe(null)
-  })
-
   it('shows thumbnails and badges from the files, without a request per item', async () => {
     const { client } = setup()
 

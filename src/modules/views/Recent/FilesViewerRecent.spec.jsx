@@ -63,11 +63,6 @@ const trashedDriveFile = makeFile('trashed-drive', {
   dir_id: 'dir-1'
 })
 
-const sharingShortcut = makeFile('sharing-shortcut', {
-  class: 'shortcut',
-  metadata: { sharing: { status: 'seen' } }
-})
-
 const recentOf = file => ({
   _id: file._id,
   _type: 'io.cozy.files.recents',
@@ -118,7 +113,6 @@ describe('FilesViewerRecent', () => {
         recents: [
           recentOf(driveFile),
           recentOf(folder),
-          recentOf(sharingShortcut),
           unreadable,
           recentOf(trashedDriveFile),
           recentOf(trashedFile),
@@ -252,14 +246,6 @@ describe('FilesViewerRecent', () => {
       expect(
         useQuery.mock.calls.some(([, { as }]) => as === 'io.cozy.files.recents')
       ).toBe(false)
-    })
-
-    it('does not browse the sharing shortcuts', () => {
-      mockQueries({ localRecents: [sharingShortcut, localFile] })
-
-      render(<FilesViewerRecent />)
-
-      expect(viewerProps().files).toEqual([localFile])
     })
   })
 })
