@@ -9,9 +9,8 @@ import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import type { File } from '@/components/FolderPicker/types'
 import { joinPath } from '@/lib/path'
 import {
-  clientURLOf,
-  fillRoute,
-  pointerAppOf
+  pointerAppOf,
+  pointerOpenURLOf
 } from '@/modules/externalApps/pointerApps'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import {
@@ -116,13 +115,7 @@ const useFileLink = (
   // path of its manifest, on its client URL (ADR 052)
   const { apps } = usePointerApps()
   const pointer = pointerAppOf(apps, file)
-  const pointerBaseURL = pointer?.route.open ? clientURLOf(pointer.app) : null
-  const pointerHref =
-    pointer?.route.open && pointerBaseURL
-      ? `${pointerBaseURL}${fillRoute(pointer.route.open, {
-          externalId: (file.metadata as { externalId: string }).externalId
-        })}`
-      : null
+  const pointerHref = pointerOpenURLOf(apps, file)
   const app = pointerHref && pointer ? pointer.app.slug : computeApp(type)
   const path = computePath(file, {
     type,

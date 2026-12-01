@@ -1,13 +1,15 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import React from 'react'
 
 import CozyClient, { useQuery } from 'cozy-client'
+import flag from 'cozy-flags'
 
 import FilesViewer from './FilesViewer'
 import AppLike from 'test/components/AppLike'
 import { generateFile } from 'test/generate'
 
 import { useCurrentFileId } from '@/hooks'
+import { replaceLocation } from '@/hooks/helpers'
 import {
   isOfficeEnabled,
   canOpenPdfWithOnlyOffice
@@ -25,10 +27,23 @@ jest.mock('lib/logger', () => ({
 }))
 
 jest.mock('hooks')
+jest.mock('@/hooks/helpers', () => ({
+  ...jest.requireActual('@/hooks/helpers'),
+  replaceLocation: jest.fn()
+}))
 
 jest.mock('@/components/FilesRealTimeQueries', () => ({
   ...jest.requireActual('@/components/FilesRealTimeQueries'),
   ensureFileHasPath: jest.fn().mockImplementation(file => Promise.resolve(file))
+}))
+
+const mockUsePointerApps = jest.fn(() => ({
+  apps: [],
+  loaded: true,
+  failed: false
+}))
+jest.mock('@/modules/externalApps/usePointerApps', () => ({
+  usePointerApps: () => mockUsePointerApps()
 }))
 
 const mockViewer = jest.fn(() => <div>Viewer</div>)
@@ -44,6 +59,11 @@ const sleep = duration => new Promise(resolve => setTimeout(resolve, duration))
 describe('FilesViewer', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: true,
+      failed: false
+    })
   })
 
   const setup = ({
@@ -85,6 +105,75 @@ describe('FilesViewer', () => {
 
     const viewer = await screen.findByText('Viewer')
     expect(viewer).toBeInTheDocument()
+  })
+
+  describe('on a pointer file', () => {
+    const boards = {
+      slug: 'boards',
+      client_url_flag: 'boards.client-url',
+      pointers: [
+        { mime: 'application/vnd.example.board', open: '/b/{externalId}/' }
+      ]
+    }
+    const pointer = {
+      ...generateFile({ i: 'pointer', type: 'file' }),
+      mime: 'application/vnd.example.board',
+      metadata: { externalId: 'b1' }
+    }
+
+    beforeEach(() => {
+      flag.mockImplementation(name =>
+        name === 'boards.client-url' ? 'https://boards.example' : false
+      )
+    })
+
+    afterEach(() => {
+      flag.mockImplementation(() => false)
+    })
+
+    const renderPointer = async () => {
+      useQuery.mockReturnValue({ data: [pointer], count: 1 })
+      useCurrentFileId.mockReturnValue(pointer.id)
+      // Lets the viewer settle its fetches before the assertions
+      await act(async () => {
+        render(
+          <AppLike client={new CozyClient({})}>
+            <FilesViewer
+              files={[pointer]}
+              filesQuery={{ data: [pointer], count: 1 }}
+            />
+          </AppLike>
+        )
+      })
+    }
+
+    it('opens the pointer in its app instead of the viewer', async () => {
+      mockUsePointerApps.mockReturnValue({
+        apps: [boards],
+        loaded: true,
+        failed: false
+      })
+
+      await renderPointer()
+
+      expect(replaceLocation).toHaveBeenCalledWith(
+        'https://boards.example/b/b1/'
+      )
+      expect(screen.queryByText('Viewer')).toBe(null)
+    })
+
+    it('waits for the apps before showing a file that may be a pointer', async () => {
+      mockUsePointerApps.mockReturnValue({
+        apps: [],
+        loaded: false,
+        failed: false
+      })
+
+      await renderPointer()
+
+      expect(replaceLocation).not.toHaveBeenCalled()
+      expect(screen.queryByText('Viewer')).toBe(null)
+    })
   })
 
   it('forwards disabled sharing actions to the viewer', async () => {
