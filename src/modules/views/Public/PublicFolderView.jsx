@@ -176,10 +176,11 @@ const PublicFolderView = ({ sharedDocumentId }) => {
     isMobile: base.isMobile
   })
 
-  const DropzoneComp =
-    flag('drive.virtualization.enabled') && !base.isMobile
-      ? DropzoneDnD
-      : Dropzone
+  // The type of the dropzone must not follow the width: turning a phone
+  // would remount everything inside it, the dialog of a route included
+  const DropzoneComp = flag('drive.virtualization.enabled')
+    ? DropzoneDnD
+    : Dropzone
 
   return (
     <Main isPublic={true}>

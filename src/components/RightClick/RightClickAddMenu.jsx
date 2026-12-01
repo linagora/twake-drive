@@ -10,7 +10,7 @@ import AddMenuProvider, {
   AddMenuContext
 } from '@/modules/drive/AddMenu/AddMenuProvider'
 
-const AddMenu = ({ children, isFolderReadOnly, ...props }) => {
+const AddMenu = ({ children, disabled, isFolderReadOnly, ...props }) => {
   const { isDesktop } = useBreakpoints()
   const { onOpen } = useRightClick()
   const { handleToggle, handleOfflineClick, isOffline } =
@@ -20,7 +20,7 @@ const AddMenu = ({ children, isFolderReadOnly, ...props }) => {
   const isInViewerMode = location.pathname.includes('/file/')
 
   if (!children) return null
-  if (!isDesktop || isInViewerMode || isFolderReadOnly)
+  if (!isDesktop || isInViewerMode || isFolderReadOnly || disabled)
     return React.Children.map(children, child =>
       React.isValidElement(child)
         ? React.cloneElement(child, {
@@ -46,7 +46,7 @@ const AddMenu = ({ children, isFolderReadOnly, ...props }) => {
   )
 }
 
-const RightClickAddMenu = ({ children, ...props }) => {
+const RightClickAddMenu = ({ children, disabled = false, ...props }) => {
   const { isOpen, position } = useRightClick()
   const { displayedFolder } = useDisplayedFolder()
   const location = useLocation()
@@ -73,7 +73,11 @@ const RightClickAddMenu = ({ children, ...props }) => {
         }
       }}
     >
-      <AddMenu {...props} isFolderReadOnly={isFolderReadOnly}>
+      <AddMenu
+        {...props}
+        disabled={disabled}
+        isFolderReadOnly={isFolderReadOnly}
+      >
         {children}
       </AddMenu>
     </AddMenuProvider>

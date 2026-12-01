@@ -7,7 +7,6 @@ import { Provider } from 'react-redux'
 import { BarProvider } from 'cozy-bar'
 import flag from 'cozy-flags'
 import { WebviewIntentProvider } from 'cozy-intent'
-import { useBreakpoints } from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import MoveValidationModals from '@/components/MoveValidationModals'
 import PushBannerProvider from '@/components/PushBanner/PushBannerProvider'
@@ -20,12 +19,11 @@ import { PublicProvider } from '@/modules/public/PublicProvider'
 import { onFileUploaded } from '@/modules/views/Upload/UploadUtils'
 
 const Providers = ({ children }) => {
-  const { isMobile } = useBreakpoints()
-
-  const [DnDProvider, dnDProviderProps] =
-    flag('drive.virtualization.enabled') && !isMobile
-      ? [DndProvider, { backend: HTML5Backend }]
-      : [Fragment, {}]
+  // Not tied to the width: a provider of another type remounts the whole app
+  // when a phone turns. On a phone, nothing is dragged through it.
+  const [DnDProvider, dnDProviderProps] = flag('drive.virtualization.enabled')
+    ? [DndProvider, { backend: HTML5Backend }]
+    : [Fragment, {}]
 
   return (
     <BarProvider>

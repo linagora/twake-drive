@@ -79,13 +79,13 @@ export const Dropzone = ({
         }
       }
     }),
-    [displayedFolder]
+    [displayedFolder, disabled]
   )
 
   const isActive = canDrop && isOver
 
   return (
-    <RightClickAddMenu>
+    <RightClickAddMenu disabled={disabled}>
       <Content
         ref={dropRef}
         className={cx(isMobile ? '' : 'u-pt-1', {
@@ -99,27 +99,4 @@ export const Dropzone = ({
   )
 }
 
-const DropzoneWrapper = ({
-  displayedFolder,
-  disabled,
-  refreshFolderContent,
-  children
-}) => {
-  const { isMobile } = useBreakpoints()
-
-  if (disabled) {
-    return <Content className={isMobile ? '' : 'u-pt-1'}>{children}</Content>
-  }
-
-  return (
-    <Dropzone
-      displayedFolder={displayedFolder}
-      disabled={disabled}
-      refreshFolderContent={refreshFolderContent}
-    >
-      {children}
-    </Dropzone>
-  )
-}
-
-export default DropzoneWrapper
+export default Dropzone

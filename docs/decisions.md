@@ -136,3 +136,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, [review comment](https://github.com/linagora/twake-drive/pull/4675#discussion_r4755832915)
 - Why: the previous wording read as one test per touched file, and led to tests that only checked that a view called the filter.
 - Scope: Twake Drive web code and its tests.
+
+## 2026-12-01, [Tech] The drag and drop provider and the folder dropzone follow the flag, not the width
+
+- Decision: with `drive.virtualization.enabled`, the app mounts `DndProvider` and the Drive, Public and SharedDrive folder views use `DropzoneDnD` at every width; neither follows the mobile breakpoint.
+- Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4680](https://github.com/linagora/twake-drive/pull/4680).
+- Why: a provider or dropzone of another type remounts everything inside it, so turning a phone across the breakpoint closed the open dialog, such as the share dialog.
+- Scope: Twake Drive web, the app providers and the three folder views.

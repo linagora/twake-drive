@@ -152,6 +152,11 @@ function SharedDriveFab() {
   )
 }
 
+// The type of the dropzone must not follow the width: turning a phone
+// would remount everything inside it, the dialog of a route included
+const dropzoneComponent = () =>
+  flag('drive.virtualization.enabled') ? DropzoneDnD : Dropzone
+
 function SharedDriveFolderViewContent({ sharing, driveId, folderId }) {
   const client = useClient()
   const navigate = useNavigate()
@@ -271,7 +276,7 @@ function SharedDriveFolderViewContent({ sharing, driveId, folderId }) {
   )
 
   const isVirtualized = flag('drive.virtualization.enabled') && !isMobile
-  const DropzoneComp = isVirtualized ? DropzoneDnD : Dropzone
+  const DropzoneComp = dropzoneComponent()
 
   return (
     <FolderView>

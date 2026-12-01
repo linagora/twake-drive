@@ -98,6 +98,12 @@ export class DrivePage {
     )
   }
 
+  /** The virtualized table, rendered with drive.virtualization.enabled on a
+   * wide screen only. */
+  get virtualList(): Locator {
+    return this.page.getByTestId('virtuoso-scroller')
+  }
+
   /** With drive.virtualization.enabled, a row of the virtualized table. */
   virtualRow(name: string): Locator {
     return this.page

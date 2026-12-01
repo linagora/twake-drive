@@ -28,6 +28,23 @@ export class ShareModalPage {
     this.dialog = dialog
   }
 
+  /** Tags the outer node of the dialog: it stays when the dialog is kept and
+   * only changes layout, and goes when the dialog is mounted again. */
+  async markDialog(marker: string): Promise<void> {
+    await this.page
+      .locator('.MuiDialog-root')
+      .filter({ has: this.dialog })
+      .evaluate((root, value) => {
+        root.dataset.e2eDialogMarker = value
+      }, marker)
+  }
+
+  markedDialog(marker: string): Locator {
+    return this.page.locator(
+      `.MuiDialog-root[data-e2e-dialog-marker="${marker.replace(/["\\]/g, '\\$&')}"]`
+    )
+  }
+
   /** Send button of the invite field. */
   get shareButton(): Locator {
     return this.dialog.getByRole('button', {
