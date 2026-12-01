@@ -50,6 +50,18 @@ export const pointerAppOf = (
   return null
 }
 
+/** Where a pointer file opens: the open path of its app, on the client URL of the app. */
+export const pointerOpenURLOf = (
+  apps: PointerAppManifest[] | null | undefined,
+  file?: Partial<File> | null
+): string | null => {
+  const pointer = pointerAppOf(apps, file)
+  const baseURL = pointer?.route.open ? clientURLOf(pointer.app) : null
+  if (!pointer?.route.open || !baseURL) return null
+  const { externalId } = file?.metadata as { externalId: string }
+  return `${baseURL}${fillRoute(pointer.route.open, { externalId })}`
+}
+
 /** The apps that create documents from Drive, one entry per kind of pointer. */
 export const creatablePointerApps = (
   apps: PointerAppManifest[] | null | undefined
