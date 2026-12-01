@@ -46,7 +46,8 @@ const useSharedDriveFolder = ({
   const [lastUpdate, setLastUpdate] = useState<number | null>(null)
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const nextCursorRef = useRef<string | null>(null)
-  const isFetchingMore = useRef(false)
+  const pagingGeneration = useRef<number | null>(null)
+  const latestRefresh = useRef<Promise<void> | null>(null)
   const fetchGeneration = useRef(0)
   const loadedPagesCount = useRef(0)
 
@@ -148,9 +149,12 @@ const useSharedDriveFolder = ({
     }
 
     const debouncedFetch = debounce(() => {
-      void fetchSharedDriveFolder(Math.max(1, loadedPagesCount.current), {
-        isRefresh: true
-      })
+      latestRefresh.current = fetchSharedDriveFolder(
+        Math.max(1, loadedPagesCount.current),
+        {
+          isRefresh: true
+        }
+      )
     }, 500)
 
     let realtime: CozyRealtime | undefined
@@ -167,6 +171,7 @@ const useSharedDriveFolder = ({
 
     return (): void => {
       fetchGeneration.current += 1
+      latestRefresh.current = null
       if (realtime) {
         realtime.removeListener('ready', debouncedFetch)
         realtime.stop()
@@ -176,12 +181,23 @@ const useSharedDriveFolder = ({
   }, [client, driveId, folderId, statById])
 
   const fetchMore = useCallback(async (): Promise<boolean | null> => {
-    if (isFetchingMore.current || !nextCursorRef.current || !client) return null
-
-    isFetchingMore.current = true
     const currentGeneration = fetchGeneration.current
+    if (
+      pagingGeneration.current === currentGeneration ||
+      !nextCursorRef.current ||
+      !client
+    )
+      return null
+    pagingGeneration.current = currentGeneration
 
     try {
+      // A refresh may replace or remove the cursor the user is retrying.
+      if (latestRefresh.current) await latestRefresh.current
+      if (
+        fetchGeneration.current !== currentGeneration ||
+        !nextCursorRef.current
+      )
+        return null
       const { included, nextCursor: cursor } = await statById(
         folderId,
         nextCursorRef.current
@@ -201,7 +217,8 @@ const useSharedDriveFolder = ({
       logger.error('Error fetching more shared drive files:', error)
       return false
     } finally {
-      isFetchingMore.current = false
+      if (pagingGeneration.current === currentGeneration)
+        pagingGeneration.current = null
     }
   }, [client, folderId, statById])
 

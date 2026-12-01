@@ -20,7 +20,6 @@ import { IntentLike } from 'test/components/IntentLike'
 
 import { ROOT_DIR_ID, TRASH_DIR_ID, TRASH_DIR_PATH } from '@/constants/config'
 import * as folderSort from '@/hooks/useFolderSort'
-import { buildDriveQuery } from '@/queries'
 
 const mockCreateService = jest.fn()
 const mockGetIntent = jest.fn()
@@ -1455,7 +1454,7 @@ describe('MOVE intent navigation integration', () => {
     ])
   })
 
-  it('recovers the destination list after a failed page and successful refresh', async () => {
+  it('keeps local folders visible and retries a failed next page', async () => {
     jest
       .spyOn(folderSort, 'useFolderSort')
       .mockReturnValue([{ attribute: 'name', order: 'asc' }, jest.fn(), true])
@@ -1465,7 +1464,7 @@ describe('MOVE intent navigation integration', () => {
       _id: 'second-folder',
       id: 'second-folder'
     }
-    const { client } = setupMove(
+    setupMove(
       {},
       {
         files: [root, projects, secondFolder, invoice],
@@ -1488,19 +1487,11 @@ describe('MOVE intent navigation integration', () => {
       await screen.findByTestId('file-picker-source-error')
     ).toBeInTheDocument()
 
-    const query = buildDriveQuery({
-      currentFolderId: ROOT_DIR_ID,
-      type: 'directory',
-      sortAttribute: 'name',
-      sortOrder: 'asc'
-    })
-    await act(async () => {
-      await client.query(query.definition(), { as: query.options.as })
-    })
-    expect(await waitForRow('projects')).toBeInTheDocument()
-    expect(screen.queryByTestId('file-picker-source-error')).toBe(null)
-    fireEvent.click(screen.getByRole('button', { name: 'Load next page' }))
+    expect(getRow('projects')).toBeInTheDocument()
+    expect(getRow('second-folder')).toBe(null)
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(await waitForRow('second-folder')).toBeInTheDocument()
+    expect(screen.queryByTestId('file-picker-source-error')).toBe(null)
   })
 
   it('shows loaded files but waits for the first folder page before paginating files', async () => {

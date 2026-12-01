@@ -899,6 +899,7 @@
     }
   },
   "FilePicker": {
+    "retry": "Reinténtelo",
     "linkTitle": "Enlace para %{name}",
     "close": "Cerrar",
     "recents": {

@@ -244,6 +244,7 @@
     }
   },
   "FilePicker": {
+    "retry": "重试",
     "footer": {
       "buttons": {
         "documents": "选择"

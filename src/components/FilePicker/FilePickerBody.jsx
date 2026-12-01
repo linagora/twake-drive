@@ -49,6 +49,7 @@ const filePickerContentPropTypes = {
     isFetchingMore: PropTypes.bool,
     isReady: PropTypes.bool,
     keepItemsOnError: PropTypes.bool,
+    onRetry: PropTypes.func,
     emptyMessageKey: PropTypes.string,
     errorMessageKey: PropTypes.string
   }).isRequired,
@@ -95,6 +96,7 @@ const CurrentFolderContent = ({
       fetchStatus={source.fetchStatus}
       hasMore={source.hasMore}
       fetchMore={source.fetchMore}
+      onRetry={source.onRetry}
       isItemDisabled={source.isItemDisabled}
       getItemDisabledReason={source.getItemDisabledReason}
       beforeItems={beforeItems}
@@ -393,6 +395,7 @@ const SharedDriveFolderContent = ({
     fetchStatus: displayStatus,
     hasMore,
     fetchMore: fetchNextPage,
+    onRetry: pageFetchFailed ? fetchNextPage : null,
     breadcrumbPath: path,
     isItemDisabled,
     getItemDisabledReason

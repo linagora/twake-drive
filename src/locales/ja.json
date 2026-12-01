@@ -553,6 +553,7 @@
     "close": "閉じる"
   },
   "FilePicker": {
+    "retry": "再試行",
     "footer": {
       "buttons": {
         "documents": "選択"

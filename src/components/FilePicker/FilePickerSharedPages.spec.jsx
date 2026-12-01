@@ -317,7 +317,7 @@ it.each([
   }
 )
 
-it('reports a file page failure when folders are visible', async () => {
+it('keeps shared folders visible and retries a failed next page', async () => {
   const folder = makeItem('folder', 'directory', 'Folder')
   const file = makeItem('file-1', 'file', 'file-1.txt')
   const statById = jest
@@ -328,8 +328,7 @@ it('reports a file page failure when folders are visible', async () => {
     })
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValueOnce({
-      included: [folder, file],
-      links: { next: '/files?page[cursor]=next' }
+      included: [makeItem('another', 'directory', 'Another folder')]
     })
   useClient.mockReturnValue({ collection: () => ({ statById }) })
   render(
@@ -354,15 +353,92 @@ it('reports a file page failure when folders are visible', async () => {
   expect(
     await screen.findByTestId('file-picker-source-error')
   ).toBeInTheDocument()
-  await act(async () => mockRealtimeCallback())
-  await waitFor(() =>
-    expect(screen.getAllByTestId('list-item')[0]).toHaveAttribute(
-      'data-file-id',
-      'folder'
-    )
+  expect(screen.getAllByTestId('list-item')[0]).toHaveAttribute(
+    'data-file-id',
+    'folder'
   )
+  fireEvent.click(screen.getByRole('button', { name: 'FilePicker.retry' }))
+  expect(await screen.findByTitle('Another folder')).toBeInTheDocument()
   expect(screen.queryByTestId('file-picker-source-error')).toBe(null)
 })
+
+it.each(['removed', 'superseded'])(
+  'paginates only the refreshed cursor when the original cursor is %s',
+  async scenario => {
+    const folder = makeItem('folder', 'directory', 'Folder')
+    const fresh = makeItem('fresh', 'directory', 'Fresh')
+    let finishRefresh
+    let finishPage
+    const refresh = new Promise(resolve => {
+      finishRefresh = resolve
+    })
+    const page = new Promise(resolve => {
+      finishPage = resolve
+    })
+    const statById = jest
+      .fn()
+      .mockResolvedValueOnce({
+        included: [folder],
+        links: { next: '/files?page[cursor]=old' }
+      })
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockReturnValueOnce(refresh)
+      .mockResolvedValueOnce({
+        included: [fresh],
+        links: { next: '/files?page[cursor]=fresh' }
+      })
+      .mockReturnValueOnce(page)
+    useClient.mockReturnValue({ collection: () => ({ statById }) })
+    render(
+      <FilePickerBody
+        mode={filePickerModes.CURRENT_FOLDER}
+        section={filePickerSections.DRIVE}
+        folderId="folder-id"
+        driveId="drive-id"
+        navigateTo={() => {}}
+        displayedTypes={[filePickerItemTypes.FOLDER, filePickerItemTypes.FILE]}
+        selectableTypes={[]}
+      />
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+    const retry = await screen.findByRole('button', {
+      name: 'FilePicker.retry'
+    })
+    act(() => {
+      mockRealtimeCallback()
+    })
+    fireEvent.click(retry)
+    if (scenario === 'superseded') {
+      await act(async () => {
+        mockRealtimeCallback()
+      })
+      fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+      await waitFor(() =>
+        expect(statById).toHaveBeenLastCalledWith(
+          'folder-id',
+          expect.objectContaining({ 'page[cursor]': 'fresh' })
+        )
+      )
+      await act(async () => finishRefresh({ included: [folder], links: {} }))
+      fireEvent.click(screen.getByRole('button', { name: 'More' }))
+      await act(async () =>
+        finishPage({
+          included: [makeItem('later', 'file', 'Later')],
+          links: {}
+        })
+      )
+    } else {
+      await act(async () => finishRefresh({ included: [fresh], links: {} }))
+    }
+    expect(
+      screen
+        .getAllByTestId('list-item')
+        .map(row => row.getAttribute('data-file-id'))
+    ).toEqual(scenario === 'superseded' ? ['fresh', 'later'] : ['fresh'])
+    expect(screen.queryByTestId('file-picker-source-error')).toBe(null)
+    expect(statById).toHaveBeenCalledTimes(scenario === 'superseded' ? 5 : 3)
+  }
+)
 
 it('keeps numeric name sorting when only files span multiple pages', async () => {
   const ten = makeItem('ten', 'file', '10.txt')
