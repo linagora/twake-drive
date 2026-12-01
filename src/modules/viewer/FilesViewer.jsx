@@ -26,6 +26,10 @@ import Fallback from '@/modules/viewer/Fallback'
 import MoreMenu from '@/modules/viewer/MoreMenu'
 import { resolveShouldHideSharingActions } from '@/modules/viewer/shouldHideSharingActions'
 import {
+  useBrowsableFiles,
+  usePointerHandOver
+} from '@/modules/viewer/usePointerHandOver'
+import {
   canOpenPdfWithOnlyOffice,
   isOfficeEnabled,
   makeOnlyOfficeFileRoute
@@ -69,13 +73,11 @@ const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
     [onChange]
   )
 
-  const currentIndex = useMemo(() => {
-    return files.findIndex(f => f.id === fileId)
-  }, [files, fileId])
+  const { browsableFiles, currentIndex } = useBrowsableFiles(files, fileId)
   const hasCurrentIndex = useMemo(() => currentIndex != -1, [currentIndex])
   const viewerFiles = useMemo(
-    () => (hasCurrentIndex ? files : [currentFile]),
-    [hasCurrentIndex, files, currentFile]
+    () => (hasCurrentIndex ? browsableFiles : [currentFile]),
+    [hasCurrentIndex, browsableFiles, currentFile]
   )
 
   useEffect(() => {
@@ -155,9 +157,12 @@ const FilesViewer = ({ filesQuery, files, onClose, onChange, viewerProps }) => {
     shouldHideIfSharedDriveRecipient: shouldHideSharingActions
   })
 
+  const shownFile = viewerFiles[viewerIndex]
+  const isHandingOver = usePointerHandOver(shownFile)
+
   // If we can't find the file, we fallback to the (potentially loading)
   // direct stat made by the viewer
-  if (currentIndex === -1 && !currentFile) {
+  if (!shownFile || isHandingOver) {
     return <FilesViewerLoading />
   }
 
