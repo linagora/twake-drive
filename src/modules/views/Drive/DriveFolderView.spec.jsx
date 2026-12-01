@@ -5,6 +5,7 @@ import AppLike from 'test/components/AppLike'
 import { setupStoreAndClient } from 'test/setup'
 
 import AppRoute from '@/modules/navigation/AppRoute'
+import { useDriveQueries } from '@/modules/views/Drive/useDriveQueries'
 
 jest.mock('modules/views/Drive/useTrashRedirect', () => ({
   useTrashRedirect: jest.fn()
@@ -38,6 +39,18 @@ jest.mock('modules/shareddrives/hooks/useSharedDrives', () => ({
 
 jest.mock('components/useHead', () => jest.fn())
 
+jest.mock('@/modules/views/Drive/useDriveQueries', () => ({
+  useDriveQueries: jest.fn()
+}))
+
+jest.mock('@/modules/views/Folder/FolderViewBody', () => ({
+  __esModule: true,
+  default: ({ queryResults }) =>
+    queryResults
+      .flatMap(({ data }) => data)
+      .map(({ _id, name }) => <span key={_id}>{name}</span>)
+}))
+
 jest.mock('@/modules/shareddrives/hooks/useSharedDriveFolder', () => ({
   useSharedDriveFolder: jest.fn().mockReturnValue({
     sharedDriveQuery: {},
@@ -46,7 +59,16 @@ jest.mock('@/modules/shareddrives/hooks/useSharedDriveFolder', () => ({
 }))
 
 describe('Drive View', () => {
-  const setup = () => {
+  const setup = (files = []) => {
+    useDriveQueries.mockReturnValue({
+      allResults: [
+        { data: [], fetchStatus: 'loaded' },
+        { data: files, fetchStatus: 'loaded' }
+      ],
+      isInError: false,
+      isLoading: false,
+      isPending: false
+    })
     const { store, client } = setupStoreAndClient()
     client.plugins.realtime = {
       subscribe: jest.fn(),
@@ -77,5 +99,26 @@ describe('Drive View', () => {
     expect(
       getByTestId('FolderViewBreadcrumb').getAttribute('data-folder-id')
     ).toEqual('1234')
+  })
+
+  it('does not list the sharing shortcuts', async () => {
+    let render
+
+    await act(async () => {
+      render = await setup([
+        { _id: 'file', name: 'a.txt' },
+        { _id: 'bookmark', name: 'b.url', class: 'shortcut' },
+        {
+          _id: 'sharing-shortcut',
+          name: 'Team.url',
+          class: 'shortcut',
+          metadata: { sharing: { status: 'seen' } }
+        }
+      ])
+    })
+
+    expect(render.queryByText('a.txt')).toBeInTheDocument()
+    expect(render.queryByText('b.url')).toBeInTheDocument()
+    expect(render.queryByText('Team.url')).toBe(null)
   })
 })

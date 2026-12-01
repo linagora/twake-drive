@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { useQuery } from 'cozy-client'
-import { isDirectory } from 'cozy-client/dist/models/file'
+import { isDirectory, isSharingShortcut } from 'cozy-client/dist/models/file'
 import { IOCozyFile } from 'cozy-client/types/types'
 import List from 'cozy-ui/transpiled/react/List'
 
@@ -45,7 +45,7 @@ const FolderPickerContentCozy: React.FC<FolderPickerContentCozyProps> = ({
     fetchMore: () => void
   }
 
-  const files: IOCozyFile[] = filesData ?? []
+  const files = (filesData ?? []).filter(file => !isSharingShortcut(file))
 
   const handleClick = (file: File): void => {
     if (isDirectory(file)) {
@@ -75,7 +75,7 @@ const FolderPickerContentCozy: React.FC<FolderPickerContentCozyProps> = ({
       />
       <FolderPickerContentLoader
         fetchStatus={fetchStatus}
-        hasNoData={files.length === 0}
+        hasNoData={files.length === 0 && !hasMore}
       >
         {files.map((file, index) => (
           <FolderPickerListItem

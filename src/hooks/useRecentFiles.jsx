@@ -1,13 +1,14 @@
 import { useEffect, useState, useMemo } from 'react'
 
 import { useClient } from 'cozy-client'
+import { isSharingShortcut } from 'cozy-client/dist/models/file'
 import { useDataProxy } from 'cozy-dataproxy-lib'
 
 import logger from '@/lib/logger'
 import { buildRecentQuery } from '@/queries'
 
 const useDataProxyRecents = () => {
-  const [data, setData] = useState([])
+  const [recents, setRecents] = useState([])
   const [fetchStatus, setFetchStatus] = useState('loading')
   const [error, setError] = useState(null)
   const dataProxy = useDataProxy()
@@ -23,7 +24,7 @@ const useDataProxyRecents = () => {
       if (dataProxy.dataProxyServicesAvailable) {
         try {
           const data = await dataProxy.recents()
-          setData(data || [])
+          setRecents(data || [])
           setFetchStatus('loaded')
           return
         } catch (err) {
@@ -37,7 +38,7 @@ const useDataProxyRecents = () => {
             definition: recentQuery.definition(),
             options: recentQuery.options
           })
-          setData(result?.data || [])
+          setRecents(result?.data || [])
           setFetchStatus('loaded')
         } catch (err) {
           logger.warn('Error fetching recents from fallback query', err)
@@ -52,6 +53,11 @@ const useDataProxyRecents = () => {
 
     fetchRecents()
   }, [dataProxy, client, recentQuery])
+
+  const data = useMemo(
+    () => recents.filter(file => !isSharingShortcut(file)),
+    [recents]
+  )
 
   return { data, fetchStatus, error }
 }

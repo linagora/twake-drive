@@ -119,4 +119,35 @@ describe('useLocalFolderBrowser', () => {
       { _id: 'own-folder', name: 'Own folder', type: 'directory' }
     ])
   })
+
+  it('hides the sharing shortcuts before the sharings are loaded', () => {
+    const ownFile = { _id: 'own-file', name: 'a.txt', type: 'file' }
+    const bookmark = { _id: 'bookmark', name: 'b.url', class: 'shortcut' }
+    useQuery.mockReturnValue({
+      data: [
+        {
+          _id: 'sharing-shortcut',
+          name: 'Team.url',
+          class: 'shortcut',
+          metadata: { sharing: { status: 'seen' } }
+        },
+        ownFile,
+        bookmark
+      ],
+      fetchStatus: 'loaded'
+    })
+
+    const { result } = renderHook(() =>
+      useLocalFolderBrowser({
+        folderId: 'folder-id',
+        rootBreadcrumbPath: { id: 'root-id', name: 'My Drive' },
+        buildFolderQuery: () => ({ definition: jest.fn(), options: {} }),
+        filterReceivedShares: true,
+        allLoaded: false,
+        isOwner: () => true
+      })
+    )
+
+    expect(result.current.items).toEqual([ownFile, bookmark])
+  })
 })

@@ -122,3 +122,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Erwan Guyader, in a session with an agent (Claude Code), 2026-12-01, on the reviews of [doubleface](https://github.com/linagora/twake-drive/pull/4648#discussion_r4695170299) and [OpenCode](https://github.com/linagora/twake-drive/pull/4648#issuecomment-7289103188)
 - Why: it takes a request on the same file in flight through the whole deletion, guarding against it means keeping deleted versions outside the store, and a second deletion clears the row.
 - Scope: desktop and mobile, the history of a file; the deletion of a version that no longer exists covers personal files too.
+
+## 2026-12-01, [Product] List the shortcuts of received sharings only in Sharings
+
+- Decision: My Drive, Recent, the viewers opened from them, the Move and Duplicate dialogs and the file picker do not list the `.url` shortcuts the stack creates for received sharings (`isSharingShortcut`); Sharings and its invitations keep them. Shortcuts created by the user stay listed.
+- Decided by: Anton Shepilov, in an agent session on 2026-12-01, [#4674](https://github.com/linagora/twake-drive/issues/4674).
+- Why: they are internal files that showed for a moment then disappeared; the document alone tells them apart, before the sharings are loaded.
+- Scope: Twake Drive web; search and the trash are unchanged.

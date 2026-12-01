@@ -29,8 +29,8 @@ export const useLocalFolderBrowser = ({
   )
   const filteredResult = useMemo(
     () =>
-      filterReceivedShares && allLoaded
-        ? filterOutReceivedShares([result], isOwner)[0]
+      filterReceivedShares
+        ? filterOutReceivedShares([result], allLoaded ? isOwner : null)[0]
         : result,
     [allLoaded, filterReceivedShares, isOwner, result]
   )
