@@ -233,4 +233,20 @@ describe('FilesViewer', () => {
     expect(componentsProps.PdfViewer.isPdfEditorEnabled).toBe(true)
     expect(componentsProps.OnlyOfficeViewer.isEnabled).toBe(true)
   })
+
+  it('fetches more files near the end of the list when the query holds hidden files', async () => {
+    const fetchMore = jest.fn().mockImplementation(() => sleep(50))
+    const queryFiles = Array(56)
+      .fill(null)
+      .map((x, i) => generateFile({ i, type: 'file' }))
+
+    setup({
+      nbFiles: 50,
+      fileId: 'file-foobar48',
+      useQueryResultAttributes: { data: queryFiles, hasMore: true, fetchMore }
+    })
+
+    await screen.findByText('Viewer')
+    expect(fetchMore).toHaveBeenCalled()
+  })
 })
