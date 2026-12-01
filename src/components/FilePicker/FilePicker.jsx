@@ -238,6 +238,13 @@ const FilePickerController = ({
     onReadyToUse?.()
   }, [onReadyToUse])
 
+  const isItemListed = useCallback(
+    item =>
+      isItemIncluded(item) &&
+      (!restrictedRoot || (!item.driveId && item.dir_id === location.folderId)),
+    [isItemIncluded, restrictedRoot, location.folderId]
+  )
+
   return (
     <>
       {renderHeader?.({
@@ -269,11 +276,7 @@ const FilePickerController = ({
           onReadyToUse={handleReadyToUse}
           onFileDoubleClick={onFileDoubleClick}
           restrictedRoot={restrictedRoot}
-          isItemIncluded={item =>
-            isItemIncluded(item) &&
-            (!restrictedRoot ||
-              (!item.driveId && item.dir_id === location.folderId))
-          }
+          isItemIncluded={isItemListed}
           isItemDisabled={isItemDisabled}
           getItemDisabledReason={getItemDisabledReason}
           beforeItems={beforeItems}

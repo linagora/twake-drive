@@ -1,10 +1,31 @@
 import PropTypes from 'prop-types'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { useSharingContext } from 'cozy-sharing'
+
 import { useBreadcrumbPath } from '@/modules/breadcrumb/hooks/useBreadcrumbPath'
 import { useDriveQueries } from '@/modules/views/Drive/useDriveQueries'
 import { sortFiles } from '@/modules/views/Folder/sortFiles'
-import { filterOutReceivedShares } from '@/modules/views/Folder/syncHelpers'
+import { isReceivedShare } from '@/modules/views/Folder/syncHelpers'
+
+const useMoveDocuments = (folders, files) => {
+  // The picker needs the stored documents, not hydrated old-version relationships.
+  // cozy-client can return new arrays for the same document references on render.
+  const listed = [
+    ...(folders.storeData ?? folders.data ?? []),
+    ...(files.storeData ?? files.data ?? [])
+  ]
+  const previous = useRef([])
+  const documents =
+    previous.current.length === listed.length &&
+    listed.every((doc, index) => doc === previous.current[index])
+      ? previous.current
+      : listed
+  useEffect(() => {
+    previous.current = documents
+  }, [documents])
+  return documents
+}
 
 const getNextMovePage = results => {
   const [folders, files] = results
@@ -13,7 +34,9 @@ const getNextMovePage = results => {
   const failedSource = results.find(result => result.fetchStatus === 'failed')
   const source = failedSource ?? (hasLoadedAllFolders ? files : folders)
   const hasMore = Boolean(source.hasMore)
+  const page = source.bookmark ?? source.data?.length ?? 0
   return {
+    key: `${source === folders ? 'folders' : 'files'}:${page}`,
     hasMore,
     fetchNext: hasMore || failedSource ? source.fetchMore : null,
     canRetry: Boolean(failedSource)
@@ -44,6 +67,7 @@ const useMovePageLoading = (nextPage, shouldFillList) => {
   return {
     fetchMore,
     fetchingMore,
+    canLoadMore,
     onRetry: canRetry ? fetchMore : null
   }
 }
@@ -54,7 +78,7 @@ const useMovePagination = (queries, hasItems) => {
   const awaitingResults = isLoading || isPending
   const needsFirstRow = !hasItems && !isInError
   const shouldFillList = needsFirstRow && !awaitingResults
-  const { fetchMore, fetchingMore, onRetry } = useMovePageLoading(
+  const { fetchMore, fetchingMore, canLoadMore, onRetry } = useMovePageLoading(
     nextPage,
     shouldFillList
   )
@@ -68,7 +92,8 @@ const useMovePagination = (queries, hasItems) => {
   return {
     isReady: hasItems || !awaitingResults,
     fetchStatus,
-    hasMore: nextPage.hasMore,
+    hasMore: canLoadMore,
+    nextPageKey: nextPage.key,
     fetchMore,
     onRetry
   }
@@ -82,32 +107,40 @@ const MoveLocalFolderContent = ({
   isItemIncluded,
   filterReceivedShares,
   allLoaded,
-  isOwner,
   renderFilePickerContent,
   getItemDisabledReason,
   additionalItems,
   sortOrder
 }) => {
+  const sharing = useSharingContext()
   const breadcrumbPath = useBreadcrumbPath({
     currentFolderId: folderId,
     rootBreadcrumbPath,
     sharedDocumentIds
   })
   const queries = useDriveQueries(folderId, sortOrder)
-  const { allResults } = queries
-  const results =
-    filterReceivedShares && allLoaded
-      ? filterOutReceivedShares(allResults, isOwner)
-      : allResults
+  const [folders, files] = queries.allResults
+  const hideReceivedShares = filterReceivedShares && allLoaded
+  const listed = useMoveDocuments(folders, files)
   const items = useMemo(() => {
-    const fetched = results.flatMap(result => result.data ?? [])
+    const fetched = hideReceivedShares
+      ? listed.filter(item => !isReceivedShare(item, sharing.isOwner))
+      : listed
     const ids = new Set(fetched.map(item => item._id))
     const added = additionalItems.filter(
       item => item?.dir_id === folderId && !ids.has(item._id)
     )
     const visible = [...fetched, ...added].filter(isItemIncluded)
     return sortFiles(visible, sortOrder)
-  }, [results, additionalItems, folderId, isItemIncluded, sortOrder])
+  }, [
+    listed,
+    hideReceivedShares,
+    sharing,
+    additionalItems,
+    folderId,
+    isItemIncluded,
+    sortOrder
+  ])
   const pagination = useMovePagination(queries, items.length > 0)
   return renderFilePickerContent({
     items,
@@ -126,7 +159,6 @@ MoveLocalFolderContent.propTypes = {
   isItemIncluded: PropTypes.func.isRequired,
   filterReceivedShares: PropTypes.bool.isRequired,
   allLoaded: PropTypes.bool.isRequired,
-  isOwner: PropTypes.func.isRequired,
   renderFilePickerContent: PropTypes.func.isRequired,
   getItemDisabledReason: PropTypes.func.isRequired,
   additionalItems: PropTypes.arrayOf(PropTypes.object),

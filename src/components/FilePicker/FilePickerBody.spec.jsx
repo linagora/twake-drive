@@ -16,6 +16,7 @@ import {
 
 import { useBreadcrumbPath } from '@/modules/breadcrumb/hooks/useBreadcrumbPath'
 import { useSharedDriveFolder } from '@/modules/shareddrives/hooks/useSharedDriveFolder'
+import { useDriveQueries } from '@/modules/views/Drive/useDriveQueries'
 import { useFilteredSharings } from '@/modules/views/Sharings/useFilteredSharings'
 import {
   getSharingsFetchStatus,
@@ -776,6 +777,44 @@ describe('FilePickerBody', () => {
     expect(
       screen.getByRole('button', { name: 'Own folder:local' })
     ).toBeInTheDocument()
+  })
+
+  it('removes a received Move destination when only its sharing changes', () => {
+    const folder = {
+      _id: 'shared',
+      name: 'Shared',
+      type: 'directory',
+      relationships: {
+        referenced_by: { data: [{ type: 'io.cozy.sharings', id: 'share' }] }
+      }
+    }
+    useDriveQueries.mockReturnValue({
+      allResults: [
+        { data: [folder], fetchStatus: 'loaded' },
+        { data: [], fetchStatus: 'loaded' }
+      ]
+    })
+    let owner = true
+    const isOwner = () => owner
+    useSharingContext.mockReturnValue({ allLoaded: true, byDocId: {}, isOwner })
+    const props = {
+      ...baseProps,
+      mode: filePickerModes.CURRENT_FOLDER,
+      section: filePickerSections.DRIVE,
+      folderId: 'root-id'
+    }
+    const { rerender } = render(<FilePickerBody {...props} />)
+    expect(
+      screen.getByRole('button', { name: 'Shared:local' })
+    ).toBeInTheDocument()
+    owner = false
+    useSharingContext.mockReturnValue({
+      allLoaded: true,
+      byDocId: { shared: ['share'] },
+      isOwner
+    })
+    rerender(<FilePickerBody {...props} />)
+    expect(screen.queryByRole('button', { name: 'Shared:local' })).toBe(null)
   })
 
   it('clears the previous section content until the new query is ready', () => {

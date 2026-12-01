@@ -45,6 +45,7 @@ function PickerViewItemsContent({
   viewType,
   hasMore,
   fetchMore,
+  nextPageKey,
   isFetchingMore,
   selectedItemIds,
   isItemDisabled,
@@ -79,6 +80,7 @@ function PickerViewItemsContent({
         onItemDoubleClick={onItemDoubleClick}
         onItemNavigate={onItemNavigate}
         fetchMore={hasMore ? fetchMore : null}
+        nextPageKey={nextPageKey}
         scrollerRef={scrollerRef}
         virtuosoRef={virtuosoRef}
         withFilePath={withFilePath}
@@ -93,6 +95,7 @@ PickerViewItemsContent.propTypes = {
   items: PropTypes.arrayOf(PropTypes.object).isRequired,
   hasMore: PropTypes.bool.isRequired,
   fetchMore: PropTypes.func,
+  nextPageKey: PropTypes.string,
   isFetchingMore: PropTypes.bool.isRequired,
   selectedItemIds: PropTypes.arrayOf(PropTypes.string).isRequired,
   isItemDisabled: PropTypes.func.isRequired,
@@ -113,6 +116,7 @@ function PickerViewContent({
   fetchStatus,
   hasMore,
   fetchMore,
+  nextPageKey,
   isFetchingMore,
   keepItemsOnError,
   onRetry,
@@ -168,6 +172,7 @@ function PickerViewContent({
           items={items}
           hasMore={hasMore && !hasRetry}
           fetchMore={fetchMore}
+          nextPageKey={nextPageKey}
           isFetchingMore={isFetchingMore}
           selectedItemIds={selectedItemIds}
           isItemDisabled={isItemDisabled}
@@ -210,6 +215,7 @@ PickerViewContent.propTypes = {
   fetchStatus: PropTypes.string.isRequired,
   hasMore: PropTypes.bool.isRequired,
   fetchMore: PropTypes.func,
+  nextPageKey: PropTypes.string,
   isFetchingMore: PropTypes.bool.isRequired,
   keepItemsOnError: PropTypes.bool.isRequired,
   onRetry: PropTypes.func,
@@ -238,6 +244,7 @@ export const PickerView = ({
   fetchStatus = 'loaded',
   hasMore = false,
   fetchMore = null,
+  nextPageKey = null,
   isFetchingMore = false,
   keepItemsOnError = false,
   onRetry = null,
@@ -290,6 +297,7 @@ export const PickerView = ({
         fetchStatus={fetchStatus}
         hasMore={hasMore}
         fetchMore={fetchMore}
+        nextPageKey={nextPageKey}
         isFetchingMore={isFetchingMore}
         keepItemsOnError={keepItemsOnError}
         onRetry={onRetry}
@@ -322,6 +330,7 @@ PickerView.propTypes = {
   fetchStatus: PropTypes.string,
   hasMore: PropTypes.bool,
   fetchMore: PropTypes.func,
+  nextPageKey: PropTypes.string,
   isFetchingMore: PropTypes.bool,
   keepItemsOnError: PropTypes.bool,
   onRetry: PropTypes.func,
