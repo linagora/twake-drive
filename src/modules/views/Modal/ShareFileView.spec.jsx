@@ -39,7 +39,9 @@ jest.mock('@/components/LoaderModal', () => ({
 }))
 
 jest.mock('@/modules/views/Modal/PointerShareDialog', () => ({
-  PointerShareDialog: () => <div>Intent</div>
+  PointerShareDialog: ({ unavailable }) => (
+    <div>{unavailable ? 'Unavailable' : 'Intent'}</div>
+  )
 }))
 
 const mockApps = [
@@ -173,7 +175,7 @@ describe('ShareFileView', () => {
     expect(ShareModal).not.toHaveBeenCalled()
   })
 
-  it('shares the file when the apps cannot be loaded', () => {
+  it('says sharing is unavailable when the apps of a possible pointer cannot be loaded', () => {
     mockUseParams.mockReturnValue({ fileId: 'file-id' })
     mockUsePointerApps.mockReturnValue({
       apps: [],
@@ -184,8 +186,21 @@ describe('ShareFileView', () => {
 
     render(<ShareFileView />)
 
+    expect(screen.getByText('Unavailable')).toBeInTheDocument()
+    expect(ShareModal).not.toHaveBeenCalled()
+  })
+
+  it('shares a plain file when the apps cannot be loaded', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: true
+    })
+
+    render(<ShareFileView />)
+
     expect(ShareModal).toHaveBeenCalled()
-    expect(screen.queryByText('Loading')).toBe(null)
   })
 
   it('should preserve search params when closing the modal', () => {
