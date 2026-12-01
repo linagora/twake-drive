@@ -4,7 +4,8 @@ import {
   clientURLOf,
   creatablePointerApps,
   fillRoute,
-  pointerAppOf
+  pointerAppOf,
+  pointerOpenURLOf
 } from '@/modules/externalApps/pointerApps'
 
 jest.mock('cozy-flags', () => jest.fn())
@@ -68,5 +69,20 @@ describe('pointerApps', () => {
     flagMock.mockReturnValue(null)
     expect(clientURLOf(boards)).toBeNull()
     expect(clientURLOf(viewer)).toBeNull()
+  })
+
+  it('opens a pointer at the open path of its app, on its client URL', () => {
+    const file = {
+      mime: 'application/vnd.example.board',
+      metadata: { externalId: 'b 1' }
+    }
+    flagMock.mockReturnValue('https://boards.example/')
+    expect(pointerOpenURLOf([boards], file)).toBe(
+      'https://boards.example/b/b%201/'
+    )
+
+    flagMock.mockReturnValue(null)
+    expect(pointerOpenURLOf([boards], file)).toBeNull()
+    expect(pointerOpenURLOf([boards], { ...file, metadata: {} })).toBeNull()
   })
 })

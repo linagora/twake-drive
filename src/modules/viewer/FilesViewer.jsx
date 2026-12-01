@@ -18,9 +18,12 @@ import { ensureFileHasPath } from '@/components/FilesRealTimeQueries'
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import RightClickFileMenu from '@/components/RightClick/RightClickFileMenu'
 import { useCurrentFileId } from '@/hooks'
+import { replaceLocation } from '@/hooks/helpers'
 import { useMoreMenuActions } from '@/hooks/useMoreMenuActions'
 import logger from '@/lib/logger'
 import { navigateToModal } from '@/modules/actions/helpers'
+import { pointerOpenURLOf } from '@/modules/externalApps/pointerApps'
+import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
 import MoreMenu from '@/modules/viewer/MoreMenu'
@@ -167,13 +170,26 @@ const FilesViewer = ({
     shouldHideIfSharedDriveRecipient: shouldHideSharingActions
   })
 
+  // A pointer opens in its app, as from a list, whatever led here: a search
+  // result or a link. Until the apps are known, a pointer looks like a plain file.
+  const { apps, loaded: appsLoaded, failed: appsFailed } = usePointerApps()
+  const shownFile = viewerFiles[viewerIndex]
+  const pointerURL = pointerOpenURLOf(apps, shownFile)
+  const isPointerPending =
+    Boolean(shownFile?.metadata?.externalId) && !appsLoaded && !appsFailed
+  useEffect(() => {
+    if (pointerURL) replaceLocation(pointerURL)
+  }, [pointerURL])
+
   // If we can't find the file, we fallback to the (potentially loading)
   // direct stat made by the viewer
   if (
-    currentIndex === -1 &&
-    (!currentFile ||
-      currentFile.id !== fileId ||
-      (driveId && currentFile.driveId !== driveId))
+    (currentIndex === -1 &&
+      (!currentFile ||
+        currentFile.id !== fileId ||
+        (driveId && currentFile.driveId !== driveId))) ||
+    pointerURL ||
+    isPointerPending
   ) {
     return <FilesViewerLoading />
   }
