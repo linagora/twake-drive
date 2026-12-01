@@ -77,8 +77,10 @@ const useSearch = (searchTerm, { limit = 10 } = {}) => {
           officeEnabled
         })
       } catch (err) {
-        logger.error('The search failed', err)
-        page = { files: [], cursor: null }
+        logger.error(
+          'Stack search failed, falling back on the local index',
+          err
+        )
       }
       const results = page ? null : await searchLocally(value)
       if (latestTerm.current !== value) return
