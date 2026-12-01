@@ -1,4 +1,4 @@
-import type { Page, Response } from '@playwright/test'
+import type { Page, Response, Route } from '@playwright/test'
 
 import { USERS, User } from './config'
 import { escapeRegExp, expect } from './fixtures'
@@ -112,6 +112,31 @@ function waitForDriveFolderContent(page: Page): Promise<Response> {
       response.ok()
     )
   })
+}
+
+/** Holds the sharings of the files, as on a slow network, until the returned
+ * function releases them: the views render before Drive knows the sharings. */
+export async function holdFileSharings(
+  page: Page
+): Promise<() => Promise<void>> {
+  const url = /\/sharings\/doctype\/io\.cozy\.files/
+  let release = (): void => undefined
+  const released = new Promise<void>(resolve => {
+    release = resolve
+  })
+  const held: Promise<void>[] = []
+  const hold = (route: Route): Promise<void> => {
+    // The request of a page reloaded since then is already gone
+    const continued = released.then(() => route.continue().catch(() => {}))
+    held.push(continued)
+    return continued
+  }
+  await page.route(url, hold)
+  return async () => {
+    release()
+    await Promise.all(held)
+    await page.unroute(url, hold)
+  }
 }
 
 /** Open a folder from inside the currently displayed shared drive. The
