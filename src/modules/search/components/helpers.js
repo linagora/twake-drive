@@ -206,11 +206,13 @@ export const searchFilesOnStack = async (
       cursor: resp.cursor
     }
   } catch (err) {
-    // 404: the stack has no search route, 503: search is not configured
-    if (err?.status === 404 || err?.status === 503) {
+    // 404: the stack has no search route, so stop asking it
+    if (err?.status === 404) {
       stackSearchUnavailable = true
       return null
     }
+    // 503: search is not configured or failed, fall back for this search only
+    if (err?.status === 503) return null
     throw err
   }
 }
