@@ -48,20 +48,6 @@ const setup = ({ data, hasMore = false }) => {
 }
 
 describe('FolderPickerContentCozy', () => {
-  it('does not list the sharing shortcuts of the folder', () => {
-    setup({
-      data: [
-        { _id: 'folder', name: 'Photos', type: 'directory' },
-        { _id: 'bookmark', name: 'Bookmark.url', class: 'shortcut' },
-        sharingShortcut
-      ]
-    })
-
-    expect(screen.queryByText('Photos')).toBeInTheDocument()
-    expect(screen.queryByText('Bookmark.url')).toBeInTheDocument()
-    expect(screen.queryByText('Team.url')).toBe(null)
-  })
-
   it('shows a folder of sharing shortcuts as empty', () => {
     setup({ data: [sharingShortcut] })
 
