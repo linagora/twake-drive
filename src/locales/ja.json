@@ -521,8 +521,7 @@
     "url_badformat": "URL が正しい形式ではありません"
   },
   "searchbar": {
-    "placeholder": "検索します",
-    "empty": "問い合わせ “%{query}” の結果が見つかりません"
+    "placeholder": "検索します"
   },
   "actions": {
     "details": "詳細",

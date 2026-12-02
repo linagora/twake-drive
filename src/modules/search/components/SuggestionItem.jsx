@@ -9,13 +9,7 @@ import FileIconShortcut from '@/modules/filelist/icons/FileIconShortcut'
 import SuggestionItemTextHighlighted from '@/modules/search/components/SuggestionItemTextHighlighted'
 import SuggestionItemTextSecondary from '@/modules/search/components/SuggestionItemTextSecondary'
 
-const SuggestionItem = ({
-  suggestion,
-  query,
-  onClick,
-  onParentOpened,
-  isMobile = false
-}) => {
+const SuggestionItem = ({ suggestion, query, onClick, isMobile = false }) => {
   const openSuggestion = useCallback(() => {
     if (typeof onClick == 'function') {
       onClick(suggestion)
@@ -48,7 +42,6 @@ const SuggestionItem = ({
             text={suggestion.subtitle}
             url={suggestion.parentUrl}
             query={query}
-            onOpened={onParentOpened}
             isMobile={isMobile}
           />
         }

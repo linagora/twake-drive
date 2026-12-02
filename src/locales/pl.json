@@ -141,8 +141,7 @@
     }
   },
   "searchbar": {
-    "placeholder": "Szukaj czegokolwiek",
-    "empty": "Brak wyników dla wyszukania \"%{query}\""
+    "placeholder": "Szukaj czegokolwiek"
   },
   "search": {
     "empty": {

@@ -710,8 +710,7 @@
     "cancel": "No, non ora"
   },
   "searchbar": {
-    "placeholder": "Cerca",
-    "empty": "Nessun risultato trovato per la richiesta “%{query}”"
+    "placeholder": "Cerca"
   },
   "button": {
     "back": "Indietro",
