@@ -57,6 +57,9 @@ test.describe('Download', () => {
       `content of ${a}`
     )
 
+    // The row menu can select the file, disabling the folder toolbar.
+    await alicePage.keyboard.press('Escape')
+
     // The archive name is not asserted: it is files.zip whatever the folder.
     const archive = await aliceDrive.downloadCurrentFolder()
     expect(await zipFiles(archive)).toEqual(
