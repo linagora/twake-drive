@@ -16,10 +16,10 @@ export const normalizeString = str =>
   normalizeSearchText(str).replace(/\//g, ' ').split(' ')
 
 /**
- * Normalize file for Front usage in <AutoSuggestion> component inside <BarSearchAutosuggest>
+ * Normalize file for Front usage in the search suggestions
  *
  * To reduce API call, the fetching of Note URL has been delayed
- * inside an onSelect function called only if provided to <BarSearchAutosuggest>
+ * until the suggestion is opened
  * see https://github.com/cozy/cozy-drive/pull/2663#discussion_r938671963
  *
  * @param {CozyClient} client - cozy client instance

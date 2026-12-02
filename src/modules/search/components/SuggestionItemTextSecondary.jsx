@@ -8,13 +8,7 @@ import styles from '@/modules/search/components/styles.styl'
 
 import SuggestionItemTextHighlighted from '@/modules/search/components/SuggestionItemTextHighlighted'
 
-const SuggestionItemTextSecondary = ({
-  text,
-  query,
-  url,
-  onOpened,
-  isMobile
-}) => {
+const SuggestionItemTextSecondary = ({ text, query, url, isMobile }) => {
   const client = useClient()
 
   if (isMobile) {
@@ -46,10 +40,7 @@ const SuggestionItemTextSecondary = ({
           href={href}
           onClick={e => {
             e.stopPropagation()
-            if (typeof onOpened == 'function') {
-              onOpened(e)
-            }
-            if (typeof onClick == 'function') {
+            if (typeof onClick === 'function') {
               onClick(e)
             }
           }}

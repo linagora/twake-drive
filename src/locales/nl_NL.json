@@ -580,8 +580,7 @@
     "cancel": "Nee, niet nu"
   },
   "searchbar": {
-    "placeholder": "Zoeken naar iets",
-    "empty": "Geen resultaten gevonden voor de zoekopdracht \"%{query}\""
+    "placeholder": "Zoeken naar iets"
   },
   "button": {
     "back": "Terug",

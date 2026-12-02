@@ -710,8 +710,7 @@
     "cancel": "Nein, nicht jetzt"
   },
   "searchbar": {
-    "placeholder": "Alle Dateien durchsuchen",
-    "empty": "Es wurde kein Ergebnis für die Suche \"%{query}\" gefunden"
+    "placeholder": "Alle Dateien durchsuchen"
   },
   "button": {
     "back": "Zurück",

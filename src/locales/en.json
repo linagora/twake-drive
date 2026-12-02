@@ -710,8 +710,7 @@
     "cancel": "No, not now"
   },
   "searchbar": {
-    "placeholder": "Search anything",
-    "empty": "No result has been found for the query “%{query}”"
+    "placeholder": "Search anything"
   },
   "button": {
     "back": "Back",

@@ -144,8 +144,7 @@
     "create-cozy": "创建我的 Twake"
   },
   "searchbar": {
-    "placeholder": "搜索任何内容",
-    "empty": "没有任何关于“%{query}”的内容"
+    "placeholder": "搜索任何内容"
   },
   "search": {
     "empty": {

@@ -710,8 +710,7 @@
     "cancel": "Không, không phải bây giờ"
   },
   "searchbar": {
-    "placeholder": "Tìm kiếm bất kỳ thứ gì",
-    "empty": "Không tìm thấy kết quả cho truy vấn “%{query}”"
+    "placeholder": "Tìm kiếm bất kỳ thứ gì"
   },
   "button": {
     "back": "Quay lại",

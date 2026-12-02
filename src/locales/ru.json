@@ -710,8 +710,7 @@
     "cancel": "Нет, не сейчас"
   },
   "searchbar": {
-    "placeholder": "Поиск",
-    "empty": "По запросу “%{query}” ничего не найдено"
+    "placeholder": "Поиск"
   },
   "button": {
     "back": "Назад",
