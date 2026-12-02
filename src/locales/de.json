@@ -540,7 +540,9 @@
     "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut"
   },
   "FileOpenerExternal": {
-    "fileNotFoundError": "Fehler: Datei nicht gefunden"
+    "fileNotFoundError": "Fehler: Datei nicht gefunden",
+    "unavailable": "Diese Datei ist nicht verfügbar",
+    "unavailableReason": "Sie wurde möglicherweise verschoben oder gelöscht, oder Sie haben keinen Zugriff mehr darauf."
   },
   "TOS": {
     "updated": {
@@ -934,5 +936,8 @@
       "CONSTRAINT_VIOLATION": "Die ausgewählten Elemente erfüllen die Anforderungen für diese Aktion nicht.",
       "DOCUMENTS_FAILED": "Die ausgewählten Dokumente und ihre Pfade konnten nicht abgerufen werden."
     }
+  },
+  "OpenInNewTabButton": {
+    "label": "In neuem Tab öffnen"
   }
 }

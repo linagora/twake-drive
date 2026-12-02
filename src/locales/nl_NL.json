@@ -428,7 +428,9 @@
     "error": "Er is iets misgegaan; probeer het opnieuw."
   },
   "FileOpenerExternal": {
-    "fileNotFoundError": "Fout: bestand niet gevonden"
+    "fileNotFoundError": "Fout: bestand niet gevonden",
+    "unavailable": "Dit bestand is niet beschikbaar",
+    "unavailableReason": "Het is mogelijk verplaatst of verwijderd, of u hebt er geen toegang meer toe."
   },
   "TOS": {
     "updated": {
@@ -652,5 +654,8 @@
   "RecentNoAccess": {
     "file_title": "Je hebt geen toegang meer tot dit bestand",
     "folder_title": "Je hebt geen toegang meer tot deze map"
+  },
+  "OpenInNewTabButton": {
+    "label": "Openen in een nieuw tabblad"
   }
 }

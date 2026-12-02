@@ -130,3 +130,19 @@ export const makePublicEditorUrl = ({
     hash
   })
 }
+
+/**
+ * The web link of a file in Drive, opened in its viewer
+ *
+ * @param {object} client - The cozy-client instance
+ * @param {string} fileId - Id of the file
+ * @returns {string}
+ */
+export const makeDriveFileWebLink = (client, fileId) =>
+  generateWebLink({
+    cozyUrl: client.getStackClient().uri,
+    slug: 'drive',
+    subDomainType: client.getInstanceOptions().subdomain,
+    pathname: '/',
+    hash: `/file/${fileId}`
+  })

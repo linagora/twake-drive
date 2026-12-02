@@ -38,7 +38,8 @@ const useConfig = () => {
     isReadOnly,
     editorMode,
     isEditorModeView,
-    setOfficeKey
+    setOfficeKey,
+    isInIntent
   } = useOnlyOfficeContext()
   const client = useClient()
   const { getSharingById } = useSharingContext()
@@ -72,6 +73,11 @@ const useConfig = () => {
     if (isQueryLoading(queryResult) || fetchStatus === 'error' || config) return
 
     if (shouldBeOpenedOnOtherInstance(data, instanceUri)) {
+      // The page of another instance would take the frame of the intent away
+      if (isInIntent) {
+        setStatus('viewer')
+        return
+      }
       // No hash: the public page routes to the editor from these two params.
       const { document_id } = data.data.attributes
 
@@ -175,6 +181,7 @@ const useConfig = () => {
     author,
     isAuthorLoading,
     instanceUri,
+    isInIntent,
     isDesktop,
     lang,
     currentSearchParams,

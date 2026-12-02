@@ -10,7 +10,12 @@ import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import { getSharingsRootRoute } from '@/modules/views/Sharings/routes'
 
-const Sharing = ({ file }) => {
+/**
+ * @param {object} props
+ * @param {object} props.file - The io.cozy.files document
+ * @param {Function} [props.onLeave] - Called instead of going to the sharings once the user leaves the sharing
+ */
+const Sharing = ({ file, onLeave }) => {
   const [showShareModal, setShowShareModal] = useState(false)
   const { isMobile } = useBreakpoints()
   const navigate = useNavigate()
@@ -22,6 +27,7 @@ const Sharing = ({ file }) => {
   )
 
   const handleRevokeSuccess = () => {
+    if (onLeave) return onLeave()
     const redirectLink = new URLSearchParams(search).get('redirectLink')
     let fromPathname = ''
     try {

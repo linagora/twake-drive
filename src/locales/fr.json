@@ -539,8 +539,13 @@
     "success": "%{smart_count} fichier enregistré |||| %{smart_count} fichiers enregistrés",
     "error": "Une erreur s'est produite. Merci de recommencer. "
   },
+  "OpenInNewTabButton": {
+    "label": "Ouvrir dans un nouvel onglet"
+  },
   "FileOpenerExternal": {
-    "fileNotFoundError": "Erreur : fichier non trouvé"
+    "fileNotFoundError": "Erreur : fichier non trouvé",
+    "unavailable": "Ce fichier n'est pas disponible",
+    "unavailableReason": "Il a peut-être été déplacé ou supprimé, ou vous n'y avez plus accès."
   },
   "TOS": {
     "updated": {

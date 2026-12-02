@@ -79,6 +79,7 @@
     "head_size": "크기"
   },
   "error": {
+    "open_file": "파일을 여는 동안 문제가 발생했습니다.",
     "open_folder": "폴더를 여는 동안 문제가 발생했습니다.",
     "button": {
       "reload": "지금 새로고침"
@@ -256,5 +257,12 @@
   "RecentNoAccess": {
     "file_title": "더 이상 이 파일에 액세스할 수 없습니다",
     "folder_title": "더 이상 이 폴더에 액세스할 수 없습니다"
+  },
+  "OpenInNewTabButton": {
+    "label": "새 탭에서 열기"
+  },
+  "FileOpenerExternal": {
+    "unavailable": "이 파일을 사용할 수 없습니다",
+    "unavailableReason": "파일이 이동되었거나 삭제되었거나 더 이상 접근 권한이 없을 수 있습니다."
   }
 }

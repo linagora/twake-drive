@@ -540,7 +540,9 @@
     "error": "Si è verificato un problema. Riprova"
   },
   "FileOpenerExternal": {
-    "fileNotFoundError": "Errore: file non trovato"
+    "fileNotFoundError": "Errore: file non trovato",
+    "unavailable": "Questo file non è disponibile",
+    "unavailableReason": "Potrebbe essere stato spostato o eliminato, oppure non hai più accesso."
   },
   "TOS": {
     "updated": {
@@ -934,5 +936,8 @@
       "CONSTRAINT_VIOLATION": "Gli elementi selezionati non soddisfano i requisiti per questa azione.",
       "DOCUMENTS_FAILED": "Impossibile recuperare i documenti selezionati e i relativi percorsi."
     }
+  },
+  "OpenInNewTabButton": {
+    "label": "Apri in una nuova scheda"
   }
 }

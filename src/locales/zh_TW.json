@@ -226,6 +226,7 @@
     "trash_title": "您沒有任何已刪除的檔案。"
   },
   "error": {
+    "open_file": "開啟檔案時發生錯誤。",
     "button": {
       "reload": "現在重新整理"
     },
@@ -345,5 +346,12 @@
   "RecentNoAccess": {
     "file_title": "您已無法存取此檔案",
     "folder_title": "您已無法存取此資料夾"
+  },
+  "OpenInNewTabButton": {
+    "label": "在新分頁中開啟"
+  },
+  "FileOpenerExternal": {
+    "unavailable": "此檔案無法使用",
+    "unavailableReason": "檔案可能已被移動或刪除，或者您已無權存取。"
   }
 }

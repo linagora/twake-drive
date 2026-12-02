@@ -19,6 +19,7 @@ import Separator from '@/components/EditorToolbar/Separator'
  * @param {boolean} [props.isPublic]
  * @param {boolean} [props.isReadOnly]
  * @param {boolean} [props.canRedirect] - Whether to show the back button
+ * @param {boolean} [props.isInIntent] - Shown in an intent of another app: no link out of the intent
  * @param {Function} [props.onBack] - Back button handler
  */
 const EditorTitleStart = ({
@@ -27,13 +28,14 @@ const EditorTitleStart = ({
   isPublic = false,
   isReadOnly = false,
   canRedirect = false,
+  isInIntent = false,
   onBack
 }) => {
   const { isMobile } = useBreakpoints()
 
   return (
     <div className="u-flex u-flex-items-center u-flex-grow-1 u-ellipsis">
-      {!isMobile && (
+      {!isMobile && !isInIntent && (
         <>
           {isPublic ? (
             <HomeIcon />
@@ -47,7 +49,12 @@ const EditorTitleStart = ({
       )}
       {canRedirect && <BackButton onClick={onBack} />}
       {!isMobile && icon}
-      <FileName file={file} isPublic={isPublic} isReadOnly={isReadOnly} />
+      <FileName
+        file={file}
+        isPublic={isPublic}
+        isReadOnly={isReadOnly}
+        isInIntent={isInIntent}
+      />
     </div>
   )
 }
@@ -58,6 +65,7 @@ EditorTitleStart.propTypes = {
   isPublic: PropTypes.bool,
   isReadOnly: PropTypes.bool,
   canRedirect: PropTypes.bool,
+  isInIntent: PropTypes.bool,
   onBack: PropTypes.func
 }
 

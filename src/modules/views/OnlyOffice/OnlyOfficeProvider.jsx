@@ -24,6 +24,8 @@ const OnlyOfficeProvider = ({
   isFromSharing,
   username,
   isInSharedFolder,
+  isInIntent = false,
+  onIntentEnd,
   children
 }) => {
   const client = useClient()
@@ -127,6 +129,8 @@ const OnlyOfficeProvider = ({
         isFromSharing,
         username,
         isInSharedFolder,
+        isInIntent,
+        onIntentEnd,
         isEditorReady,
         setIsEditorReady,
         editorMode,

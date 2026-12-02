@@ -12,6 +12,7 @@ import { makeActions } from 'cozy-ui/transpiled/react/ActionsMenu/Actions'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
+import OpenInNewTabButton from '@/components/EditorToolbar/OpenInNewTabButton'
 import Sharing from '@/components/EditorToolbar/Sharing'
 import { useRedirectLink } from '@/hooks/useRedirectLink'
 import PublicToolbarMoreMenu from '@/modules/public/PublicToolbarMoreMenu'
@@ -26,7 +27,14 @@ import { buildFileOrFolderByIdQuery, buildFileWhereByIdQuery } from '@/queries'
 const Toolbar = ({ sharingInfos }) => {
   const { isMobile } = useBreakpoints()
   const [searchParams] = useSearchParams(window.location.search)
-  const { isEditorReady, isReadOnly, fileId, isPublic } = useOnlyOfficeContext()
+  const {
+    isEditorReady,
+    isReadOnly,
+    fileId,
+    isPublic,
+    isInIntent,
+    onIntentEnd
+  } = useOnlyOfficeContext()
   const { t } = useI18n()
   const { redirectBack, canRedirect } = useRedirectLink({ isPublic })
 
@@ -91,6 +99,7 @@ const Toolbar = ({ sharingInfos }) => {
         isPublic={isPublic}
         isReadOnly={isReadOnly}
         canRedirect={showBackButton}
+        isInIntent={isInIntent}
         onBack={handleOnClick}
       />
       {showSharingLinkButton && (
@@ -107,9 +116,13 @@ const Toolbar = ({ sharingInfos }) => {
 
       <ScribeButton />
 
-      <SummarizeByAIButtonWrapper isLoaded={isEditorReady} />
+      {!isInIntent && <SummarizeByAIButtonWrapper isLoaded={isEditorReady} />}
 
-      {!isPublic && isEditorReady && <Sharing file={file} />}
+      {isInIntent && <OpenInNewTabButton fileId={fileId} />}
+
+      {!isPublic && isEditorReady && (
+        <Sharing file={file} onLeave={isInIntent ? onIntentEnd : undefined} />
+      )}
     </>
   )
 }

@@ -13,7 +13,13 @@ import logger from '@/lib/logger'
 import DestroyConfirm from '@/modules/trash/components/DestroyConfirm'
 import { buildFileOrFolderByIdQuery } from '@/queries'
 
-const TrashedBanner = ({ fileId, isPublic }) => {
+/**
+ * @param {object} props
+ * @param {string} props.fileId - Id of the file
+ * @param {boolean} [props.isPublic]
+ * @param {Function} [props.onDestroyed] - Called instead of going to the trash once the file is destroyed
+ */
+const TrashedBanner = ({ fileId, isPublic, onDestroyed }) => {
   const { t } = useI18n()
   const client = useClient()
   const navigate = useNavigate()
@@ -56,6 +62,8 @@ const TrashedBanner = ({ fileId, isPublic }) => {
       message: t('TrashedBanner.destroySuccess'),
       severity: 'secondary'
     })
+    if (onDestroyed) return onDestroyed()
+    navigate(`/trash/${fileResult.data.dir_id}`)
   }
 
   return (
@@ -91,9 +99,8 @@ const TrashedBanner = ({ fileId, isPublic }) => {
       {isDestroyConfirmationDisplayed ? (
         <DestroyConfirm
           files={[fileResult.data]}
-          onCancel={handleDestroyCancel}
           onConfirm={handleDestroyConfirm}
-          onClose={navigate(`/trash/${fileResult.data.dir_id}`)}
+          onClose={handleDestroyCancel}
         />
       ) : null}
     </>

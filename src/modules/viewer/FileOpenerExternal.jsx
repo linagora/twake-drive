@@ -21,7 +21,9 @@ import Viewer, {
 } from 'cozy-viewer'
 import { translate, useI18n } from 'twake-i18n'
 
+import OpenInNewTabButton from '@/components/EditorToolbar/OpenInNewTabButton'
 import { ensureFileHasPath } from '@/components/FilesRealTimeQueries'
+import IntentError from '@/modules/services/components/IntentError'
 import Fallback from '@/modules/viewer/Fallback'
 import {
   isOfficeEnabled,
@@ -29,6 +31,19 @@ import {
   shouldOpenWithOnlyOffice
 } from '@/modules/views/OnlyOffice/helpers'
 import { buildFileOrFolderByIdQuery } from '@/queries'
+
+const IntentFileError = ({ status }) => {
+  const { t } = useI18n()
+
+  return [403, 404].includes(status) ? (
+    <IntentError
+      title={t('FileOpenerExternal.unavailable')}
+      text={t('FileOpenerExternal.unavailableReason')}
+    />
+  ) : (
+    <IntentError title={t('error.open_file')} />
+  )
+}
 
 const FileNotFoundError = translate()(({ t }) => (
   <pre className="u-error">{t('FileOpenerExternal.fileNotFoundError')}</pre>
@@ -49,7 +64,8 @@ const FileOpener = props => {
   })
 
   const { service, onReadyToUse } = props
-  const { file, loading, fileNotFound } = state
+  const isInIntent = service !== undefined
+  const { file, loading, fileNotFound, error } = state
 
   const loadFileInfo = useCallback(
     async id => {
@@ -61,14 +77,15 @@ const FileOpener = props => {
         const file = await ensureFileHasPath(result.data, client)
 
         setState({ file, loading: false })
-      } catch (_e) {
-        setState({ fileNotFound: true, loading: false })
+      } catch (error) {
+        setState({ fileNotFound: true, loading: false, error })
+        if (isInIntent) return
         showAlert({
           message: t('alert.could_not_open_file')
         })
       }
     },
-    [client, showAlert, t]
+    [client, isInIntent, showAlert, t]
   )
 
   // The caller of an intent shows its loading state until the file shows
@@ -113,7 +130,8 @@ const FileOpener = props => {
           />
         </div>
       )}
-      {fileNotFound && <FileNotFoundError />}
+      {fileNotFound && isInIntent && <IntentFileError status={error.status} />}
+      {fileNotFound && !isInIntent && <FileNotFoundError />}
       {!loading && !fileNotFound && (
         <RemoveScroll>
           <Viewer
@@ -133,6 +151,12 @@ const FileOpener = props => {
             }}
           >
             <ToolbarButtons>
+              {isInIntent && (
+                <OpenInNewTabButton
+                  fileId={file.id}
+                  className="u-primaryContrastTextColor"
+                />
+              )}
               <SharingButton variant="iconButton" />
             </ToolbarButtons>
             <FooterActionButtons>

@@ -540,7 +540,9 @@
     "error": "Algo ha fallado, vuelva a ensayar"
   },
   "FileOpenerExternal": {
-    "fileNotFoundError": "Error: archivo no encontrado"
+    "fileNotFoundError": "Error: archivo no encontrado",
+    "unavailable": "Este archivo no está disponible",
+    "unavailableReason": "Es posible que se haya movido o eliminado, o que ya no tenga acceso a él."
   },
   "TOS": {
     "updated": {
@@ -934,5 +936,8 @@
       "CONSTRAINT_VIOLATION": "Los elementos seleccionados no cumplen los requisitos de esta acción.",
       "DOCUMENTS_FAILED": "No se pudieron recuperar los documentos seleccionados y sus rutas."
     }
+  },
+  "OpenInNewTabButton": {
+    "label": "Abrir en una pestaña nueva"
   }
 }

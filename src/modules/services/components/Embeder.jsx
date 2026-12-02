@@ -2,15 +2,21 @@ import React from 'react'
 import { HashRouter, Routes, Route } from 'react-router-dom'
 
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
-import withBreakpoints from 'cozy-ui/transpiled/react/helpers/withBreakpoints'
 import 'cozy-ui-plus/dist/stylesheet.css'
 import 'cozy-viewer/dist/stylesheet.css'
+import { translate } from 'twake-i18n'
+
+import IntentError from './IntentError'
 
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
 import '@/lib/pdfjsWorker'
 import FileOpenerExternal from '@/modules/viewer/FileOpenerExternal'
 import OnlyOfficeView from '@/modules/views/OnlyOffice'
-import { isOfficeEnabled } from '@/modules/views/OnlyOffice/helpers'
+import OnlyOfficePaywallView from '@/modules/views/OnlyOffice/OnlyOfficePaywallView'
+
+// Where FileOpenerExternal sends an Office file. Always mounted: the editor
+// stays when the frame gets too narrow to open it.
+const OFFICE_PATHS = ['onlyoffice/:fileId', 'onlyoffice/:driveId/:fileId']
 
 class Embeder extends React.Component {
   constructor(props) {
@@ -30,17 +36,20 @@ class Embeder extends React.Component {
 
     try {
       const { id } = service.getData()
+      if (!id) throw new Error('id is required')
       this.setState({ fileId: id, loading: false })
     } catch (error) {
       this.setState({ error, loading: false })
+      // The caller keeps its loading state, over the error, until then
+      this.props.onReadyToUse()
     }
   }
 
   render() {
-    const {
-      service,
-      breakpoints: { isDesktop }
-    } = this.props
+    const { service, t } = this.props
+
+    if (this.state.error) return <IntentError title={t('error.open_file')} />
+
     return (
       <div>
         {this.state.loading && (
@@ -51,9 +60,6 @@ class Embeder extends React.Component {
               size={80}
             />
           </div>
-        )}
-        {this.state.error && (
-          <pre className="u-error">{this.state.error.toString()}</pre>
         )}
         {this.state.fileId && (
           <HashRouter future={ROUTER_FUTURE_FLAGS}>
@@ -68,9 +74,20 @@ class Embeder extends React.Component {
                   />
                 }
               />
-              {isOfficeEnabled(isDesktop) && (
-                <Route path="onlyoffice/:fileId" element={<OnlyOfficeView />} />
-              )}
+              {OFFICE_PATHS.map(path => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <OnlyOfficeView
+                      isInIntent
+                      onIntentEnd={() => service.terminate()}
+                    />
+                  }
+                >
+                  <Route path="paywall" element={<OnlyOfficePaywallView />} />
+                </Route>
+              ))}
             </Routes>
           </HashRouter>
         )}
@@ -79,4 +96,4 @@ class Embeder extends React.Component {
   }
 }
 
-export default withBreakpoints()(Embeder)
+export default translate()(Embeder)

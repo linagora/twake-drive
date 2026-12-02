@@ -299,6 +299,7 @@
     "trash_text": "不要になったファイルをゴミ箱に移動し、アイテムを完全に削除するとストレージページを解放します。"
   },
   "error": {
+    "open_file": "ファイルを開くときに問題が発生しました。",
     "open_folder": "フォルダーを開くときに何か問題が発生しました。",
     "button": {
       "reload": "今すぐ更新"
@@ -445,7 +446,9 @@
     "error": "何か問題が発生しました。もう一度やり直してください"
   },
   "FileOpenerExternal": {
-    "fileNotFoundError": "エラー: ファイルが見つかりません"
+    "fileNotFoundError": "エラー: ファイルが見つかりません",
+    "unavailable": "このファイルは利用できません",
+    "unavailableReason": "移動または削除されたか、アクセス権がなくなった可能性があります。"
   },
   "TOS": {
     "updated": {
@@ -567,5 +570,8 @@
   "RecentNoAccess": {
     "file_title": "このファイルにはアクセスできなくなりました",
     "folder_title": "このフォルダーにはアクセスできなくなりました"
+  },
+  "OpenInNewTabButton": {
+    "label": "新しいタブで開く"
   }
 }

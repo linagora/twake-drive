@@ -540,7 +540,9 @@
     "error": "Đã xảy ra lỗi. Vui lòng thử lại"
   },
   "FileOpenerExternal": {
-    "fileNotFoundError": "Lỗi: không tìm thấy tệp"
+    "fileNotFoundError": "Lỗi: không tìm thấy tệp",
+    "unavailable": "Tệp này không khả dụng",
+    "unavailableReason": "Tệp có thể đã được di chuyển hoặc xóa, hoặc bạn không còn quyền truy cập."
   },
   "TOS": {
     "updated": {
@@ -934,5 +936,8 @@
       "CONSTRAINT_VIOLATION": "Các mục đã chọn không đáp ứng các điều kiện của thao tác này.",
       "DOCUMENTS_FAILED": "Không thể lấy các tài liệu đã chọn và đường dẫn của chúng."
     }
+  },
+  "OpenInNewTabButton": {
+    "label": "Mở trong thẻ mới"
   }
 }
