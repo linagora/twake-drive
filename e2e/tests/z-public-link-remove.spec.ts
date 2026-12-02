@@ -50,5 +50,5 @@ test('a visitor removes a file through an editable public link', async ({
     .toBe(404)
   // In the Bin of the owner, not destroyed
   await new SidebarPage(alicePage).goToTrash()
-  await expect(aliceDrive.row(name).cell).toBeVisible()
+  await aliceDrive.row(name).waitVisible()
 })
