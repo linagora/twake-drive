@@ -72,6 +72,11 @@ const useMovePageLoading = (nextPage, shouldFillList) => {
   }
 }
 
+const getMoveFetchStatus = ({ isInError, hasItems, isWaitingForPage }) => {
+  if (isInError) return 'failed'
+  return !hasItems && isWaitingForPage ? 'loading' : 'loaded'
+}
+
 const useMovePagination = (queries, hasItems) => {
   const { allResults, isInError, isLoading, isPending } = queries
   const nextPage = getNextMovePage(allResults)
@@ -83,12 +88,11 @@ const useMovePagination = (queries, hasItems) => {
     shouldFillList
   )
   const isWaitingForPage = awaitingResults || fetchingMore || nextPage.hasMore
-  const isWaitingForFirstRow = needsFirstRow && isWaitingForPage
-  const fetchStatus = isInError
-    ? 'failed'
-    : isWaitingForFirstRow
-      ? 'loading'
-      : 'loaded'
+  const fetchStatus = getMoveFetchStatus({
+    isInError,
+    hasItems,
+    isWaitingForPage
+  })
   return {
     isReady: hasItems || !awaitingResults,
     fetchStatus,
