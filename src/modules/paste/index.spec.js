@@ -126,6 +126,41 @@ describe('handlePasteOperation', () => {
       ])
     })
 
+    it('copies a file of a shared drive with the move API', async () => {
+      const createdOn = 'https://alice.mycozy.cloud'
+      const sharedFile = {
+        ...mockFiles[0],
+        driveId: 'drive',
+        cozyMetadata: { createdOn }
+      }
+
+      await handlePasteOperation(
+        mockClient,
+        [sharedFile],
+        'copy',
+        null,
+        { ...mockTargetFolder, driveId: 'drive', cozyMetadata: { createdOn } },
+        mockOptions
+      )
+
+      expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+        mockClient,
+        {
+          instance: createdOn,
+          file_id: sharedFile._id,
+          dir_id: '',
+          sharing_id: 'drive'
+        },
+        {
+          instance: createdOn,
+          sharing_id: 'drive',
+          dir_id: mockTargetFolder._id
+        },
+        true
+      )
+      expect(copy).not.toHaveBeenCalled()
+    })
+
     it('should not resolve name conflicts for copy operations', async () => {
       await handlePasteOperation(
         mockClient,
