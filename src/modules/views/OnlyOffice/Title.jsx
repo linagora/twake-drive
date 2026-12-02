@@ -24,7 +24,8 @@ const useStyles = makeStyles(theme => ({
 const Title = () => {
   const [searchParams] = useSearchParams(window.location.search)
   const { isMobile } = useBreakpoints()
-  const { fileId, isPublic, isTrashed } = useOnlyOfficeContext()
+  const { fileId, isPublic, isTrashed, isInIntent, onIntentEnd } =
+    useOnlyOfficeContext()
   const sharingInfos = useSharingInfos()
   const { loading, isSharingShortcutCreated } = sharingInfos
   const styles = useStyles()
@@ -65,7 +66,11 @@ const Title = () => {
       <Divider />
       {isTrashed ? (
         <div style={{ backgroundColor: 'var(--paperBackgroundColor)' }}>
-          <TrashedBanner fileId={fileId} isPublic={isPublic} />
+          <TrashedBanner
+            fileId={fileId}
+            isPublic={isPublic}
+            onDestroyed={isInIntent ? onIntentEnd : undefined}
+          />
         </div>
       ) : isSharingBannerPluginDisplayed ? (
         <SharingBannerPlugin hideCreateCozyAction={showCreateCozyAction} />

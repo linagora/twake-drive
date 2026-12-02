@@ -258,5 +258,15 @@
   "RecentNoAccess": {
     "file_title": "您已无法访问此文件",
     "folder_title": "您已无法访问此文件夹"
+  },
+  "OpenInNewTabButton": {
+    "label": "在新标签页中打开"
+  },
+  "error": {
+    "open_file": "打开文件时出现问题。"
+  },
+  "FileOpenerExternal": {
+    "unavailable": "此文件不可用",
+    "unavailableReason": "文件可能已被移动或删除，或者您已无权访问。"
   }
 }

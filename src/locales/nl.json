@@ -146,6 +146,7 @@
     "title": "Er staan geen bestanden in deze map."
   },
   "error": {
+    "open_file": "Er is iets misgegaan bij het openen van het bestand.",
     "open_folder": "Er is is fout gegaan bij het openen van de map.",
     "button": {
       "reload": "Nu verversen"
@@ -276,5 +277,12 @@
   "RecentNoAccess": {
     "file_title": "Je hebt geen toegang meer tot dit bestand",
     "folder_title": "Je hebt geen toegang meer tot deze map"
+  },
+  "OpenInNewTabButton": {
+    "label": "Openen in een nieuw tabblad"
+  },
+  "FileOpenerExternal": {
+    "unavailable": "Dit bestand is niet beschikbaar",
+    "unavailableReason": "Het is mogelijk verplaatst of verwijderd, of u hebt er geen toegang meer toe."
   }
 }

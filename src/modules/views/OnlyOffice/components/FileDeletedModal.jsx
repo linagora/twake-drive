@@ -14,8 +14,14 @@ import { useOnlyOfficeContext } from '@/modules/views/OnlyOffice/OnlyOfficeProvi
 import { makeOnlyOfficeFileRoute } from '@/modules/views/OnlyOffice/helpers'
 
 const FileDeletedModal = () => {
-  const { fileId, setFileDeleted, editorMode, isPublic } =
-    useOnlyOfficeContext()
+  const {
+    fileId,
+    setFileDeleted,
+    editorMode,
+    isPublic,
+    isInIntent,
+    onIntentEnd
+  } = useOnlyOfficeContext()
   const navigate = useNavigate()
   const client = useClient()
   const { t } = useI18n()
@@ -44,6 +50,7 @@ const FileDeletedModal = () => {
   }
 
   const goBack = () => {
+    if (isInIntent) return onIntentEnd()
     redirectBack()
   }
 

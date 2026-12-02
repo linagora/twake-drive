@@ -62,6 +62,19 @@ describe('EditorToolbar Sharing', () => {
     }
   )
 
+  it('calls onLeave instead of going to the sharings', () => {
+    const onLeave = jest.fn()
+    render(
+      <Sharing file={{ _id: 'file-id', name: 'Document' }} onLeave={onLeave} />
+    )
+
+    fireEvent.click(screen.getByText('Share'))
+    fireEvent.click(screen.getByText('Revoke self'))
+
+    expect(onLeave).toHaveBeenCalledTimes(1)
+    expect(mockNavigate).not.toHaveBeenCalled()
+  })
+
   it('falls back to with-me without a sharings return route', () => {
     render(<Sharing file={{ _id: 'file-id', name: 'Document' }} />)
 

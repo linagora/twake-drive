@@ -539,8 +539,13 @@
     "success": "%{smart_count} saved file |||| %{smart_count} saved files",
     "error": "Something went wrong. Please try again"
   },
+  "OpenInNewTabButton": {
+    "label": "Open in a new tab"
+  },
   "FileOpenerExternal": {
-    "fileNotFoundError": "Error: file not found"
+    "fileNotFoundError": "Error: file not found",
+    "unavailable": "This file is not available",
+    "unavailableReason": "It may have been moved or deleted, or you may no longer have access to it."
   },
   "TOS": {
     "updated": {

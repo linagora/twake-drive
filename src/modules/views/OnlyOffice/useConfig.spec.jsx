@@ -90,6 +90,7 @@ const setup = ({
   isReadOnly = false,
   driveId = null,
   sharing = null,
+  isInIntent = false,
   serverUrl = data.data.attributes.onlyoffice?.url,
   lang = 'fr'
 } = {}) => {
@@ -124,7 +125,8 @@ const setup = ({
     isFromSharing: false,
     editorMode: 'edit',
     isEditorModeView: false,
-    setOfficeKey: jest.fn()
+    setOfficeKey: jest.fn(),
+    isInIntent
   })
 
   return renderHook(() => useConfig())
@@ -399,4 +401,26 @@ describe('useConfig', () => {
       )
     }
   )
+
+  it('shows the viewer instead of leaving the open intent for another instance', async () => {
+    const { result } = setup({
+      isInIntent: true,
+      data: {
+        data: {
+          ...officeDoc,
+          attributes: {
+            ...officeDoc.attributes,
+            protocol: 'https',
+            instance: 'alice.cozy.example',
+            subdomain: 'flat',
+            sharecode: 'abc123',
+            document_id: 'owner-file-id'
+          }
+        }
+      }
+    })
+
+    await waitFor(() => expect(result.current.status).toBe('viewer'))
+    expect(changeLocation).not.toHaveBeenCalled()
+  })
 })

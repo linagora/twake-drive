@@ -185,3 +185,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-01
 - Why: Twake Mail opens an attachment saved to Drive in place, instead of a new tab of Drive.
 - Scope: the OPEN intent (`docs/open-intent.md`).
+
+## 2026-12-01, [UX] The OPEN intent keeps the user in the calling app
+
+- Decision: in the `OPEN` intent, the viewer and the OnlyOffice editor offer "Open in a new tab", which opens the file in Drive; the editor shows no link to the rest of Drive, and leaving the sharing of the file, giving up a deleted file or destroying a file in the trash ends the intent. The editor offers no AI summary, whose paywall is a page of Drive, and a document shared from another instance opens in the viewer. The viewer keeps its share and download actions.
+- Decided by: Crash-- (CTO), 2026-12-01
+- Why: no link in the frame leads out of the calling app, and the user can still go to Drive on purpose. Loading the new version of a document changed elsewhere reloads the frame, which cancels the intent.
+- Scope: the OPEN intent (`docs/open-intent.md`).

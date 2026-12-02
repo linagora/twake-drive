@@ -48,7 +48,7 @@ jest.mock(
   '@/modules/views/OnlyOffice/Toolbar/SummarizeByAIButtonWrapper',
   () => ({
     __esModule: true,
-    default: () => null
+    default: () => <div data-testid="summarize-by-ai" />
   })
 )
 
@@ -77,6 +77,7 @@ const setup = ({
   isPublic = false,
   isFromSharing = false,
   isMobile = false,
+  isInIntent = false,
   sharingInfos = {}
 } = {}) => {
   const sharingInfosProps = {
@@ -99,6 +100,7 @@ const setup = ({
           isPublic,
           isFromSharing,
           isReadOnly,
+          isInIntent,
           isEditorReady: true
         }}
       >
@@ -114,6 +116,22 @@ describe('Toolbar', () => {
   beforeEach(() => {
     jest.spyOn(console, 'warn').mockImplementation()
     jest.clearAllMocks()
+  })
+
+  // Its paywall is a route of Drive, which the open intent does not have
+  it('offers no AI summary in the open intent', () => {
+    // TODO : analyse why BaseButton has incorrect props and remove this consoleSpy
+    jest.spyOn(console, 'error').mockImplementation()
+    useQuery.mockReturnValue({ data: [officeDoc] })
+    setup({ isInIntent: true })
+
+    expect(screen.queryByTestId('summarize-by-ai')).toBe(null)
+    expect(screen.queryByTestId('HomeLinker')).toBe(null)
+    expect(screen.getByTestId('open-in-new-tab-button')).toBeInTheDocument()
+    // The folders of Drive are not routes of the intent
+    expect(screen.getByTestId('onlyoffice-filename-path')).not.toHaveAttribute(
+      'href'
+    )
   })
 
   describe('FileName', () => {

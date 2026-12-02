@@ -28,7 +28,9 @@ const mockViewer = jest.fn(() => <div>Viewer</div>)
 jest.mock('cozy-viewer', () => ({
   ...jest.requireActual('cozy-viewer'),
   __esModule: true,
-  default: props => mockViewer(props)
+  default: props => mockViewer(props),
+  SharingButton: () => null,
+  ForwardOrDownloadButton: () => null
 }))
 
 const docxFile = {
@@ -134,5 +136,56 @@ describe('FileOpenerExternal', () => {
     setup({ file: docxFile })
 
     expect(await screen.findByText('Viewer')).toBeInTheDocument()
+  })
+
+  describe('in the open intent', () => {
+    const service = { terminate: jest.fn() }
+
+    const setupIntent = ({ query, onReadyToUse }) => {
+      const client = new CozyClient({ uri: 'https://alice.cozy.example' })
+      client.query = query
+      window.location.hash = '#/'
+      render(
+        <AppLike client={client}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <FileOpenerExternal
+                  service={service}
+                  fileId="file-pdf-id"
+                  onReadyToUse={onReadyToUse}
+                />
+              }
+            />
+          </Routes>
+        </AppLike>
+      )
+    }
+
+    it('offers to open the file in a new tab', async () => {
+      mockViewer.mockImplementationOnce(({ children }) => <div>{children}</div>)
+      setupIntent({ query: jest.fn().mockResolvedValue({ data: pdfFile }) })
+
+      expect(
+        await screen.findByTestId('open-in-new-tab-button')
+      ).toHaveAttribute('href', expect.stringContaining('#/file/file-pdf-id'))
+    })
+
+    it.each([
+      [404, 'This file is not available'],
+      [403, 'This file is not available'],
+      [500, 'Something went wrong when opening the file.']
+    ])('tells the user when the stack answers %s', async (status, message) => {
+      const onReadyToUse = jest.fn()
+      const query = jest.fn(async ({ doctype }) => {
+        if (doctype !== 'io.cozy.files') return { data: null }
+        throw Object.assign(new Error('Oops'), { status })
+      })
+      setupIntent({ query, onReadyToUse })
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(message)
+      expect(onReadyToUse).toHaveBeenCalledTimes(1)
+    })
   })
 })

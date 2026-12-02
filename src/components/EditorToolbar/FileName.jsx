@@ -29,7 +29,7 @@ const useStyles = makeStyles(theme => ({
   }
 }))
 
-const FileName = ({ file, isPublic, isReadOnly }) => {
+const FileName = ({ file, isPublic, isReadOnly, isInIntent = false }) => {
   const muiStyles = useStyles()
   const { isMobile } = useBreakpoints()
   const [isRenaming, setIsRenaming] = useState(false)
@@ -68,7 +68,7 @@ const FileName = ({ file, isPublic, isReadOnly }) => {
           {file.name}
         </Typography>
       )}
-      {parentFolderPath && !isMobile && !isPublic && (
+      {parentFolderPath && !isMobile && !isPublic && !isInIntent && (
         <Link
           data-testid="onlyoffice-filename-path"
           to={`/folder/${file.dir_id}`}
@@ -79,6 +79,15 @@ const FileName = ({ file, isPublic, isReadOnly }) => {
           </Typography>
         </Link>
       )}
+      {parentFolderPath && !isMobile && isInIntent && (
+        <Typography
+          variant="caption"
+          className={filelistStyles['fil-file-path']}
+          data-testid="onlyoffice-filename-path"
+        >
+          <MidEllipsis text={parentFolderPath} />
+        </Typography>
+      )}
     </div>
   )
 }
@@ -86,7 +95,9 @@ const FileName = ({ file, isPublic, isReadOnly }) => {
 FileName.propTypes = {
   file: PropTypes.object.isRequired,
   isPublic: PropTypes.bool,
-  isReadOnly: PropTypes.bool
+  isReadOnly: PropTypes.bool,
+  /** Shown in an intent of another app: the path is no link into Drive */
+  isInIntent: PropTypes.bool
 }
 
 export default React.memo(FileName)

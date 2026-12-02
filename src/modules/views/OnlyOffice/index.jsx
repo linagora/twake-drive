@@ -12,7 +12,9 @@ const OnlyOffice = ({
   isReadOnly = false,
   isFromSharing,
   username,
-  isInSharedFolder
+  isInSharedFolder,
+  isInIntent = false,
+  onIntentEnd
 }) => {
   const { fileId, driveId } = useParams()
   useHead()
@@ -27,6 +29,8 @@ const OnlyOffice = ({
         isFromSharing={isFromSharing}
         username={username}
         isInSharedFolder={isInSharedFolder}
+        isInIntent={isInIntent}
+        onIntentEnd={onIntentEnd}
       >
         <Editor />
         <Outlet />
