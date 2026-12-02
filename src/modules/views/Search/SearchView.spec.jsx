@@ -29,6 +29,8 @@ jest.mock('cozy-ui/transpiled/react/Layout', () => ({
   Main: ({ children }) => <div>{children}</div>
 }))
 
+jest.mock('cozy-ui/transpiled/react/SearchBar', () => () => null)
+
 jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => {
   const useBreakpoints = () => ({ isMobile: true })
   return { __esModule: true, default: useBreakpoints, useBreakpoints }
