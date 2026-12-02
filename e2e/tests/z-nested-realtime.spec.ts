@@ -129,7 +129,7 @@ test.describe.serial('Nested shared drive realtime (Alice/Bob/Charlie)', () => {
     // that already shows the Child row Charlie does have.
     await charliePage.goto(`${USERS.charlie.appUrl}/#/sharings`)
     await charlieDrive.row(CHILD).waitVisible({ timeout: 5_000 })
-    await expect(charlieDrive.row(PARENT).cell).toHaveCount(0)
+    await charlieDrive.row(PARENT).waitHidden()
   })
 
   test('Writes in Child reach all three members in realtime', async ({

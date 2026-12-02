@@ -103,6 +103,6 @@ test.describe.serial('Shared drive actions in Recents (recipient)', () => {
     // The Recent list only drops the drive item once it is read again
     await bobPage.reload()
     await bobDrive.row(FILE_NAME).waitVisible({ timeout: 25_000 })
-    await expect(bobDrive.row(TRASHED_NAME).cell).toHaveCount(0)
+    await bobDrive.row(TRASHED_NAME).waitHidden()
   })
 })

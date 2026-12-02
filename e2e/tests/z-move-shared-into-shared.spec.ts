@@ -57,7 +57,7 @@ test.describe.serial('Move a shared folder into another shared folder', () => {
     await expect(async () => {
       await bobPage.goto(`${USERS.bob.appUrl}/#/sharings`)
       await bobDrive.row(TARGET).waitVisible({ timeout: 5_000 })
-      await expect(bobDrive.row(MOVED).cell).toHaveCount(0)
+      await bobDrive.row(MOVED).waitHidden()
     }).toPass({ timeout: 30_000 })
   })
 })
