@@ -241,7 +241,7 @@ test.describe.serial('Shared drive write flows (recipient)', () => {
     await expect(aliceDrive.row(RENAME_TO).cell).toBeVisible({
       timeout: 30_000
     })
-    await expect(aliceDrive.row(RENAME_FROM).cell).toHaveCount(0)
+    await aliceDrive.row(RENAME_FROM).waitHidden()
   })
 
   test("Bob removes a file: it leaves Alice's list without reload and lands in her Bin", async ({
@@ -265,6 +265,6 @@ test.describe.serial('Shared drive write flows (recipient)', () => {
 
     await bobPage.reload()
     await expect(bobDrive.row(RENAME_TO).cell).toBeVisible()
-    await expect(bobDrive.row(RENAME_FROM).cell).toHaveCount(0)
+    await bobDrive.row(RENAME_FROM).waitHidden()
   })
 })

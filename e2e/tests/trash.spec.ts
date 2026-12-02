@@ -45,7 +45,7 @@ test.describe('Bin', () => {
 
     await alicePage.reload()
     await expect(aliceDrive.row(kept).cell).toBeVisible()
-    await expect(aliceDrive.row(gone).cell).toHaveCount(0)
+    await aliceDrive.row(gone).waitHidden()
     expect(await trashStatus(gone)).toBe(404)
     expect(await trashStatus(kept)).toBe(200)
   })

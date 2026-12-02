@@ -83,7 +83,7 @@ test.describe.serial('Sharing invitation banner', () => {
     await showInvitation(bobPage, CLOSED)
 
     await waitForSharingRow(bobPage, USERS.bob, bobDrive, ACCEPTED)
-    await expect(bobDrive.row(DECLINED).cell).toHaveCount(0)
+    await bobDrive.row(DECLINED).waitHidden()
 
     await expect(async () => {
       // A reload would keep the share route, so the modal of the previous
