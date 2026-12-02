@@ -1,4 +1,4 @@
-import { handlePasteOperation } from './index'
+import { executeCopy, handlePasteOperation } from './index'
 
 // Mock dependencies
 jest.mock('cozy-client/dist/models/file', () => ({
@@ -512,5 +512,40 @@ describe('handlePasteOperation', () => {
       expect(result).toHaveLength(1)
       expect(result.every(r => r.success)).toBe(true)
     })
+  })
+})
+
+describe('executeCopy', () => {
+  const client = {}
+  const folder = { _id: 'folder', name: 'Folder' }
+  const file = { _id: 'file', name: 'file.txt', type: 'file' }
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    isFile.mockReturnValue(true)
+  })
+
+  it('copies a file of a shared drive with the move API', async () => {
+    const createdOn = 'https://alice.mycozy.cloud'
+    await executeCopy(
+      client,
+      { ...file, driveId: 'drive', cozyMetadata: { createdOn } },
+      { ...folder, driveId: 'drive', cozyMetadata: { createdOn } }
+    )
+
+    expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+      client,
+      { instance: createdOn, file_id: 'file', dir_id: '', sharing_id: 'drive' },
+      { instance: createdOn, sharing_id: 'drive', dir_id: 'folder' },
+      true
+    )
+    expect(copy).not.toHaveBeenCalled()
+  })
+
+  it('copies a file of the personal drive with the copy API', async () => {
+    await executeCopy(client, file, folder)
+
+    expect(copy).toHaveBeenCalledWith(client, file, folder)
+    expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
   })
 })
