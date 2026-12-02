@@ -164,3 +164,17 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: doubleface, [#4485](https://github.com/linagora/twake-drive/pull/4485).
 - Why: users can browse without waiting for every page, even though a folder from a later page can appear above files already on screen.
 - Scope: desktop and mobile web, browsing shared drives in the Move dialog and MOVE intent.
+
+## 2026-12-02, [Tech] The search view input is the SearchBar of cozy-ui, with props twake-mui shares
+
+- Decision: the search view renders `SearchBar` from `cozy-ui/transpiled/react/SearchBar` instead of `InputGroup` and `legacy/Input`, with its own render; it only takes props twake-mui's `SearchBar` also has (`icon`, `value`, `placeholder`, `elevation`, `disabledFocus`, `componentsProps.inputBase`, `onChange`, `onSubmit`).
+- Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-02, [PR](https://github.com/linagora/twake-drive/pull/4683)
+- Why: twake-mui leaves `InputGroup` and `legacy/Input` out; `SearchBar` exists in both libraries and already draws the search input, which `TextField` does not.
+- Scope: desktop and mobile, the search view of Drive.
+
+## 2026-12-02, [Tech] Drive does not work around a cozy-ui gap that twake-mui already fixed
+
+- Decision: when twake-mui fixes a behaviour that cozy-ui still has (the 14px text of fields on touch screens, where iOS Safari zooms into the focused field: [twake-ui `1ced110`](https://github.com/linagora/twake-ui/commit/1ced110), [twake-ui#258](https://github.com/linagora/twake-ui/pull/258)), Drive adds no override of its own; the authors of the twake-mui fix backport it to cozy-ui.
+- Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-02, [PR](https://github.com/linagora/twake-drive/pull/4683)
+- Why: an override in Drive hides the gap from cozy-ui and has to be removed at the switch to twake-mui.
+- Scope: desktop and mobile, every Drive screen rendered with cozy-ui.

@@ -3,6 +3,7 @@ import React, { useState, useCallback } from 'react'
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
+import { Magnifier } from '@linagora/twake-icons'
 import { BarLeft, BarSearch } from 'cozy-bar'
 import { isInAppPath, models, useClient } from 'cozy-client'
 import { isFlagshipApp } from 'cozy-device-helper'
@@ -10,14 +11,13 @@ import { useWebviewIntent } from 'cozy-intent'
 import { Main } from 'cozy-ui/transpiled/react/Layout'
 import List from 'cozy-ui/transpiled/react/List'
 import LoadMore from 'cozy-ui/transpiled/react/LoadMore'
-import Input from 'cozy-ui/transpiled/react/legacy/Input'
+import SearchBar from 'cozy-ui/transpiled/react/SearchBar'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
 import styles from '@/modules/search/components/styles.styl'
 
 import BackButton from '@/components/Button/BackButton'
-import BarSearchInputGroup from '@/modules/search/components/BarSearchInputGroup'
 import SearchEmpty from '@/modules/search/components/SearchEmpty'
 import SuggestionItem from '@/modules/search/components/SuggestionItem'
 import SuggestionListSkeleton from '@/modules/search/components/SuggestionListSkeleton'
@@ -82,10 +82,6 @@ const SearchView = () => {
     [navigate, webviewIntent, client]
   )
 
-  const handleCleanInput = () => {
-    setSearchTerm('')
-  }
-
   const hasNoSearchResult = searchTerm !== '' && !hasSuggestions
 
   return (
@@ -103,19 +99,16 @@ const SearchView = () => {
           )}
           role="search"
         >
-          <BarSearchInputGroup
-            isMobile={isMobile}
-            isInputNotEmpty={searchTerm !== ''}
-            onClean={handleCleanInput}
-          >
-            <Input
-              fullwidth={true}
-              value={searchTerm}
-              onChange={onInputChanged}
-              placeholder={t('searchbar.placeholder')}
-              autoFocus
-            />
-          </BarSearchInputGroup>
+          <SearchBar
+            icon={isMobile ? null : Magnifier}
+            value={searchTerm}
+            placeholder={t('searchbar.placeholder')}
+            elevation={0}
+            disabledFocus
+            componentsProps={{ inputBase: { autoFocus: true } }}
+            onChange={onInputChanged}
+            onSubmit={event => event.preventDefault()}
+          />
         </div>
       </BarSearch>
       {hasSuggestions && (
