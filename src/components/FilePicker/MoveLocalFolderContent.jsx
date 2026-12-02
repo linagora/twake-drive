@@ -120,11 +120,11 @@ const MoveLocalFolderContent = ({
   })
   const queries = useDriveQueries(folderId, sortOrder)
   const [folders, files] = queries.allResults
-  const hideReceivedShares = filterReceivedShares && allLoaded
   const listed = useMoveDocuments(folders, files)
   const items = useMemo(() => {
-    const fetched = hideReceivedShares
-      ? listed.filter(item => !isReceivedShare(item, sharing.isOwner))
+    const isOwner = allLoaded ? sharing.isOwner : null
+    const fetched = filterReceivedShares
+      ? listed.filter(item => !isReceivedShare(item, isOwner))
       : listed
     const ids = new Set(fetched.map(item => item._id))
     const added = additionalItems.filter(
@@ -134,7 +134,8 @@ const MoveLocalFolderContent = ({
     return sortFiles(visible, sortOrder)
   }, [
     listed,
-    hideReceivedShares,
+    filterReceivedShares,
+    allLoaded,
     sharing,
     additionalItems,
     folderId,

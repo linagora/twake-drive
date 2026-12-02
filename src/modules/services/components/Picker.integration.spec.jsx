@@ -1427,6 +1427,37 @@ describe('MOVE intent navigation integration', () => {
     expect(await waitForRow('invoice')).toHaveAttribute('aria-disabled', 'true')
   })
 
+  it('hides received sharing shortcuts before Move finishes loading sharings', async () => {
+    const userLink = {
+      ...invoice,
+      _id: 'user-link',
+      id: 'user-link',
+      name: 'Bookmark.url',
+      mime: 'application/internet-shortcut',
+      dir_id: ROOT_DIR_ID
+    }
+    const sharingShortcut = {
+      ...userLink,
+      _id: 'sharing-shortcut',
+      id: 'sharing-shortcut',
+      name: 'Received share.url',
+      metadata: { sharing: { status: 'seen' } }
+    }
+    setupMove(
+      {},
+      {
+        files: [root, projects, invoice, sharingShortcut, userLink],
+        sharing: { allLoaded: false }
+      }
+    )
+
+    expect(await waitForRow('user-link')).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    )
+    expect(getRow('sharing-shortcut')).toBe(null)
+  })
+
   it('shows folders and files immediately while later pages remain available', async () => {
     jest
       .spyOn(folderSort, 'useFolderSort')
