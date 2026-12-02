@@ -108,7 +108,7 @@ export const executeMove = async (
  * @returns {Promise<Object>} The result of the copy operation
  */
 export const executeCopy = async (client, entry, destDirectory) => {
-  if (entry.driveId || destDirectory.driveId) {
+  if (entry.driveId || destDirectory?.driveId) {
     return await executeSharedDriveMoveOrCopy(
       client,
       entry,
@@ -223,7 +223,7 @@ const handleDuplicateWithValidation = async (
 ) => {
   const { showAlert, t } = options
 
-  const result = await copy(client, file, targetFolder)
+  const result = await executeCopy(client, file, targetFolder)
 
   const isCopyingInsideNextcloud = targetFolder._type === NEXTCLOUD_FILE_ID
   if (isCopyingInsideNextcloud) {
