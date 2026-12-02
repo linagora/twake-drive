@@ -22,6 +22,7 @@ import {
   trashById,
   trashByName
 } from '../helpers/stack'
+import type { MoveToPage } from '../pages/MoveToPage'
 
 const FIXTURE = path.resolve(__dirname, '..', 'fixtures', 'sample.txt')
 const BOB_ROOT = `${USERS.bob.appUrl}/#/folder`
@@ -135,13 +136,17 @@ test.describe.serial('MoveTo sharing destinations', () => {
       await bobDrive.row(sourceFile).waitVisible()
 
       const releaseSharings = await holdFileSharings(bobPage)
-      await bobPage.reload()
-      await bobDrive.row(sourceFile).waitVisible()
-      await expect(bobDrive.row(EDITOR_SHARE_SHORTCUT).cell).toHaveCount(0)
-      const moveTo = await bobDrive.row(sourceFile).openMoveTo()
-      await expect(moveTo.row(sourceFile)).toBeVisible()
-      await expect(moveTo.row(EDITOR_SHARE_SHORTCUT)).toHaveCount(0)
-      await releaseSharings()
+      let moveTo: MoveToPage
+      try {
+        await bobPage.reload()
+        await bobDrive.row(sourceFile).waitVisible()
+        await bobDrive.row(EDITOR_SHARE_SHORTCUT).waitHidden()
+        moveTo = await bobDrive.row(sourceFile).openMoveTo()
+        await expect(moveTo.row(sourceFile)).toBeVisible()
+        await expect(moveTo.row(EDITOR_SHARE_SHORTCUT)).toHaveCount(0)
+      } finally {
+        await releaseSharings()
+      }
       // The picker only lets the user navigate once the sharings are loaded
       await expect(moveTo.createFolderButton).toBeEnabled()
 
