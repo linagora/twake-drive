@@ -7,6 +7,26 @@ import {
   trashById
 } from '../helpers/stack'
 
+test('finds a single filename in mobile Recents with a folder path', async ({
+  alicePage,
+  aliceDrive
+}) => {
+  const instance: string = USERS.alice.instance
+  const folderId: string = await createFolder({
+    instance,
+    name: `Recent folder ${stamp()}`
+  })
+  const name: string = `recent-${stamp()}.txt`
+
+  try {
+    await createFile({ instance, parentId: folderId, name, content: name })
+    await alicePage.goto(`${USERS.alice.appUrl}/#/recent`)
+    await expect(aliceDrive.row(name).cell).toBeVisible()
+  } finally {
+    await trashById(instance, folderId)
+  }
+})
+
 test('does not claim a later-page mobile file is absent', async ({
   alicePage,
   aliceDrive

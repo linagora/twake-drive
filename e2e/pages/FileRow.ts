@@ -58,7 +58,11 @@ export class FileRow {
     return this.fileList
       .getByTestId('fil-file-filename-and-ext')
       .filter({ hasText: this.anchored })
-      .or(this.fileList.getByTitle(this.name, { exact: true }))
+      .or(
+        this.fileList
+          .locator('[data-file-id]')
+          .getByTitle(this.name, { exact: true })
+      )
   }
 
   private get rowEl(): Locator {
