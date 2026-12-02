@@ -9,6 +9,14 @@ import {
   trashById
 } from '../helpers/stack'
 
+const hasPaginationBookmark = (route: Route): boolean => {
+  const query: unknown = route.request().postDataJSON()
+  if (typeof query !== 'object') return false
+  if (query === null) return false
+  if (!('bookmark' in query)) return false
+  return typeof query.bookmark === 'string'
+}
+
 test('does not treat an offscreen later-page file as absent', async ({
   alicePage,
   aliceDrive
@@ -90,15 +98,11 @@ test('waits for pagination started before the absence check', async ({
       })
     }
     await alicePage.route('**/files/_find', async route => {
-      const query: unknown = route.request().postDataJSON()
-      if (
-        typeof query === 'object' &&
-        query !== null &&
-        'bookmark' in query &&
-        typeof query.bookmark === 'string'
-      ) {
+      if (hasPaginationBookmark(route)) {
         pendingRoutes.push(route)
-      } else await route.continue()
+        return
+      }
+      await route.continue()
     })
     await alicePage.goto(`${USERS.alice.appUrl}/#/folder/${folderId}`)
     // Date sorting puts the first-created file on the second page.
@@ -154,8 +158,7 @@ test('rescans folders inserted before already checked files', async ({
       })
     }
     await alicePage.route('**/files/_find', async route => {
-      const query: unknown = route.request().postDataJSON()
-      if (typeof query === 'object' && query !== null && 'bookmark' in query) {
+      if (hasPaginationBookmark(route)) {
         await new Promise<void>(resolve => setTimeout(resolve, 300))
       }
       await route.continue()
@@ -164,9 +167,9 @@ test('rescans folders inserted before already checked files', async ({
     await aliceDrive.row('folder-100').waitVisible()
     await expect(aliceDrive.row(target).cell).toHaveCount(0)
 
-    await expect(
-      aliceDrive.row(target).waitHidden({ timeout: 5_000 })
-    ).rejects.toThrow(`Expected file "${target}" to be absent`)
+    await expect(aliceDrive.row(target).waitHidden()).rejects.toThrow(
+      `Expected file "${target}" to be absent`
+    )
     await aliceDrive.row(target).waitVisible()
     await aliceDrive.row('not-created.txt').waitHidden()
   } finally {
