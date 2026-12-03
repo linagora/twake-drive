@@ -19,6 +19,7 @@ import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
 import ClipboardProvider from '@/contexts/ClipboardProvider'
 import { AcceptingSharingProvider } from '@/lib/AcceptingSharingContext'
 import FabProvider from '@/lib/FabProvider'
+import { LoadedSharingProvider } from '@/lib/LoadedSharingContext'
 import { ModalContext } from '@/lib/ModalContext'
 import { ViewSwitcherContextProvider } from '@/lib/ViewSwitcherContext'
 import enLocale from '@/locales/en.json'
@@ -69,39 +70,41 @@ const AppLike = ({
           <SharingContext.Provider
             value={sharingContextValue || mockSharingContextValue}
           >
-            <AcceptingSharingProvider>
-              <NativeFileSharingProvider>
-                <HashRouter future={ROUTER_FUTURE_FLAGS}>
-                  <NewItemHighlightProvider>
-                    <SelectionProvider>
-                      <ViewSwitcherContextProvider>
-                        <BreakpointsProvider>
-                          <AlertProvider>
-                            <PushBannerProvider>
-                              <ClipboardProvider>
-                                <ModalContext.Provider
-                                  value={
-                                    modalContextValue || mockModalContextValue
-                                  }
-                                >
-                                  <DndProvider backend={HTML5Backend}>
-                                    <FabProvider>
-                                      <RightClickProvider>
-                                        <Layout>{children}</Layout>
-                                      </RightClickProvider>
-                                    </FabProvider>
-                                  </DndProvider>
-                                </ModalContext.Provider>
-                              </ClipboardProvider>
-                            </PushBannerProvider>
-                          </AlertProvider>
-                        </BreakpointsProvider>
-                      </ViewSwitcherContextProvider>
-                    </SelectionProvider>
-                  </NewItemHighlightProvider>
-                </HashRouter>
-              </NativeFileSharingProvider>
-            </AcceptingSharingProvider>
+            <LoadedSharingProvider>
+              <AcceptingSharingProvider>
+                <NativeFileSharingProvider>
+                  <HashRouter future={ROUTER_FUTURE_FLAGS}>
+                    <NewItemHighlightProvider>
+                      <SelectionProvider>
+                        <ViewSwitcherContextProvider>
+                          <BreakpointsProvider>
+                            <AlertProvider>
+                              <PushBannerProvider>
+                                <ClipboardProvider>
+                                  <ModalContext.Provider
+                                    value={
+                                      modalContextValue || mockModalContextValue
+                                    }
+                                  >
+                                    <DndProvider backend={HTML5Backend}>
+                                      <FabProvider>
+                                        <RightClickProvider>
+                                          <Layout>{children}</Layout>
+                                        </RightClickProvider>
+                                      </FabProvider>
+                                    </DndProvider>
+                                  </ModalContext.Provider>
+                                </ClipboardProvider>
+                              </PushBannerProvider>
+                            </AlertProvider>
+                          </BreakpointsProvider>
+                        </ViewSwitcherContextProvider>
+                      </SelectionProvider>
+                    </NewItemHighlightProvider>
+                  </HashRouter>
+                </NativeFileSharingProvider>
+              </AcceptingSharingProvider>
+            </LoadedSharingProvider>
           </SharingContext.Provider>
         </TestI18n>
       </CozyProvider>

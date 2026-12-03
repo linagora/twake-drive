@@ -382,6 +382,52 @@ describe('handlePasteOperation', () => {
       expect(mockClient.fetchQueryAndGetFromState).toHaveBeenCalledTimes(1)
     })
 
+    it.each([
+      ['cancels a move that is not confirmed', false],
+      ['keeps running a confirmed move that is cancelled', true]
+    ])('%s', async (_, isConfirmed) => {
+      const sharingContext = setupOwnedDrive([driveRoot.path])
+      const ownedFile = { ...mockFiles[0], path: '/Drive/test1.txt' }
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _file, _folder, onConfirm, onCancel) => {
+          if (isConfirmed) onConfirm()
+          onCancel()
+        }
+      )
+
+      const [result] = await cut(
+        [ownedFile],
+        { ...mockTargetFolder, path: '/Target' },
+        sharingContext
+      )
+
+      expect(result.success).toBe(isConfirmed)
+      expect(moveRelateToSharedDrive).toHaveBeenCalledTimes(isConfirmed ? 1 : 0)
+    })
+
+    it('moves none of the files when the confirmation is cancelled', async () => {
+      const sharingContext = setupOwnedDrive([driveRoot.path])
+      const ownedFiles = mockFiles.map(file => ({
+        ...file,
+        path: `/Drive/${file.name}`
+      }))
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _file, _folder, _onConfirm, onCancel) => onCancel()
+      )
+
+      const results = await cut(
+        ownedFiles,
+        { ...mockTargetFolder, path: '/Target' },
+        sharingContext
+      )
+
+      expect(results.map(result => result.success)).toEqual(
+        ownedFiles.map(() => false)
+      )
+      expect(move).not.toHaveBeenCalled()
+      expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
+    })
+
     it('recognizes the drive around a plain share nested in it', async () => {
       const sharingContext = setupOwnedDrive([
         plainShareRoot.path,
