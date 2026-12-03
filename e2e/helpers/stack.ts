@@ -168,10 +168,12 @@ export async function createFile({
 export async function createNote({
   instance,
   title,
+  parentId = ROOT_DIR_ID,
   token = makeFilesToken(instance)
 }: {
   instance: string
   title: string
+  parentId?: string
   token?: string
 }): Promise<{ id: string; name: string }> {
   const res = await fetch(`http://${instance}/notes`, {
@@ -186,7 +188,7 @@ export async function createNote({
         attributes: {
           title,
           schema: getDefaultSchema(),
-          dir_id: ROOT_DIR_ID
+          dir_id: parentId
         }
       }
     })
@@ -457,4 +459,65 @@ export async function countFileVersions({
   return (body.included ?? []).filter(
     doc => doc.type === 'io.cozy.files.versions'
   ).length
+}
+
+/** Rename a file or folder, or move it to the folder `dir_id`. */
+export async function patchFile({
+  instance,
+  fileId,
+  attributes
+}: FileRef & {
+  attributes: { name?: string; dir_id?: string }
+}): Promise<void> {
+  const res = await fetch(`http://${instance}/files/${fileId}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${makeFilesToken(instance)}`,
+      'Content-Type': 'application/vnd.api+json'
+    },
+    body: JSON.stringify({
+      data: { type: 'io.cozy.files', id: fileId, attributes }
+    })
+  })
+  if (!res.ok) {
+    throw new Error(
+      `Patch file ${fileId} on ${instance} failed (${res.status}): ${await res.text()}`
+    )
+  }
+}
+
+/** Move a file or folder into (`into: true`) or out of the shared drive
+ * `sharingId` of its owner: the stack refuses such a move by PATCH. */
+export async function moveAcrossDrive({
+  instance,
+  sharingId,
+  id,
+  isDir = false,
+  dirId,
+  into
+}: {
+  instance: string
+  sharingId: string
+  id: string
+  isDir?: boolean
+  dirId: string
+  into: boolean
+}): Promise<void> {
+  const drive = { instance: `http://${instance}`, sharing_id: sharingId }
+  const res = await fetch(`http://${instance}/sharings/drives/move`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${makeFilesToken(instance)}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      source: { ...(into ? {} : drive), [isDir ? 'dir_id' : 'file_id']: id },
+      dest: { ...(into ? drive : {}), dir_id: dirId }
+    })
+  })
+  if (!res.ok) {
+    throw new Error(
+      `Move ${id} on ${instance} failed (${res.status}): ${await res.text()}`
+    )
+  }
 }
