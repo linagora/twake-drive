@@ -163,6 +163,33 @@ Reports are scrubbed before they leave the browser, see `src/lib/sentryScrub.js`
 public pages authenticate with the sharecode carried in their URL, and download
 and thumbnail links hold their secret in the path.
 
+### Custom wording (`drive/i18n-overrides.js`)
+
+A deployment can replace texts of Drive with its own wording, without a build: for example « Drives d'unité » in place of « Drives d'équipe ».
+
+The three pages of Drive (the app, the public share pages and the intents) load `drive/i18n-overrides.js` with the `{{.I18nOverrides}}` variable of the stack, which looks for the `i18n-overrides.js` of the app it serves (deferred: it runs once the page is parsed, before the app starts). A context gives the file as a [dynamic asset](https://docs.cozy.io/en/cozy-stack/cli/cozy-stack_assets_add/). Per language, it gives the dotted path of each text in `src/locales/<lang>.json` and the text to show instead; keep the `%{placeholders}` of the text you replace. See `docs/i18n-overrides.example.js`:
+
+```js
+var I18N_OVERRIDES = {
+  fr: {
+    'Nav.item_shared_drives': "Drives d'unité",
+    'toolbar.sharings_tab_drives': "Drives d'unité"
+  }
+}
+```
+
+```sh
+$ cozy-stack assets add --context <context> --name /drive/i18n-overrides.js \
+    --url file:///path/to/i18n-overrides.js \
+    --shasum $(sha256sum /path/to/i18n-overrides.js | cut -d' ' -f1)
+```
+
+The asset is optional: without it, the stack adds no script to the pages and the product texts show. An asset of the context replaces the one of the `default` context, which applies to every context without its own.
+
+Drive needs a stack that has the `{{.I18nOverrides}}` variable ([cozy-stack#5596](https://github.com/linagora/cozy-stack/pull/5596)): an older one fails to render the pages of Drive.
+
+A language without overrides, or a text not overridden, keeps the product text; a key the product does not have changes nothing. A language may also nest its texts as in `src/locales/<lang>.json` (`Nav: { item_shared_drives: "Drives d'unité" }`): they are flattened to the same dotted keys, and a leaf that is not a text is left out with a warning in the browser console. Drive hands it to the `overrides` option of [twake-i18n](https://github.com/linagora/cozy-libs/tree/master/packages/twake-i18n); its URL carries the checksum of the file, so the browser keeps it in cache and still gets a changed one. Only the texts of Drive itself change, not the ones the libraries it embeds (cozy-sharing, cozy-viewer, cozy-ui, the bar) bring with their own locales.
+
 ### Tests
 
 Tests are run by [jest] under the hood, and written using [chai] and [sinon]. You can easily run the tests suite with:
