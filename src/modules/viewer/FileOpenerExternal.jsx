@@ -10,6 +10,7 @@ import { RemoveScroll } from 'react-remove-scroll'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 
 import { useClient } from 'cozy-client'
+import Box from 'cozy-ui/transpiled/react/Box'
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -120,12 +121,15 @@ const FileOpener = props => {
   }
 
   return (
-    <div className="u-pos-absolute u-w-100 u-h-100 u-bg-charcoalGrey">
+    <Box
+      className="u-pos-absolute u-w-100 u-h-100"
+      bgcolor={isDesktop ? 'grey.A400' : 'background.paper'}
+    >
       {loading && (
         <div className="u-pos-absolute u-top-0 u-bottom-0 u-left-0 u-right-0 u-flex u-flex-items-center u-flex-justify-center">
           <CircularProgress
-            className="u-primaryContrastTextColor"
-            color="inherit"
+            className={isDesktop ? 'u-primaryContrastTextColor' : null}
+            color={isDesktop ? 'inherit' : 'primary'}
             size={80}
           />
         </div>
@@ -166,7 +170,7 @@ const FileOpener = props => {
           </Viewer>
         </RemoveScroll>
       )}
-    </div>
+    </Box>
   )
 }
 

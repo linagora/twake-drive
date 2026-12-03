@@ -213,3 +213,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4669](https://github.com/linagora/twake-drive/pull/4669).
 - Why: replacing puts in the trash a file the other members of the drive work on; drag and drop replaced it in a subfolder and failed in the root.
 - Scope: Twake Drive web, the shared drives the user owns; moves between personal folders and into plain shares are unchanged.
+
+## 2026-12-03, [UI] The removed colour utilities give way to the Grey palette
+
+- Decision: the selected icon of the folder customizer takes `grey.300` instead of `u-bg-silver`; the external file opener takes `grey.A400` from 1024px and the paper background below, like the viewer it hosts, instead of `u-bg-charcoalGrey`.
+- Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-03, [PR](https://github.com/linagora/twake-drive/pull/4689), to be confirmed by Swann Maillard (design)
+- Why: twake-css drops the non-semantic colour utilities; the Grey palette is identical in cozy-ui and twake-css, so the switch to twake-mui keeps these colours.
+- Scope: desktop and mobile, the icon picker of the folder customizer and the external file opener.
