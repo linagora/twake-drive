@@ -19,7 +19,7 @@ import 'whatwg-fetch'
 import CozyClient, { models } from 'cozy-client'
 import getSharedDocument from 'cozy-sharing/dist/getSharedDocument'
 import CozyTheme from 'cozy-ui-plus/dist/providers/CozyTheme'
-import { I18n, initTranslation } from 'twake-i18n'
+import { I18n } from 'twake-i18n'
 
 import AppRouter from './components/AppRouter'
 
@@ -27,6 +27,7 @@ import App from '@/components/App/App'
 import ErrorShare from '@/components/Error/ErrorShare'
 import appMetadata from '@/lib/appMetadata'
 import { schema } from '@/lib/doctypes'
+import { getI18nOverrides, makePolyglot } from '@/lib/i18nOverrides'
 import logger from '@/lib/logger'
 import { joinPath } from '@/lib/path'
 import { getQueryParameter } from '@/lib/react-cozy-helpers'
@@ -40,7 +41,7 @@ import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
 
 const renderError = (lang, dictRequire, root) =>
   createRoot(root).render(
-    <I18n lang={lang} dictRequire={dictRequire}>
+    <I18n lang={lang} dictRequire={dictRequire} overrides={getI18nOverrides()}>
       <CozyTheme ignoreCozySettings className="u-w-100">
         <main className={styles['center-layout']}>
           <ErrorShare errorType="public_unshared" />
@@ -69,7 +70,7 @@ const init = async () => {
   registerClientPlugins(client)
 
   const dictRequire = await loadLocales(lang)
-  const polyglot = initTranslation(lang, dictRequire)
+  const polyglot = makePolyglot(lang, dictRequire)
 
   const store = configureStore({
     client,
