@@ -4,6 +4,7 @@ import { USERS } from '../helpers/config'
 import { expect, stamp, test } from '../helpers/fixtures'
 import {
   createAndShareFolderWithBob,
+  holdFileSharings,
   openSharedDrive
 } from '../helpers/sharing'
 import {
@@ -158,4 +159,27 @@ test('the owner cuts a file out of her shared drive and pastes it in My Drive', 
     path: `/${fileName}`
   })
   expect(moved.data?.attributes.name).toBe(fileName)
+})
+
+test('a paste made before the sharings are loaded still takes the file out of her shared drive', async ({
+  alicePage,
+  aliceDrive
+}) => {
+  const { driveName, fileName, driveId } = await createOwnedDrive(
+    alicePage,
+    aliceDrive
+  )
+  const releaseSharings = await holdFileSharings(alicePage)
+  await alicePage.goto(`${ALICE.appUrl}/#/folder/${driveId}`)
+  await alicePage.reload()
+  await aliceDrive.row(fileName).select()
+  await aliceDrive.cutSelection()
+  await new SidebarPage(alicePage).goToMyDrive()
+  await aliceDrive.row(driveName).waitVisible()
+  await aliceDrive.startPaste()
+  await releaseSharings()
+
+  await new MoveToPage(alicePage).confirmMovingOutsideSharedFolder(driveName)
+  await aliceDrive.expectPasted()
+  await aliceDrive.row(fileName).waitVisible()
 })

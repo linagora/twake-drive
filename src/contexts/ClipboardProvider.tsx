@@ -3,7 +3,9 @@ import React, {
   useContext,
   useReducer,
   useCallback,
-  ReactNode
+  ReactNode,
+  useLayoutEffect,
+  useRef
 } from 'react'
 
 import { IOCozyFile } from 'cozy-client/types/types'
@@ -34,6 +36,8 @@ interface ClipboardContextValue {
   copyFiles: (files: IOCozyFile[], sourceFolderIds?: Set<string>) => void
   cutFiles: (files: IOCozyFile[], sourceFolderIds?: Set<string>) => void
   clearClipboard: () => void
+  /** Clears the clipboard unless other files are in it since the paste */
+  clearPastedFiles: (files: IOCozyFile[]) => void
   hasClipboardData: boolean
   isItemCut: (itemId: string) => boolean
   showMoveValidationModal: (
@@ -50,6 +54,7 @@ interface ClipboardContextValue {
 const COPY_FILES = 'COPY_FILES'
 const CUT_FILES = 'CUT_FILES'
 const CLEAR_CLIPBOARD = 'CLEAR_CLIPBOARD'
+const CLEAR_PASTED_FILES = 'CLEAR_PASTED_FILES'
 const SHOW_SHARING_MODAL = 'SHOW_SHARING_MODAL'
 const HIDE_SHARING_MODAL = 'HIDE_SHARING_MODAL'
 
@@ -69,6 +74,7 @@ type ClipboardAction =
       }
     }
   | { type: typeof CLEAR_CLIPBOARD }
+  | { type: typeof CLEAR_PASTED_FILES; payload: { files: IOCozyFile[] } }
   | {
       type: typeof SHOW_SHARING_MODAL
       payload: {
@@ -124,6 +130,10 @@ const clipboardReducer = (
       return {
         ...initialState
       }
+    case CLEAR_PASTED_FILES:
+      return state.files === action.payload.files
+        ? { ...initialState, moveValidationModal: state.moveValidationModal }
+        : state
     case SHOW_SHARING_MODAL:
       return {
         ...state,
@@ -179,8 +189,19 @@ const ClipboardProvider: React.FC<ClipboardProviderProps> = ({ children }) => {
     []
   )
 
+  const moveValidationModalRef = useRef(state.moveValidationModal)
+  useLayoutEffect(() => {
+    moveValidationModalRef.current = state.moveValidationModal
+  }, [state.moveValidationModal])
+
   const clearClipboard = useCallback(() => {
+    // It closes the confirmation, whose paste waits for an answer
+    moveValidationModalRef.current.onCancel?.()
     dispatch({ type: CLEAR_CLIPBOARD })
+  }, [])
+
+  const clearPastedFiles = useCallback((files: IOCozyFile[]) => {
+    dispatch({ type: CLEAR_PASTED_FILES, payload: { files } })
   }, [])
 
   const showMoveValidationModal = useCallback(
@@ -217,6 +238,7 @@ const ClipboardProvider: React.FC<ClipboardProviderProps> = ({ children }) => {
     copyFiles,
     cutFiles,
     clearClipboard,
+    clearPastedFiles,
     hasClipboardData,
     isItemCut,
     showMoveValidationModal,

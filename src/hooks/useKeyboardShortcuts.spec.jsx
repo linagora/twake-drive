@@ -33,11 +33,17 @@ jest.mock('@/components/pushClient', () => ({
 }))
 
 jest.mock('@/contexts/ClipboardProvider', () => ({
+  OPERATION_COPY: 'copy',
+  OPERATION_CUT: 'cut',
   useClipboardContext: jest.fn()
 }))
 
 jest.mock('@/hooks', () => ({
   useDisplayedFolder: jest.fn()
+}))
+
+jest.mock('@/lib/LoadedSharingContext', () => ({
+  useFetchLoadedSharingContext: jest.fn()
 }))
 
 jest.mock('@/modules/drive/rename', () => ({
@@ -83,6 +89,7 @@ import {
   useClipboardContext
 } from '@/contexts/ClipboardProvider'
 import { useDisplayedFolder } from '@/hooks'
+import { useFetchLoadedSharingContext } from '@/lib/LoadedSharingContext'
 import { startRenamingAsync } from '@/modules/drive/rename'
 import { useNextcloudCurrentFolder } from '@/modules/nextcloud/hooks/useNextcloudCurrentFolder'
 import { handlePasteOperation } from '@/modules/paste'
@@ -95,6 +102,7 @@ describe('useKeyboardShortcuts', () => {
   let mockCopyFiles
   let mockCutFiles
   let mockClearClipboard
+  let mockClearPastedFiles
   let mockSelectAll
   let mockClearSelection
   let mockHideSelectionBar
@@ -123,6 +131,7 @@ describe('useKeyboardShortcuts', () => {
     mockCopyFiles = jest.fn()
     mockCutFiles = jest.fn()
     mockClearClipboard = jest.fn()
+    mockClearPastedFiles = jest.fn()
     mockSelectAll = jest.fn()
     mockClearSelection = jest.fn()
     mockHideSelectionBar = jest.fn()
@@ -178,6 +187,7 @@ describe('useKeyboardShortcuts', () => {
       copyFiles: mockCopyFiles,
       cutFiles: mockCutFiles,
       clearClipboard: mockClearClipboard,
+      clearPastedFiles: mockClearPastedFiles,
       hasClipboardData: true,
       showMoveValidationModal: mockShowMoveValidationModal
     })
@@ -405,6 +415,7 @@ describe('useKeyboardShortcuts', () => {
         copyFiles: mockCopyFiles,
         cutFiles: mockCutFiles,
         clearClipboard: mockClearClipboard,
+        clearPastedFiles: mockClearPastedFiles,
         hasClipboardData: true,
         showMoveValidationModal: mockShowMoveValidationModal
       })
@@ -430,7 +441,88 @@ describe('useKeyboardShortcuts', () => {
         document.dispatchEvent(event)
       })
 
-      expect(mockClearClipboard).toHaveBeenCalled()
+      expect(mockClearPastedFiles).toHaveBeenCalledWith([
+        { _id: 'clipboard-file', name: 'clipboard.txt' }
+      ])
+    })
+
+    describe('while the sharings are loading', () => {
+      const loadedContext = { allLoaded: true, sharedPaths: ['/Drive'] }
+
+      const setupCut = fetchLoadedSharingContext => {
+        useFetchLoadedSharingContext.mockReturnValue(fetchLoadedSharingContext)
+        useClipboardContext.mockReturnValue({
+          clipboardData: {
+            files: [{ _id: 'clipboard-file', name: 'clipboard.txt' }],
+            operation: OPERATION_CUT,
+            sourceFolderIds: new Set(['source-folder-id'])
+          },
+          copyFiles: mockCopyFiles,
+          cutFiles: mockCutFiles,
+          clearClipboard: mockClearClipboard,
+          clearPastedFiles: mockClearPastedFiles,
+          hasClipboardData: true,
+          showMoveValidationModal: mockShowMoveValidationModal
+        })
+        renderHook(
+          () =>
+            useKeyboardShortcuts({
+              client: mockClient,
+              items: mockItems,
+              canPaste: true,
+              sharingContext: { allLoaded: false, sharedPaths: [] }
+            }),
+          { wrapper: createWrapper() }
+        )
+      }
+
+      const paste = () =>
+        act(async () => {
+          document.dispatchEvent(
+            new KeyboardEvent('keydown', {
+              key: 'v',
+              ctrlKey: true,
+              bubbles: true
+            })
+          )
+        })
+
+      it('pastes cut files once, when they are loaded', async () => {
+        let finishLoading
+        const loading = new Promise(resolve => {
+          finishLoading = resolve
+        })
+        setupCut(() => loading)
+
+        await paste()
+        await paste()
+        expect(handlePasteOperation).not.toHaveBeenCalled()
+
+        await act(async () => finishLoading(loadedContext))
+        expect(handlePasteOperation).toHaveBeenCalledTimes(1)
+        expect(handlePasteOperation).toHaveBeenCalledWith(
+          mockClient,
+          [{ _id: 'clipboard-file', name: 'clipboard.txt' }],
+          OPERATION_CUT,
+          mockCurrentFolder,
+          expect.objectContaining({ sharingContext: loadedContext })
+        )
+      })
+
+      it('keeps the cut files in the clipboard when they cannot be loaded', async () => {
+        setupCut(async () => {
+          throw new Error('offline')
+        })
+
+        await paste()
+
+        expect(handlePasteOperation).not.toHaveBeenCalled()
+        expect(mockClearPastedFiles).not.toHaveBeenCalled()
+        expect(mockShowAlert).toHaveBeenCalledWith({
+          message: 'alert.paste_error',
+          severity: 'error'
+        })
+      })
     })
 
     it('should skip paste when cutting and pasting in same folder', async () => {
@@ -448,6 +540,7 @@ describe('useKeyboardShortcuts', () => {
         copyFiles: mockCopyFiles,
         cutFiles: mockCutFiles,
         clearClipboard: mockClearClipboard,
+        clearPastedFiles: mockClearPastedFiles,
         hasClipboardData: true,
         showMoveValidationModal: mockShowMoveValidationModal
       })

@@ -13,6 +13,7 @@ import PushBannerProvider from '@/components/PushBanner/PushBannerProvider'
 import ClipboardProvider from '@/contexts/ClipboardProvider'
 import { AcceptingSharingProvider } from '@/lib/AcceptingSharingContext'
 import DriveProvider from '@/lib/DriveProvider'
+import { LoadedSharingProvider } from '@/lib/LoadedSharingContext'
 import { ModalContextProvider } from '@/lib/ModalContext'
 import { ViewSwitcherContextProvider } from '@/lib/ViewSwitcherContext'
 import { PublicProvider } from '@/modules/public/PublicProvider'
@@ -54,7 +55,9 @@ const App = ({ isPublic, store, client, lang, polyglot, children }) => {
       <PublicProvider isPublic={isPublic}>
         <Provider store={store}>
           <DriveProvider client={client} lang={lang} polyglot={polyglot}>
-            <Providers>{children}</Providers>
+            <LoadedSharingProvider>
+              <Providers>{children}</Providers>
+            </LoadedSharingProvider>
           </DriveProvider>
         </Provider>
       </PublicProvider>

@@ -124,6 +124,12 @@ export const makeOwnedDriveLookup = (client, sharingContext) => {
   }
 }
 
+class MoveCancelledError extends Error {
+  constructor() {
+    super('Move cancelled by user')
+  }
+}
+
 const isNextcloudItem = item => item._type === NEXTCLOUD_FILE_ID
 
 const fetchFolderByPath = async (client, path) => {
@@ -252,6 +258,19 @@ export const handlePasteOperation = async (
         results.push({ success: true, file: result, operation: 'move' })
       }
     } catch (error) {
+      if (error instanceof MoveCancelledError) {
+        // One confirmation covers all the files
+        const cancelledFiles = processedFiles.slice(results.length)
+        return [
+          ...results,
+          ...cancelledFiles.map(cancelledFile => ({
+            success: false,
+            file: cancelledFile,
+            error,
+            operation
+          }))
+        ]
+      }
       results.push({ success: false, file, error, operation })
     }
   }
@@ -323,7 +342,9 @@ const createMoveWithConfirmation = (
   findOwnedDrive
 ) => {
   return new Promise((resolve, reject) => {
+    let isConfirmed = false
     const executeConfirmedMove = async () => {
+      isConfirmed = true
       try {
         const result = await executeMove(client, file, targetFolder, {
           force: true,
@@ -335,7 +356,10 @@ const createMoveWithConfirmation = (
       }
     }
 
-    const cancelMove = () => reject(new Error('Move cancelled by user'))
+    // Escape can close the confirmation while the confirmed move runs
+    const cancelMove = () => {
+      if (!isConfirmed) reject(new MoveCancelledError())
+    }
 
     showMoveValidationModal(
       modalType,
