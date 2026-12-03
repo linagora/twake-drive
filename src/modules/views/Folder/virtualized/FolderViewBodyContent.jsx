@@ -2,7 +2,6 @@ import React, { useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 
 import { useClient } from 'cozy-client'
-import { useSharingContext } from 'cozy-sharing'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
 
@@ -11,6 +10,7 @@ import Grid from './Grid'
 import { useSortedRows } from './useSortedRows'
 
 import { useShiftSelection } from '@/hooks/useShiftSelection'
+import { useFetchLoadedSharingContext } from '@/lib/LoadedSharingContext'
 import { useViewSwitcherContext } from '@/lib/ViewSwitcherContext'
 import { isTypingNewFolderName } from '@/modules/filelist/duck'
 import { useCancelable } from '@/modules/move/hooks/useCancelable'
@@ -49,7 +49,7 @@ const FolderViewBodyContent = ({
   const client = useClient()
 
   const { selectAll, selectedItems } = useSelectionContext()
-  const { sharedPaths } = useSharingContext()
+  const fetchLoadedSharingContext = useFetchLoadedSharingContext()
   const { registerCancelable } = useCancelable()
   const { showAlert } = useAlert()
   const { viewType } = useViewSwitcherContext()
@@ -95,7 +95,7 @@ const FolderViewBodyContent = ({
         showAlert,
         selectAll,
         registerCancelable,
-        sharedPaths,
+        fetchLoadedSharingContext,
         t,
         refreshFolderContent
       })
@@ -106,7 +106,7 @@ const FolderViewBodyContent = ({
       showAlert,
       selectAll,
       registerCancelable,
-      sharedPaths,
+      fetchLoadedSharingContext,
       t,
       refreshFolderContent
     ]

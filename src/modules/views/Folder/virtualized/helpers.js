@@ -1,5 +1,5 @@
 import logger from '@/lib/logger'
-import { executeMove } from '@/modules/paste'
+import { executeMove, makeOwnedDriveLookup } from '@/modules/paste'
 
 export const makeRows = ({ queryResults, IsAddingFolder, syncingFakeFile }) => {
   const rows = queryResults.flatMap(el => el.data)
@@ -21,7 +21,7 @@ export const onDrop =
     showAlert,
     selectAll,
     registerCancelable,
-    sharedPaths,
+    fetchLoadedSharingContext,
     t,
     refreshFolderContent
   }) =>
@@ -38,13 +38,18 @@ export const onDrop =
     }
 
     try {
+      const sharingContext = await fetchLoadedSharingContext()
+      const findOwnedDrive = makeOwnedDriveLookup(client, sharingContext)
       await Promise.all(
         draggedItems.map(async draggedItem => {
           const force =
-            Array.isArray(sharedPaths) &&
-            !sharedPaths.includes(itemHovered.path)
+            Array.isArray(sharingContext?.sharedPaths) &&
+            !sharingContext.sharedPaths.includes(itemHovered.path)
           await registerCancelable(
-            executeMove(client, draggedItem, itemHovered, { force })
+            executeMove(client, draggedItem, itemHovered, {
+              force,
+              findOwnedDrive
+            })
           )
         })
       )
