@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import React from 'react'
 
 import { TableRow, TableCell } from 'cozy-ui/transpiled/react/deprecated/Table'
-import withBreakpoints from 'cozy-ui/transpiled/react/helpers/withBreakpoints'
+import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import styles from '@/styles/filelist.styl'
 
@@ -27,43 +27,51 @@ PlaceholderBlock.defaultProps = {
   width: '100%'
 }
 
-const FilePlaceholder = ({ index, breakpoints: { isMobile } }) => (
-  <TableRow className={styles['fil-content-row']}>
-    <TableCell
-      className={cx(
-        styles['fil-content-cell'],
-        styles['fil-content-file-select']
-      )}
-    />
-    <TableCell
-      className={cx(styles['fil-content-cell'], styles['fil-file-thumbnail'], {
-        'u-pl-0': !isMobile
-      })}
-    >
-      <PlaceholderBlock width="2rem" />
-    </TableCell>
-    <TableCell
-      className={cx(styles['fil-content-cell'], styles['fil-content-file'])}
-    >
-      <PlaceholderBlock width={`${seededRandomBetween(3, 12, index)}rem`} />
-    </TableCell>
-    <TableCell
-      className={cx(styles['fil-content-cell'], styles['fil-content-date'])}
-    >
-      <PlaceholderBlock width="5rem" />
-    </TableCell>
-    <TableCell
-      className={cx(styles['fil-content-cell'], styles['fil-content-size'])}
-    >
-      <PlaceholderBlock width={`${seededRandomBetween(3.75, 5, index)}rem`} />
-    </TableCell>
-    <TableCell
-      className={cx(styles['fil-content-cell'], styles['fil-content-status'])}
-    >
-      <PlaceholderBlock width="1.25rem" />
-    </TableCell>
-  </TableRow>
-)
+const FilePlaceholder = ({ index }) => {
+  const { isMobile } = useBreakpoints()
+
+  return (
+    <TableRow className={styles['fil-content-row']}>
+      <TableCell
+        className={cx(
+          styles['fil-content-cell'],
+          styles['fil-content-file-select']
+        )}
+      />
+      <TableCell
+        className={cx(
+          styles['fil-content-cell'],
+          styles['fil-file-thumbnail'],
+          {
+            'u-pl-0': !isMobile
+          }
+        )}
+      >
+        <PlaceholderBlock width="2rem" />
+      </TableCell>
+      <TableCell
+        className={cx(styles['fil-content-cell'], styles['fil-content-file'])}
+      >
+        <PlaceholderBlock width={`${seededRandomBetween(3, 12, index)}rem`} />
+      </TableCell>
+      <TableCell
+        className={cx(styles['fil-content-cell'], styles['fil-content-date'])}
+      >
+        <PlaceholderBlock width="5rem" />
+      </TableCell>
+      <TableCell
+        className={cx(styles['fil-content-cell'], styles['fil-content-size'])}
+      >
+        <PlaceholderBlock width={`${seededRandomBetween(3.75, 5, index)}rem`} />
+      </TableCell>
+      <TableCell
+        className={cx(styles['fil-content-cell'], styles['fil-content-status'])}
+      >
+        <PlaceholderBlock width="1.25rem" />
+      </TableCell>
+    </TableRow>
+  )
+}
 
 FilePlaceholder.propTypes = {
   index: PropTypes.number
@@ -73,4 +81,4 @@ FilePlaceholder.defaultProps = {
   index: 1
 }
 
-export default withBreakpoints()(FilePlaceholder)
+export default FilePlaceholder
