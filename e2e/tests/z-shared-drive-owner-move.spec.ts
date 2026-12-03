@@ -183,3 +183,31 @@ test('a paste made before the sharings are loaded still takes the file out of he
   await aliceDrive.expectPasted()
   await aliceDrive.row(fileName).waitVisible()
 })
+
+for (const isLoading of [false, true]) {
+  test(`the owner drags a file of My Drive onto her shared drive${isLoading ? ' before the sharings are loaded' : ''}`, async ({
+    alicePage,
+    aliceDrive
+  }) => {
+    // The root grows with the other specs: a folder of their own keeps both
+    // rows visible in the list during the drag
+    const { driveName, fileName, drivePath, parentId } = await createOwnedDrive(
+      alicePage,
+      aliceDrive,
+      { parentName: `Owner Move ${stamp()}` }
+    )
+    const releaseSharings = isLoading ? await holdFileSharings(alicePage) : null
+    await alicePage.goto(`${ALICE.appUrl}/#/folder/${parentId}`)
+    await alicePage.reload()
+
+    await aliceDrive.dragRowOnto(fileName, driveName)
+    await releaseSharings?.()
+
+    await aliceDrive.row(fileName).waitHidden()
+    const moved = await fetchFileMetadataByPath({
+      instance: ALICE.instance,
+      path: `${drivePath}/${fileName}`
+    })
+    expect(moved.data?.attributes.name).toBe(fileName)
+  })
+}
