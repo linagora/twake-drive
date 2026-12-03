@@ -192,3 +192,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-01
 - Why: no link in the frame leads out of the calling app, and the user can still go to Drive on purpose. Loading the new version of a document changed elsewhere reloads the frame, which cancels the intent.
 - Scope: the OPEN intent (`docs/open-intent.md`).
+
+## 2026-12-03, [Tech] Components read the breakpoints with the useBreakpoints hook of cozy-ui
+
+- Decision: a component reads the breakpoints with the `useBreakpoints` hook from `cozy-ui/transpiled/react/providers/Breakpoints`, never through the `withBreakpoints` HOC, so the switch to twake-mui only rewrites the import.
+- Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-03, [PR](https://github.com/linagora/twake-drive/pull/4685)
+- Why: twake-mui leaves the `withBreakpoints` HOC out; `useBreakpoints` exists in both libraries.
+- Scope: desktop and mobile, every Drive component that reads the breakpoints.
