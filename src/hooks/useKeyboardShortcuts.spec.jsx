@@ -341,8 +341,7 @@ describe('useKeyboardShortcuts', () => {
 
       expect(mockCutFiles).toHaveBeenCalledWith(
         mockSelectedItems,
-        new Set(['parent-folder-1', 'parent-folder-2']),
-        mockCurrentFolder
+        new Set(['parent-folder-1', 'parent-folder-2'])
       )
       expect(mockShowAlert).toHaveBeenCalledWith({
         message: 'alert.items_cut_2',
@@ -380,7 +379,6 @@ describe('useKeyboardShortcuts', () => {
         mockClient,
         [{ _id: 'clipboard-file', name: 'clipboard.txt' }],
         OPERATION_COPY,
-        undefined,
         mockCurrentFolder,
         {
           sharingContext: null,
@@ -511,7 +509,6 @@ describe('useKeyboardShortcuts', () => {
         mockClient,
         expect.any(Array),
         OPERATION_COPY,
-        undefined,
         mockCurrentFolder,
         expect.objectContaining({
           sharingContext: { isShared: true },
@@ -829,8 +826,7 @@ describe('useKeyboardShortcuts', () => {
 
       expect(mockCutFiles).toHaveBeenCalledWith(
         sharedDriveFiles,
-        new Set(['shared-folder-1']),
-        sharedDriveFolder
+        new Set(['shared-folder-1'])
       )
       expect(mockShowAlert).toHaveBeenCalledWith({
         message: 'alert.item_cut',
@@ -846,7 +842,6 @@ describe('useKeyboardShortcuts', () => {
         mockClient,
         [{ _id: 'regular-file', name: 'regular.txt' }],
         'copy',
-        null,
         sharedDriveFolder,
         {
           sharingContext: null,
@@ -861,7 +856,6 @@ describe('useKeyboardShortcuts', () => {
         mockClient,
         [{ _id: 'regular-file', name: 'regular.txt' }],
         'copy',
-        null,
         expect.objectContaining({
           _id: 'shared-folder-1',
           driveId: 'shared-drive-456'

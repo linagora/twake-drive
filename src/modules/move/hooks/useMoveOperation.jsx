@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
 
-import { fetchPolicies, useClient } from 'cozy-client'
+import { useClient } from 'cozy-client'
 import { useSharingContext } from 'cozy-sharing'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
@@ -17,8 +17,7 @@ import {
   hasOneOfEntriesShared
 } from '@/modules/move/helpers'
 import { computeNextcloudFolderQueryId } from '@/modules/nextcloud/helpers'
-import { executeMove } from '@/modules/paste'
-import { buildFolderByPathQuery } from '@/queries'
+import { executeMove, makeOwnedDriveLookup } from '@/modules/paste'
 
 function isInsideSameSharedFolder({
   folder,
@@ -109,7 +108,8 @@ function partitionMoveResults(results, entries, moveSources, includeResults) {
   const trashedFiles = []
   results.forEach((result, index) => {
     if (result.status === 'fulfilled') {
-      movedEntries.push(entries[index])
+      // The drive context keeps undo off for moves the stack routes through a drive.
+      movedEntries.push(moveSources[index] ?? entries[index])
       if (includeResults)
         newMoveResults.push(getMoveResult(moveSources[index], result))
       if (result.value?.deleted) trashedFiles.push(result.value.deleted)
@@ -123,7 +123,6 @@ function partitionMoveResults(results, entries, moveSources, includeResults) {
 
 export function useMoveOperation({
   onClose,
-  currentFolder,
   entries,
   onMovingSuccess,
   isPublic,
@@ -182,40 +181,6 @@ export function useMoveOperation({
     if (warnings.length === 0) moveEntries(destination)
   }
 
-  const fetchOwnedSharedRoot = async (folder, ownerSharedPath) => {
-    if (ownerSharedPath === folder.path) return folder
-    const query = buildFolderByPathQuery(ownerSharedPath)
-    const result = await client.fetchQueryAndGetFromState({
-      definition: query.definition(),
-      options: {
-        ...query.options,
-        fetchPolicy: fetchPolicies.olderThan(0)
-      }
-    })
-    return result.data?.[0] ?? null
-  }
-
-  const fetchMoveItemWithDriveContext = async (folder, path) => {
-    if (folder.driveId) return folder
-
-    // My Drive omits driveId for owned shares, but crossing their boundary requires the shared-drive move API.
-    const ownerSharedPath = getSharedParentPath(path)
-    if (!ownerSharedPath) return folder
-
-    const rootFolder = await fetchOwnedSharedRoot(folder, ownerSharedPath)
-    const sharing = rootFolder && getSharingForSelf(rootFolder._id)
-    if (!sharing?.attributes?.drive || !sharing.attributes.owner) return folder
-
-    return {
-      ...folder,
-      driveId: sharing.id,
-      cozyMetadata: {
-        ...folder.cozyMetadata,
-        createdOn: client.getStackClient().uri
-      }
-    }
-  }
-
   const revokeEntrySharing = async entry => {
     if (byDocId[entry._id] !== undefined) {
       if (isOwner(entry._id)) await revokeAllRecipients(entry)
@@ -233,21 +198,26 @@ export function useMoveOperation({
     refreshSharing()
   }
 
-  const prepareMoveDestination = async (folder, revalidate, sharingEntries) => {
+  const prepareMoveDestination = async (
+    folder,
+    revalidate,
+    sharingEntries,
+    findOwnedDrive
+  ) => {
     const validatedFolder =
       revalidate && validateDestination
         ? await validateDestination(folder)
         : folder
     await revokeMoveSharings(sharingEntries)
     const force = !isPublic && !sharedPaths.includes(validatedFolder.path)
-    const moveDestination = await fetchMoveItemWithDriveContext(
+    const moveDestination = await findOwnedDrive(
       validatedFolder,
       joinPath(validatedFolder.path, remainingEntries[0].name)
     )
     return { validatedFolder, force, moveDestination }
   }
 
-  const movePendingEntries = async (moveDestination, force) => {
+  const movePendingEntries = async (moveDestination, force, findOwnedDrive) => {
     const pendingByName = new Map()
     const moveSources = []
     const results = await Promise.allSettled(
@@ -256,12 +226,10 @@ export function useMoveOperation({
         const moveEntry = async () => {
           // Same-name replacements must observe the preceding mutation's result.
           if (previous) await Promise.allSettled([previous])
-          const source = onComplete
-            ? await fetchMoveItemWithDriveContext(entry, entry.path)
-            : entry
+          const source = await findOwnedDrive(entry, entry.path)
           moveSources[index] = source
           return registerCancelable(
-            executeMove(client, source, currentFolder, moveDestination, force)
+            executeMove(client, source, moveDestination, { force })
           )
         }
         const promise = moveEntry()
@@ -310,11 +278,20 @@ export function useMoveOperation({
     moveInProgressRef.current = true
     try {
       setMoveInProgress(true)
+      const findOwnedDrive = makeOwnedDriveLookup(client, {
+        sharedPaths,
+        getSharingForSelf
+      })
       const { validatedFolder, force, moveDestination } =
-        await prepareMoveDestination(folder, revalidate, sharingEntries)
+        await prepareMoveDestination(
+          folder,
+          revalidate,
+          sharingEntries,
+          findOwnedDrive
+        )
       setFolderSelected(moveDestination)
       const { newMoveResults, movedEntries, failedEntries, trashedFiles } =
-        await movePendingEntries(moveDestination, force)
+        await movePendingEntries(moveDestination, force, findOwnedDrive)
 
       const allSuccessfulEntries = [...successfulEntries, ...movedEntries]
       const allTrashedFiles = [...successfulTrashedFiles, ...trashedFiles]
