@@ -23,8 +23,7 @@ export const onDrop =
     registerCancelable,
     sharedPaths,
     t,
-    refreshFolderContent,
-    displayedFolder
+    refreshFolderContent
   }) =>
   async (draggedItems, itemHovered, selectedItems) => {
     if (
@@ -45,13 +44,7 @@ export const onDrop =
             Array.isArray(sharedPaths) &&
             !sharedPaths.includes(itemHovered.path)
           await registerCancelable(
-            executeMove(
-              client,
-              draggedItem,
-              displayedFolder,
-              itemHovered,
-              force
-            )
+            executeMove(client, draggedItem, itemHovered, { force })
           )
         })
       )

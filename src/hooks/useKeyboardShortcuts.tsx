@@ -151,11 +151,7 @@ export const useKeyboardShortcuts = ({
 
     const parentFolderIds = selectedItems.map(item => item.dir_id)
 
-    cutFiles(
-      selectedItems,
-      new Set(parentFolderIds),
-      currentFolder as IOCozyFile
-    )
+    cutFiles(selectedItems, new Set(parentFolderIds))
     const message =
       selectedItems.length === 1
         ? t('alert.item_cut')
@@ -166,7 +162,6 @@ export const useKeyboardShortcuts = ({
     selectedItems,
     allowCut,
     hasItemWriteAccess,
-    currentFolder,
     cutFiles,
     t,
     showAlert,
@@ -201,7 +196,6 @@ export const useKeyboardShortcuts = ({
         client,
         clipboardData.files,
         clipboardData.operation,
-        clipboardData.sourceDirectory,
         currentFolder,
         {
           showAlert,
@@ -265,7 +259,6 @@ export const useKeyboardShortcuts = ({
     clipboardData.operation,
     clipboardData.sourceFolderIds,
     clipboardData.files,
-    clipboardData.sourceDirectory,
     showAlert,
     t,
     sharingContext,

@@ -88,7 +88,6 @@ const FolderViewBody = ({
   return (
     <FolderViewBodyContent
       currentFolderId={currentFolderId}
-      displayedFolder={displayedFolder}
       actions={actions}
       columns={columns}
       queryResults={queryResults}

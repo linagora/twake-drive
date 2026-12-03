@@ -22,7 +22,6 @@ import { makeRows, onDrop } from '@/modules/views/Folder/virtualized/helpers'
 
 const FolderViewBodyContent = ({
   currentFolderId,
-  displayedFolder,
   actions,
   columns,
   queryResults,
@@ -98,8 +97,7 @@ const FolderViewBodyContent = ({
         registerCancelable,
         sharedPaths,
         t,
-        refreshFolderContent,
-        displayedFolder
+        refreshFolderContent
       })
     }),
     [
@@ -110,8 +108,7 @@ const FolderViewBodyContent = ({
       registerCancelable,
       sharedPaths,
       t,
-      refreshFolderContent,
-      displayedFolder
+      refreshFolderContent
     ]
   )
 

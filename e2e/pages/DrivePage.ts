@@ -120,6 +120,21 @@ export class DrivePage {
       .filter({ has: this.page.getByTitle(name, { exact: true }) })
   }
 
+  /** With drive.virtualization.enabled, drags the row of `name` onto the
+   * folder row `target`. react-dnd needs the intermediate moves of a real
+   * pointer drag. Both rows must fit in the list without scrolling. */
+  async dragRowOnto(name: string, target: string): Promise<void> {
+    await this.virtualRow(name).hover()
+    await expect(this.virtualRow(target)).toBeInViewport({ ratio: 1 })
+    await this.page.mouse.down()
+    const box = await this.virtualRow(target).boundingBox()
+    if (!box) throw new Error(`${target} is not visible`)
+    await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+      steps: 10
+    })
+    await this.page.mouse.up()
+  }
+
   /** With drive.virtualization.enabled, scrolls the list down until the row
    * of `name` is mounted. */
   async scrollVirtualizedListTo(name: string): Promise<void> {
@@ -279,7 +294,17 @@ export class DrivePage {
   }
 
   async paste(): Promise<void> {
+    await this.startPaste()
+    await this.expectPasted()
+  }
+
+  /** Paste without waiting for the result, for a paste that asks for a
+   * confirmation first. */
+  async startPaste(): Promise<void> {
     await this.page.keyboard.press('ControlOrMeta+v')
+  }
+
+  async expectPasted(): Promise<void> {
     await expect(
       this.page.getByRole('alert').filter({ hasText: t('alert.item_pasted') })
     ).toBeVisible()

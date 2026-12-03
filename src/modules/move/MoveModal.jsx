@@ -45,7 +45,6 @@ const MoveModal = ({
 
   const operation = useMoveOperation({
     entries,
-    currentFolder,
     isPublic,
     driveId,
     onClose,

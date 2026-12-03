@@ -1,4 +1,8 @@
-import { handlePasteOperation } from './index'
+import {
+  executeMove,
+  handlePasteOperation,
+  makeOwnedDriveLookup
+} from './index'
 
 // Mock dependencies
 jest.mock('cozy-client/dist/models/file', () => ({
@@ -32,7 +36,7 @@ const { hasOneOfEntriesShared } = require('../move/helpers')
 const { resolveNameConflictsForCut } = require('./utils')
 
 describe('handlePasteOperation', () => {
-  let mockClient, mockFiles, mockTargetFolder, mockSourceDirectory, mockOptions
+  let mockClient, mockFiles, mockTargetFolder, mockOptions
 
   beforeEach(() => {
     mockClient = {
@@ -65,12 +69,6 @@ describe('handlePasteOperation', () => {
       path: '/Target Folder'
     }
 
-    mockSourceDirectory = {
-      _id: 'source-folder',
-      name: 'Source Folder',
-      path: '/Source Folder'
-    }
-
     mockOptions = {
       showAlert: jest.fn(),
       t: jest.fn(key => key),
@@ -97,7 +95,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mockFiles,
         'copy',
-        null, // sourceDirectory
         mockTargetFolder,
         mockOptions
       )
@@ -133,7 +130,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mockFiles,
         'copy',
-        null, // sourceDirectory
         mockTargetFolder,
         mockOptions
       )
@@ -148,7 +144,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mockFiles,
         'cut',
-        mockSourceDirectory,
         mockTargetFolder,
         mockOptions
       )
@@ -212,7 +207,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mockFiles,
         'cut',
-        mockSourceDirectory,
         mockTargetFolder,
         mockOptions
       )
@@ -253,7 +247,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         [sharedFile],
         'cut',
-        mockSourceDirectory,
         sharedTarget,
         mockOptions
       )
@@ -307,7 +300,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         [mockFiles[0]],
         'cut',
-        mockSourceDirectory,
         sharedDriveRoot,
         mockOptions
       )
@@ -322,6 +314,143 @@ describe('handlePasteOperation', () => {
         },
         false
       )
+    })
+  })
+
+  describe('Shared drives the user owns', () => {
+    const driveRoot = { _id: 'drive-root', path: '/Drive' }
+    const plainShareRoot = { _id: 'plain-root', path: '/Drive/Plain' }
+
+    // Same lookup as cozy-sharing: the first shared path that is a prefix
+    const setupOwnedDrive = sharedPaths => {
+      mockClient.getStackClient = () => ({ uri: 'https://alice.example' })
+      mockClient.fetchQueryAndGetFromState = jest.fn(
+        async ({ definition }) => ({
+          data: [driveRoot, plainShareRoot].filter(
+            folder => folder.path === definition.selector.path
+          )
+        })
+      )
+      return {
+        byDocId: {},
+        sharedPaths,
+        getSharedParentPath: path =>
+          sharedPaths.find(sharedPath => path.startsWith(`${sharedPath}/`)) ??
+          null,
+        hasSharedParent: path =>
+          sharedPaths.some(sharedPath => path.startsWith(`${sharedPath}/`)),
+        getSharingForSelf: id =>
+          id === driveRoot._id
+            ? { id: 'drive-sharing', attributes: { drive: true, owner: true } }
+            : id === plainShareRoot._id
+              ? { id: 'plain-sharing', attributes: { owner: true } }
+              : null
+      }
+    }
+
+    const cut = async (files, targetFolder, sharingContext) => {
+      resolveNameConflictsForCut.mockResolvedValue(files)
+      return handlePasteOperation(mockClient, files, 'cut', targetFolder, {
+        ...mockOptions,
+        sharingContext
+      })
+    }
+
+    it('moves every cut file out of the drive through the drive route, looking the drive up once', async () => {
+      const sharingContext = setupOwnedDrive([driveRoot.path])
+      const ownedFiles = mockFiles.map(file => ({
+        ...file,
+        path: `/Drive/${file.name}`
+      }))
+
+      await cut(ownedFiles, mockTargetFolder, sharingContext)
+
+      expect(move).not.toHaveBeenCalled()
+      for (const file of ownedFiles) {
+        expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+          mockClient,
+          {
+            instance: 'https://alice.example',
+            file_id: file._id,
+            dir_id: '',
+            sharing_id: 'drive-sharing'
+          },
+          { instance: '', sharing_id: undefined, dir_id: 'target-folder' },
+          false
+        )
+      }
+      expect(mockClient.fetchQueryAndGetFromState).toHaveBeenCalledTimes(1)
+    })
+
+    it('recognizes the drive around a plain share nested in it', async () => {
+      const sharingContext = setupOwnedDrive([
+        plainShareRoot.path,
+        driveRoot.path
+      ])
+      const nestedFile = { ...mockFiles[0], path: '/Drive/Plain/test1.txt' }
+
+      await cut([nestedFile], mockTargetFolder, sharingContext)
+
+      expect(move).not.toHaveBeenCalled()
+      expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+        mockClient,
+        expect.objectContaining({ sharing_id: 'drive-sharing' }),
+        expect.objectContaining({ dir_id: 'target-folder' }),
+        false
+      )
+    })
+
+    it('moves inside the drive through the drive route, which never replaces a file', async () => {
+      const sharingContext = setupOwnedDrive([driveRoot.path])
+      const ownedFile = { ...mockFiles[0], path: '/Drive/Subfolder/test1.txt' }
+
+      await cut([ownedFile], { ...driveRoot, name: 'Drive' }, sharingContext)
+
+      expect(move).not.toHaveBeenCalled()
+      expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+        mockClient,
+        expect.objectContaining({ sharing_id: 'drive-sharing' }),
+        expect.objectContaining({
+          sharing_id: 'drive-sharing',
+          dir_id: 'drive-root'
+        }),
+        false
+      )
+    })
+
+    it.each([
+      [
+        'out of the drive to a Nextcloud folder',
+        { path: '/Drive/test1.txt' },
+        { _type: 'io.cozy.remote.nextcloud.files', path: '/Remote' }
+      ],
+      [
+        'to a Nextcloud folder at a path inside the drive',
+        { path: '/test1.txt' },
+        { _type: 'io.cozy.remote.nextcloud.files', path: '/Drive/Remote' }
+      ],
+      [
+        'from Nextcloud, at a path inside the drive',
+        {
+          _type: 'io.cozy.remote.nextcloud.files',
+          path: '/Drive/test1.txt'
+        },
+        { path: '/Target' }
+      ]
+    ])('leaves a move %s to Nextcloud', async (_, fileProps, folderProps) => {
+      const findOwnedDrive = makeOwnedDriveLookup(
+        mockClient,
+        setupOwnedDrive([driveRoot.path])
+      )
+      const file = { ...mockFiles[0], ...fileProps }
+      const folder = { _id: 'folder', name: 'Folder', ...folderProps }
+
+      await executeMove(mockClient, file, folder, { findOwnedDrive })
+
+      expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
+      expect(move).toHaveBeenCalledWith(mockClient, file, folder, {
+        force: false
+      })
     })
   })
 
@@ -340,7 +469,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mockFiles,
         'cut',
-        mockSourceDirectory,
         mockTargetFolder,
         mockOptions
       )
@@ -359,7 +487,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mockFiles,
         'cut',
-        mockSourceDirectory,
         mockTargetFolder,
         mockOptions
       )
@@ -386,7 +513,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         nextcloudFiles,
         'copy',
-        null, // sourceDirectory
         mockTargetFolder,
         mockOptions
       )
@@ -405,7 +531,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         [],
         'copy',
-        null, // sourceDirectory
         mockTargetFolder,
         mockOptions
       )
@@ -421,7 +546,6 @@ describe('handlePasteOperation', () => {
           mockClient,
           null,
           'copy',
-          null, // sourceDirectory
           mockTargetFolder,
           mockOptions
         )
@@ -435,7 +559,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mockFiles,
         'invalid-operation',
-        null, // sourceDirectory
         mockTargetFolder,
         mockOptions
       )
@@ -451,7 +574,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mockFiles,
         'copy',
-        null, // sourceDirectory
         null, // targetFolder
         mockOptions
       )
@@ -470,7 +592,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mockFiles,
         'copy',
-        null, // sourceDirectory
         mockTargetFolder
       )
 
@@ -503,7 +624,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         mixedFiles,
         'copy',
-        null, // sourceDirectory
         mockTargetFolder,
         mockOptions
       )
@@ -512,5 +632,49 @@ describe('handlePasteOperation', () => {
       expect(result).toHaveLength(1)
       expect(result.every(r => r.success)).toBe(true)
     })
+  })
+})
+
+describe('makeOwnedDriveLookup', () => {
+  it('fetches a shared root again after a failed fetch', async () => {
+    const client = {
+      getStackClient: () => ({ uri: 'https://alice.example' }),
+      fetchQueryAndGetFromState: jest
+        .fn()
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValue({ data: [{ _id: 'drive-root', path: '/Drive' }] })
+    }
+    const findOwnedDrive = makeOwnedDriveLookup(client, {
+      sharedPaths: ['/Drive'],
+      getSharingForSelf: id =>
+        id === 'drive-root'
+          ? { id: 'drive-sharing', attributes: { drive: true, owner: true } }
+          : null
+    })
+    const file = { _id: 'file', path: '/Drive/file.txt' }
+
+    await expect(findOwnedDrive(file, file.path)).rejects.toThrow('offline')
+    await expect(findOwnedDrive(file, file.path)).resolves.toMatchObject({
+      driveId: 'drive-sharing'
+    })
+  })
+
+  it.each([
+    ['a Nextcloud item', { _type: 'io.cozy.remote.nextcloud.files' }],
+    ['an item of a drive already known', { driveId: 'known' }]
+  ])('leaves %s as it is', async (_, props) => {
+    const findOwnedDrive = makeOwnedDriveLookup(
+      {},
+      {
+        sharedPaths: ['/Drive'],
+        getSharingForSelf: () => ({
+          id: 'drive-sharing',
+          attributes: { drive: true, owner: true }
+        })
+      }
+    )
+    const item = { _id: 'item', path: '/Drive/item', ...props }
+
+    await expect(findOwnedDrive(item, item.path)).resolves.toBe(item)
   })
 })

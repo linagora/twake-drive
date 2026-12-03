@@ -367,51 +367,64 @@ describe('MoveModal component', () => {
       ).toBeInTheDocument()
     })
 
-    it('does not offer cancel when closing after a partial move into an owned shared folder', async () => {
-      setup({
-        entries: defaultEntries.slice(0, 2),
-        sharedPaths: [destinationFolder.path],
-        getSharedParentPath: path =>
-          path.startsWith(`${destinationFolder.path}/`)
-            ? destinationFolder.path
-            : null,
-        sharingContext: {
-          getSharingForSelf: id =>
-            id === destinationFolder._id
-              ? {
-                  id: 'owned-shared-drive',
-                  attributes: { drive: true, owner: true }
-                }
-              : null
-        }
-      })
-      moveRelateToSharedDrive.mockImplementation((_client, source) =>
-        source.file_id === 'bill_201902'
-          ? Promise.reject(new Error('network error'))
-          : Promise.resolve({ deleted: null, moved: true })
-      )
-
-      fireEvent.click(await screen.findByText('Move'))
-      fireEvent.click(await screen.findByRole('button', { name: 'Ok' }))
-      await screen.findByText('Moved: 1. Failed: 1.')
-      fireEvent.click(
-        within(screen.getByTestId('move-to')).getByRole('button', {
-          name: 'Close'
+    it.each([
+      ['after a partial move', false],
+      ['after a partial move whose retry is dismissed', true]
+    ])(
+      'does not offer cancel when closing %s into an owned shared folder',
+      async (_, dismissesRetry) => {
+        setup({
+          entries: defaultEntries.slice(0, 2),
+          sharedPaths: [destinationFolder.path],
+          getSharedParentPath: path =>
+            path.startsWith(`${destinationFolder.path}/`)
+              ? destinationFolder.path
+              : null,
+          sharingContext: {
+            getSharingForSelf: id =>
+              id === destinationFolder._id
+                ? {
+                    id: 'owned-shared-drive',
+                    attributes: { drive: true, owner: true }
+                  }
+                : null
+          }
         })
-      )
+        moveRelateToSharedDrive.mockImplementation((_client, source) =>
+          source.file_id === 'bill_201902'
+            ? Promise.reject(new Error('network error'))
+            : Promise.resolve({ deleted: null, moved: true })
+        )
 
-      expect(
-        await screen.findByText(
-          'bill_201901.pdf has been moved to Destination Folder.'
+        fireEvent.click(await screen.findByText('Move'))
+        fireEvent.click(await screen.findByRole('button', { name: 'Ok' }))
+        await screen.findByText('Moved: 1. Failed: 1.')
+        if (dismissesRetry) {
+          fireEvent.click(screen.getByRole('button', { name: 'Move' }))
+          fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+          await waitFor(() =>
+            expect(screen.queryByRole('button', { name: 'Ok' })).toBe(null)
+          )
+        }
+        fireEvent.click(
+          within(screen.getByTestId('move-to')).getByRole('button', {
+            name: 'Close'
+          })
         )
-      ).toBeInTheDocument()
-      expect(
-        screen.queryByText(
-          'bill_201902.pdf has been moved to Destination Folder.'
-        )
-      ).toBe(null)
-      expect(screen.queryByRole('button', { name: 'Cancel' })).toBe(null)
-    })
+
+        expect(
+          await screen.findByText(
+            'bill_201901.pdf has been moved to Destination Folder.'
+          )
+        ).toBeInTheDocument()
+        expect(
+          screen.queryByText(
+            'bill_201902.pdf has been moved to Destination Folder.'
+          )
+        ).toBe(null)
+        expect(screen.queryByRole('button', { name: 'Cancel' })).toBe(null)
+      }
+    )
 
     it('keeps the modal open and restores controls after every move fails', async () => {
       setup({ entries: defaultEntries.slice(0, 2) })
@@ -531,6 +544,44 @@ describe('MoveModal component', () => {
         expect(onCloseSpy).toHaveBeenCalled()
         expect(refreshSpy).toHaveBeenCalled()
       })
+    })
+
+    it('does not offer cancel after moving a file out of a shared drive the user owns', async () => {
+      const fetchRoot = jest
+        .spyOn(mockClient, 'fetchQueryAndGetFromState')
+        .mockResolvedValue({ data: [{ _id: 'bills', path: '/bills' }] })
+      setup({
+        entries: defaultEntries.slice(0, 1),
+        sharedPaths: ['/bills'],
+        getSharedParentPath: path =>
+          path.startsWith('/bills/') ? '/bills' : null,
+        sharingContext: {
+          getSharingForSelf: id =>
+            id === 'bills'
+              ? { id: 'owned-drive', attributes: { drive: true, owner: true } }
+              : null
+        }
+      })
+
+      fireEvent.click(await screen.findByText('Move'))
+      fireEvent.click(await screen.findByText('I understand'))
+
+      expect(
+        await screen.findByText(
+          'bill_201901.pdf has been moved to Destination Folder.'
+        )
+      ).toBeInTheDocument()
+      expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+        mockClient,
+        expect.objectContaining({
+          file_id: 'bill_201901',
+          sharing_id: 'owned-drive'
+        }),
+        expect.objectContaining({ dir_id: 'destinationFolder' }),
+        false
+      )
+      expect(screen.queryByRole('button', { name: 'Cancel' })).toBe(null)
+      fetchRoot.mockRestore()
     })
   })
 

@@ -207,6 +207,13 @@ export class MoveToPage {
     await expect(this.dialog).toBeHidden()
   }
 
+  async openDriveRoot(): Promise<void> {
+    await this.breadcrumb
+      .getByRole('button', { name: t('Nav.item_drive') })
+      .click()
+    await expect(this.breadcrumb).toHaveText(t('Nav.item_drive'))
+  }
+
   private async expectBreadcrumb(name: string): Promise<void> {
     await expect(this.breadcrumb.getByText(name, { exact: true })).toBeVisible()
   }

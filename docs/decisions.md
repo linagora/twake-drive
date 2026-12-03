@@ -206,3 +206,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-03, [PR](https://github.com/linagora/twake-drive/pull/4687), to be confirmed by doubleface
 - Why: a single value missing from the design system does not justify a `makeStyles` or `styled` block.
 - Scope: desktop and mobile, every Drive component.
+
+## 2026-12-03, [Product] A move into or inside an owned shared drive never replaces a file
+
+- Decision: every move that starts or ends in a shared drive the user owns goes through the drive route of the stack, also from one folder of the drive to another; when a name is taken, the stack renames the moved file and both stay, in the root of the drive as in its subfolders. The move dialog, drag and drop and cut and paste follow the same rule.
+- Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4669](https://github.com/linagora/twake-drive/pull/4669).
+- Why: replacing puts in the trash a file the other members of the drive work on; drag and drop replaced it in a subfolder and failed in the root.
+- Scope: Twake Drive web, the shared drives the user owns; moves between personal folders and into plain shares are unchanged.
