@@ -1,4 +1,6 @@
-import { getI18n } from 'twake-i18n'
+import { initFormat } from 'twake-i18n'
+
+import { makePolyglot } from '@/lib/i18nOverrides'
 
 const FALLBACK_LOCALE = 'en'
 
@@ -30,6 +32,7 @@ async function importLocale(locale) {
   return localeModule.default ?? localeModule
 }
 
+let loadedLocale = FALLBACK_LOCALE
 let loadedDictRequire = () => ({})
 
 /**
@@ -40,6 +43,7 @@ let loadedDictRequire = () => ({})
  * @returns {Promise<Function>} A synchronous `dictRequire` for twake-i18n.
  */
 export async function loadLocales(locale, loadDictionary = importLocale) {
+  loadedLocale = locale
   // A failed fallback chunk renders translation keys rather than a blank page
   const fallbackDictionaryPromise = loadDictionary(FALLBACK_LOCALE).catch(
     () => ({})
@@ -62,4 +66,11 @@ export async function loadLocales(locale, loadDictionary = importLocale) {
   return loadedDictRequire
 }
 
-export const getDriveI18n = () => getI18n(undefined, loadedDictRequire)
+export const getDriveI18n = () => {
+  const polyglot = makePolyglot(loadedLocale, loadedDictRequire)
+  return {
+    t: polyglot.t.bind(polyglot),
+    f: initFormat(loadedLocale),
+    lang: loadedLocale
+  }
+}

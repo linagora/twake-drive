@@ -7,10 +7,16 @@ import SharingProvider from 'cozy-sharing'
 import { I18n } from 'twake-i18n'
 
 import { DOCTYPE_APPS, DOCTYPE_CONTACTS, DOCTYPE_FILES } from '@/lib/doctypes'
+import { getI18nOverrides } from '@/lib/i18nOverrides'
 
 const IntentProvider = ({ client, lang, polyglot, dictRequire, children }) => {
   return (
-    <I18n lang={lang} polyglot={polyglot} dictRequire={dictRequire}>
+    <I18n
+      lang={lang}
+      polyglot={polyglot}
+      dictRequire={dictRequire}
+      overrides={getI18nOverrides()}
+    >
       <CozyProvider client={client}>
         <DataProxyProvider
           options={{
