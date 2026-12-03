@@ -1,6 +1,6 @@
 import { initTranslation } from 'twake-i18n'
 
-import { loadLocales, supportedLocales } from '.'
+import { getDriveI18n, loadLocales, supportedLocales } from '.'
 
 const dictionaries = {
   en: { greeting: 'Hello' },
@@ -79,5 +79,21 @@ describe('loadLocales', () => {
     expect(loadLocale).toHaveBeenCalledTimes(1)
     expect(loadLocale).toHaveBeenCalledWith('en')
     expect(requireLocale('en')).toEqual(dictionaries.en)
+  })
+})
+
+describe('getDriveI18n', () => {
+  afterEach(() => {
+    delete window.I18N_OVERRIDES
+  })
+
+  it('translates in the loaded locale with the wording of the deployment', async () => {
+    window.I18N_OVERRIDES = { fr: { greeting: 'Salut' } }
+    await loadLocales('fr', makeLocaleLoader())
+
+    const { t, lang } = getDriveI18n()
+
+    expect(lang).toBe('fr')
+    expect(t('greeting')).toBe('Salut')
   })
 })

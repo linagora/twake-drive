@@ -13,13 +13,19 @@ import { I18n } from 'twake-i18n'
 import RightClickProvider from '@/components/RightClick/RightClickProvider'
 import FabProvider from '@/lib/FabProvider'
 import { DOCTYPE_APPS, DOCTYPE_CONTACTS, DOCTYPE_FILES } from '@/lib/doctypes'
+import { getI18nOverrides } from '@/lib/i18nOverrides'
 import { usePublicContext } from '@/modules/public/PublicProvider'
 
 const DriveProvider = ({ client, lang, polyglot, dictRequire, children }) => {
   const { isPublic } = usePublicContext()
 
   return (
-    <I18n lang={lang} polyglot={polyglot} dictRequire={dictRequire}>
+    <I18n
+      lang={lang}
+      polyglot={polyglot}
+      dictRequire={dictRequire}
+      overrides={getI18nOverrides()}
+    >
       <CozyProvider client={client}>
         <DataProxyWrapper isPublic={isPublic}>
           <SharingProvider
