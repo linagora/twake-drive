@@ -9,6 +9,7 @@ import GridListTile from 'cozy-ui/transpiled/react/GridListTile'
 import IconButton from 'cozy-ui/transpiled/react/IconButton'
 import Typography from 'cozy-ui/transpiled/react/Typography'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
+import { useTheme } from 'cozy-ui/transpiled/react/styles'
 import { useI18n } from 'twake-i18n'
 
 import { IconColorPicker } from './IconColorPicker'
@@ -39,6 +40,7 @@ export const IconPicker = ({
   scrollContainerRef
 }) => {
   const { isMobile } = useBreakpoints()
+  const theme = useTheme()
   const { t } = useI18n()
   const recentIcons = useRecentIcons()
   const icons = getIconList()
@@ -135,7 +137,11 @@ export const IconPicker = ({
             <IconButton
               onClick={e => handleIconClick(e, iconName)}
               size={iconSize}
-              className={selectedIcon === iconName ? 'u-bg-silver' : ''}
+              style={
+                selectedIcon === iconName
+                  ? { backgroundColor: theme.palette.grey[300] }
+                  : null
+              }
             >
               <Icon size={iconSize} icon={getIcon(iconName)} />
             </IconButton>
