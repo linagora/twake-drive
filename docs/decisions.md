@@ -199,3 +199,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-03, [PR](https://github.com/linagora/twake-drive/pull/4685)
 - Why: twake-mui leaves the `withBreakpoints` HOC out; `useBreakpoints` exists in both libraries.
 - Scope: desktop and mobile, every Drive component that reads the breakpoints.
+
+## 2026-12-03, [Tech] One inline style property is allowed as a last resort
+
+- Decision: a component may set one inline `style` property when no component prop, utility class or theme value gives it (`style={{ height: '2.25rem' }}`); two properties or more go to `makeStyles` or `styled`, and raw `sx` and raw MUI stay forbidden.
+- Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-03, [PR](https://github.com/linagora/twake-drive/pull/4687), to be confirmed by doubleface
+- Why: a single value missing from the design system does not justify a `makeStyles` or `styled` block.
+- Scope: desktop and mobile, every Drive component.

@@ -38,8 +38,11 @@ ownership and realtime-scope bugs there are the most costly, so changes in
 
 **UI comes from the design system.** Components from `cozy-ui`, icons from
 `@linagora/twake-icons` passed as components, never as strings. Never import
-`@mui/material` directly. No inline `style={{...}}` and no raw `sx`: if the
-design system lacks the variant you need, ask rather than work around it.
+`@mui/material` directly, and no raw `sx`. An inline `style` is a last
+resort for a single property that no component prop, utility class or theme
+value gives (`style={{ height: '2.25rem' }}`); two properties or more go to
+`makeStyles` or `styled`. If the design system lacks the variant you need, ask
+rather than work around it.
 
 **Every user-facing string is translated.** Keys live in `src/locales`, and
 all 15 languages are maintained in this repository, not through an external
@@ -90,7 +93,8 @@ solves the same problem, and vice versa.
 - Sharing and shared-drive logic is covered by tests, including the recipient
   side: test the helper that decides (ownership, filtering, permissions), not
   each view that only calls it.
-- New UI uses `cozy-ui` components, with no inline style and no raw MUI.
+- New UI uses `cozy-ui` components, with no raw MUI and at most one inline
+  `style` property, as a last resort.
 - Every new string has a key in all 15 language files.
 - The mobile counterpart was considered.
 - `yarn lint` and `yarn test` pass.
