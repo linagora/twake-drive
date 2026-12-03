@@ -20,17 +20,20 @@ interface ShareFolderOptions {
   /** Runs inside the folder before it is shared — seed content here so the
    * drive starts non-empty. */
   seed?: () => Promise<void>
+  /** Folder Alice creates it in, her root by default. */
+  parentId?: string
 }
 
-/** Alice creates a folder at her root, optionally seeds it, and shares it
- * with Bob from inside the folder via the toolbar Share button. */
+/** Alice creates a folder, optionally seeds it, and shares it with Bob from
+ * inside the folder via the toolbar Share button. */
 export async function createAndShareFolderWithBob(
   alicePage: Page,
   aliceDrive: DrivePage,
   folderName: string,
   opts: ShareFolderOptions = {}
 ): Promise<void> {
-  await alicePage.goto(`${USERS.alice.appUrl}/#/folder`)
+  const folder = opts.parentId ? `/folder/${opts.parentId}` : '/folder'
+  await alicePage.goto(`${USERS.alice.appUrl}/#${folder}`)
   await aliceDrive.createFolder(folderName)
   await aliceDrive.openFolder(folderName)
 
