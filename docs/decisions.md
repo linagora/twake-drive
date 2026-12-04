@@ -248,3 +248,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: doubleface, 2026-11-30.
 - Why: The viewer must not offer an edit that the editor will reject, or use a stale permission after a file moves out of a writable folder.
 - Scope: the web PDF viewer and editors. The native mobile client uses a separate sharing write-access policy and PDF preview; its behavior is unchanged.
+
+## 2026-12-04, [UX] Keep the Drive PDF editor outside the OPEN intent frame
+
+- Decision: the embedded PDF preview offers Edit only when OnlyOffice PDF editing is available and the user can write. To use the Drive PDF editor, open the file in Drive with the existing new-tab action.
+- Decided by: doubleface, 2026-12-04 ([#4667](https://github.com/linagora/twake-drive/pull/4667#discussion_r4798626370)).
+- Why: the intent router supports OnlyOffice, not the Drive PDF editor. An edit action must not take the user to an empty frame.
+- Scope: the web OPEN intent. The main Drive app, public shares and native mobile preview are unchanged.
