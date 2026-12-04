@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 
-import CozyClient, { CozyProvider } from 'cozy-client'
+import { CozyProvider, createMockClient } from 'cozy-client'
 import AlertProvider from 'cozy-ui/transpiled/react/providers/Alert'
 import { BreakpointsProvider } from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { I18n } from 'twake-i18n'
@@ -34,8 +34,10 @@ const officeFile = {
 
 const setup = ({ data, file = officeFile, onReadyToUse = jest.fn() }) => {
   const service = { getData: () => data, terminate: jest.fn() }
-  const client = new CozyClient({ uri: 'https://alice.cozy.example' })
-  client.query = jest.fn().mockResolvedValue({ data: file })
+  const client = createMockClient({
+    clientOptions: { uri: 'https://alice.cozy.example' }
+  })
+  client.fetchQueryAndGetFromState = jest.fn().mockResolvedValue({ data: file })
   window.location.hash = '#/'
   render(
     <CozyProvider client={client}>
