@@ -37,10 +37,12 @@ function isEditablePdf(file) {
   )
 }
 
-function getPdfEditorAvailability(file, isDesktop) {
+function getPdfEditorAvailability(file, isDesktop, supportsDrivePdfEditor) {
   const editablePdf = isEditablePdf(file)
   const openWithOffice = editablePdf && canEditPdfWithOnlyOffice(isDesktop)
-  const hasEditor = editablePdf && (openWithOffice || isPdfEditorEnabled())
+  const hasEditor =
+    editablePdf &&
+    (openWithOffice || (supportsDrivePdfEditor && isPdfEditorEnabled()))
   return { hasEditor, openWithOffice }
 }
 
@@ -57,6 +59,7 @@ export const DriveFileViewer = ({
   componentsProps,
   isPublic,
   canWritePdf,
+  supportsDrivePdfEditor = true,
   footerActions,
   children,
   disableModal,
@@ -74,7 +77,8 @@ export const DriveFileViewer = ({
   const file = viewerFiles[currentIndex]
   const { hasEditor, openWithOffice } = getPdfEditorAvailability(
     file,
-    isDesktop
+    isDesktop,
+    supportsDrivePdfEditor
   )
   const { canWrite } = useSharedPdfWriteAccess({
     fileId: file?.id,
