@@ -100,13 +100,29 @@ describe('makeNormalizedStackHit', () => {
       mime: 'application/pdf',
       class: 'pdf',
       dir_id: 'd1',
-      path: '/a.pdf'
+      path: '/Team/a.pdf'
     }
     expect(makeNormalizedStackHit(pdf).url).toBe('/folder/d1/file/pdf')
     expect(makeNormalizedStackHit({ ...pdf, driveId: 's1' }).url).toBe(
       '/shareddrive/s1/d1/file/pdf'
     )
     models.file.shouldBeOpenedByOnlyOffice.mockReturnValue(false)
+  })
+
+  it('opens a single-file shared drive PDF without linking to the owner’s folder', () => {
+    const hit = makeNormalizedStackHit({
+      _id: 'pdf',
+      type: 'file',
+      name: 'a.pdf',
+      mime: 'application/pdf',
+      class: 'pdf',
+      dir_id: 'owner-private-folder',
+      path: '/a.pdf',
+      driveId: 's1'
+    })
+
+    expect(hit.url).toBe('/shareddrive/s1/file/pdf')
+    expect(hit.parentUrl).toBe(null)
   })
 
   it('routes the OnlyOffice files to the editor', () => {
@@ -177,7 +193,7 @@ describe('searchFilesOnStack', () => {
       .fn()
       .mockResolvedValueOnce({ data: [pdf], cursor: 'next' })
       .mockResolvedValueOnce({
-        data: [{ ...pdf, _id: 'p2', driveId: 's1' }],
+        data: [{ ...pdf, _id: 'p2', path: '/Team/a.pdf', driveId: 's1' }],
         cursor: null
       })
     const client = makeClient(search)

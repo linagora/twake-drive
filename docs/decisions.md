@@ -262,3 +262,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent, pending review ([#4667](https://github.com/linagora/twake-drive/pull/4667#discussion_r4798508753)).
 - Why: a public link can allow reading a folder and editing only some of its files. The same link should open the editor for those PDFs, including when resuming an edit, without treating other files as writable.
 - Scope: the web PDF viewer and editors for public links. Stack authorization and native mobile behavior are unchanged.
+
+## 2026-12-04, [UX] Open single-file shared drive PDFs from search without a parent folder
+
+- Decision: when a Stack search hit for a shared drive PDF has no visible parent path, open the drive’s root-file viewer and omit the parent link. PDFs in folder-based drives keep their folder route.
+- Decided by: agent, pending review ([#4667](https://github.com/linagora/twake-drive/pull/4667#discussion_r4798508764)).
+- Why: the Stack exposes the owner’s `dir_id` even for a single-file drive, but the recipient cannot browse that folder. The visible path includes the root folder’s name for files in folder-based drives.
+- Scope: web results from Stack search. The local search index and native mobile search are unchanged.
