@@ -85,8 +85,18 @@ export class OnlyOfficePage {
     fileId: string,
     documentType: 'word' | 'pdf' = 'word'
   ): Promise<void> {
+    type Config = {
+      data: { attributes: { onlyoffice: { documentType: string } } }
+    }
+    let body: Config | null = null
+    // The body of a response whose page has navigated since is gone: wait
+    // for one that can still be read
     const configResponse = this.page.waitForResponse(
-      response => response.url().includes(`/office/${fileId}/open`),
+      async response => {
+        if (!response.url().includes(`/office/${fileId}/open`)) return false
+        body = (await response.json().catch(() => null)) as Config | null
+        return body !== null || !response.ok()
+      },
       { timeout: 60_000 }
     )
 
@@ -97,10 +107,7 @@ export class OnlyOfficePage {
 
     const response = await configResponse
     expect(response.ok()).toBe(true)
-    const body = (await response.json()) as {
-      data: { attributes: { onlyoffice: { documentType: string } } }
-    }
-    expect(body.data.attributes.onlyoffice.documentType).toBe(documentType)
+    expect(body!.data.attributes.onlyoffice.documentType).toBe(documentType)
 
     await expect(this.page.getByTestId('onlyoffice-title')).toBeVisible()
     await expect(this.page.locator('iframe[name="frameEditor"]')).toBeVisible({

@@ -71,22 +71,18 @@ export const makeParentFolderPath = (file: File): string => {
 }
 
 /**
- * Name of the parent folder only: "/" at the local root, the drive name at
- * the root of a drive. A drive item's path is relative to the drive root, and
- * the root of a drive has no path at all.
+ * Name of the parent folder only: "/" at the local root. A drive item's path
+ * starts with the name of the drive root, which has no parent to show.
  */
 export const makeParentFolderName = (
-  file: Pick<FolderPickerEntry, 'path' | 'dir_id' | 'driveId'>,
-  findDriveName: (driveId: string) => string | null
+  file: Pick<FolderPickerEntry, 'path' | 'dir_id' | 'driveId'>
 ): string => {
   if (!file.path) return ''
 
   if (!file.driveId && file.dir_id === ROOT_DIR_ID) return '/'
 
   const parentPath = file.path.slice(0, file.path.lastIndexOf('/'))
-  if (parentPath === '') {
-    return file.driveId ? (findDriveName(file.driveId) ?? '') : '/'
-  }
+  if (parentPath === '') return file.driveId ? '' : '/'
 
   return parentPath.slice(parentPath.lastIndexOf('/') + 1)
 }

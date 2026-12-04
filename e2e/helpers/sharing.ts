@@ -20,17 +20,20 @@ interface ShareFolderOptions {
   /** Runs inside the folder before it is shared — seed content here so the
    * drive starts non-empty. */
   seed?: () => Promise<void>
+  /** Folder Alice creates it in, her root by default. */
+  parentId?: string
 }
 
-/** Alice creates a folder at her root, optionally seeds it, and shares it
- * with Bob from inside the folder via the toolbar Share button. */
+/** Alice creates a folder, optionally seeds it, and shares it with Bob from
+ * inside the folder via the toolbar Share button. */
 export async function createAndShareFolderWithBob(
   alicePage: Page,
   aliceDrive: DrivePage,
   folderName: string,
   opts: ShareFolderOptions = {}
 ): Promise<void> {
-  await alicePage.goto(`${USERS.alice.appUrl}/#/folder`)
+  const folder = opts.parentId ? `/folder/${opts.parentId}` : '/folder'
+  await alicePage.goto(`${USERS.alice.appUrl}/#${folder}`)
   await aliceDrive.createFolder(folderName)
   await aliceDrive.openFolder(folderName)
 
@@ -157,13 +160,33 @@ export async function openFolderInDrive(
  * connections from now on. Returns the live array: inspect it once the
  * update whose presence or absence is expected has been observed in the
  * UI. A connection that was already open cannot be observed — reload the
- * page after attaching so the realtime socket opens under the capture. */
-export function captureRealtimeFrames(page: Page): string[] {
+ * page after attaching so the realtime socket opens under the capture. With
+ * `url`, only the sockets whose URL matches it are recorded. */
+export function captureRealtimeFrames(page: Page, url?: RegExp): string[] {
   const frames: string[] = []
   page.on('websocket', socket => {
+    if (url && !url.test(socket.url())) return
     socket.on('framereceived', message => frames.push(String(message.payload)))
   })
   return frames
+}
+
+export interface FileEvent {
+  event: string
+  id: string
+  doc: Record<string, unknown>
+}
+
+/** The io.cozy.files events of frames captured by captureRealtimeFrames. */
+export function fileEvents(frames: string[]): FileEvent[] {
+  return frames.flatMap(frame => {
+    const { event, payload } = JSON.parse(frame) as {
+      event: string
+      payload?: { type?: string; id: string; doc?: Record<string, unknown> }
+    }
+    if (payload?.type !== 'io.cozy.files') return []
+    return [{ event, id: payload.id, doc: payload.doc ?? {} }]
+  })
 }
 
 /**

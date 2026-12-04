@@ -416,13 +416,19 @@ test.describe('MOVE intent execution', () => {
     })
   }
 
-  test('moves a local recipient file into a received shared destination and returns its owner-side path and identity', async ({
+  test('moves a local recipient file into a received shared destination and returns its path from the drive root and identity', async ({
     alicePage,
     aliceDrive,
     bobPage,
     bobDrive
   }) => {
     const shareName = `Intent received destination ${stamp()}`
+    // The drive is not at the root of Alice, so the path from the root of the
+    // drive differs from the path of Alice
+    const aliceParent = await createFolder({
+      instance: USERS.alice.instance,
+      name: `Alice MOVE parent ${stamp()}`
+    })
     const bobParent = await createFolder({
       instance: USERS.bob.instance,
       name: `Bob MOVE sources ${stamp()}`
@@ -435,7 +441,9 @@ test.describe('MOVE intent execution', () => {
       content: 'Recipient source content'
     })
     try {
-      await createAndShareFolderWithBob(alicePage, aliceDrive, shareName)
+      await createAndShareFolderWithBob(alicePage, aliceDrive, shareName, {
+        parentId: aliceParent
+      })
       await openSharedDrive(bobPage, USERS.bob, bobDrive, shareName)
       const picker = new MoveIntentPage(bobPage, USERS.bob)
       await picker.open({ fileIds: [bobId] })
@@ -460,7 +468,7 @@ test.describe('MOVE intent execution', () => {
       await bobDrive.row(bobName).waitHidden()
     } finally {
       await trashById(USERS.bob.instance, bobParent)
-      await trashByName(USERS.alice.instance, shareName)
+      await trashById(USERS.alice.instance, aliceParent)
     }
   })
 
