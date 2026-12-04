@@ -31,6 +31,7 @@ Pass the file to open as the intent data:
 
 ## Limitations
 
+- The Drive PDF editor opens in Drive, not in the frame. If OnlyOffice PDF editing is unavailable, the PDF preview offers “Open in a new tab” instead of “Edit”.
 - The OnlyOffice editor has no close button: the caller keeps its own way to close the frame.
 - Reloading the frame cancels the intent. The editor does it when the user loads the new version of a document changed elsewhere: open the file again.
 - The editor offers no AI summary in the intent: its paywall is a page of Drive.
