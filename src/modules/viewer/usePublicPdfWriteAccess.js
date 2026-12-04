@@ -38,26 +38,33 @@ const fetchPublicWriteAccess = async (client, file) => {
   return false
 }
 
-export const usePublicPdfWriteAccess = (file, isReadOnly) => {
+export function usePublicPdfWriteAccess(file) {
   const client = useClient()
-  const [writableFile, setWritableFile] = useState(null)
-  const candidate = isReadOnly === false && isPdf(file) ? file : null
+  const [result, setResult] = useState(null)
+  // The folder rule may be read-only even when this PDF has a PUT grant.
+  const candidate = isPdf(file) ? file : null
 
   useEffect(() => {
+    if (!candidate) return
     let active = true
     const checkPermission = async () => {
+      let canWrite = false
       try {
-        const canWrite = await fetchPublicWriteAccess(client, candidate)
-        if (active) setWritableFile(canWrite ? candidate : null)
+        canWrite = await fetchPublicWriteAccess(client, candidate)
       } catch {
-        if (active) setWritableFile(null)
+        // A failed check must not enable editing.
       }
+      if (active) setResult({ client, file: candidate, canWrite })
     }
-    if (candidate) checkPermission()
+    checkPermission()
     return () => {
       active = false
     }
   }, [client, candidate])
 
-  return Boolean(candidate && writableFile === candidate)
+  const isCurrent = result?.client === client && result?.file === candidate
+  return {
+    canWrite: Boolean(isCurrent && result.canWrite),
+    pending: Boolean(candidate && !isCurrent)
+  }
 }

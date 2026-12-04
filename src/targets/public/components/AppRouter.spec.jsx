@@ -1,11 +1,13 @@
 // app.test.js
 import '@testing-library/jest-dom'
-import { act, render, screen } from '@testing-library/react'
-import React from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import React, { useEffect } from 'react'
+import { Outlet } from 'react-router-dom'
 
-import { createMockClient } from 'cozy-client'
+import { createMockClient, Q } from 'cozy-client'
 import { fetchOwn } from 'cozy-client/dist/models/permission'
 import flag from 'cozy-flags'
+import getSharedDocument from 'cozy-sharing/dist/getSharedDocument'
 
 import AppRouter from './AppRouter'
 import AppLike from 'test/components/AppLike'
@@ -45,7 +47,12 @@ jest.mock('@/components/FilesRealTimeQueries', () => ({
 
 jest.mock('modules/views/Public/PublicFolderView', () => ({
   PublicFolderView: jest.fn().mockImplementation(() => {
-    return <div>PublicFolderView</div>
+    return (
+      <div>
+        PublicFolderView
+        <Outlet />
+      </div>
+    )
   })
 }))
 
@@ -54,6 +61,16 @@ jest.mock('modules/public/LightFileViewer', () => {
     return <div>LightFileViewer</div>
   })
 })
+
+jest.mock('@/modules/views/Pdf', () => () => <div data-testid="pdf-editor" />)
+
+jest.mock('react-pdf', () => ({
+  Document: ({ onLoadSuccess, children }) => {
+    useEffect(() => onLoadSuccess({ numPages: 1 }), [onLoadSuccess])
+    return <div>{children}</div>
+  },
+  Page: () => <p>PDF fixture page</p>
+}))
 
 jest.mock('modules/views/OnlyOffice', () => {
   return jest.fn().mockImplementation(() => {
@@ -64,13 +81,19 @@ jest.mock('modules/views/OnlyOffice', () => {
 describe('Public AppRouter', () => {
   beforeEach(() => {
     isOfficeEnabled.mockImplementation(() => true)
+    fetchOwn.mockResolvedValue([])
   })
 
   // AppLike mounts a HashRouter: a pathname would leave every render on '/'.
-  const setupRouter = ({ route = '/', data = {}, ...props } = {}) => {
+  const setupRouter = ({
+    route = '/',
+    data = {},
+    routerClient = client,
+    ...props
+  } = {}) => {
     window.location.hash = `#${route}`
     render(
-      <AppLike client={client}>
+      <AppLike client={routerClient}>
         <AppRouter history={history} data={data} {...props} />
       </AppLike>
     )
@@ -113,7 +136,6 @@ describe('Public AppRouter', () => {
     ['ordinary writable link', null, false, ['ALL'], false],
     ['explicit relay', 'pdf-id', false, ['PUT'], true],
     ['relay for another file', 'other', false, ['ALL'], false],
-    ['read-only page', 'pdf-id', true, ['ALL'], false],
     ['read-only document', 'pdf-id', false, ['GET'], false],
     [
       'permission inherited from a folder',
@@ -191,16 +213,126 @@ describe('Public AppRouter', () => {
     expect(await screen.findByText('OnlyOfficeView')).toBeInTheDocument()
   })
 
-  it('should keep the public PDF viewer when Office is disabled', () => {
-    isOfficeEnabled.mockImplementation(() => false)
-    setupRouter({
-      data: {
-        id: 'pdf-id',
-        name: 'contract.pdf',
-        type: 'file',
-        class: 'pdf',
-        mime: 'application/pdf'
+  async function makeMixedPublicLink() {
+    const folder = { id: 'public-folder', type: 'directory' }
+    const makePdf = id => ({
+      _id: id,
+      _type: 'io.cozy.files',
+      id,
+      name: `${id}.pdf`,
+      type: 'file',
+      class: 'pdf',
+      mime: 'application/pdf',
+      created_at: '2026-01-01T12:00:00Z',
+      updated_at: '2026-01-01T12:00:00Z',
+      dir_id: folder.id
+    })
+    const writable = makePdf('writable-pdf')
+    const sibling = makePdf('read-only-pdf')
+    const permissions = {
+      folder: { type: 'io.cozy.files', values: [folder.id], verbs: ['GET'] },
+      pdf: { type: 'io.cozy.files', values: [writable.id], verbs: ['PUT'] }
+    }
+    const routerClient = createMockClient({
+      queries: Object.fromEntries(
+        [writable, sibling].map(file => [
+          `io.cozy.files/${file.id}`,
+          {
+            doctype: 'io.cozy.files',
+            definition: Q('io.cozy.files').getById(file.id),
+            data: [file]
+          }
+        ])
+      )
+    })
+    const permissionDocument = { data: { attributes: { permissions } } }
+    const collection = routerClient.collection.bind(routerClient)
+    jest.spyOn(routerClient, 'collection').mockImplementation(doctype => {
+      if (doctype === 'io.cozy.permissions') {
+        return {
+          getOwnPermissions: async () => permissionDocument,
+          fetchOwnPermissions: async () => permissionDocument
+        }
       }
+      return Object.assign(collection(doctype), {
+        statById: async () => ({ included: [writable, sibling] }),
+        getDownloadLinkById: async () => '/fixture.pdf'
+      })
+    })
+    fetchOwn.mockImplementation(
+      jest.requireActual('cozy-client/dist/models/permission').fetchOwn
+    )
+    const shared = await getSharedDocument(routerClient)
+    expect(shared).toEqual({ id: folder.id, isReadOnly: true })
+    return {
+      routerClient,
+      folder,
+      writable,
+      sibling,
+      isReadOnly: shared.isReadOnly
+    }
+  }
+
+  it('opens the native editor from the writable PDF preview in a read-only public folder', async () => {
+    flag.mockImplementation(key => key === 'drive.pdf-editor.enabled')
+    const { routerClient, folder, writable, isReadOnly } =
+      await makeMixedPublicLink()
+    setupRouter({
+      route: `/folder/${folder.id}/file/${writable.id}`,
+      data: folder,
+      routerClient,
+      isReadOnly,
+      sharedDocumentId: folder.id
+    })
+    expect(await screen.findByText('PDF fixture page')).toBeInTheDocument()
+    fireEvent.click(await screen.findByTestId('pdf-edit-button'))
+    expect(await screen.findByTestId('pdf-editor')).toBeInTheDocument()
+    expect(window.location.hash.split('?')[0]).toBe(`#/pdf/${writable.id}`)
+  })
+
+  it('keeps the editor unavailable for a read-only sibling in the same public folder', async () => {
+    flag.mockImplementation(key => key === 'drive.pdf-editor.enabled')
+    const { routerClient, folder, sibling, isReadOnly } =
+      await makeMixedPublicLink()
+    setupRouter({
+      route: `/pdf/${sibling.id}`,
+      data: folder,
+      routerClient,
+      isReadOnly,
+      sharedDocumentId: folder.id
+    })
+    expect(await screen.findByText('PublicFolderView')).toBeInTheDocument()
+    expect(screen.queryByTestId('pdf-editor')).toBe(null)
+    expect(window.location.hash).toBe(`#/folder/${folder.id}`)
+  })
+
+  it('resumes OnlyOffice editing for a writable PDF in the same read-only public folder', async () => {
+    flag.mockImplementation(() => true)
+    const { routerClient, writable, isReadOnly } = await makeMixedPublicLink()
+    setupRouter({
+      data: writable,
+      routerClient,
+      isReadOnly,
+      sharedOfficeFileId: writable.id
+    })
+    expect(await screen.findByText('OnlyOfficeView')).toBeInTheDocument()
+    expect(window.location.hash).toBe(
+      `#/onlyoffice/${writable.id}?fromEdit=true`
+    )
+  })
+
+  it('should keep the public PDF viewer when Office is disabled', async () => {
+    isOfficeEnabled.mockImplementation(() => false)
+    await act(async () => {
+      setupRouter({
+        data: {
+          id: 'pdf-id',
+          name: 'contract.pdf',
+          type: 'file',
+          class: 'pdf',
+          mime: 'application/pdf'
+        }
+      })
     })
 
     expect(screen.queryByText('OnlyOfficeView')).toBe(null)
