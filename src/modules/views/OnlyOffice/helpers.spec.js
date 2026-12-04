@@ -5,7 +5,6 @@ import {
   canOpenPdfWithOnlyOffice,
   isOfficeEnabled,
   makeOnlyOfficeIconByClass,
-  shouldOpenWithOnlyOffice,
   showCreateCozyButton,
   showSharingBanner
 } from '@/modules/views/OnlyOffice/helpers'
@@ -27,39 +26,6 @@ describe('PDF OnlyOffice support', () => {
     flag.mockReturnValue(false)
     expect(canOpenPdfWithOnlyOffice(true)).toBe(false)
     expect(canOpenPdfWithOnlyOffice(false)).toBe(false)
-  })
-
-  it('opens PDFs with OnlyOffice only when Office is available and PDF editing flag is enabled', () => {
-    const file = {
-      _type: 'io.cozy.files',
-      type: 'file',
-      class: 'pdf',
-      mime: 'application/pdf',
-      name: 'contract.pdf'
-    }
-
-    flag.mockImplementation(
-      name => name === 'drive.onlyoffice.pdf-editing.enabled'
-    )
-    expect(shouldOpenWithOnlyOffice(file, false)).toBe(false)
-    expect(shouldOpenWithOnlyOffice(file, true)).toBe(true)
-
-    flag.mockReturnValue(false)
-    expect(shouldOpenWithOnlyOffice(file, true)).toBe(false)
-    expect(shouldOpenWithOnlyOffice(file, false)).toBe(false)
-  })
-
-  it('opens standard Office documents with OnlyOffice even if PDF editing is disabled', () => {
-    const file = {
-      _type: 'io.cozy.files',
-      type: 'file',
-      class: 'text',
-      name: 'notes.docx'
-    }
-
-    flag.mockReturnValue(false)
-    expect(shouldOpenWithOnlyOffice(file, false)).toBe(true)
-    expect(shouldOpenWithOnlyOffice(file, true)).toBe(true)
   })
 
   it('uses the desktop and touch-screen Office flags for PDF availability', () => {

@@ -6,9 +6,11 @@ import FuzzyPathSearch from '@/lib/FuzzyPathSearch.js'
 import { normalizeSearchText } from '@/lib/normalizeSearchText'
 import { isNextcloudShortcut } from '@/modules/nextcloud/helpers'
 import {
-  makeOnlyOfficeFileRoute,
-  shouldOpenWithOnlyOffice
-} from '@/modules/views/OnlyOffice/helpers'
+  getSharedDriveRootFilePath,
+  getSharedDriveViewerPath
+} from '@/modules/routeUtils'
+import { makeOnlyOfficeFileRoute } from '@/modules/views/OnlyOffice/helpers'
+import { isPdf } from '@/modules/views/Pdf/helpers'
 
 export const TYPE_DIRECTORY = 'directory'
 
@@ -18,21 +20,11 @@ export const normalizeString = str =>
 /**
  * Normalize file for Front usage in the search suggestions
  *
- * To reduce API call, the fetching of Note URL has been delayed
- * until the suggestion is opened
- * see https://github.com/cozy/cozy-drive/pull/2663#discussion_r938671963
- *
- * @param {CozyClient} client - cozy client instance
  * @param {[IOCozyFile]} folders - all the folders returned by API
  * @param {IOCozyFile} file - file to normalize
  * @returns file with normalized field to be used in AutoSuggestion
  */
-export const makeNormalizedFile = (
-  client,
-  folders,
-  file,
-  officeEnabled = false
-) => {
+export const makeNormalizedFile = (folders, file) => {
   const isDir = file.type === TYPE_DIRECTORY
   const dirId = isDir ? file._id : file.dir_id
   const urlToFolder = `/folder/${dirId}`
@@ -56,11 +48,13 @@ export const makeNormalizedFile = (
     } else if (models.file.isNote(file)) {
       url = `/n/${file.id}`
       openOn = 'notes'
-    } else if (shouldOpenWithOnlyOffice(file, officeEnabled)) {
+    } else if (!isPdf(file) && models.file.shouldBeOpenedByOnlyOffice(file)) {
       url = makeOnlyOfficeFileRoute(file.id, {
         driveId: file.driveId,
         fromPathname: urlToFolder
       })
+    } else if (isPdf(file) && file.driveId && file.dir_id) {
+      url = getSharedDriveViewerPath(file.driveId, file.dir_id, file._id)
     } else {
       url = `${urlToFolder}/file/${file._id}`
     }
@@ -92,7 +86,7 @@ export const makeNormalizedFile = (
  *
  * @returns {Promise<void>} nothing
  */
-export const indexFiles = async (client, officeEnabled = false) => {
+export const indexFiles = async client => {
   const resp = await client
     .getStackClient()
     .fetchJSON(
@@ -111,7 +105,7 @@ export const indexFiles = async (client, officeEnabled = false) => {
   )
 
   const normalizedFiles = normalizedFilesPrevious.map(file =>
-    makeNormalizedFile(client, folders, file, officeEnabled)
+    makeNormalizedFile(folders, file)
   )
 
   return new FuzzyPathSearch(normalizedFiles)
@@ -138,12 +132,16 @@ export const resetStackSearchAvailability = () => {
  * need the exact routes.
  *
  * @param {object} file - a hit of FileCollection.search
- * @param {boolean} officeEnabled - whether OnlyOffice is enabled
  * @returns {object} the normalized file
  */
-export const makeNormalizedStackHit = (file, officeEnabled = false) => {
+export const makeNormalizedStackHit = file => {
   const isDir = file.type === TYPE_DIRECTORY
   const driveId = file.driveId
+  const path = isDir
+    ? file.path
+    : file.path.slice(0, file.path.lastIndexOf('/')) || '/'
+  // Stack includes the root folder's name for files in a folder-based drive.
+  const isSharedDriveRootPdf = driveId && !isDir && path === '/' && isPdf(file)
   const folderUrl = id =>
     driveId ? `/shareddrive/${driveId}/${id}` : `/folder/${id}`
   const dirUrl = folderUrl(isDir ? file._id : file.dir_id)
@@ -160,7 +158,9 @@ export const makeNormalizedStackHit = (file, officeEnabled = false) => {
   } else if (file.name?.endsWith('.cozy-note')) {
     url = `/n/${file._id}`
     openOn = 'notes'
-  } else if (shouldOpenWithOnlyOffice(file, officeEnabled)) {
+  } else if (isSharedDriveRootPdf) {
+    url = getSharedDriveRootFilePath({ driveId, fileId: file._id })
+  } else if (!isPdf(file) && models.file.shouldBeOpenedByOnlyOffice(file)) {
     url = makeOnlyOfficeFileRoute(file._id, { driveId, fromPathname: dirUrl })
   } else {
     url = `${dirUrl}/file/${file._id}`
@@ -172,12 +172,9 @@ export const makeNormalizedStackHit = (file, officeEnabled = false) => {
     name: file.name,
     mime: file.mime,
     class: file.class,
-    // Like the local index: the path of a folder, the folder of a file
-    path: isDir
-      ? file.path
-      : file.path.slice(0, file.path.lastIndexOf('/')) || '/',
+    path,
     url,
-    parentUrl: isDir ? dirUrl : folderUrl(file.dir_id),
+    parentUrl: isSharedDriveRootPdf ? null : dirUrl,
     openOn
   }
 }
@@ -187,13 +184,13 @@ export const makeNormalizedStackHit = (file, officeEnabled = false) => {
  *
  * @param {CozyClient} client - cozy client instance
  * @param {string} query - the searched text
- * @param {object} options - limit, cursor and officeEnabled
+ * @param {object} options - limit and cursor
  * @returns {Promise<{files: Array<object>, cursor: string|null}|null>} a page of normalized files, or null when the stack cannot search
  */
 export const searchFilesOnStack = async (
   client,
   query,
-  { limit, cursor, officeEnabled = false } = {}
+  { limit, cursor } = {}
 ) => {
   const collection = client.collection('io.cozy.files')
   if (isStackSearchUnavailable() || typeof collection.search !== 'function') {
@@ -202,7 +199,7 @@ export const searchFilesOnStack = async (
   try {
     const resp = await collection.search(query, { limit, cursor })
     return {
-      files: resp.data.map(file => makeNormalizedStackHit(file, officeEnabled)),
+      files: resp.data.map(makeNormalizedStackHit),
       cursor: resp.cursor
     }
   } catch (err) {

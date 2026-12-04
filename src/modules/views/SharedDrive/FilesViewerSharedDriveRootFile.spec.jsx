@@ -253,20 +253,14 @@ describe('FilesViewerSharedDriveRootFile', () => {
       expect(screen.getByText('files-viewer')).toBeInTheDocument()
     })
 
-    it('opens a deep-linked PDF in OnlyOffice when office and PDF editing are enabled', () => {
+    it('opens a deep-linked PDF in the viewer even when Office PDF editing is enabled', () => {
       mockIsOfficeEnabled.mockReturnValue(true)
       flag.mockImplementation(
         name => name === 'drive.onlyoffice.pdf-editing.enabled'
       )
-
       renderRootFileViewer({ fetchedFile: pdf })
-
-      expect(screen.getByText('navigate')).toBeInTheDocument()
-      expect(mockNavigateElement).toHaveBeenCalledWith({
-        to: '/onlyoffice/drive-1/canonical-id?redirectLink=drive%23%2Fsharings%2Fdrives',
-        replace: true
-      })
-      expect(screen.queryByText('files-viewer')).toBe(null)
+      expect(screen.getByText('files-viewer')).toBeInTheDocument()
+      expect(screen.queryByText('navigate')).toBe(null)
     })
 
     it('keeps the PDF viewer when PDF editing is disabled even with office enabled', () => {

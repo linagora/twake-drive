@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useSearchParams, useNavigate } from 'react-router-dom'
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 
 import {
   useClient,
@@ -27,6 +27,7 @@ const useRedirectLink = ({ isPublic = false } = {}) => {
   const params = new URLSearchParams(location.search)
   const client = useClient()
   const navigate = useNavigate()
+  const { state } = useLocation()
 
   /**
    * We read query params from two sources because their position in the url
@@ -82,7 +83,9 @@ const useRedirectLink = ({ isPublic = false } = {}) => {
 
     // As we navigate in the same instance, we can use the react-router-dom navigate
     if (!isPublic || isFromPublicFolder) {
-      return navigate(hash)
+      return state?.fromPathname
+        ? navigate(hash, { state: { fromPathname: state.fromPathname } })
+        : navigate(hash)
     }
 
     // If the file is open on the instance of the share owner, we can redirect the user to his instance

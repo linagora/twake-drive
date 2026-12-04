@@ -11,8 +11,14 @@ import { useClient, useQuery } from 'cozy-client'
 import { useSharingContext } from 'cozy-sharing'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
+import { useSharedPdfWriteAccess } from '@/modules/shareddrives/useSharedPdfWriteAccess'
+import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import { officeDefaultMode } from '@/modules/views/OnlyOffice/helpers'
-import { buildFileOrFolderByIdQuery } from '@/queries'
+import { isPdf } from '@/modules/views/Pdf/helpers'
+import {
+  buildFileOrFolderByIdQuery,
+  buildSharedDriveFileOrFolderByIdQuery
+} from '@/queries'
 
 const OnlyOfficeContext = createContext()
 
@@ -32,7 +38,24 @@ const OnlyOfficeProvider = ({
   const { isDesktop, isMobile } = useBreakpoints()
   const [searchParam] = useSearchParams()
   const { hasWriteAccess } = useSharingContext()
-  const canWrite = !isReadOnly && hasWriteAccess(fileId, driveId)
+  const fileQuery = driveId
+    ? buildSharedDriveFileOrFolderByIdQuery({ fileId, driveId })
+    : buildFileOrFolderByIdQuery(fileId)
+  const fileResult = useQuery(fileQuery.definition, fileQuery.options)
+  const sharedPdf = !isPublic && !!driveId && isPdf(fileResult.data)
+  const access = useSharedPdfWriteAccess({
+    fileId,
+    driveId,
+    enabled: sharedPdf && !isReadOnly
+  })
+  const publicPdf = isPublic && isPdf(fileResult.data)
+  const { canWrite: canWritePublicPdf } = usePublicPdfWriteAccess(
+    publicPdf ? fileResult.data : null
+  )
+  const canWrite = publicPdf
+    ? canWritePublicPdf
+    : !isReadOnly &&
+      (sharedPdf ? access.canWrite : hasWriteAccess(fileId, driveId))
   const [isEditorReady, setIsEditorReady] = useState(false)
   const [requestedEditorMode, setEditorMode] = useState(
     officeDefaultMode(isDesktop, isMobile)
@@ -46,9 +69,6 @@ const OnlyOfficeProvider = ({
   const [hasBeenEdited, setHasBeenEdited] = useState(editorMode === 'edit')
 
   const isEditorModeView = editorMode === 'view'
-
-  const fileQuery = buildFileOrFolderByIdQuery(fileId)
-  const fileResult = useQuery(fileQuery.definition, fileQuery.options)
 
   const handleFileUpdated = useCallback(
     // eslint-disable-next-line react-hooks/preserve-manual-memoization

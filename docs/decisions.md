@@ -95,6 +95,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: make the Drive convention explicit so reviews do not request the opposite based on the shared guidelines.
 - Scope: changed Twake Drive web code and its code reviews, not a repository-wide rewrite.
 
+## 2026-11-27, [UX] Open PDFs for reading before editing
+
+- Decision: opening a PDF shows the Drive viewer. Its Edit button opens OnlyOffice if PDF editing and Office writing are enabled on this device, otherwise the Drive PDF editor if enabled. Neither action is offered without write access. In a received drive this includes an accepted writable share of a subfolder containing the PDF, even when the enclosing drive is read-only; opening an editor is never used to probe for that permission.
+- Decided by: project owner, 2026-11-27.
+- Why: reading is the usual reason to open a PDF; an editor session should start only on request.
+- Scope: desktop, phone and tablet web, including shared and public files. Touch keeps its thumbnail and download; other Office documents and the native app are unchanged.
+
 ## 2026-11-30, [Tech] Keep review-only rules in REVIEW.md
 
 - Decision: `REVIEW.md` is the sole record of rules that only govern how reviewers assess changes or write remarks; repository decisions still go in `docs/decisions.md` even when they leave `AGENTS.md` unchanged.
@@ -213,3 +220,31 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4669](https://github.com/linagora/twake-drive/pull/4669).
 - Why: replacing puts in the trash a file the other members of the drive work on; drag and drop replaced it in a subfolder and failed in the root.
 - Scope: Twake Drive web, the shared drives the user owns; moves between personal folders and into plain shares are unchanged.
+
+## 2026-11-30, [Architecture] Use the same PDF write check in the viewer and editors for received drives
+
+- Decision: The viewer and both PDF editors use the same write check in a received drive. An accepted writable subfolder share can grant write access to its PDFs even when the drive is read-only. Recheck that access when sharing or the file’s location changes. For a classic shared folder, checking the shared root can only hide Edit in the viewer; it cannot grant access or change what the editor routes allow.
+- Decided by: doubleface, 2026-11-30.
+- Why: The viewer must not offer an edit that the editor will reject, or use a stale permission after a file moves out of a writable folder.
+- Scope: the web PDF viewer and editors. The native mobile client uses a separate sharing write-access policy and PDF preview; its behavior is unchanged.
+
+## 2026-12-04, [UX] Keep the Drive PDF editor outside the OPEN intent frame
+
+- Decision: the embedded PDF preview offers Edit only when OnlyOffice PDF editing is available and the user can write. To use the Drive PDF editor, open the file in Drive with the existing new-tab action.
+- Decided by: doubleface, 2026-12-04 ([#4667](https://github.com/linagora/twake-drive/pull/4667#discussion_r4798626370)).
+- Why: the intent router supports OnlyOffice, not the Drive PDF editor. An edit action must not take the user to an empty frame.
+- Scope: the web OPEN intent. The main Drive app, public shares and native mobile preview are unchanged.
+
+## 2026-12-04, [UX] Check the target PDF for write access on a public link
+
+- Decision: the PDF preview and both editors check the write grant on the target PDF rather than using the public page’s first rule. The viewer’s Edit action uses this check, including the Stack’s `tags` and `referenced_by` selectors on the PDF or a readable ancestor. The first rule still controls the non-PDF routes that already use it.
+- Decided by: agent, pending review ([#4667](https://github.com/linagora/twake-drive/pull/4667#discussion_r4798508753)).
+- Why: a public link can allow reading a folder and editing only some of its files. The same link should open the editor for those PDFs, including when resuming an edit, without treating other files as writable.
+- Scope: the web PDF viewer and editors for public links. Stack authorization and native mobile behavior are unchanged.
+
+## 2026-12-04, [UX] Open single-file shared drive PDFs from search without a parent folder
+
+- Decision: when a Stack search hit for a shared drive PDF has no visible parent path, open the drive’s root-file viewer and omit the parent link. PDFs in folder-based drives keep their folder route.
+- Decided by: agent, pending review ([#4667](https://github.com/linagora/twake-drive/pull/4667#discussion_r4798508764)).
+- Why: the Stack exposes the owner’s `dir_id` even for a single-file drive, but the recipient cannot browse that folder. The visible path includes the root folder’s name for files in folder-based drives.
+- Scope: web results from Stack search. The local search index and native mobile search are unchanged.

@@ -7,7 +7,10 @@ import {
   useClient,
   useQuery
 } from 'cozy-client'
-import { isNote } from 'cozy-client/dist/models/file'
+import {
+  isNote,
+  shouldBeOpenedByOnlyOffice
+} from 'cozy-client/dist/models/file'
 import { useSharingContext } from 'cozy-sharing'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
@@ -20,8 +23,7 @@ import {
 import FilesViewer from '@/modules/viewer/FilesViewer'
 import {
   isOfficeEnabled,
-  makeOnlyOfficeFileRoute,
-  shouldOpenWithOnlyOffice
+  makeOnlyOfficeFileRoute
 } from '@/modules/views/OnlyOffice/helpers'
 import {
   getSharingsRootRoute,
@@ -51,6 +53,7 @@ const FilesViewerSharedDriveRootFile = ({ file, fileResult, driveId }) => {
   return (
     <FilesViewer
       files={filesQuery.data}
+      resolvedFileId={file.id}
       filesQuery={filesQuery}
       onClose={() => navigate(closePath)}
       onChange={nextFileId =>
@@ -122,7 +125,7 @@ const FilesViewerSharedDriveRootFileWrapper = () => {
     )
   }
 
-  if (isOfficeEnabled(isDesktop) && shouldOpenWithOnlyOffice(file, true)) {
+  if (isOfficeEnabled(isDesktop) && shouldBeOpenedByOnlyOffice(file)) {
     return (
       <Navigate
         to={makeOnlyOfficeFileRoute(file._id, {

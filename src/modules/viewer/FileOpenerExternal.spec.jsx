@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
-import CozyClient from 'cozy-client'
+import { createMockClient } from 'cozy-client'
 import flag from 'cozy-flags'
 
 import FileOpenerExternal from './FileOpenerExternal'
@@ -23,7 +23,13 @@ jest.mock('cozy-flags', () => {
   return { __esModule: true, default: flag }
 })
 
-const mockViewer = jest.fn(() => <div>Viewer</div>)
+const mockViewer = jest.fn(({ files, children }) => (
+  <div>
+    <span>Viewer</span>
+    {files[0].name}
+    {children}
+  </div>
+))
 
 jest.mock('cozy-viewer', () => ({
   ...jest.requireActual('cozy-viewer'),
@@ -68,9 +74,10 @@ describe('FileOpenerExternal', () => {
     flag('drive.onlyoffice.pdf-editing.enabled', null)
   })
 
-  const setup = ({ file, onReadyToUse }) => {
-    const client = new CozyClient({})
-    client.query = jest.fn().mockResolvedValue({ data: file })
+  const setup = ({ file, query, onReadyToUse }) => {
+    const client = createMockClient({})
+    client.fetchQueryAndGetFromState =
+      query || jest.fn().mockResolvedValue({ data: file })
     window.location.hash = `#/file/${file._id}`
 
     return render(
@@ -98,6 +105,31 @@ describe('FileOpenerExternal', () => {
     expect(onReadyToUse).toHaveBeenCalledTimes(1)
   })
 
+  it.each(['success', 'error'])(
+    'keeps B after a late %s for A',
+    async outcome => {
+      const pending = Promise.withResolvers()
+      const next = { ...pdfFile, id: 'next', _id: 'next', name: 'Next.pdf' }
+      setup({
+        file: pdfFile,
+        query: ({ definition }) =>
+          definition.id === pdfFile.id
+            ? pending.promise
+            : Promise.resolve({ data: next })
+      })
+      await act(async () => {
+        window.location.hash = '#/file/next'
+        window.dispatchEvent(new PopStateEvent('popstate'))
+      })
+      expect(await screen.findByText('Next.pdf')).toBeInTheDocument()
+      await act(async () => {
+        if (outcome === 'error') pending.reject(new Error('late error'))
+        else pending.resolve({ data: pdfFile })
+      })
+      expect(screen.getByText('Next.pdf')).toBeInTheDocument()
+    }
+  )
+
   it('redirects an Office file straight to the OnlyOffice editor', async () => {
     setup({ file: docxFile })
 
@@ -105,13 +137,13 @@ describe('FileOpenerExternal', () => {
     expect(mockViewer).not.toHaveBeenCalled()
   })
 
-  it('redirects a PDF straight to OnlyOffice when PDF editing is explicitly enabled', async () => {
+  it('opens a PDF in the viewer even when PDF editing is explicitly enabled', async () => {
     flag('drive.onlyoffice.pdf-editing.enabled', true)
 
     setup({ file: pdfFile })
 
-    expect(await screen.findByText('OnlyOffice editor')).toBeInTheDocument()
-    expect(mockViewer).not.toHaveBeenCalled()
+    expect(await screen.findByText('Viewer')).toBeInTheDocument()
+    expect(screen.queryByText('OnlyOffice editor')).toBe(null)
   })
 
   it('renders the viewer for a PDF when PDF editing flag is absent or disabled', async () => {
@@ -142,8 +174,10 @@ describe('FileOpenerExternal', () => {
     const service = { terminate: jest.fn() }
 
     const setupIntent = ({ query, onReadyToUse }) => {
-      const client = new CozyClient({ uri: 'https://alice.cozy.example' })
-      client.query = query
+      const client = createMockClient({
+        clientOptions: { uri: 'https://alice.cozy.example' }
+      })
+      client.fetchQueryAndGetFromState = ({ definition }) => query(definition)
       window.location.hash = '#/'
       render(
         <AppLike client={client}>
@@ -164,7 +198,6 @@ describe('FileOpenerExternal', () => {
     }
 
     it('offers to open the file in a new tab', async () => {
-      mockViewer.mockImplementationOnce(({ children }) => <div>{children}</div>)
       setupIntent({ query: jest.fn().mockResolvedValue({ data: pdfFile }) })
 
       expect(

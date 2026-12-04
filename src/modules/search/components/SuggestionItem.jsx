@@ -38,12 +38,14 @@ const SuggestionItem = ({ suggestion, query, onClick, isMobile = false }) => {
           <SuggestionItemTextHighlighted text={file.name} query={query} />
         }
         secondary={
-          <SuggestionItemTextSecondary
-            text={suggestion.subtitle}
-            url={suggestion.parentUrl}
-            query={query}
-            isMobile={isMobile}
-          />
+          suggestion.parentUrl !== null && (
+            <SuggestionItemTextSecondary
+              text={suggestion.subtitle}
+              url={suggestion.parentUrl}
+              query={query}
+              isMobile={isMobile}
+            />
+          )
         }
       />
     </ListItem>
