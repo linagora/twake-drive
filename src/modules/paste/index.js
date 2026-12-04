@@ -98,6 +98,28 @@ export const executeMove = async (
 }
 
 /**
+ * Executes a copy operation for a file.
+ * A copy from or to a shared drive goes through the move API of the shared
+ * drives, which checks the access to each side.
+ *
+ * @param {CozyClient} client - The cozy client instance
+ * @param {import('@/components/FolderPicker/types').File} entry - The file to copy
+ * @param {import('@/components/FolderPicker/types').File} destDirectory - The destination directory
+ * @returns {Promise<Object>} The result of the copy operation
+ */
+export const executeCopy = async (client, entry, destDirectory) => {
+  if (entry.driveId || destDirectory?.driveId) {
+    return await executeSharedDriveMoveOrCopy(
+      client,
+      entry,
+      destDirectory,
+      'copy'
+    )
+  }
+  return await copy(client, entry, destDirectory)
+}
+
+/**
  * Handles paste operations (copy or cut) for multiple files/folders.
  * Processes each file individually and handles validation, conflicts, and sharing permissions.
  *
@@ -201,7 +223,7 @@ const handleDuplicateWithValidation = async (
 ) => {
   const { showAlert, t } = options
 
-  const result = await copy(client, file, targetFolder)
+  const result = await executeCopy(client, file, targetFolder)
 
   const isCopyingInsideNextcloud = targetFolder._type === NEXTCLOUD_FILE_ID
   if (isCopyingInsideNextcloud) {
