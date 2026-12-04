@@ -143,7 +143,8 @@ const FilePickerController = ({
   filterReceivedShares,
   additionalItems,
   restrictedRoot,
-  canNavigateTo
+  canNavigateTo,
+  sharingsTabs
 }) => {
   const { clearSelection } = useSelectionContext()
   const [sortOrder] = useFolderSort(ROOT_DIR_ID, initialSort)
@@ -283,6 +284,7 @@ const FilePickerController = ({
           isNavigationDisabled={isNavigationDisabled}
           filterReceivedShares={filterReceivedShares}
           additionalItems={additionalItems}
+          sharingsTabs={sharingsTabs}
         />
       </Box>
     </>
@@ -328,7 +330,8 @@ FilePickerController.propTypes = {
     id: PropTypes.string,
     name: PropTypes.string
   }),
-  canNavigateTo: PropTypes.func
+  canNavigateTo: PropTypes.func,
+  sharingsTabs: PropTypes.arrayOf(PropTypes.string)
 }
 
 export const FilePicker = ({ selectedItems, onSelectionChange, ...props }) => {
@@ -384,7 +387,8 @@ FilePicker.propTypes = {
     id: PropTypes.string,
     name: PropTypes.string
   }),
-  canNavigateTo: PropTypes.func
+  canNavigateTo: PropTypes.func,
+  sharingsTabs: PropTypes.arrayOf(PropTypes.string)
 }
 
 FilePicker.defaultProps = {

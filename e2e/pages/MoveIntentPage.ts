@@ -1,7 +1,7 @@
 import type { FrameLocator, Locator, Page } from '@playwright/test'
 
 import { USERS, type User } from '../helpers/config'
-import { expect, expectRowDisabled } from '../helpers/fixtures'
+import { escapeRegExp, expect, expectRowDisabled } from '../helpers/fixtures'
 import { t } from '../helpers/i18n'
 import { createMoveIntent } from '../helpers/intents'
 import { FilePickerPage } from './FilePickerPage'
@@ -140,6 +140,21 @@ export class MoveIntentPage {
 
   async expectRowDisabled(name: string): Promise<void> {
     await expectRowDisabled(this.row(name))
+  }
+
+  /** A row, also when a reason disables it: such a row has no title. The middle
+   * of a long name can be cut. */
+  namedRow(name: string): Locator {
+    const half = Math.ceil(name.length / 2)
+    return this.frame().getByRole('row', {
+      name: new RegExp(
+        `^${escapeRegExp(name.slice(0, half))}.*${escapeRegExp(name.slice(half))}`
+      )
+    })
+  }
+
+  async expectNamedRowDisabled(name: string): Promise<void> {
+    await expectRowDisabled(this.namedRow(name))
   }
 
   async expectFolderBeforeFile(folder: string, file: string): Promise<void> {

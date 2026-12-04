@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 
 import { useClient, useQuery } from 'cozy-client'
+import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useBreakpoints } from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -19,6 +20,7 @@ import {
   useSelectionContext
 } from '@/modules/selection/SelectionProvider'
 import { useSharedDriveFolder } from '@/modules/shareddrives/hooks/useSharedDriveFolder'
+import { useSharedDrives } from '@/modules/shareddrives/hooks/useSharedDrives'
 import { useFilteredSharings } from '@/modules/views/Sharings/useFilteredSharings'
 import { useSharingsQueryResult } from '@/modules/views/Sharings/useSharingsQueryResult'
 
@@ -70,6 +72,9 @@ jest.mock('@/modules/breadcrumb/hooks/useBreadcrumbPath', () => ({
 }))
 jest.mock('@/modules/shareddrives/hooks/useSharedDriveFolder', () => ({
   useSharedDriveFolder: jest.fn()
+}))
+jest.mock('@/modules/shareddrives/hooks/useSharedDrives', () => ({
+  useSharedDrives: jest.fn()
 }))
 jest.mock('@/modules/views/Sharings/useFilteredSharings', () => ({
   useFilteredSharings: jest.fn()
@@ -500,6 +505,95 @@ describe.each([
     expect(hasWriteAccess).toHaveBeenCalledWith('received-folder', undefined)
   })
 
+  describe('with the drives of the stack', () => {
+    const makeDrive = ({ id, title, ...attributes }) => ({
+      id,
+      rules: [{ title, values: [`${id}-root`] }],
+      ...attributes
+    })
+
+    beforeEach(() => {
+      flag.mockImplementation(name => name === 'drive.shared-drive.enabled')
+      useFilteredSharings.mockImplementation(
+        jest.requireActual('@/modules/views/Sharings/useFilteredSharings')
+          .useFilteredSharings
+      )
+      useSharedDrives.mockReturnValue({
+        isLoaded: true,
+        error: null,
+        sharedDrives: [
+          makeDrive({
+            id: 'org',
+            title: 'Organization drive',
+            org_drive: true
+          }),
+          makeDrive({
+            id: 'read-only',
+            title: 'Read-only organization drive',
+            org_drive: true
+          }),
+          makeDrive({ id: 'owned', title: 'Owned drive', owner: true }),
+          makeDrive({
+            id: 'owned-org',
+            title: 'Owned organization drive',
+            org_drive: true,
+            owner: true
+          })
+        ]
+      })
+      useSharingContext.mockReturnValue({
+        allLoaded: true,
+        byDocId: {},
+        getRecipients: () => [],
+        isOwner: () => false,
+        hasWriteAccess: (_id, driveId) => driveId !== 'read-only'
+      })
+      useSharedDriveFolder.mockImplementation(({ driveId }) => ({
+        sharedDriveResult: {
+          included:
+            driveId === 'org'
+              ? [
+                  {
+                    _id: 'inside',
+                    _type: 'io.cozy.files',
+                    type: 'directory',
+                    name: 'Folder of the organization',
+                    driveId
+                  }
+                ]
+              : []
+        },
+        fetchStatus: 'loaded',
+        hasMore: false,
+        fetchMore: null
+      }))
+    })
+
+    afterEach(() => flag.mockReset())
+
+    it('opens an organization drive, disables a read-only one and hides the drives the user owns', () => {
+      setup()
+      fireEvent.click(screen.getByRole('tab', { name: 'Nav.item_sharings' }))
+
+      expect(
+        screen.getByRole('button', {
+          name: 'Read-only organization drive. Move.destinationReadOnly'
+        })
+      ).toBeDisabled()
+      expect(screen.queryByRole('button', { name: 'Owned drive' })).toBe(null)
+      expect(
+        screen.queryByRole('button', { name: 'Owned organization drive' })
+      ).toBe(null)
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Organization drive' })
+      )
+      expect(
+        screen.getByRole('button', { name: 'Folder of the organization' })
+      ).toBeEnabled()
+    })
+  })
+
   it('creates and confirms a destination inside a received federated folder', async () => {
     const receivedRoot = {
       _id: 'received-root',
@@ -851,7 +945,7 @@ describe.each([
     }
   )
 
-  it('hides Nextcloud and team-drive destinations', () => {
+  it('hides Nextcloud destinations', () => {
     useQuery.mockImplementation((_definition, options) => {
       if (
         options.as.startsWith('filePicker-folders-') ||
@@ -865,13 +959,6 @@ describe.each([
               name: 'Nextcloud folder',
               type: 'directory',
               cozyMetadata: { createdByApp: 'nextcloud' }
-            },
-            {
-              _id: 'shared-drive-folder',
-              name: 'Shared Drive folder',
-              type: 'directory',
-              driveId: 'drive-id',
-              orgDrive: true
             }
           ],
           fetchStatus: 'loaded',
@@ -889,9 +976,6 @@ describe.each([
       screen.getByRole('button', { name: 'Child folder' })
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Nextcloud folder' })).toBe(
-      null
-    )
-    expect(screen.queryByRole('button', { name: 'Shared Drive folder' })).toBe(
       null
     )
   })
