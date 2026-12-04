@@ -8,6 +8,7 @@ import { createMockClient, Q } from 'cozy-client'
 import { fetchOwn } from 'cozy-client/dist/models/permission'
 import flag from 'cozy-flags'
 import getSharedDocument from 'cozy-sharing/dist/getSharedDocument'
+import { normalizeDoctypeJsonApi } from 'cozy-stack-client/dist/normalize'
 
 import AppRouter from './AppRouter'
 import AppLike from 'test/components/AppLike'
@@ -213,29 +214,49 @@ describe('Public AppRouter', () => {
     expect(await screen.findByText('OnlyOfficeView')).toBeInTheDocument()
   })
 
-  async function makeMixedPublicLink() {
-    const folder = { id: 'public-folder', type: 'directory' }
-    const makePdf = id => ({
-      _id: id,
-      _type: 'io.cozy.files',
-      id,
-      name: `${id}.pdf`,
-      type: 'file',
-      class: 'pdf',
-      mime: 'application/pdf',
-      created_at: '2026-01-01T12:00:00Z',
-      updated_at: '2026-01-01T12:00:00Z',
-      dir_id: folder.id
+  async function makeMixedPublicLink({
+    grant,
+    pdfResource,
+    folderResource
+  } = {}) {
+    const normalize = normalizeDoctypeJsonApi('io.cozy.files')
+    const folder = normalize({
+      id: 'public-folder',
+      type: 'io.cozy.files',
+      ...folderResource,
+      attributes: { type: 'directory', ...folderResource?.attributes }
     })
-    const writable = makePdf('writable-pdf')
+    const makePdf = (id, resource) =>
+      normalize({
+        id,
+        type: 'io.cozy.files',
+        ...resource,
+        attributes: {
+          name: `${id}.pdf`,
+          type: 'file',
+          class: 'pdf',
+          mime: 'application/pdf',
+          created_at: '2026-01-01T12:00:00Z',
+          updated_at: '2026-01-01T12:00:00Z',
+          dir_id: folder.id,
+          ...resource?.attributes
+        }
+      })
+    const writable = makePdf('writable-pdf', pdfResource)
     const sibling = makePdf('read-only-pdf')
     const permissions = {
       folder: { type: 'io.cozy.files', values: [folder.id], verbs: ['GET'] },
-      pdf: { type: 'io.cozy.files', values: [writable.id], verbs: ['PUT'] }
+      pdf: {
+        type: 'io.cozy.files',
+        values: [writable.id],
+        verbs: ['PUT'],
+        ...grant
+      },
+      preview: { type: 'io.cozy.files', values: [writable.id], verbs: ['GET'] }
     }
     const routerClient = createMockClient({
       queries: Object.fromEntries(
-        [writable, sibling].map(file => [
+        [folder, writable, sibling].map(file => [
           `io.cozy.files/${file.id}`,
           {
             doctype: 'io.cozy.files',
@@ -273,21 +294,108 @@ describe('Public AppRouter', () => {
     }
   }
 
-  it('opens the native editor from the writable PDF preview in a read-only public folder', async () => {
+  it.each([
+    ['by ID', {}],
+    [
+      'by tag',
+      {
+        grant: { selector: 'tags', values: ['review'] },
+        pdfResource: { attributes: { tags: ['other', 'review'] } }
+      }
+    ]
+  ])(
+    'opens the native editor for a writable PDF selected %s',
+    async (_, link) => {
+      flag.mockImplementation(key => key === 'drive.pdf-editor.enabled')
+      const { routerClient, folder, writable, isReadOnly } =
+        await makeMixedPublicLink(link)
+      setupRouter({
+        route: `/folder/${folder.id}/file/${writable.id}`,
+        data: folder,
+        routerClient,
+        isReadOnly,
+        sharedDocumentId: folder.id
+      })
+      expect(await screen.findByText('PDF fixture page')).toBeInTheDocument()
+      fireEvent.click(await screen.findByTestId('pdf-edit-button'))
+      expect(await screen.findByTestId('pdf-editor')).toBeInTheDocument()
+      expect(window.location.hash.split('?')[0]).toBe(`#/pdf/${writable.id}`)
+    }
+  )
+
+  const reference = { type: 'io.cozy.albums', id: 'album/one' }
+  const referencedResource = {
+    relationships: { referenced_by: { data: [reference] } }
+  }
+  const qualifiedReference = 'io.cozy.albums/album/one'
+
+  it.each([
+    [
+      'a tag on its parent',
+      'tags',
+      'review',
+      null,
+      { attributes: { tags: ['review'] } }
+    ],
+    [
+      'a bare reference on the PDF',
+      'referenced_by',
+      'album/one',
+      referencedResource,
+      null
+    ],
+    [
+      'a qualified reference on the PDF',
+      'referenced_by',
+      qualifiedReference,
+      referencedResource,
+      null
+    ],
+    [
+      'a bare reference on its parent',
+      'referenced_by',
+      'album/one',
+      null,
+      referencedResource
+    ]
+  ])(
+    'allows direct edit by %s',
+    async (_, selector, value, pdfResource, folderResource) => {
+      flag.mockImplementation(key => key === 'drive.pdf-editor.enabled')
+      const { routerClient, folder, writable, isReadOnly } =
+        await makeMixedPublicLink({
+          grant: { selector, values: [value] },
+          pdfResource,
+          folderResource
+        })
+      setupRouter({
+        route: `/pdf/${writable.id}`,
+        data: folder,
+        routerClient,
+        isReadOnly,
+        sharedDocumentId: folder.id
+      })
+      expect(await screen.findByTestId('pdf-editor')).toBeInTheDocument()
+    }
+  )
+
+  it('does not apply a qualified reference grant to a parent directory', async () => {
     flag.mockImplementation(key => key === 'drive.pdf-editor.enabled')
     const { routerClient, folder, writable, isReadOnly } =
-      await makeMixedPublicLink()
+      await makeMixedPublicLink({
+        grant: { selector: 'referenced_by', values: [qualifiedReference] },
+        folderResource: referencedResource
+      })
     setupRouter({
-      route: `/folder/${folder.id}/file/${writable.id}`,
+      route: `/pdf/${writable.id}`,
       data: folder,
       routerClient,
       isReadOnly,
       sharedDocumentId: folder.id
     })
-    expect(await screen.findByText('PDF fixture page')).toBeInTheDocument()
-    fireEvent.click(await screen.findByTestId('pdf-edit-button'))
-    expect(await screen.findByTestId('pdf-editor')).toBeInTheDocument()
-    expect(window.location.hash.split('?')[0]).toBe(`#/pdf/${writable.id}`)
+    expect(await screen.findByText('PublicFolderView')).toBeInTheDocument()
+    expect(screen.queryByTestId('pdf-editor')).toBe(null)
+    expect(window.location.hash).toBe(`#/folder/${folder.id}`)
   })
 
   it('keeps the editor unavailable for a read-only sibling in the same public folder', async () => {

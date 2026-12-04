@@ -28,8 +28,7 @@ jest.mock('cozy-realtime', () =>
     stop: jest.fn()
   }))
 )
-// Use the library's actual footer slot, without requiring a PDF renderer.
-// The desktop PDF toolbar and mobile footer are exercised in Playwright.
+// Resolve the library's action slots without mounting a PDF renderer.
 jest.mock('cozy-viewer', () => {
   const { extractChildrenCompByName } = jest.requireActual(
     'cozy-viewer/dist/Footer/helpers'
@@ -57,11 +56,15 @@ jest.mock('cozy-viewer', () => {
           {componentsProps?.showContent && (
             <PdfContent file={files[currentIndex]} />
           )}
-          {extractChildrenCompByName({
-            children,
-            name: 'FooterActionButtons',
-            file: files[currentIndex]
-          })}
+          {['ToolbarButtons', 'FooterActionButtons'].map(name => (
+            <React.Fragment key={name}>
+              {extractChildrenCompByName({
+                children,
+                name,
+                file: files[currentIndex]
+              })}
+            </React.Fragment>
+          ))}
         </>
       )
     }

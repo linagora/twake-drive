@@ -1,7 +1,8 @@
 import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-import Viewer, { FooterActionButtons } from 'cozy-viewer'
+import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
+import Viewer, { FooterActionButtons, ToolbarButtons } from 'cozy-viewer'
 
 import { PdfEditButton } from './PdfEditButton'
 
@@ -24,6 +25,7 @@ export const DriveFileViewerPresentation = ({
 }) => {
   const { pathname, search, state } = useLocation()
   const navigate = useNavigate()
+  const { isDesktop } = useBreakpoints()
   const file = files[currentIndex]
   const openEditor = target => {
     if (!enabled || target !== file) return
@@ -42,6 +44,10 @@ export const DriveFileViewerPresentation = ({
   const viewerKey = isPdf(file)
     ? JSON.stringify([file.driveId, file.id])
     : 'viewer'
+  // The built-in desktop PDF button also checks cozy-viewer's public read-only state.
+  const enableBuiltInPdfEdit = enabled && !isPublic
+  const hasPublicDesktopEdit = enabled && isPublic && isDesktop
+  const hasFooterEdit = enabled && !hasPublicDesktopEdit
 
   return (
     <Viewer
@@ -53,14 +59,22 @@ export const DriveFileViewerPresentation = ({
       renderFallbackExtraContent={renderFallbackExtraContent}
       componentsProps={{
         ...componentsProps,
-        PdfViewer: { isPdfEditorEnabled: enabled, opener: openEditor }
+        PdfViewer: {
+          isPdfEditorEnabled: enableBuiltInPdfEdit,
+          opener: openEditor
+        }
       }}
       onChangeRequest={onChangeRequest}
       onCloseRequest={onCloseRequest}
     >
       {children}
+      {hasPublicDesktopEdit && (
+        <ToolbarButtons>
+          <PdfEditButton opener={openEditor} />
+        </ToolbarButtons>
+      )}
       <FooterActionButtons>
-        {enabled && <PdfEditButton opener={openEditor} />}
+        {hasFooterEdit && <PdfEditButton opener={openEditor} />}
         {footerActions}
       </FooterActionButtons>
     </Viewer>

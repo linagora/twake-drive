@@ -237,7 +237,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-12-04, [UX] Check the target PDF for write access on a public link
 
-- Decision: the PDF preview and both editors check the write grant on the target PDF rather than using the public page’s first rule. That rule still controls the non-PDF routes that already use it.
+- Decision: the PDF preview and both editors check the write grant on the target PDF rather than using the public page’s first rule. The viewer’s Edit action uses this check, including the Stack’s `tags` and `referenced_by` selectors on the PDF or a readable ancestor. The first rule still controls the non-PDF routes that already use it.
 - Decided by: agent, pending review ([#4667](https://github.com/linagora/twake-drive/pull/4667#discussion_r4798508753)).
 - Why: a public link can allow reading a folder and editing only some of its files. The same link should open the editor for those PDFs, including when resuming an edit, without treating other files as writable.
 - Scope: the web PDF viewer and editors for public links. Stack authorization and native mobile behavior are unchanged.

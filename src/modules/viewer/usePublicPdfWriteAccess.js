@@ -6,17 +6,27 @@ import { fetchOwn, isReadOnly } from 'cozy-client/dist/models/permission'
 import { fetchFolder } from '@/modules/breadcrumb/utils/fetchFolder'
 import { isPdf } from '@/modules/views/Pdf/helpers'
 
+const hasMatchingReference = ({ values, doc, isFile }) => {
+  const references = doc.relationships?.referenced_by?.data ?? []
+  // The Stack accepts a qualified reference only on the file itself.
+  return references.some(
+    ({ id, type }) =>
+      values.includes(id) || (isFile && values.includes(`${type}/${id}`))
+  )
+}
+
 const matchesScope = ({ rule, doc, isFile }) => {
-  if (!rule.values?.length) return true
-  if (!rule.selector)
-    return rule.values.includes(doc.id) || rule.values.includes(doc.dir_id)
+  const { selector, values } = rule
+  if (!values?.length) return true
+  if (!selector) return values.includes(doc.id) || values.includes(doc.dir_id)
+  if (selector === 'tags')
+    return doc.tags?.some(tag => values.includes(tag)) ?? false
+  if (selector === 'referenced_by')
+    return hasMatchingReference({ values, doc, isFile })
   const selectors = isFile
     ? ['name', 'type', 'mime', 'class']
     : ['name', 'type']
-  return (
-    selectors.includes(rule.selector) &&
-    rule.values.includes(doc[rule.selector])
-  )
+  return selectors.includes(selector) && values.includes(doc[selector])
 }
 
 // A public edit relay can select a child rather than the root of the share.
