@@ -12,6 +12,7 @@ import { useSharingContext } from 'cozy-sharing'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import { useSharedPdfWriteAccess } from '@/modules/shareddrives/useSharedPdfWriteAccess'
+import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import { officeDefaultMode } from '@/modules/views/OnlyOffice/helpers'
 import { isPdf } from '@/modules/views/Pdf/helpers'
 import {
@@ -47,9 +48,14 @@ const OnlyOfficeProvider = ({
     driveId,
     enabled: sharedPdf && !isReadOnly
   })
-  const canWrite =
-    !isReadOnly &&
-    (sharedPdf ? access.canWrite : hasWriteAccess(fileId, driveId))
+  const publicPdf = isPublic && isPdf(fileResult.data)
+  const { canWrite: canWritePublicPdf } = usePublicPdfWriteAccess(
+    publicPdf ? fileResult.data : null
+  )
+  const canWrite = publicPdf
+    ? canWritePublicPdf
+    : !isReadOnly &&
+      (sharedPdf ? access.canWrite : hasWriteAccess(fileId, driveId))
   const [isEditorReady, setIsEditorReady] = useState(false)
   const [requestedEditorMode, setEditorMode] = useState(
     officeDefaultMode(isDesktop, isMobile)
