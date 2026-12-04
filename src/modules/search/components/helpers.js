@@ -5,7 +5,10 @@ import { ROOT_DIR_ID } from '@/constants/config'
 import FuzzyPathSearch from '@/lib/FuzzyPathSearch.js'
 import { normalizeSearchText } from '@/lib/normalizeSearchText'
 import { isNextcloudShortcut } from '@/modules/nextcloud/helpers'
-import { getSharedDriveViewerPath } from '@/modules/routeUtils'
+import {
+  getSharedDriveRootFilePath,
+  getSharedDriveViewerPath
+} from '@/modules/routeUtils'
 import { makeOnlyOfficeFileRoute } from '@/modules/views/OnlyOffice/helpers'
 import { isPdf } from '@/modules/views/Pdf/helpers'
 
@@ -134,6 +137,11 @@ export const resetStackSearchAvailability = () => {
 export const makeNormalizedStackHit = file => {
   const isDir = file.type === TYPE_DIRECTORY
   const driveId = file.driveId
+  const path = isDir
+    ? file.path
+    : file.path.slice(0, file.path.lastIndexOf('/')) || '/'
+  // Stack includes the root folder's name for files in a folder-based drive.
+  const isSharedDriveRootPdf = driveId && !isDir && path === '/' && isPdf(file)
   const folderUrl = id =>
     driveId ? `/shareddrive/${driveId}/${id}` : `/folder/${id}`
   const dirUrl = folderUrl(isDir ? file._id : file.dir_id)
@@ -150,6 +158,8 @@ export const makeNormalizedStackHit = file => {
   } else if (file.name?.endsWith('.cozy-note')) {
     url = `/n/${file._id}`
     openOn = 'notes'
+  } else if (isSharedDriveRootPdf) {
+    url = getSharedDriveRootFilePath({ driveId, fileId: file._id })
   } else if (!isPdf(file) && models.file.shouldBeOpenedByOnlyOffice(file)) {
     url = makeOnlyOfficeFileRoute(file._id, { driveId, fromPathname: dirUrl })
   } else {
@@ -162,12 +172,9 @@ export const makeNormalizedStackHit = file => {
     name: file.name,
     mime: file.mime,
     class: file.class,
-    // Like the local index: the path of a folder, the folder of a file
-    path: isDir
-      ? file.path
-      : file.path.slice(0, file.path.lastIndexOf('/')) || '/',
+    path,
     url,
-    parentUrl: isDir ? dirUrl : folderUrl(file.dir_id),
+    parentUrl: isSharedDriveRootPdf ? null : dirUrl,
     openOn
   }
 }
