@@ -138,7 +138,6 @@ describe('handlePasteOperation', () => {
         mockClient,
         [sharedFile],
         'copy',
-        null,
         { ...mockTargetFolder, driveId: 'drive', cozyMetadata: { createdOn } },
         mockOptions
       )
@@ -159,6 +158,42 @@ describe('handlePasteOperation', () => {
         true
       )
       expect(copy).not.toHaveBeenCalled()
+    })
+
+    it('copies a personal file into a received drive and keeps the source', async () => {
+      const createdOn = 'https://alice.mycozy.cloud'
+
+      const result = await handlePasteOperation(
+        mockClient,
+        [mockFiles[0]],
+        'copy',
+        { ...mockTargetFolder, driveId: 'drive', cozyMetadata: { createdOn } },
+        mockOptions
+      )
+
+      expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+        mockClient,
+        {
+          instance: '',
+          file_id: mockFiles[0]._id,
+          dir_id: '',
+          sharing_id: undefined
+        },
+        {
+          instance: createdOn,
+          sharing_id: 'drive',
+          dir_id: mockTargetFolder._id
+        },
+        true
+      )
+      expect(move).not.toHaveBeenCalled()
+      expect(result).toEqual([
+        {
+          success: true,
+          file: { moved: { _id: 'moved-shared-file' }, deleted: null },
+          operation: 'copy'
+        }
+      ])
     })
 
     it('should not resolve name conflicts for copy operations', async () => {
@@ -783,6 +818,40 @@ describe('executeCopy', () => {
       client,
       { instance: createdOn, file_id: 'file', dir_id: '', sharing_id: 'drive' },
       { instance: createdOn, sharing_id: 'drive', dir_id: 'folder' },
+      true
+    )
+    expect(copy).not.toHaveBeenCalled()
+  })
+
+  it('copies a personal file into a shared drive with the move API', async () => {
+    const createdOn = 'https://alice.mycozy.cloud'
+    await executeCopy(client, file, {
+      ...folder,
+      driveId: 'drive',
+      cozyMetadata: { createdOn }
+    })
+
+    expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+      client,
+      { instance: '', file_id: 'file', dir_id: '', sharing_id: undefined },
+      { instance: createdOn, sharing_id: 'drive', dir_id: 'folder' },
+      true
+    )
+    expect(copy).not.toHaveBeenCalled()
+  })
+
+  it('copies a file of a shared drive into the personal drive with the move API', async () => {
+    const createdOn = 'https://alice.mycozy.cloud'
+    await executeCopy(
+      client,
+      { ...file, driveId: 'drive', cozyMetadata: { createdOn } },
+      folder
+    )
+
+    expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+      client,
+      { instance: createdOn, file_id: 'file', dir_id: '', sharing_id: 'drive' },
+      { instance: '', sharing_id: undefined, dir_id: 'folder' },
       true
     )
     expect(copy).not.toHaveBeenCalled()
