@@ -10,7 +10,7 @@ import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import usePublicFilesQuery from '@/modules/views/Public/usePublicFilesQuery'
 
-const PublicFileViewer = ({ isReadOnly }) => {
+const PublicFileViewer = () => {
   const { fileId } = useParams()
   const navigate = useNavigate()
   useHead()
@@ -25,9 +25,8 @@ const PublicFileViewer = ({ isReadOnly }) => {
   const currentIndex = useMemo(() => {
     return viewableFiles.findIndex(f => f.id === fileId)
   }, [viewableFiles, fileId])
-  const canWritePdf = usePublicPdfWriteAccess(
-    viewableFiles[currentIndex],
-    isReadOnly
+  const { canWrite: canWritePdf } = usePublicPdfWriteAccess(
+    viewableFiles[currentIndex]
   )
   const hasCurrentIndex = useMemo(() => currentIndex != -1, [currentIndex])
   const viewerIndex = useMemo(

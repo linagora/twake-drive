@@ -40,7 +40,7 @@ const getPublicEditorRoutes = ({ isReadOnly, isExcalidrawShared, data }) => (
         isShared: isExcalidrawShared,
         data
       })}
-    {isPdfEditorEnabled() && getPublicPdfRoutes({ isReadOnly })}
+    {isPdfEditorEnabled() && getPublicPdfRoutes()}
   </>
 )
 
@@ -53,7 +53,7 @@ const AppRouter = ({
 }) => {
   const { isDesktop } = useBreakpoints()
   const officeEnabled = isOfficeEnabled(isDesktop)
-  const canWritePdf = usePublicPdfWriteAccess(data, isReadOnly)
+  const { canWrite: canWritePdf } = usePublicPdfWriteAccess(data)
   const isOnlyOfficeDocShared = Boolean(
     sharedOfficeFileId && sharedOfficeFileId === data?.id
   )
@@ -138,10 +138,7 @@ const AppRouter = ({
               path="folder/:folderId"
               element={<PublicFolderView sharedDocumentId={sharedDocumentId} />}
             >
-              <Route
-                path="file/:fileId"
-                element={<PublicFileViewer isReadOnly={isReadOnly} />}
-              />
+              <Route path="file/:fileId" element={<PublicFileViewer />} />
               <Route path="file/:fileId/revision" element={<FileHistory />} />
               <Route
                 path="paywall"
