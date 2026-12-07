@@ -39,8 +39,8 @@ jest.mock('@/components/LoaderModal', () => ({
 }))
 
 jest.mock('@/modules/views/Modal/PointerShareDialog', () => ({
-  PointerShareDialog: ({ unavailable }) => (
-    <div>{unavailable ? 'Unavailable' : 'Intent'}</div>
+  PointerShareDialog: ({ unavailable, ownerSlug }) => (
+    <div>{unavailable ? 'Unavailable' : `Intent: ${ownerSlug}`}</div>
   )
 }))
 
@@ -142,7 +142,7 @@ describe('ShareFileView', () => {
 
     render(<ShareFileView />)
 
-    expect(screen.getByText('Intent')).toBeInTheDocument()
+    expect(screen.getByText('Intent: boards')).toBeInTheDocument()
     expect(ShareModal).not.toHaveBeenCalled()
   })
 
@@ -235,7 +235,7 @@ describe('ShareFileView', () => {
     render(<ShareFileView />)
 
     expect(ShareModal).toHaveBeenCalled()
-    expect(screen.queryByText('Intent')).toBe(null)
+    expect(screen.queryByText(/^Intent:/)).toBe(null)
     expect(screen.queryByText('Loading')).toBe(null)
   })
 })
