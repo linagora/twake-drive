@@ -1,5 +1,3 @@
-@require 'settings/z-index.styl'
-
 .fil-dropzone-active
     &::after
         content ''
@@ -14,7 +12,7 @@
 
 .fil-dropzone-teaser
     position  absolute
-    z-index   $overlay-index
+    z-index   var(--zIndex-overlay)
     left      50%
     transform translateX(-50%)
     bottom    2rem
