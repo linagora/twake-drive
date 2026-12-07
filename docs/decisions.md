@@ -220,3 +220,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-03, [PR](https://github.com/linagora/twake-drive/pull/4689), to be confirmed by Swann Maillard (design)
 - Why: twake-css drops the non-semantic colour utilities; the Grey palette is identical in cozy-ui and twake-css, so the switch to twake-mui keeps these colours.
 - Scope: desktop and mobile, the icon picker of the folder customizer and the external file opener.
+
+## 2026-12-07, [Tech] Components read the network state with useOnline from rooks
+
+- Decision: a component knows the browser is offline with `useOnline() === false`, `useOnline` coming from `rooks`, never with the `useBrowserOffline` hook of cozy-ui; `rooks` is a direct dependency pinned to `8.4.0`, the version cozy-ui and twake-mui depend on.
+- Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-07, [PR](https://github.com/linagora/twake-drive/pull/4694)
+- Why: twake-mui leaves `useBrowserOffline` out; rooks is already a dependency of cozy-ui and of twake-mui, so no hook has to be moved into Drive.
+- Scope: desktop and mobile, every Drive component that reads the network state.

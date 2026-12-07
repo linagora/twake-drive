@@ -1,10 +1,10 @@
 import React from 'react'
 import { connect } from 'react-redux'
+import { useOnline } from 'rooks'
 
 import { useClient } from 'cozy-client'
 import { splitFilename } from 'cozy-client/dist/models/file'
 import { receiveQueryResult } from 'cozy-client/dist/store'
-import useBrowserOffline from 'cozy-ui/transpiled/react/hooks/useBrowserOffline'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
 
@@ -41,7 +41,7 @@ export const RenameInput = ({
 
   const { filename, extension } = splitFilename(file)
   const name = withoutExtension ? filename : file.name
-  const isOffline = useBrowserOffline()
+  const isOffline = useOnline() === false
 
   return (
     <FilenameInput

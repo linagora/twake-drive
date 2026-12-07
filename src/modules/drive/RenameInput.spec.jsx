@@ -1,8 +1,8 @@
 import { render, fireEvent, screen, waitFor, act } from '@testing-library/react'
 import React from 'react'
+import { useOnline } from 'rooks'
 
 import { createMockClient } from 'cozy-client'
-import useBrowserOffline from 'cozy-ui/transpiled/react/hooks/useBrowserOffline'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 
 import { RenameInput } from './RenameInput'
@@ -11,7 +11,10 @@ import { generateFile } from 'test/generate'
 
 const showAlert = jest.fn()
 
-jest.mock('cozy-ui/transpiled/react/hooks/useBrowserOffline')
+jest.mock('rooks', () => ({
+  ...jest.requireActual('rooks'),
+  useOnline: jest.fn()
+}))
 jest.mock('cozy-ui/transpiled/react/providers/Alert', () => ({
   ...jest.requireActual('cozy-ui/transpiled/react/providers/Alert'),
   __esModule: true,
@@ -221,8 +224,8 @@ describe('RenameInput', () => {
     })
   })
 
-  it('should alert network error when detected by useBrowserOffline', async () => {
-    useBrowserOffline.mockReturnValue(true)
+  it('should alert network error when detected by useOnline', async () => {
+    useOnline.mockReturnValue(false)
     setup({ file })
     const inputNode = document.getElementsByTagName('input')[0]
 
@@ -237,7 +240,7 @@ describe('RenameInput', () => {
     })
   })
 
-  it('should alert network error when not detected by useBrowserOffline', async () => {
+  it('should alert network error when not detected by useOnline', async () => {
     setup({ file })
     const inputNode = document.getElementsByTagName('input')[0]
 
