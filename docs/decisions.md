@@ -269,3 +269,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent, pending review ([#4667](https://github.com/linagora/twake-drive/pull/4667#discussion_r4798508764)).
 - Why: the Stack exposes the owner’s `dir_id` even for a single-file drive, but the recipient cannot browse that folder. The visible path includes the root folder’s name for files in folder-based drives.
 - Scope: web results from Stack search. The local search index and native mobile search are unchanged.
+
+## 2026-12-07, [Tech] Resolve public PDF write access before starting OnlyOffice
+
+- Decision: reuse a public PDF permission check for equivalent file metadata on the same public client. A rename triggers another check without interrupting editing if all other permission inputs are unchanged and the current grant does not depend on the PDF's name. Before starting OnlyOffice for a public PDF, wait for the initial check. An Edit request opens a writable session only if both the PDF grant and the Stack's editor configuration allow it.
+- Decided by: agent, pending review ([#4667](https://github.com/linagora/twake-drive/pull/4667)).
+- Why: the same query can deliver new copies of unchanged metadata. Treating each copy as a new file kept the permission check running and could start the editor in a temporary read-only mode. A rename should not discard the editor session when it cannot invalidate the checked grant.
+- Scope: public PDF routes in web Drive. Write grants and native mobile behavior are unchanged.

@@ -33,52 +33,100 @@ const matchesScope = ({ rule, doc, isFile }) => {
   return hasMatchingScalarScope({ selector, values, doc, isFile })
 }
 
+const getWriteGrant = (rule, isFile) => ({
+  dependsOnFileName:
+    isFile && rule.selector === 'name' && Boolean(rule.values?.length)
+})
+
 // A public edit relay can select a child rather than the root of the share.
 // Match the file or an ancestor even for a token with a single rule.
-const fetchPublicWriteAccess = async (client, file) => {
+const fetchPublicWriteGrant = async (client, file) => {
   const rules = (await fetchOwn(client)).filter(
     p => p.type === 'io.cozy.files' && !isReadOnly(p, { writability: ['PUT'] })
   )
-  if (!rules.length) return false
+  if (!rules.length) return null
   let doc = file
   const visited = new Set()
   while (doc && !visited.has(doc.id)) {
     visited.add(doc.id)
-    if (rules.some(rule => matchesScope({ rule, doc, isFile: doc === file })))
-      return true
+    const isFile = doc === file
+    const rule = rules.find(rule => matchesScope({ rule, doc, isFile }))
+    if (rule) return getWriteGrant(rule, isFile)
     if (!doc.dir_id) break
     doc = await fetchFolder({ client, folderId: doc.dir_id })
   }
-  return false
+  return null
 }
 
-export function usePublicPdfWriteAccess(file) {
+// CozyClient may return new objects for the same permission inputs.
+const getPdfPermissionKey = file => {
+  if (!isPdf(file)) return null
+
+  const { id, dir_id, type, mime, class: fileClass, tags } = file
+  const references = file.relationships?.referenced_by?.data ?? []
+  return JSON.stringify({
+    id,
+    dir_id,
+    type,
+    mime,
+    class: fileClass,
+    tags,
+    relationships: {
+      referenced_by: { data: references.map(({ id, type }) => ({ id, type })) }
+    }
+  })
+}
+
+const fetchPermissionResult = async ({ client, permissionKey, fileName }) => {
+  let grant = null
+  try {
+    grant = await fetchPublicWriteGrant(client, {
+      ...JSON.parse(permissionKey),
+      name: fileName
+    })
+  } catch {
+    // A failed check must not enable editing.
+  }
+  return { client, permissionKey, fileName, grant }
+}
+
+const isCurrentResult = ({ result, client, permissionKey, fileName }) =>
+  result !== null &&
+  result.client === client &&
+  result.permissionKey === permissionKey &&
+  (result.fileName === fileName || result.grant?.dependsOnFileName === false)
+
+export const usePublicPdfWriteAccess = file => {
   const client = useClient()
   const [result, setResult] = useState(null)
-  // The folder rule may be read-only even when this PDF has a PUT grant.
-  const candidate = isPdf(file) ? file : null
+  const permissionKey = getPdfPermissionKey(file)
+  const fileName = file?.name
 
   useEffect(() => {
-    if (!candidate) return
+    if (!permissionKey) return
     let active = true
     const checkPermission = async () => {
-      let canWrite = false
-      try {
-        canWrite = await fetchPublicWriteAccess(client, candidate)
-      } catch {
-        // A failed check must not enable editing.
-      }
-      if (active) setResult({ client, file: candidate, canWrite })
+      const nextResult = await fetchPermissionResult({
+        client,
+        permissionKey,
+        fileName
+      })
+      if (active) setResult(nextResult)
     }
     checkPermission()
     return () => {
       active = false
     }
-  }, [client, candidate])
+  }, [client, permissionKey, fileName])
 
-  const isCurrent = result?.client === client && result?.file === candidate
+  const current = isCurrentResult({ result, client, permissionKey, fileName })
+    ? result
+    : null
+  // Do not restore an old grant if the inputs switch back before a check ends.
+  if (result !== current) setResult(null)
+
   return {
-    canWrite: Boolean(isCurrent && result.canWrite),
-    pending: Boolean(candidate && !isCurrent)
+    canWrite: Boolean(current?.grant),
+    pending: Boolean(permissionKey && !current)
   }
 }

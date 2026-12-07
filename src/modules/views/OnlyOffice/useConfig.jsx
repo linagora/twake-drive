@@ -36,6 +36,8 @@ const useConfig = () => {
     setIsEditorReady,
     isPublic,
     isReadOnly,
+    canWritePublicPdf,
+    isPublicPdfGrantPending,
     editorMode,
     isEditorModeView,
     setOfficeKey,
@@ -108,8 +110,9 @@ const useConfig = () => {
       return
     }
 
-    // The editor reads the author from its config at mount, so wait for it.
+    // The editor reads the author and mode from its config at mount.
     if (isAuthorLoading || (driveId && !sharing)) return
+    if (isPdfDoc && isPublicPdfGrantPending) return
 
     setOfficeKey(onlyoffice.document.key)
 
@@ -126,6 +129,7 @@ const useConfig = () => {
     }
 
     const serverEditorConfig = onlyoffice.editorConfig ?? onlyoffice.editor
+    const canWrite = isPublic && isPdfDoc ? canWritePublicPdf : !isReadOnly
     const docEditorConfig = {
       // complete config doc : https://api.onlyoffice.com/editors/advanced
       document: onlyoffice.document,
@@ -135,9 +139,7 @@ const useConfig = () => {
           ? (ONLYOFFICE_LANGS[lang] ?? lang)
           : serverEditorConfig?.lang,
         mode:
-          !isReadOnly && serverEditorConfig?.mode === 'edit'
-            ? editorMode
-            : 'view',
+          canWrite && serverEditorConfig?.mode === 'edit' ? editorMode : 'view',
         user: { name: author },
         ...(isPdfDoc && {
           coEditing: { ...serverEditorConfig?.coEditing, mode: 'fast' }
@@ -178,6 +180,8 @@ const useConfig = () => {
     setIsEditorReady,
     isPublic,
     isReadOnly,
+    canWritePublicPdf,
+    isPublicPdfGrantPending,
     author,
     isAuthorLoading,
     instanceUri,
