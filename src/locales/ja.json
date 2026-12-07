@@ -132,6 +132,7 @@
   },
   "Files": {
     "share": {
+      "unavailable": "現在、共有できません。変更は行われていません。",
       "cta": "共有",
       "title": "共有",
       "details": {
