@@ -35,12 +35,18 @@ const ShareFileView = () => {
   }
 
   // The document of a pointer is shared by its app, never as a file
-  if (
-    hasQueryBeenLoaded(fileResult) &&
-    fileResult.data &&
-    pointerAppOf(apps, fileResult.data)
-  ) {
-    return <PointerShareDialog file={fileResult.data} onClose={handleExit} />
+  const pointer = hasQueryBeenLoaded(fileResult)
+    ? pointerAppOf(apps, fileResult.data)
+    : null
+  if (pointer) {
+    return (
+      <PointerShareDialog
+        key={`${pointer.app.slug}:${fileId}`}
+        ownerSlug={pointer.app.slug}
+        file={fileResult.data}
+        onClose={handleExit}
+      />
+    )
   }
 
   const mayBePointer = Boolean(fileResult.data?.metadata?.externalId)

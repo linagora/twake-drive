@@ -297,3 +297,4 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-01.
 - Why: the Docs work ships in steps; with the flag off, Drive behaves as it did before.
 - Scope: desktop and mobile web, every entry point that reads the pointers of the apps.
+- Pointer sharing targets only the `SHARE` service of the app whose manifest declared the pointer. If that service is unavailable, Drive does not substitute another app handling the same MIME type.

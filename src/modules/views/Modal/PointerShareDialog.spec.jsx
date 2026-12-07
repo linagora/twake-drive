@@ -1,6 +1,7 @@
-import { render } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 
+import { CozyProvider } from 'cozy-client'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import CozyTheme from 'cozy-ui-plus/dist/providers/CozyTheme'
 
@@ -13,61 +14,81 @@ jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => ({
   default: jest.fn()
 }))
 
-const mockFrameMounts = jest.fn()
-jest.mock('cozy-ui-plus/dist/Intent/IntentIframe', () => () => {
-  const { useEffect: useMountEffect } = jest.requireActual('react')
-  useMountEffect(() => mockFrameMounts(), [])
-  return <div>Frame of the app</div>
-})
-
 const file = {
   _id: 'pointer',
   mime: 'application/vnd.example.board',
   metadata: { externalId: 'b1' }
 }
+const boards = { slug: 'boards', href: 'https://boards.example/share' }
+const other = { slug: 'other', href: 'https://other.example/share' }
+const unavailableText =
+  'Sharing is unavailable for the moment. Nothing has been changed.'
+
+const renderDialog = (services, props = {}) => {
+  const client = {
+    stackClient: {
+      fetchJSON: async () => ({
+        data: { id: 'share', attributes: { services } }
+      })
+    }
+  }
+  const dialog = () => (
+    <PointerShareDialog
+      file={file}
+      ownerSlug="boards"
+      onClose={jest.fn()}
+      {...props}
+    />
+  )
+  const { rerender } = render(dialog(), {
+    wrapper: ({ children }) => (
+      <CozyProvider client={client}>
+        <CozyTheme>
+          <TestI18n>{children}</TestI18n>
+        </CozyTheme>
+      </CozyProvider>
+    )
+  })
+  return () => rerender(dialog())
+}
 
 describe('PointerShareDialog', () => {
   beforeEach(() => {
-    mockFrameMounts.mockClear()
+    jest.spyOn(console, 'warn').mockImplementation(message => {
+      if (!String(message).startsWith('Be carful to use `withBreakpoints()`')) {
+        throw new Error(String(message))
+      }
+    })
   })
 
-  it('keeps the frame of the app when a phone turns', () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it('opens the owning service, even when it is listed second, and keeps its frame on rotation', async () => {
     useBreakpoints.mockReturnValue({ isMobile: true })
-    const { rerender } = render(
-      <CozyTheme>
-        <TestI18n>
-          <PointerShareDialog file={file} onClose={jest.fn()} />
-        </TestI18n>
-      </CozyTheme>
-    )
+    const rerenderDialog = renderDialog([other, boards])
+
+    const getFrame = () => screen.getByRole('dialog').querySelector('iframe')
+    await waitFor(() => expect(getFrame()).toHaveAttribute('src', boards.href))
+    const frame = getFrame()
 
     useBreakpoints.mockReturnValue({ isMobile: false })
-    rerender(
-      <CozyTheme>
-        <TestI18n>
-          <PointerShareDialog file={file} onClose={jest.fn()} />
-        </TestI18n>
-      </CozyTheme>
-    )
+    rerenderDialog()
+    expect(getFrame()).toBe(frame)
+  })
 
-    expect(mockFrameMounts).toHaveBeenCalledTimes(1)
+  it('shows sharing as unavailable instead of opening a non-owner service', async () => {
+    useBreakpoints.mockReturnValue({ isMobile: false })
+    renderDialog([other])
+
+    expect(await screen.findByText(unavailableText)).toBeInTheDocument()
+    expect(screen.getByRole('dialog').querySelector('iframe')).toBe(null)
   })
 
   it('says sharing is unavailable without loading the app when asked to', () => {
     useBreakpoints.mockReturnValue({ isMobile: false })
-    const { getByText } = render(
-      <CozyTheme>
-        <TestI18n>
-          <PointerShareDialog file={file} onClose={jest.fn()} unavailable />
-        </TestI18n>
-      </CozyTheme>
-    )
+    renderDialog([boards], { unavailable: true })
 
-    expect(
-      getByText(
-        'Sharing is unavailable for the moment. Nothing has been changed.'
-      )
-    ).toBeInTheDocument()
-    expect(mockFrameMounts).not.toHaveBeenCalled()
+    expect(screen.getByText(unavailableText)).toBeInTheDocument()
+    expect(screen.getByRole('dialog').querySelector('iframe')).toBe(null)
   })
 })

@@ -1,5 +1,7 @@
 import React, { forwardRef, useEffect, useState } from 'react'
 
+import { useClient } from 'cozy-client'
+import { Intents } from 'cozy-interapp'
 import { Dialog } from 'cozy-ui/transpiled/react/CozyDialogs'
 import Grow from 'cozy-ui/transpiled/react/Grow'
 import Typography from 'cozy-ui/transpiled/react/Typography'
@@ -27,10 +29,17 @@ StableTransition.displayName = 'StableTransition'
 
 export const PointerShareDialog = ({
   file,
+  ownerSlug,
   onClose,
   unavailable: isAppUnknown = false
 }) => {
+  const client = useClient()
   const { t } = useI18n()
+  const createOwnerIntent = (action, type, data) =>
+    new Intents({ client }).create(action, type, {
+      ...data,
+      filteredServices: service => service.slug === ownerSlug
+    })
   // The app does not answer: nothing is changed, the dialog says so (F1)
   const [unavailable, setUnavailable] = useState(isAppUnknown)
   const [ready, setReady] = useState(false)
@@ -49,7 +58,7 @@ export const PointerShareDialog = ({
       onClose={onClose}
       TransitionComponent={StableTransition}
       content={
-        unavailable ? (
+        unavailable || !ownerSlug ? (
           <Typography variant="body1">
             {t(
               'Files.share.unavailable',
@@ -59,6 +68,7 @@ export const PointerShareDialog = ({
         ) : (
           <div className={styles['pointer-share-intent']}>
             <IntentIframe
+              create={createOwnerIntent}
               action="SHARE"
               type={file.mime}
               data={{ externalId: file.metadata.externalId }}
