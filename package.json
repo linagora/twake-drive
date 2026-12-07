@@ -94,7 +94,7 @@
     "@linagora/twake-icons": "^2.13.1",
     "@sentry/react": "7.120.4",
     "classnames": "2.3.1",
-    "cozy-bar": "^38.1.0",
+    "cozy-bar": "^38.2.0",
     "cozy-client": "^62.5.0",
     "cozy-dataproxy-lib": "^5.0.0",
     "cozy-device-helper": "^4.0.3",
