@@ -60,6 +60,7 @@
   },
   "Files": {
     "share": {
+      "unavailable": "현재 공유할 수 없습니다. 변경된 사항은 없습니다.",
       "shareByLink": {
         "creating": "링크 생성",
         "copy": "링크 복사",

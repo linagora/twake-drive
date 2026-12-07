@@ -151,6 +151,7 @@
   },
   "Files": {
     "share": {
+      "unavailable": "No se puede compartir en este momento. No se ha modificado nada.",
       "cta": "Compartir",
       "title": "Compartir",
       "details": {

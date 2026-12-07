@@ -94,12 +94,6 @@ const routeOf = (
   mime: string
 ): PointerRoute | undefined => app.pointers?.find(p => p.mime === mime)
 
-export const isPointerShareCandidate = (file?: PointerFile | null): boolean =>
-  isProtectedDocsPointer(file) ||
-  (Boolean(flag('drive.docs-v2.enabled')) &&
-    isRecord(file?.metadata) &&
-    Boolean(file.metadata.externalId))
-
 export const isProtectedDocsPointer = (
   file?: PointerFile | null
 ): file is PointerFile & { pointer: unknown } =>
