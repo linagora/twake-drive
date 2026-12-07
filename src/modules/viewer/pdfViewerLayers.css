@@ -1,0 +1,4 @@
+/* Keep React-PDF's text and annotation layers below the viewer's sibling toolbar. */
+[data-testid='pdfjs-viewer'] > .react-pdf__Document {
+  isolation: isolate;
+}
