@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
+import { useOnline } from 'rooks'
 
 import { useClient } from 'cozy-client'
 import { isIOS } from 'cozy-device-helper'
@@ -7,7 +8,6 @@ import { FixedDialog } from 'cozy-ui/transpiled/react/CozyDialogs'
 import InputAdornment from 'cozy-ui/transpiled/react/InputAdornment'
 import Stack from 'cozy-ui/transpiled/react/Stack'
 import TextField from 'cozy-ui/transpiled/react/TextField'
-import useBrowserOffline from 'cozy-ui/transpiled/react/hooks/useBrowserOffline'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
 
@@ -39,7 +39,7 @@ const ShortcutCreationModal = ({ onClose, onCreated }) => {
   const [url, setUrl] = useState('')
   const client = useClient()
   const { showAlert } = useAlert()
-  const isOffline = useBrowserOffline()
+  const isOffline = useOnline() === false
   const { addItems } = useNewItemHighlightContext()
 
   const _displayedFolder = displayedFolderOrRootFolder(displayedFolder)

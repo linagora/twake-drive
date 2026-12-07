@@ -6853,6 +6853,7 @@ __metadata:
     redux-logger: "npm:3.0.6"
     redux-mock-store: "npm:1.5.4"
     redux-thunk: "npm:2.4.2"
+    rooks: "npm:8.4.0"
     rsbuild-config-cozy-app: "npm:^0.11.0"
     rslint-config-cozy-app: "npm:^0.3.1"
     rstack: "npm:0.9.5"

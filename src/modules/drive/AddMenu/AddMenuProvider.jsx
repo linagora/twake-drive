@@ -5,8 +5,8 @@ import React, {
   useMemo,
   createContext
 } from 'react'
+import { useOnline } from 'rooks'
 
-import useBrowserOffline from 'cozy-ui/transpiled/react/hooks/useBrowserOffline'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
 
@@ -34,7 +34,7 @@ const AddMenuProvider = ({
   onAddFolder
 }) => {
   const [menuIsVisible, setMenuVisible] = useState(false)
-  const isOffline = useBrowserOffline()
+  const isOffline = useOnline() === false
   const anchorRef = useRef()
   const { showAlert } = useAlert()
   const { t } = useI18n()

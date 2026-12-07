@@ -1,9 +1,9 @@
 import { fireEvent, render, waitFor } from '@testing-library/react'
 import mediaQuery from 'css-mediaquery'
 import React from 'react'
+import { useOnline } from 'rooks'
 
 import { createMockClient } from 'cozy-client'
-import useBrowserOffline from 'cozy-ui/transpiled/react/hooks/useBrowserOffline'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 
 import ShortcutCreationModal from './ShortcutCreationModal'
@@ -16,7 +16,10 @@ import { useNewItemHighlightContext } from '@/modules/upload/NewItemHighlightPro
 const tMock = jest.fn()
 const showAlert = jest.fn()
 
-jest.mock('cozy-ui/transpiled/react/hooks/useBrowserOffline')
+jest.mock('rooks', () => ({
+  ...jest.requireActual('rooks'),
+  useOnline: jest.fn()
+}))
 jest.mock('cozy-ui/transpiled/react/providers/Alert', () => ({
   ...jest.requireActual('cozy-ui/transpiled/react/providers/Alert'),
   __esModule: true,
@@ -217,8 +220,8 @@ describe('ShortcutCreationModal', () => {
     })
   })
 
-  it('should alert network error when detected by useBrowserOffline', async () => {
-    useBrowserOffline.mockReturnValue(true)
+  it('should alert network error when detected by useOnline', async () => {
+    useOnline.mockReturnValue(false)
     const { urlInput, filenameInput, submitButton } = setup({
       ...defaultProps,
       onCreated: jest.fn()
@@ -236,7 +239,7 @@ describe('ShortcutCreationModal', () => {
     })
   })
 
-  it('should alert network error when not detected by useBrowserOffline', async () => {
+  it('should alert network error when not detected by useOnline', async () => {
     const { urlInput, filenameInput, submitButton } = setup({
       ...defaultProps,
       onCreated: jest.fn()

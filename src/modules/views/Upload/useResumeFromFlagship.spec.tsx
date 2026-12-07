@@ -21,7 +21,6 @@ const mockUseAlert = useAlert as jest.Mock
 
 const showAlert = jest.fn()
 
-jest.mock('cozy-ui/transpiled/react/hooks/useBrowserOffline')
 jest.mock('cozy-ui/transpiled/react/providers/Alert', () => ({
   ...jest.requireActual('cozy-ui/transpiled/react/providers/Alert'),
   __esModule: true,
