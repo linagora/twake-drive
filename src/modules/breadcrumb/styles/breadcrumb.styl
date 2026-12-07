@@ -1,5 +1,4 @@
 @require '../../../styles/breakpoints.styl'
-@require 'settings/z-index.styl'
 @require '../../../styles/coz-bar-size.styl'
 
 .fil-path-backdrop
@@ -89,13 +88,13 @@
         right    0
         bottom     0
         left       0
-        z-index $overlay-index
+        z-index var(--zIndex-overlay)
 
         &.inlined
             position absolute
 
         .fil-path-title
-            z-index    $popover-index
+            z-index    var(--zIndex-popover)
             box-shadow 0 .0625rem 0 0 var(--actionColorDisabled), 0 .375rem 1.5rem 0 rgba(50, 54, 63, .24)
 
         .fil-path-link

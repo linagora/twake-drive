@@ -1,6 +1,5 @@
 @require 'components/table.styl'
 @require 'breakpoints.styl'
-@require 'settings/z-index.styl'
 
 .fil-file-list-container
     &:focus-visible
@@ -58,7 +57,7 @@
         position absolute
         top 0
         left 0
-        z-index $popover-index
+        z-index var(--zIndex-popover)
 
     .fil-content-file-action
         position absolute
