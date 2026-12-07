@@ -6859,7 +6859,7 @@ __metadata:
     rstack: "npm:0.9.5"
     stylint: "npm:1.5.9"
     stylus-config-cozy-app: "npm:^0.1.0"
-    twake-i18n: "npm:^0.7.0"
+    twake-i18n: "npm:^0.8.1"
     typescript: "npm:4.9.5"
     undici: "npm:^6.29.1"
     whatwg-fetch: "npm:3.0.0"
@@ -15874,9 +15874,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"twake-i18n@npm:^0.7.0":
-  version: 0.7.0
-  resolution: "twake-i18n@npm:0.7.0"
+"twake-i18n@npm:^0.8.1":
+  version: 0.8.1
+  resolution: "twake-i18n@npm:0.8.1"
   dependencies:
     date-fns: "npm:2.30.0"
     lodash: "npm:^4.17.21"
@@ -15884,7 +15884,7 @@ __metadata:
   peerDependencies:
     react: ^16 || ^17 || ^18 || ^19
     react-dom: ^16 || ^17 || ^18 || ^19
-  checksum: 10/7516c5a6813dedd88d84a1e72424271088fa771c2158406eaec51f0f1efcc94e8e7b1c251fb08d2cf073e436297048cce89da8b3e3ef6a0ce8ee937b7356b54b
+  checksum: 10/374b095ad061668524bd24c18ac5a821d15ea61391e77acf11de329cf7c2a174460d33de4194b712c3742a2f7561a62081b080f0f7445471b5cf683ce97b9541
   languageName: node
   linkType: hard
 
