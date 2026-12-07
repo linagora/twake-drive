@@ -96,6 +96,7 @@
   },
   "Files": {
     "share": {
+      "unavailable": "Delen is momenteel niet mogelijk. Er is niets gewijzigd.",
       "cta": "Delen",
       "title": "Delen",
       "details": {
