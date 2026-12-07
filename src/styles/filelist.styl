@@ -1,5 +1,8 @@
-@require 'components/table.styl'
 @require 'breakpoints.styl'
+
+// Stays above .fil-content-column:hover, which must win on a hovered selected grid tile
+.fil-content-row-selected, .fil-content-column-selected, .fil-content-row-selected:hover, .fil-content-column-selected:hover
+    background-color var(--actionColorSelected)
 
 .fil-file-list-container
     &:focus-visible
@@ -15,9 +18,6 @@
 
     &--center
         justify-content center
-
-.fil-content-row-selected
-    @extend $table-row-selected
 
 .fil-content-row-actioned
     background-color var(--contrastBackgroundColor)
@@ -76,8 +76,6 @@
     height 12rem
 
 .fil-content-column-selected
-    @extend $table-row-selected
-
     .fil-content-file-select
         opacity 1
 
