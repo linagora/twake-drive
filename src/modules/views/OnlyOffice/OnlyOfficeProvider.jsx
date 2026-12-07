@@ -7,7 +7,7 @@ import React, {
 } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import { useClient, useQuery } from 'cozy-client'
+import { isQueryLoading, useClient, useQuery } from 'cozy-client'
 import { useSharingContext } from 'cozy-sharing'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
@@ -49,16 +49,19 @@ const OnlyOfficeProvider = ({
     enabled: sharedPdf && !isReadOnly
   })
   const publicPdf = isPublic && isPdf(fileResult.data)
-  const { canWrite: canWritePublicPdf } = usePublicPdfWriteAccess(
-    publicPdf ? fileResult.data : null
-  )
+  const { canWrite: canWritePublicPdf, pending: publicPdfGrantPending } =
+    usePublicPdfWriteAccess(publicPdf ? fileResult.data : null)
+  const isPublicPdfGrantPending =
+    isPublic && (isQueryLoading(fileResult) || publicPdfGrantPending)
   const canWrite = publicPdf
     ? canWritePublicPdf
     : !isReadOnly &&
       (sharedPdf ? access.canWrite : hasWriteAccess(fileId, driveId))
   const [isEditorReady, setIsEditorReady] = useState(false)
-  const [requestedEditorMode, setEditorMode] = useState(
-    officeDefaultMode(isDesktop, isMobile)
+  const [requestedEditorMode, setEditorMode] = useState(() =>
+    isPublic && searchParam.get('fromEdit') === 'true'
+      ? 'edit'
+      : officeDefaultMode(isDesktop, isMobile)
   )
   const editorMode = canWrite ? requestedEditorMode : 'view'
 
@@ -146,6 +149,8 @@ const OnlyOfficeProvider = ({
         setFileDeleted,
         isPublic,
         isReadOnly: !canWrite,
+        canWritePublicPdf,
+        isPublicPdfGrantPending,
         isFromSharing,
         username,
         isInSharedFolder,
