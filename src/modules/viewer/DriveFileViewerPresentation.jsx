@@ -5,6 +5,7 @@ import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import Viewer, { FooterActionButtons, ToolbarButtons } from 'cozy-viewer'
 
 import { PdfEditButton } from './PdfEditButton'
+import './pdfViewerLayers.css'
 
 import { makeOnlyOfficeFileRoute } from '@/modules/views/OnlyOffice/helpers'
 import { isPdf, makePdfRoute } from '@/modules/views/Pdf/helpers'
