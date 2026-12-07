@@ -1,0 +1,16 @@
+// @stylint off
+small-screen(direction = 'max')
+    size = direction == 'min' ? 48.063rem : 48rem
+    @media ({direction}-width: size)
+        {block}
+
+medium-screen(direction = 'max')
+    size = direction == 'min' ? 64rem : 63.938rem
+    @media ({direction}-width: size)
+        {block}
+
+extra-large-screen(direction = 'max')
+    size = direction == 'min' ? 90rem : 89.938rem
+    @media ({direction}-width: size)
+        {block}
+// @stylint on

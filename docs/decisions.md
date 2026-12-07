@@ -227,3 +227,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-07, [PR](https://github.com/linagora/twake-drive/pull/4694)
 - Why: twake-mui leaves `useBrowserOffline` out; rooks is already a dependency of cozy-ui and of twake-mui, so no hook has to be moved into Drive.
 - Scope: desktop and mobile, every Drive component that reads the network state.
+
+## 2026-12-07, [Tech] Stylesheets keep their breakpoint mixins and read z-index from CSS variables
+
+- Decision: Drive's `.styl` files take `small-screen`, `medium-screen` and `extra-large-screen` from `src/styles/breakpoints.styl`, owned by Drive with the same values as cozy-ui; a z-index of cozy-ui's scale is read from its CSS variable (`var(--zIndex-popover)`), never from the stylus partials of cozy-ui.
+- Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-07, [PR](https://github.com/linagora/twake-drive/pull/4696)
+- Why: the switch to twake-mui removes the cozy-ui stylus path; the mixins keep the media queries readable in one place, and the CSS variables can be mapped to the twake-mui scale at the switch.
+- Scope: desktop and mobile, every Drive stylesheet.
