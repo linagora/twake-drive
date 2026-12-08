@@ -1,5 +1,5 @@
 import CozyClient, { Q, QueryDefinition } from 'cozy-client'
-import { QueryOptions } from 'cozy-client/types/types'
+import type { QueryOptions, QueryState } from 'cozy-client/types/types'
 import flag from 'cozy-flags'
 
 import { getFolderContentPartialFilter } from './getFolderContentPartialFilter'
@@ -38,7 +38,7 @@ interface buildDriveQueryParams {
 const DEFAULT_CACHE_TIMEOUT_QUERIES = 9 * 60 * 1000
 const defaultFetchPolicy = CozyClient.fetchPolicies.olderThan(
   DEFAULT_CACHE_TIMEOUT_QUERIES
-)
+) as (query: QueryState | null) => boolean
 
 export const buildDriveQuery: QueryBuilder<buildDriveQueryParams> = ({
   currentFolderId,
@@ -340,7 +340,13 @@ export const buildAppsQuery: QueryBuilder = () => ({
   definition: () => Q('io.cozy.apps'),
   options: {
     as: `io.cozy.apps`,
-    fetchPolicy: defaultFetchPolicy
+    // A second useQuery would otherwise discard the rejecting in-flight promise.
+    fetchPolicy: (query: QueryState | null): boolean =>
+      query?.fetchStatus !== 'loading' &&
+      !query?.isFetching &&
+      defaultFetchPolicy(query),
+    // Subscribers receive the failure through the shared query state.
+    onError: (): null => null
   }
 })
 

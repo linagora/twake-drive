@@ -297,6 +297,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-01.
 - Why: the Docs work ships in steps; with the flag off, Drive behaves as it did before.
 - Scope: desktop and mobile web, every entry point that reads the pointers of the apps.
+- Pointer consumers observe the same app catalogue query. A mount during a catalogue load or refresh subscribes to its result instead of starting another load; a failure is reported through the shared query state.
 - Viewer arrows skip pointers even across page boundaries. Prefetch counts navigable files, while the folder query keeps its original pagination cursor.
 - Creating an app document targets the displayed folder, or the Drive root when mobile Recents or Sharings has no displayed folder.
 - Pointer sharing targets only the `SHARE` service of the app whose manifest declared the pointer. If that service is unavailable, Drive does not substitute another app handling the same MIME type.
