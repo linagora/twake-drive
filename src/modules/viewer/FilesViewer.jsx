@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react'
 import { RemoveScroll } from 'react-remove-scroll'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import {
+  useLocation,
+  useNavigate,
+  useOutlet,
+  useParams
+} from 'react-router-dom'
 
 import { Icon, Share } from '@linagora/twake-icons'
 import { useClient } from 'cozy-client'
@@ -170,7 +175,10 @@ const FilesViewer = ({
   })
 
   const shownFile = viewerFiles[viewerIndex]
-  const isHandingOver = usePointerHandOver(shownFile)
+  const actionOutlet = useOutlet()
+  const isHandingOver = usePointerHandOver(shownFile, {
+    enabled: actionOutlet === null && shownFile?.id === fileId
+  })
 
   // If we can't find the file, we fallback to the (potentially loading)
   // direct stat made by the viewer

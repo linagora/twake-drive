@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import React from 'react'
+import { Outlet, Route, Routes } from 'react-router-dom'
 
 import CozyClient, { useQuery } from 'cozy-client'
 import flag from 'cozy-flags'
@@ -150,6 +151,45 @@ describe('FilesViewer', () => {
         'https://boards.example/b/b1/'
       )
       expect(screen.queryByText('Viewer')).toBe(null)
+    })
+
+    it('keeps a nested share action open even when the pointer app is known', async () => {
+      mockUsePointerApps.mockReturnValue({
+        apps: [boards],
+        loaded: true,
+        failed: false
+      })
+      useCurrentFileId.mockReturnValue(pointer.id)
+      useQuery.mockReturnValue({ data: [pointer], count: 1 })
+      window.location.hash = `#/folder/root/file/${pointer.id}/v/share`
+      await act(async () => {
+        render(
+          <AppLike client={new CozyClient({})}>
+            <Routes>
+              <Route
+                path="/folder/:folderId/file/:fileId"
+                element={
+                  <>
+                    <FilesViewer
+                      files={[pointer]}
+                      filesQuery={{ data: [pointer], count: 1 }}
+                    />
+                    <Outlet />
+                  </>
+                }
+              >
+                <Route
+                  path="v/share"
+                  element={<div role="dialog">Share</div>}
+                />
+              </Route>
+            </Routes>
+          </AppLike>
+        )
+      })
+
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+      expect(replaceLocation).not.toHaveBeenCalled()
     })
 
     it('keeps the pointers out of the arrows of the viewer', async () => {
