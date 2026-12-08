@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
@@ -7,6 +7,13 @@ import flag from 'cozy-flags'
 
 import FileOpenerExternal from './FileOpenerExternal'
 import AppLike from 'test/components/AppLike'
+
+import { replaceLocation } from '@/hooks/helpers'
+
+jest.mock('@/hooks/helpers', () => ({
+  ...jest.requireActual('@/hooks/helpers'),
+  replaceLocation: jest.fn()
+}))
 
 jest.mock('@/components/FilesRealTimeQueries', () => ({
   ensureFileHasPath: jest.fn().mockImplementation(file => Promise.resolve(file))
@@ -61,6 +68,23 @@ const pdfFile = {
   path: '/Rapport.pdf'
 }
 
+const pointerFile = {
+  ...docxFile,
+  name: 'Board',
+  path: '/Board',
+  mime: 'application/vnd.example.board',
+  class: 'unknown',
+  metadata: { externalId: 'team/one' }
+}
+
+const boardsApp = {
+  _id: 'boards',
+  _type: 'io.cozy.apps',
+  slug: 'boards',
+  client_url_flag: 'boards.client-url',
+  pointers: [{ mime: pointerFile.mime, open: '/boards/{externalId}' }]
+}
+
 describe('FileOpenerExternal', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -72,20 +96,29 @@ describe('FileOpenerExternal', () => {
     flag('drive.office.enabled', null)
     flag('drive.office.touchScreen.enabled', null)
     flag('drive.onlyoffice.pdf-editing.enabled', null)
+    flag('drive.docs-v2.enabled', null)
+    flag('boards.client-url', null)
   })
 
-  const setup = ({ file, query, onReadyToUse }) => {
+  const setup = ({ file, query, onReadyToUse, service }) => {
     const client = createMockClient({})
     client.fetchQueryAndGetFromState =
       query || jest.fn().mockResolvedValue({ data: file })
-    window.location.hash = `#/file/${file._id}`
+    client.requestQuery = jest.fn(async query => ({
+      data: query.doctype === 'io.cozy.apps' ? [boardsApp] : file
+    }))
+    window.location.hash = service ? '#/' : `#/file/${file._id}`
 
-    return render(
+    render(
       <AppLike client={client}>
         <Routes>
           <Route
             path="/file/:fileId"
             element={<FileOpenerExternal onReadyToUse={onReadyToUse} />}
+          />
+          <Route
+            path="/"
+            element={<FileOpenerExternal service={service} fileId={file.id} />}
           />
           <Route
             path="/onlyoffice/:fileId"
@@ -94,6 +127,7 @@ describe('FileOpenerExternal', () => {
         </Routes>
       </AppLike>
     )
+    return client
   }
 
   it('tells the caller of an intent once the file shows', async () => {
@@ -127,6 +161,37 @@ describe('FileOpenerExternal', () => {
         else pending.resolve({ data: pdfFile })
       })
       expect(screen.getByText('Next.pdf')).toBeInTheDocument()
+    }
+  )
+
+  it('hands a direct Drive link to the pointer app without mounting the viewer', async () => {
+    flag('drive.docs-v2.enabled', true)
+    flag('boards.client-url', 'https://boards.example')
+    setup({ file: pointerFile })
+
+    await waitFor(() =>
+      expect(replaceLocation).toHaveBeenCalledWith(
+        'https://boards.example/boards/team%2Fone'
+      )
+    )
+    expect(mockViewer).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['a direct link with the flag off', false, null],
+    ['an embedded OPEN intent with the flag on', true, { terminate: jest.fn() }]
+  ])(
+    'keeps %s in the viewer without requesting the catalog',
+    async (_, enabled, service) => {
+      flag('drive.docs-v2.enabled', enabled)
+      flag('boards.client-url', 'https://boards.example')
+      const client = setup({ file: pointerFile, service })
+
+      expect(await screen.findByText('Viewer')).toBeInTheDocument()
+      expect(replaceLocation).not.toHaveBeenCalled()
+      expect(
+        client.requestQuery.mock.calls.map(([query]) => query.doctype)
+      ).not.toContain('io.cozy.apps')
     }
   )
 

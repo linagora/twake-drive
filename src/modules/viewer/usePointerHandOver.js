@@ -25,12 +25,13 @@ export const useBrowsableFiles = (files, fileId) => {
  * the viewer: a search result or a link. True while the viewer must not show
  * the file: it leaves for its app, or its app is not known yet.
  */
-export const usePointerHandOver = file => {
-  const { apps, loaded, failed } = usePointerApps()
-  const url = pointerOpenURLOf(apps, file)
+export const usePointerHandOver = (file, { enabled }) => {
+  const shouldResolve = enabled && Boolean(file?.metadata?.externalId)
+  const { apps, loaded, failed } = usePointerApps({ enabled: shouldResolve })
+  const url = shouldResolve ? pointerOpenURLOf(apps, file) : null
   useEffect(() => {
     if (url) replaceLocation(url)
   }, [url])
   const isAppPending = !loaded && !failed
-  return Boolean(url) || (Boolean(file?.metadata?.externalId) && isAppPending)
+  return Boolean(url) || (shouldResolve && isAppPending)
 }

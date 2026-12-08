@@ -24,9 +24,11 @@ import { translate, useI18n } from 'twake-i18n'
 
 import OpenInNewTabButton from '@/components/EditorToolbar/OpenInNewTabButton'
 import { ensureFileHasPath } from '@/components/FilesRealTimeQueries'
+import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import IntentError from '@/modules/services/components/IntentError'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
+import { usePointerHandOver } from '@/modules/viewer/usePointerHandOver'
 import {
   isOfficeEnabled,
   makeOnlyOfficeFileRoute
@@ -104,6 +106,11 @@ const FileOpener = props => {
   useEffect(() => {
     if (!loading) onReadyToUse?.()
   }, [loading, onReadyToUse])
+
+  const isHandingOver = usePointerHandOver(file, {
+    enabled: !service && !loading && file?.id === requestedFileId
+  })
+  if (isHandingOver) return <FilesViewerLoading />
 
   // An Office document does not need the intermediate viewer with its
   // "Open with Only Office" button: go straight to the editor, like the
