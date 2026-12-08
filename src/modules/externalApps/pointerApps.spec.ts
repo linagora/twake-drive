@@ -4,6 +4,7 @@ import {
   clientURLOf,
   creatablePointerApps,
   fillRoute,
+  normalizePointerApps,
   pointerAppOf,
   pointerOpenURLOf
 } from '@/modules/externalApps/pointerApps'
@@ -41,6 +42,51 @@ describe('pointerApps', () => {
       pointerAppOf([viewer, boards], { ...file, mime: 'text/plain' })
     ).toBeNull()
     expect(pointerAppOf(null, file)).toBeNull()
+  })
+
+  it('keeps valid routes when other declarations are malformed', () => {
+    flagMock.mockReturnValue('https://boards.example/workspace/')
+    const route = boards.pointers[0]
+    const apps = normalizePointerApps([
+      null,
+      { slug: 'invalid', pointers: {} },
+      { ...boards, pointers: [null, { mime: 23 }, route] }
+    ])
+    const file = { mime: route.mime, metadata: { externalId: 'b 1' } }
+    expect(pointerOpenURLOf(apps, file)).toBe(
+      'https://boards.example/workspace/b/b%201/'
+    )
+    expect(creatablePointerApps(apps).map(p => p.route.create)).toEqual([
+      route.create
+    ])
+    expect(
+      pointerAppOf(apps, { ...file, metadata: { externalId: 42 } })
+    ).toBeNull()
+  })
+
+  it('keeps the share owner without offering malformed navigation routes', () => {
+    const mime = boards.pointers[0].mime
+    const apps = normalizePointerApps([
+      { ...boards, pointers: [{ mime, open: 42, create: 'not/a/path' }] }
+    ])
+    const file = { mime, metadata: { externalId: 'b1' } }
+    expect(pointerAppOf(apps, file)?.app.slug).toBe('boards')
+    expect(pointerOpenURLOf(apps, file)).toBeNull()
+    expect(creatablePointerApps(apps)).toEqual([])
+  })
+
+  it.each([
+    'not a URL',
+    'file:///apps/boards',
+    'https://boards.example/workspace?view=1'
+  ])('does not open a document with an invalid client base %s', value => {
+    flagMock.mockReturnValue(value)
+    expect(
+      pointerOpenURLOf([boards], {
+        mime: boards.pointers[0].mime,
+        metadata: { externalId: 'b1' }
+      })
+    ).toBeNull()
   })
 
   it('fills the paths of the manifest, each value encoded', () => {

@@ -10,9 +10,8 @@ import { useI18n } from 'twake-i18n'
 
 import { displayedFolderOrRootFolder } from '@/hooks/helpers'
 import {
-  clientURLOf,
-  creatablePointerApps,
-  fillRoute
+  buildPointerURL,
+  creatablePointerApps
 } from '@/modules/externalApps/pointerApps'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 
@@ -27,42 +26,38 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
   const { showAlert } = useAlert()
   const { apps } = usePointerApps()
 
-  return creatablePointerApps(apps)
-    .map(pointer => ({ ...pointer, baseURL: clientURLOf(pointer.app) }))
-    .filter(({ baseURL }) => baseURL)
-    .map(({ app, route, baseURL }) => {
-      const handleClick = () => {
-        if (isReadOnly) {
-          showAlert({
-            message: t(
-              'AddMenu.readOnlyFolder',
-              'This is a read-only folder. You cannot perform this action.'
-            ),
-            severity: 'warning',
-            duration: 4000
-          })
-          onClick()
-          return
-        }
-        const folder = displayedFolderOrRootFolder(displayedFolder)
-        window.location.href = `${baseURL}${fillRoute(route.create, {
-          instance: new URL(client.getStackClient().uri).host,
-          dirId: folder._id ?? folder.id
-        })}`
-      }
-
-      return (
-        <ActionsMenuItem
-          key={`${app.slug}-${route.mime}`}
-          onClick={handleClick}
-        >
-          <ListItemIcon>
-            <AppIcon app={app} className="u-w-1 u-h-1" />
-          </ListItemIcon>
-          <ListItemText primary={app.name ?? app.slug} />
-        </ActionsMenuItem>
-      )
+  return creatablePointerApps(apps).map(({ app, route }) => {
+    const folder = displayedFolderOrRootFolder(displayedFolder)
+    const href = buildPointerURL(app, route.create, {
+      instance: new URL(client.getStackClient().uri).host,
+      dirId: folder._id ?? folder.id
     })
+    if (!href) return null
+    const handleClick = () => {
+      if (isReadOnly) {
+        showAlert({
+          message: t(
+            'AddMenu.readOnlyFolder',
+            'This is a read-only folder. You cannot perform this action.'
+          ),
+          severity: 'warning',
+          duration: 4000
+        })
+        onClick()
+        return
+      }
+      window.location.href = href
+    }
+
+    return (
+      <ActionsMenuItem key={`${app.slug}-${route.mime}`} onClick={handleClick}>
+        <ListItemIcon>
+          <AppIcon app={app} className="u-w-1 u-h-1" />
+        </ListItemIcon>
+        <ListItemText primary={app.name ?? app.slug} />
+      </ActionsMenuItem>
+    )
+  })
 }
 
 export default CreatePointerItems
