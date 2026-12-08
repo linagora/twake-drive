@@ -44,9 +44,10 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
           onClick()
           return
         }
+        const folder = displayedFolderOrRootFolder(displayedFolder)
         window.location.href = `${baseURL}${fillRoute(route.create, {
           instance: new URL(client.getStackClient().uri).host,
-          dirId: displayedFolderOrRootFolder(displayedFolder)._id
+          dirId: folder._id ?? folder.id
         })}`
       }
 
