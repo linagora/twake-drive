@@ -6854,7 +6854,7 @@ __metadata:
     redux-mock-store: "npm:1.5.4"
     redux-thunk: "npm:2.4.2"
     rooks: "npm:8.4.0"
-    rsbuild-config-cozy-app: "npm:^0.11.0"
+    rsbuild-config-cozy-app: "npm:^0.11.1"
     rslint-config-cozy-app: "npm:^0.3.1"
     rstack: "npm:0.9.5"
     stylint: "npm:1.5.9"
@@ -14439,9 +14439,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rsbuild-config-cozy-app@npm:^0.11.0":
-  version: 0.11.0
-  resolution: "rsbuild-config-cozy-app@npm:0.11.0"
+"rsbuild-config-cozy-app@npm:^0.11.1":
+  version: 0.11.1
+  resolution: "rsbuild-config-cozy-app@npm:0.11.1"
   dependencies:
     "@rsbuild/plugin-node-polyfill": "npm:1.4.6"
     "@rsbuild/plugin-react": "npm:2.1.1"
@@ -14453,7 +14453,7 @@ __metadata:
     "@rsbuild/core": ">= 2.3.7"
     core-js: ">= 3.50.0"
     cozy-ui: ">= 113.2.0"
-  checksum: 10/cd58ccc98ff09b6b71ad671064d3ac256e9fa5959842321ae9da837641bd83e5b8a68f0e9d36e32fc6880a6a0cc86fcb8db3ecb7f4ce3d0a07e4dab3c8b68f3a
+  checksum: 10/86f6b0a7e7ecb3f9577e58467e715186acc6da9853e92a0e193493b90988978112febb45183f888d7649df87326d60b2978c874e50450ed398f3c48f16c89725
   languageName: node
   linkType: hard
 
