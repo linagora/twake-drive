@@ -36,7 +36,10 @@ const FolderPickerHeaderIllustration: React.FC<
   }
   if (entries.length > 1) {
     return (
-      <Avatar color="var(--dodgerBlue)" textColor="var(--white)">
+      <Avatar
+        color="var(--primaryColor)"
+        textColor="var(--primaryContrastTextColor)"
+      >
         <span>{entries.length > 99 ? '99+' : entries.length}</span>
       </Avatar>
     )
