@@ -15,6 +15,8 @@ export interface PointerRoute {
   mime: string
   /** Opens the document; `{externalId}` is replaced */
   open?: string
+  /** Creates a document whose pointer goes in a folder; `{instance}` and `{dirId}` are replaced */
+  create?: string
 }
 
 export interface PointerAppManifest {
@@ -57,7 +59,8 @@ export const normalizePointerApps = (
       return [
         {
           mime: route.mime,
-          ...(isPointerPath(route.open) && { open: route.open })
+          ...(isPointerPath(route.open) && { open: route.open }),
+          ...(isPointerPath(route.create) && { create: route.create })
         }
       ]
     })
@@ -156,6 +159,16 @@ export const pointerOpenURLOf = (
   return null
 }
 
+/** The apps that create documents from Drive, one entry per kind of pointer. */
+export const creatablePointerApps = (apps: Catalogue): PointerApp[] =>
+  (apps ?? []).flatMap(app =>
+    (app.pointers ?? [])
+      .filter(
+        route => route.create && getMimeClaim(apps, route.mime) !== 'ambiguous'
+      )
+      .map(route => ({ app, route }))
+  )
+
 /**
  * The client URL of an app, without trailing slash: the value of the flag its
  * manifest names, as the stack resolves it. Null when the app is served by the
@@ -177,7 +190,7 @@ export const clientURLOf = (app: PointerAppManifest): string | null => {
   }
 }
 
-const buildPointerURL = (
+export const buildPointerURL = (
   app: PointerAppManifest,
   path: string,
   values: Record<string, string>
