@@ -200,11 +200,6 @@
     "qualificationMigration": {
       "type": "node",
       "file": "services/qualificationMigration/drive.js"
-    },
-    "dacc": {
-      "type": "node",
-      "file": "services/dacc/drive.js",
-      "trigger": "@monthly on the 5-7 between 2pm and 7pm"
     }
   },
   "permissions": {
@@ -258,16 +253,6 @@
       "description": "Required to display the cozy-desktop banner",
       "type": "io.cozy.oauth.clients",
       "verbs": ["GET"]
-    },
-    "dacc": {
-      "type": "cc.cozycloud.dacc_v2",
-      "verbs": ["POST"],
-      "description": "Remote-doctype required to send anonymized measures to the DACC shared among mycozy.cloud's Cozy."
-    },
-    "dacc-eu": {
-      "type": "eu.mycozy.dacc_v2",
-      "verbs": ["POST"],
-      "description": "Remote-doctype required to send anonymized measures to the DACC shared among mycozy.eu's Cozy."
     },
     "chatConversations": {
       "description": "Required to summarise a file with the AI",

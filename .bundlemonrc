@@ -29,9 +29,6 @@
       "path": "static/resource/<hash>.js"
     },
     {
-      "path": "services/dacc.js"
-    },
-    {
       "path": "services/qualificationMigration.js"
     },
     {
