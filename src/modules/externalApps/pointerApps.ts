@@ -118,8 +118,13 @@ export const pointerOpenURLOf = (
 ): string | null => {
   const pointer = pointerAppOf(apps, file)
   const externalId = getExternalId(file)
-  if (!pointer?.route.open || !externalId) return null
-  return buildPointerURL(pointer.app, pointer.route.open, { externalId })
+  if (!pointer || !externalId) return null
+  for (const route of pointer.app.pointers ?? []) {
+    if (route.mime !== pointer.route.mime || !route.open) continue
+    const url = buildPointerURL(pointer.app, route.open, { externalId })
+    if (url !== null) return url
+  }
+  return null
 }
 
 /** The apps that create documents from Drive, one entry per kind of pointer. */
