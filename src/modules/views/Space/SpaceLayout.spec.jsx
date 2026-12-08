@@ -13,7 +13,8 @@ import { useQuery } from 'cozy-client'
 import {
   SpaceRootRedirect,
   reportSpaceFiles,
-  useTwakeSpace
+  useTwakeSpace,
+  watchSpaceScroll
 } from './SpaceLayout'
 
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
@@ -129,6 +130,38 @@ describe('useTwakeSpace', () => {
     fromHost(parent, { type: 'twake-embed:hello' })
     expect(metadata()).toHaveLength(1)
     expect(metadata()[0]).toHaveLength(2)
+  })
+
+  it('reports whether the watched list has scrolled, from before Space connects', () => {
+    const scrolled = () =>
+      parent.postMessage.mock.calls
+        .map(([data]) => data)
+        .filter(data => data.type === 'twake-embed:scroll')
+        .map(data => data.scrolled)
+
+    const list = document.createElement('div')
+    const scrollListTo = top => {
+      Object.defineProperty(list, 'scrollTop', {
+        value: top,
+        configurable: true
+      })
+      list.dispatchEvent(new Event('scroll'))
+    }
+    scrollListTo(120)
+    const stopWatching = watchSpaceScroll(list)
+
+    const { unmount } = setup()
+    fromHost(parent, { type: 'twake-embed:hello' })
+    expect(scrolled()).toEqual([true])
+
+    scrollListTo(0)
+    expect(scrolled()).toEqual([true, false])
+
+    scrollListTo(40)
+    stopWatching()
+    expect(scrolled()).toEqual([true, false, true, false])
+
+    unmount()
   })
 })
 
