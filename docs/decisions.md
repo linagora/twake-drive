@@ -370,13 +370,14 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-12-01, [Product] Put the pointer files behind drive.docs-v2.enabled
 
-- Decision: Drive reads the pointer files that apps declare in their manifest only with the flag `drive.docs-v2.enabled`. Without it, Drive reads no app catalog and treats a pointer as a plain file: no app link, no hand-over from the viewer.
+- Decision: Drive reads the pointer files that apps declare in their manifest only with the flag `drive.docs-v2.enabled`. Without it, Drive reads no app catalog and treats a pointer as a plain file: no app link, no hand-over from the viewer, no creation entry.
 - Decided by: Crash-- (CTO), 2026-12-01.
 - Why: the Docs work ships in steps; with the flag off, Drive behaves as it did before.
 - Scope: desktop and mobile web, every entry point that reads the pointers of the apps.
-- Drive ignores malformed pointer declarations independently. A valid MIME still counts as an app claim even when its opening path is unusable. Navigation must stay under the configured HTTP(S) client URL, including its path prefix.
+- Drive ignores malformed pointer declarations independently. A valid MIME still counts as an app claim even when its opening or creation path is unusable. Navigation must stay under the configured HTTP(S) client URL, including its path prefix.
 - Pointer consumers observe the same app catalogue query. A mount during a catalogue load or refresh subscribes to its result instead of starting another load; a failure is reported through the shared query state.
 - Viewer arrows skip pointers even across page boundaries. Prefetch counts navigable files, while the folder query keeps its original pagination cursor.
+- Creating an app document targets the displayed folder, or the Drive root when mobile Recents or Sharings has no displayed folder.
 - Authenticated Drive links that open a pointer hand it over to its app, including `/file/:fileId`. A viewer displaying a nested action such as sharing stays in Drive, as does the embedded OPEN intent, which must be able to answer its caller.
 
 ## 2026-12-08, [Architecture] Resolve pointer opening routes within the owning app
@@ -391,7 +392,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decision: with `drive.docs-v2.enabled`, a `.docs-note` file shows the Twake Docs icon (the icon of the `docsng` app, `public/twake-theme/docs-icon.svg` of linagora/twake-docs) instead of the La Suite Docs one, wherever Drive draws a file icon. Without the flag the icon stays the La Suite one.
 - Decided by: Crash-- (CTO), 2026-12-10.
 - Why: these files are documents of Twake Docs; `@linagora/twake-icons` has no Docs icon yet.
-- Scope: `getMimeTypeIcon`, so the file list and grid, the action menu, the folder picker and the sharing shortcuts.
+- Scope: `getMimeTypeIcon`, so the file list and grid, the action menu, the folder picker and the sharing shortcuts. The create menu already shows the icon of the app from its manifest.
 
 ## 2026-12-10, [Product] A Docs document Drive cannot open says where it opens
 
@@ -400,9 +401,15 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: a shared link cannot read the app catalog, so Drive does not know the route of the Docs app there, and the old fallback opened `<instance>-docs`, which serves nothing, or offered the empty pointer file. Building the Docs URL without the catalog would copy the flag name and the route of the `docsng` manifest into Drive.
 - Scope: `useFileLink`, `FileOpener`, `LightFileViewer`, `useBrowsableFiles`. The explicit download of a selected file is unchanged.
 
+## 2026-12-22, [Product] Hide app document creation in shared drive folders
+
+- Decision: do not show manifest-based pointer creation entries in shared drive folders, even when the folder is writable. Personal folder creation and existing non-pointer menu entries are unchanged.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: the manifest creation URL does not establish that the new document and its pointer will be created on the authorized owner destination in a shared drive.
+
 ## 2026-12-22, [Architecture] Refuse ambiguous pointer app claims
 
-- Decision: when multiple app slugs declare a MIME, Drive marks pointers of that MIME unavailable for opening, with no ordinary-file or legacy route fallback. A claim still counts when its paths are unusable. Multiple routes in one app do not create ambiguity.
+- Decision: when multiple app slugs declare a MIME, Drive offers no manifest-based creation for that MIME and marks pointers of that MIME unavailable for opening, with no ordinary-file or legacy route fallback. A claim still counts when its paths are unusable. Multiple routes in one app do not create ambiguity.
 - Decided by: the project owner in the follow-up to Drive #4752.
 - Why: the MIME alone does not establish which app owns the document. Rather than guessing from catalogue order or route availability, Drive can refuse without introducing an identity or authorization contract.
 - Scope: authenticated pointer paths with `drive.docs-v2.enabled`. Embedded OPEN keeps the preview without Office editing for ambiguous claims or failed catalogue discovery, and replaces the desktop viewer toolbar with a close button. Desktop waits for the initial catalogue result before mounting the preview, with Close available while loading.

@@ -2,6 +2,7 @@ import flag from 'cozy-flags'
 
 import {
   clientURLOf,
+  creatablePointerApps,
   fillRoute,
   normalizePointerApps,
   pointerAppOf,
@@ -18,7 +19,8 @@ const boards = {
   pointers: [
     {
       mime: 'application/vnd.example.board',
-      open: '/b/{externalId}/'
+      open: '/b/{externalId}/',
+      create: '/b/new/?instance={instance}&dir_id={dirId}'
     }
   ]
 }
@@ -56,18 +58,25 @@ describe('pointerApps', () => {
     expect(pointerOpenURLOf(apps, file)).toBe(
       'https://boards.example/workspace/b/b%201/'
     )
+    expect(creatablePointerApps(apps).map(p => p.route.create)).toEqual([
+      route.create
+    ])
     expect(
       pointerAppOf(apps, { ...file, metadata: { externalId: 42 } })
     ).toBeNull()
   })
 
-  it('opens the first usable route for the MIME within the claiming app only', () => {
+  it('opens the first usable route for the MIME within the sharing owner only', () => {
     flagMock.mockReturnValue('https://boards.example/workspace/')
     const mime = boards.pointers[0].mime
     const file = { mime, metadata: { externalId: 'b 1' } }
     const owner = {
       ...boards,
-      pointers: [{ mime }, { mime, open: '/../other' }, ...viewer.pointers]
+      pointers: [
+        { mime, create: '/new' },
+        { mime, open: '/../other' },
+        ...viewer.pointers
+      ]
     }
     expect(pointerOpenURLOf([owner], file)).toBeNull()
 
@@ -82,6 +91,9 @@ describe('pointerApps', () => {
     expect(pointerOpenURLOf([withOpenRoutes], file)).toBe(
       'https://boards.example/workspace/documents/b%201'
     )
+    expect(
+      creatablePointerApps([withOpenRoutes]).map(p => p.route.create)
+    ).toEqual(['/new'])
   })
 
   it.each([false, true])(
@@ -91,7 +103,7 @@ describe('pointerApps', () => {
       const mime = boards.pointers[0].mime
       const other = {
         slug: 'other',
-        pointers: [{ mime, open: '//other.example' }]
+        pointers: [{ mime, open: '//other.example', create: 42 }]
       }
       const apps = normalizePointerApps(
         reverse ? [other, boards] : [boards, other]
@@ -100,18 +112,20 @@ describe('pointerApps', () => {
 
       expect(pointerAppOf(apps, file)).toBe('ambiguous')
       expect(pointerOpenURLOf(apps, file)).toBeNull()
+      expect(creatablePointerApps(apps)).toEqual([])
       expect(pointerAppOf(apps, { mime })).toBeNull()
     }
   )
 
-  it('keeps the claim without offering malformed navigation routes', () => {
+  it('keeps the share owner without offering malformed navigation routes', () => {
     const mime = boards.pointers[0].mime
     const apps = normalizePointerApps([
-      { ...boards, pointers: [{ mime, open: 42 }] }
+      { ...boards, pointers: [{ mime, open: 42, create: 'not/a/path' }] }
     ])
     const file = { mime, metadata: { externalId: 'b1' } }
     expect(pointerAppOf(apps, file)).toMatchObject({ app: { slug: 'boards' } })
     expect(pointerOpenURLOf(apps, file)).toBeNull()
+    expect(creatablePointerApps(apps)).toEqual([])
   })
 
   it.each([
@@ -129,8 +143,20 @@ describe('pointerApps', () => {
   })
 
   it('fills the paths of the manifest, each value encoded', () => {
+    expect(
+      fillRoute(boards.pointers[0].create, {
+        instance: 'alice.example:8080',
+        dirId: 'f 1'
+      })
+    ).toBe('/b/new/?instance=alice.example%3A8080&dir_id=f%201')
     expect(fillRoute('/b/{externalId}/{other}', { externalId: 'b1' })).toBe(
       '/b/b1/{other}'
+    )
+  })
+
+  it('lists the apps that create documents', () => {
+    expect(creatablePointerApps([viewer, boards]).map(p => p.app.slug)).toEqual(
+      ['boards']
     )
   })
 
