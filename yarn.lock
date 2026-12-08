@@ -1951,10 +1951,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@linagora/twake-embed@npm:^3.4.0":
-  version: 3.4.0
-  resolution: "@linagora/twake-embed@npm:3.4.0"
-  checksum: 10/3a28b67292ce90909cec3a4e0c4ea2af0e0f9b4706fa9981cb84940702cb1a03a18ab5cb10bd4bc3f65ef29ea561cb05c6b784f80ca8ec8cca6927fcdc4e94db
+"@linagora/twake-embed@npm:^3.8.0":
+  version: 3.8.0
+  resolution: "@linagora/twake-embed@npm:3.8.0"
+  checksum: 10/b4a9de58f234464fc7c3f8aab45328c220a9ec58fd0c6d4ac330236e91504f319329940e268820a7b1a3b6e006ab33ed0e5dadf2c5c3d5623f0765ecd7ad4f6a
   languageName: node
   linkType: hard
 
@@ -6781,7 +6781,7 @@ __metadata:
     "@embedpdf/pdfium": "npm:2.14.3"
     "@embedpdf/react-pdf-viewer": "npm:2.14.3"
     "@excalidraw/excalidraw": "npm:0.18.1"
-    "@linagora/twake-embed": "npm:^3.4.0"
+    "@linagora/twake-embed": "npm:^3.8.0"
     "@linagora/twake-icons": "npm:^2.13.1"
     "@playwright/test": "npm:1.64.1"
     "@rsbuild/core": "npm:^2.3.7"

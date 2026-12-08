@@ -19,6 +19,7 @@ import SelectionBar from '@/modules/selection/SelectionBar'
 import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 import Table from '@/modules/views/Folder/virtualized/Table'
 import { makeRows, onDrop } from '@/modules/views/Folder/virtualized/helpers'
+import { useWatchSpaceScroll } from '@/modules/views/Space/useWatchSpaceScroll'
 
 const FolderViewBodyContent = ({
   currentFolderId,
@@ -45,6 +46,7 @@ const FolderViewBodyContent = ({
   // Consumers should access virtuosoRef.current when needed (e.g., in effects
   // triggered by other state changes like highlightedItems).
   const virtuosoRef = useRef(null)
+  useWatchSpaceScroll(scrollElement)
 
   const client = useClient()
 
