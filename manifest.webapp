@@ -199,7 +199,7 @@
   "services": {
     "qualificationMigration": {
       "type": "node",
-      "file": "services/qualificationMigration/drive.js"
+      "file": "services/qualificationMigration.js"
     }
   },
   "permissions": {
