@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useMemo, useRef } from 'react'
 import { useSelector } from 'react-redux'
 
 import { useClient } from 'cozy-client'
@@ -19,7 +19,7 @@ import SelectionBar from '@/modules/selection/SelectionBar'
 import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 import Table from '@/modules/views/Folder/virtualized/Table'
 import { makeRows, onDrop } from '@/modules/views/Folder/virtualized/helpers'
-import { useWatchSpaceScroll } from '@/modules/views/Space/useWatchSpaceScroll'
+import { useSpaceScrollElement } from '@/modules/views/Space/useWatchSpaceScroll'
 
 const FolderViewBodyContent = ({
   currentFolderId,
@@ -40,13 +40,12 @@ const FolderViewBodyContent = ({
   // Stores the actual scroll container HTMLElement from virtuoso's scrollerRef callback.
   // This is needed because virtuosoRef.current only exposes the handle API (scrollTo, scrollBy, etc.),
   // not the DOM element required for RectangularSelection's auto-scroll functionality.
-  const [scrollElement, setScrollElement] = useState(null)
+  const [scrollElement, setScrollElement] = useSpaceScrollElement()
   // Ref to store the virtuoso imperative handle (scrollTo, scrollToIndex, etc.).
   // Note: This is a plain ref and does not trigger re-renders on assignment.
   // Consumers should access virtuosoRef.current when needed (e.g., in effects
   // triggered by other state changes like highlightedItems).
   const virtuosoRef = useRef(null)
-  useWatchSpaceScroll(scrollElement)
 
   const client = useClient()
 
