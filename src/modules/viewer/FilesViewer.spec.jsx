@@ -1,6 +1,6 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
-import { Outlet, Route, Routes } from 'react-router-dom'
+import { Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 
 import CozyClient, { useQuery } from 'cozy-client'
 import flag from 'cozy-flags'
@@ -217,6 +217,67 @@ describe('FilesViewer', () => {
         expect.objectContaining({ files: [before, after], currentIndex: 0 })
       )
       expect(replaceLocation).not.toHaveBeenCalled()
+    })
+
+    it('navigates to the next file across a page containing only pointers', async () => {
+      const [first, last] = ['first', 'last'].map(i => ({
+        ...generateFile({ i, updated_at: '2026-01-01T00:00:00Z' }),
+        created_at: '2026-01-01T00:00:00Z'
+      }))
+      const pointers = Array.from({ length: 10 }, (_, i) => ({
+        ...pointer,
+        id: `pointer-${i}`,
+        _id: `pointer-${i}`
+      }))
+      const pages = [
+        [first, ...pointers.slice(0, 5)],
+        pointers.slice(5),
+        [last]
+      ]
+      mockUsePointerApps.mockReturnValue({
+        apps: [boards],
+        loaded: true,
+        failed: false
+      })
+      useCurrentFileId.mockImplementation(
+        jest.requireActual('@/hooks').useCurrentFileId
+      )
+      useQuery.mockReturnValue({ data: [], fetchStatus: 'loaded' })
+      const PaginatedViewer = () => {
+        const navigate = useNavigate()
+        const [page, setPage] = React.useState(0)
+        const fetchMore = React.useCallback(() => setPage(n => n + 1), [])
+        const files = pages.slice(0, page + 1).flat()
+        return (
+          <FilesViewer
+            files={files}
+            filesQuery={{
+              data: files,
+              hasMore: page < pages.length - 1,
+              fetchMore
+            }}
+            onChange={id => navigate(`/file/${id}`)}
+          />
+        )
+      }
+      window.location.hash = `#/file/${first.id}`
+      const ActualViewer = jest.requireActual('cozy-viewer').default
+      await mockViewer.withImplementation(
+        props => <ActualViewer {...props} />,
+        async () => {
+          await act(async () => {
+            render(
+              <AppLike client={new CozyClient({})}>
+                <Routes>
+                  <Route path="/file/:fileId" element={<PaginatedViewer />} />
+                </Routes>
+              </AppLike>
+            )
+          })
+          fireEvent.keyUp(document, { key: 'ArrowRight', keyCode: 39 })
+          expect(window.location.hash).toBe(`#/file/${last.id}`)
+        }
+      )
     })
 
     it('shows a pointer like any file when Drive knows no pointer, as with drive.docs-v2.enabled off', async () => {
