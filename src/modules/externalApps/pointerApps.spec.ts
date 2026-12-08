@@ -64,6 +64,44 @@ describe('pointerApps', () => {
     ).toBeNull()
   })
 
+  it('opens the first usable route for the MIME within the sharing owner only', () => {
+    flagMock.mockReturnValue('https://boards.example/workspace/')
+    const mime = boards.pointers[0].mime
+    const file = { mime, metadata: { externalId: 'b 1' } }
+    const owner = {
+      ...boards,
+      pointers: [
+        { mime, create: '/new' },
+        { mime, open: '/../other' },
+        ...viewer.pointers
+      ]
+    }
+    const other = {
+      ...boards,
+      slug: 'other',
+      pointers: [{ mime, open: '/other/{externalId}' }]
+    }
+    const apps = [owner, other]
+    expect(pointerAppOf(apps, file)?.app.slug).toBe('boards')
+    expect(pointerOpenURLOf(apps, file)).toBeNull()
+
+    const withOpenRoutes = [
+      {
+        ...owner,
+        pointers: [
+          ...owner.pointers,
+          { mime, open: '/documents/{externalId}' },
+          { mime, open: '/archive/{externalId}' }
+        ]
+      },
+      other
+    ]
+    expect(pointerAppOf(withOpenRoutes, file)?.app.slug).toBe('boards')
+    expect(pointerOpenURLOf(withOpenRoutes, file)).toBe(
+      'https://boards.example/workspace/documents/b%201'
+    )
+  })
+
   it('keeps the share owner without offering malformed navigation routes', () => {
     const mime = boards.pointers[0].mime
     const apps = normalizePointerApps([

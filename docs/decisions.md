@@ -303,3 +303,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Creating an app document targets the displayed folder, or the Drive root when mobile Recents or Sharings has no displayed folder.
 - Pointer sharing targets only the `SHARE` service of the app whose manifest declared the pointer. If that service is unavailable, Drive does not substitute another app handling the same MIME type.
 - Authenticated Drive links that open a pointer hand it over to its app, including `/file/:fileId`. A viewer displaying a nested action such as sharing stays in Drive, as does the embedded OPEN intent, which must be able to answer its caller.
+
+## 2026-12-08, [Architecture] Resolve pointer opening routes within the owning app
+
+- Decision: for a given MIME type, keep the sharing owner selected by the 2026-12-01 pointer decision. For opening, use the first usable route declared for that MIME by that owner. If none works, keep the Drive fallback.
+- Decided by: the project owner in the review of Drive #4676, 2026-12-08.
+- Why: a manifest can declare creation and opening separately. A declaration without a usable opening URL must not hide a later one or transfer the document to another app.
+- Scope: pointer opening from Drive links and viewers.
