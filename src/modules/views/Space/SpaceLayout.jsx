@@ -38,9 +38,11 @@ let scrollElement = null
 let stopWatchingScroll = null
 
 const watchSpaceScroll = element => {
+  stopWatchingScroll?.()
   scrollElement = element
   stopWatchingScroll = space?.watchScroll(element) ?? null
   return () => {
+    if (scrollElement !== element) return
     stopWatchingScroll?.()
     scrollElement = null
     stopWatchingScroll = null

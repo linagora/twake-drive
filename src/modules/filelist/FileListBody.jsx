@@ -1,5 +1,5 @@
 import cx from 'classnames'
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 
 import { TableBody } from 'cozy-ui/transpiled/react/deprecated/Table'
 
@@ -7,6 +7,7 @@ import styles from '@/styles/filelist.styl'
 
 import { FabContext } from '@/lib/FabProvider'
 import { useSelectionContext } from '@/modules/selection/SelectionProvider'
+import { useWatchSpaceScroll } from '@/modules/views/Space/useWatchSpaceScroll'
 
 /**
  * Renders the body of the file list.
@@ -20,9 +21,12 @@ import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 const FileListBody = ({ className, children }) => {
   const { isSelectionBarVisible } = useSelectionContext()
   const { isFabDisplayed } = useContext(FabContext)
+  const [element, setElement] = useState(null)
+  useWatchSpaceScroll(element)
 
   return (
     <TableBody
+      ref={setElement}
       data-testid="fil-content-body"
       className={cx(className, styles['fil-content-body'], {
         [styles['fil-content-body--selectable']]: isSelectionBarVisible,
