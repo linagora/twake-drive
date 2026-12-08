@@ -7,8 +7,8 @@ import styles from '@/styles/dropzone.styl'
 
 const DropzoneTeaser = translate()(({ t, currentFolder }) => (
   <div className={styles['fil-dropzone-teaser']}>
-    <div className={styles['fil-dropzone-teaser-claudy']}>
-      <Icon icon={Upload} size={24} color="var(--white)" />
+    <div className={styles['fil-dropzone-teaser-icon']}>
+      <Icon icon={Upload} size={24} color="var(--primaryContrastTextColor)" />
     </div>
     <div className={styles['fil-dropzone-teaser-content']}>
       <p>{t('Files.dropzone.teaser')}</p>
