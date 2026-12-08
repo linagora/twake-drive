@@ -297,6 +297,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-01.
 - Why: the Docs work ships in steps; with the flag off, Drive behaves as it did before.
 - Scope: desktop and mobile web, every entry point that reads the pointers of the apps.
+- Drive ignores malformed pointer declarations independently. A valid MIME still identifies the owning app for sharing when its open or create path is unusable. Navigation must stay under the configured HTTP(S) client URL, including its path prefix.
 - Pointer consumers observe the same app catalogue query. A mount during a catalogue load or refresh subscribes to its result instead of starting another load; a failure is reported through the shared query state.
 - Viewer arrows skip pointers even across page boundaries. Prefetch counts navigable files, while the folder query keeps its original pagination cursor.
 - Creating an app document targets the displayed folder, or the Drive root when mobile Recents or Sharings has no displayed folder.

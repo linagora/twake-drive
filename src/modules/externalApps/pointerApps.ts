@@ -27,13 +27,62 @@ export interface PointerApp {
   route: PointerRoute
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0
+
+const isPointerPath = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  value.startsWith('/') &&
+  !value.startsWith('//') &&
+  !value.includes('\\')
+
+export const normalizePointerApps = (
+  catalogue: unknown
+): PointerAppManifest[] => {
+  if (!Array.isArray(catalogue)) return []
+  return catalogue.flatMap((app: unknown) => {
+    if (
+      !isRecord(app) ||
+      !isNonEmptyString(app.slug) ||
+      !Array.isArray(app.pointers)
+    )
+      return []
+    const pointers = app.pointers.flatMap((route: unknown): PointerRoute[] => {
+      if (!isRecord(route) || !isNonEmptyString(route.mime)) return []
+      return [
+        {
+          mime: route.mime,
+          ...(isPointerPath(route.open) && { open: route.open }),
+          ...(isPointerPath(route.create) && { create: route.create })
+        }
+      ]
+    })
+    if (!pointers.length) return []
+    const { client_url_flag, ...manifest } = app
+    return [
+      {
+        ...manifest,
+        slug: app.slug,
+        name: typeof app.name === 'string' ? app.name : app.slug,
+        ...(isNonEmptyString(client_url_flag) && { client_url_flag }),
+        pointers
+      }
+    ]
+  })
+}
+
 /** A path of the manifest with its placeholders replaced, each value URL-encoded. */
 export const fillRoute = (
   template: string,
   values: Record<string, string>
 ): string =>
   template.replace(/\{(\w+)\}/g, (placeholder, key: string) =>
-    key in values ? encodeURIComponent(values[key]) : placeholder
+    Object.prototype.hasOwnProperty.call(values, key)
+      ? encodeURIComponent(values[key])
+      : placeholder
   )
 
 const routeOf = (
@@ -41,17 +90,25 @@ const routeOf = (
   mime: string
 ): PointerRoute | undefined => app.pointers?.find(p => p.mime === mime)
 
+const getExternalId = (file?: Partial<File> | null): string | null => {
+  const metadata: unknown = file?.metadata
+  return isRecord(metadata) && isNonEmptyString(metadata.externalId)
+    ? metadata.externalId
+    : null
+}
+
 /** The app that owns a pointer file, from the mime type of the file. */
 export const pointerAppOf = (
   apps: PointerAppManifest[] | null | undefined,
   file?: Partial<File> | null
 ): PointerApp | null => {
-  const { externalId } = (file?.metadata ?? {}) as { externalId?: string }
-  const mime = externalId ? (file?.mime as string | undefined) : undefined
-  if (!mime) return null
-  const app = (apps ?? []).find(candidate => routeOf(candidate, mime))
-  const route = app && routeOf(app, mime)
-  return app && route ? { app, route } : null
+  const mime: unknown = file?.mime
+  if (!getExternalId(file) || typeof mime !== 'string') return null
+  for (const app of apps ?? []) {
+    const route = routeOf(app, mime)
+    if (route) return { app, route }
+  }
+  return null
 }
 
 /** Where a pointer file opens: the open path of its app, on the client URL of the app. */
@@ -60,10 +117,9 @@ export const pointerOpenURLOf = (
   file?: Partial<File> | null
 ): string | null => {
   const pointer = pointerAppOf(apps, file)
-  const baseURL = pointer?.route.open ? clientURLOf(pointer.app) : null
-  if (!pointer?.route.open || !baseURL) return null
-  const { externalId } = file?.metadata as { externalId: string }
-  return `${baseURL}${fillRoute(pointer.route.open, { externalId })}`
+  const externalId = getExternalId(file)
+  if (!pointer?.route.open || !externalId) return null
+  return buildPointerURL(pointer.app, pointer.route.open, { externalId })
 }
 
 /** The apps that create documents from Drive, one entry per kind of pointer. */
@@ -83,7 +139,31 @@ export const creatablePointerApps = (
  */
 export const clientURLOf = (app: PointerAppManifest): string | null => {
   const value: unknown = app.client_url_flag ? flag(app.client_url_flag) : null
-  return typeof value === 'string' && value !== ''
-    ? value.replace(/\/$/, '')
-    : null
+  if (typeof value !== 'string') return null
+  try {
+    const url = new URL(value)
+    if (
+      !['https:', 'http:'].includes(url.protocol) ||
+      url.href !== url.origin + url.pathname
+    )
+      return null
+    return url.href.replace(/\/+$/, '')
+  } catch {
+    return null
+  }
+}
+
+export const buildPointerURL = (
+  app: PointerAppManifest,
+  path: string,
+  values: Record<string, string>
+): string | null => {
+  const base = clientURLOf(app)
+  if (!base || !isPointerPath(path)) return null
+  try {
+    const url = new URL(base + fillRoute(path, values))
+    return url.href.startsWith(base + '/') ? url.href : null
+  } catch {
+    return null
+  }
 }

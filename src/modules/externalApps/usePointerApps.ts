@@ -1,7 +1,12 @@
+import { useMemo } from 'react'
+
 import { useQuery } from 'cozy-client'
 import flag from 'cozy-flags'
 
-import type { PointerAppManifest } from '@/modules/externalApps/pointerApps'
+import {
+  normalizePointerApps,
+  type PointerAppManifest
+} from '@/modules/externalApps/pointerApps'
 import { buildAppsQuery } from '@/queries'
 
 const NO_POINTER_APPS = { apps: [], loaded: true, failed: false }
@@ -21,13 +26,15 @@ export const usePointerApps = ({ enabled = true } = {}): {
     ...appsQuery.options,
     enabled: isEnabled
   }) as {
-    data?: PointerAppManifest[] | null
+    data?: unknown
     fetchStatus?: string
     lastFetch?: number | null
   }
+  const catalogue = isEnabled ? result.data : null
+  const apps = useMemo(() => normalizePointerApps(catalogue), [catalogue])
   if (!isEnabled) return NO_POINTER_APPS
   return {
-    apps: result.data ?? [],
+    apps,
     // As hasQueryBeenLoaded: loaded once, even while it refreshes
     loaded: result.fetchStatus === 'loaded' || Boolean(result.lastFetch),
     failed: result.fetchStatus === 'failed'

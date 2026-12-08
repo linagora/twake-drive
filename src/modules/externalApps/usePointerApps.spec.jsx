@@ -50,9 +50,9 @@ describe('usePointerApps', () => {
 
   it('shares a successful catalogue and reuses it on a fresh mount', async () => {
     const client = new CozyClient({})
-    const transport = jest
-      .spyOn(client, 'requestQuery')
-      .mockResolvedValue({ data: [boards] })
+    const transport = jest.spyOn(client, 'requestQuery').mockResolvedValue({
+      data: [{ ...boards, _id: 'bad', slug: 'bad', pointers: {} }, boards]
+    })
 
     const view = renderConsumers(client)
     expect(await screen.findAllByText('boards')).toHaveLength(2)

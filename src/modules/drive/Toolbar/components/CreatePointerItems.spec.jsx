@@ -67,6 +67,22 @@ describe('CreatePointerItems', () => {
     expect(window.location.hash).toBe(`#/b/new/?dir_id=${expectedDirId}`)
   })
 
+  it('hides a creation route outside the configured prefix without hiding valid entries', () => {
+    flag.mockReturnValue(window.location.origin + '/workspace/')
+    setup([
+      {
+        ...boards,
+        slug: 'other',
+        name: 'Other',
+        pointers: [{ mime: 'text/plain', create: '/../other' }]
+      },
+      boards
+    ])
+
+    expect(screen.queryByText('Other')).toBe(null)
+    expect(screen.getByText('Boards')).toBeInTheDocument()
+  })
+
   it('offers nothing when Drive knows no pointer, as with drive.docs-v2.enabled off', () => {
     setup([])
 
