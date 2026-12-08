@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { isSpacePath } from '@/modules/routeUtils'
@@ -14,4 +14,11 @@ const useWatchSpaceScroll = element => {
   }, [isInSpace, element])
 }
 
-export { useWatchSpaceScroll }
+// The list's scroll element, as its ref sets it, watched in a space
+const useSpaceScrollElement = () => {
+  const [element, setElement] = useState(null)
+  useWatchSpaceScroll(element)
+  return [element, setElement]
+}
+
+export { useWatchSpaceScroll, useSpaceScrollElement }
