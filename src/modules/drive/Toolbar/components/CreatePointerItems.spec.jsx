@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 
 import { createMockClient } from 'cozy-client'
@@ -7,6 +7,7 @@ import flag from 'cozy-flags'
 import CreatePointerItems from './CreatePointerItems'
 import AppLike from 'test/components/AppLike'
 
+import { ROOT_DIR_ID } from '@/constants/config'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 
 jest.mock('@/modules/externalApps/usePointerApps', () => ({
@@ -21,17 +22,21 @@ const boards = {
   pointers: [
     {
       mime: 'application/vnd.example.board',
-      create: '/b/new/?dir_id={dirId}'
+      create: '/#/b/new/?dir_id={dirId}'
     }
   ]
 }
 
-const setup = apps => {
+const setup = (apps, displayedFolder = null) => {
   usePointerApps.mockReturnValue({ apps, loaded: true, failed: false })
   render(
-    <AppLike client={createMockClient({})}>
+    <AppLike
+      client={createMockClient({
+        clientOptions: { uri: window.location.origin }
+      })}
+    >
       <CreatePointerItems
-        displayedFolder={{ _id: 'folder' }}
+        displayedFolder={displayedFolder}
         isReadOnly={false}
         onClick={jest.fn()}
       />
@@ -42,18 +47,24 @@ const setup = apps => {
 describe('CreatePointerItems', () => {
   beforeEach(() => {
     flag.mockImplementation(name =>
-      name === 'boards.client-url' ? 'https://boards.example' : false
+      name === 'boards.client-url' ? window.location.origin : false
     )
   })
 
   afterEach(() => {
     flag.mockImplementation(() => false)
+    window.history.replaceState(null, '', '/')
   })
 
-  it('offers to create the documents of the apps that declare pointers', () => {
-    setup([boards])
+  it.each([
+    ['the root when no folder is displayed', null, ROOT_DIR_ID],
+    ['the displayed subfolder', { _id: 'folder-42' }, 'folder-42']
+  ])('opens the creation URL for %s', (_, displayedFolder, expectedDirId) => {
+    setup([boards], displayedFolder)
 
-    expect(screen.getByText('Boards')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Boards'))
+
+    expect(window.location.hash).toBe(`#/b/new/?dir_id=${expectedDirId}`)
   })
 
   it('offers nothing when Drive knows no pointer, as with drive.docs-v2.enabled off', () => {
