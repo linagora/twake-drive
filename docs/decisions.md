@@ -276,3 +276,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent, pending review ([#4667](https://github.com/linagora/twake-drive/pull/4667)).
 - Why: the same query can deliver new copies of unchanged metadata. Treating each copy as a new file kept the permission check running and could start the editor in a temporary read-only mode. A rename should not discard the editor session when it cannot invalidate the checked grant.
 - Scope: public PDF routes in web Drive. Write grants and native mobile behavior are unchanged.
+
+## 2026-12-08, [UI] Colours twake-css does not carry give way to theme roles
+
+- Decision: Drive reads no cozy-ui colour variable that twake-css does not carry. The dropzone teaser and the counter avatar of the folder picker take the primary colour and its contrast text (`#297EF2` becomes `#0A84FF` in light); the sharing shortcut badge, on its fixed white background, takes `grey600` and `grey300`; the hover border of the file name field takes the disabled text colour; a failed row of the upload queue takes 12% of the error colour in both themes (unchanged in light, half the former 24% in dark).
+- Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-08, [PR](https://github.com/linagora/twake-drive/pull/4699)
+- Why: the switch to twake-mui only renames the variables both libraries share; `--dodgerBlue`, `--coolGrey`, `--silver`, `--hintTextColor` and `--errorBackground` have no twake-css counterpart, and `--errorColorLight` is unreadable under white text in dark.
+- Scope: desktop and mobile, the dropzone teaser, the folder picker header, the file thumbnails, the file name field and the upload queue.

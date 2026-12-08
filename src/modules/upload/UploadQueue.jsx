@@ -145,7 +145,12 @@ const UploadItem = ({ item, t }) => {
       divider
       data-testid="upload-queue-item"
       style={
-        isError ? { backgroundColor: 'var(--errorBackground)' } : undefined
+        isError
+          ? {
+              backgroundColor:
+                'color-mix(in srgb, var(--errorColor) 12%, transparent)'
+            }
+          : undefined
       }
     >
       <ListItemIcon className="u-ta-center">

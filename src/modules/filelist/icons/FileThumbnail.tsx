@@ -197,8 +197,8 @@ const FileThumbnail: React.FC<FileThumbnailProps> = ({
               style={{
                 padding: '3px',
                 backgroundColor: 'white',
-                color: 'var(--coolGrey)',
-                border: '1px solid var(--silver)',
+                color: 'var(--grey600)',
+                border: '1px solid var(--grey300)',
                 borderRadius: '6px'
               }}
             >
