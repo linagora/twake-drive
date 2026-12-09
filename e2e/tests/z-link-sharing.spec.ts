@@ -132,12 +132,11 @@ test.describe('Share by link', () => {
       await expect(publicLink.row('root.txt').cell).toBeVisible()
       await expect(publicLink.row('nested').cell).toBeVisible()
       const download = await publicLink.downloadFolder()
+      expect(download.suggestedFilename()).toBe(`${folderName}.zip`)
       const archive = await download.path()
       expect(archive).not.toBe(null)
       if (!archive) throw new Error('The folder ZIP was not downloaded')
 
-      const rootPath = `files/${folderName}/root.txt`
-      const nestedPath = `files/${folderName}/nested/nested.txt`
       const entries = execFileSync('unzip', ['-Z1', archive], {
         encoding: 'utf8'
       })
@@ -145,6 +144,12 @@ test.describe('Share by link', () => {
         .split('\n')
         .filter(entry => !entry.endsWith('/'))
         .sort()
+      // Stacks predating cozy-stack#5570 repeat the folder name in the ZIP.
+      const prefix = entries.includes(`${folderName}/root.txt`)
+        ? folderName
+        : `${folderName}/${folderName}`
+      const rootPath = `${prefix}/root.txt`
+      const nestedPath = `${prefix}/nested/nested.txt`
       expect(entries).toEqual([nestedPath, rootPath])
       expect(
         execFileSync('unzip', ['-p', archive, rootPath], { encoding: 'utf8' })

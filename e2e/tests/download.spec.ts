@@ -60,11 +60,13 @@ test.describe('Download', () => {
     // The row menu can select the file, disabling the folder toolbar.
     await alicePage.keyboard.press('Escape')
 
-    // The archive name is not asserted: it is files.zip whatever the folder.
     const archive = await aliceDrive.downloadCurrentFolder()
-    expect(await zipFiles(archive)).toEqual(
-      [a, b].map(name => `${folder}/${name}`).sort()
-    )
+    expect(archive.suggestedFilename()).toBe(`${folder}.zip`)
+    // Until linagora/cozy-stack#5570 is deployed, the stack nests the folder
+    // in a directory of the same name
+    expect(
+      (await zipFiles(archive)).map(entry => entry.replace(`${folder}/`, ''))
+    ).toEqual([a, b].sort())
 
     await aliceDrive.selectRows([a, b])
     const selection = await aliceDrive.downloadSelection()

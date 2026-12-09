@@ -129,11 +129,17 @@ describe('downloadFiles', () => {
   mockClient.stackClient.uri = 'http://cozy.tools'
   const mockDownload = jest.fn()
   const mockDownloadArchive = jest.fn()
+  const mockCreateArchiveLinkByIds = jest.fn()
+  const mockForceFileDownload = jest.fn()
 
   beforeEach(() => {
+    jest.clearAllMocks()
     mockClient.collection = () => ({
       download: mockDownload,
-      downloadArchive: mockDownloadArchive
+      downloadArchive: mockDownloadArchive,
+      createArchiveLinkByIds: mockCreateArchiveLinkByIds,
+      forceFileDownload: mockForceFileDownload,
+      stackClient: { fullpath: path => `http://cozy.tools${path}` }
     })
   })
 
@@ -153,8 +159,17 @@ describe('downloadFiles', () => {
       name: 'Classified',
       type: 'directory'
     }
+    mockCreateArchiveLinkByIds.mockResolvedValue('/files/archive/secret')
     await downloadFiles(mockClient, [folder])
-    expect(mockDownloadArchive).toHaveBeenCalledWith([folder.id])
+    expect(mockCreateArchiveLinkByIds).toHaveBeenCalledWith({
+      ids: [folder.id],
+      name: 'Classified'
+    })
+    expect(mockForceFileDownload).toHaveBeenCalledWith(
+      'http://cozy.tools/files/archive/secret',
+      'Classified.zip'
+    )
+    expect(mockDownloadArchive).not.toHaveBeenCalled()
   })
 
   it('downloads multiple files', async () => {
@@ -181,7 +196,7 @@ describe('downloadFiles', () => {
 
   it('shows the alert when an archive download fails', async () => {
     const folder = { id: 'folder-id-1', name: 'Classified', type: 'directory' }
-    mockDownloadArchive.mockRejectedValueOnce({ status: 451 })
+    mockCreateArchiveLinkByIds.mockRejectedValueOnce({ status: 451 })
     await downloadFiles(mockClient, [folder], { showAlert, t })
     expect(showAlert).toHaveBeenLastCalledWith(
       expect.objectContaining({ message: 'antivirus.popover.title' })

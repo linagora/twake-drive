@@ -41,6 +41,15 @@ export const downloadFiles = async (client, files, { showAlert, t } = {}) => {
       const file = files[0]
       return await collection.download(file, null, file.name)
     }
+    if (files.length === 1) {
+      // downloadArchive reduces the name to ASCII, which empties non-latin names
+      const { id, name = 'files' } = files[0]
+      const href = await collection.createArchiveLinkByIds({ ids: [id], name })
+      return collection.forceFileDownload(
+        collection.stackClient.fullpath(href),
+        `${name}.zip`
+      )
+    }
     return await collection.downloadArchive(files.map(f => f.id))
   } catch (error) {
     showDownloadError(error, { showAlert, t })
