@@ -157,13 +157,18 @@ describe('IntentHandler', () => {
 
     expect(queryByTestId('picker')).toBe(null)
     expect(buildContentFolderQuery).toHaveBeenCalledWith(
+      'io.cozy.files.root-dir',
+      { attribute: 'name', order: 'asc' }
+    )
+    expect(buildCurrentFolderQuery).toHaveBeenCalledWith(
       'io.cozy.files.root-dir'
     )
 
     rootFolderPrefetch.resolve({ data: [] })
 
     await waitFor(() => expect(getByTestId('picker')).toBeInTheDocument())
-    expect(mockClient.query).toHaveBeenCalledTimes(1)
+    // the content of the folder and the folder
+    expect(mockClient.query).toHaveBeenCalledTimes(2)
   })
 
   it('shows the picker when the root folder prefetch fails', async () => {

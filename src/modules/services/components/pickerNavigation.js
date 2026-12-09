@@ -8,8 +8,12 @@ import {
   FILE_PICKER_RECENTS_ROOT_ID,
   FILE_PICKER_SHARINGS_ROOT_ID
 } from '@/components/FilePicker/constants'
-import { buildContentFolderQuery } from '@/components/FilePicker/queries'
+import {
+  buildContentFolderQuery,
+  buildCurrentFolderQuery
+} from '@/components/FilePicker/queries'
 import { ROOT_DIR_ID } from '@/constants/config'
+import { getDefaultFolderSort } from '@/hooks/useFolderSort'
 import { isTrashedDocument } from '@/modules/filelist/helpers'
 
 function getFilePickerTabs(config) {
@@ -117,7 +121,16 @@ export async function initializePickerNavigation(client, config) {
   const navigation = await resolvePickerNavigation(client, config)
   const { section, folderId } = navigation.initialLocation
   if (section === filePickerSections.DRIVE) {
-    await prefetchPickerQuery(client, buildContentFolderQuery(folderId))
+    // What the picker asks for as it first renders (FilePicker: the sort of
+    // useFolderSort, the current folder of useCurrentFolderResolver): the
+    // queries are answered from the store instead of after the render.
+    await Promise.all([
+      prefetchPickerQuery(
+        client,
+        buildContentFolderQuery(folderId, getDefaultFolderSort(ROOT_DIR_ID))
+      ),
+      prefetchPickerQuery(client, buildCurrentFolderQuery(folderId))
+    ])
   }
   return navigation
 }
