@@ -177,6 +177,16 @@ config.environments = {
               // pdf.js worker. Run it before src/lib/pdfjsWorker.js sets ours.
               test: /react-pdf[\\/]dist[\\/]esm[\\/]index\.js$/,
               sideEffects: true
+            },
+            {
+              // Only the locales a page loads, not the ones of every library
+              // (plugins/library-locales/loader.cjs).
+              test: /(?:cozy-sharing[\\/]locales|cozy-client[\\/]dist[\\/]models[\\/]document[\\/]locales)[\\/][a-z_A-Z]+\.json$/,
+              resourceQuery: { not: [/real/] },
+              type: 'javascript/auto',
+              loader: fileURLToPath(
+                new URL('./plugins/library-locales/loader.cjs', import.meta.url)
+              )
             }
           ]
         },

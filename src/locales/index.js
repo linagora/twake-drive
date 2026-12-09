@@ -1,5 +1,7 @@
 import { getI18n } from 'twake-i18n'
 
+import { loadLibraryDictionaries } from './libraryDictionaries'
+
 const FALLBACK_LOCALE = 'en'
 
 export const supportedLocales = [
@@ -40,6 +42,14 @@ let loadedDictRequire = () => ({})
  * @returns {Promise<Function>} A synchronous `dictRequire` for twake-i18n.
  */
 export async function loadLocales(locale, loadDictionary = importLocale) {
+  const [dictRequire] = await Promise.all([
+    loadDriveLocales(locale, loadDictionary),
+    loadLibraryDictionaries([...new Set([locale, FALLBACK_LOCALE])])
+  ])
+  return dictRequire
+}
+
+async function loadDriveLocales(locale, loadDictionary) {
   // A failed fallback chunk renders translation keys rather than a blank page
   const fallbackDictionaryPromise = loadDictionary(FALLBACK_LOCALE).catch(
     () => ({})
