@@ -1,77 +1,19 @@
 import PropTypes from 'prop-types'
-import React, { useCallback, useEffect } from 'react'
+import React, { lazy, Suspense, useCallback } from 'react'
 
 import { isSharingShortcut } from 'cozy-client/dist/models/file'
 import useFlag from 'cozy-flags/dist/useFlag'
 
+import { RecentsContent } from './RecentsContent'
+
 import { isItemTypeDisplayed } from '@/components/FilePicker/helpers'
 import { usePersonalRecents } from '@/hooks/usePersonalRecents'
-import useRecentFiles from '@/hooks/useRecentFiles'
-import { WithDataProxy } from '@/lib/DeferredDataProxy'
 import {
   isTrashedDocument,
   isUnreadableRecent
 } from '@/modules/filelist/helpers'
-import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 
-const RecentsContent = ({
-  items,
-  fetchStatus,
-  hasMore,
-  fetchMore,
-  renderContent,
-  rootBreadcrumbPath,
-  isItemDisabled,
-  getItemDisabledReason
-}) => {
-  const { selectedItems, setIsSelectAll, setSelectedItems } =
-    useSelectionContext()
-
-  useEffect(() => {
-    if (fetchStatus === 'loading') return
-
-    const itemIds = new Set(items.map(item => item._id))
-    const remainingSelectedItems = selectedItems.filter(item =>
-      itemIds.has(item._id)
-    )
-
-    if (remainingSelectedItems.length === selectedItems.length) return
-
-    setSelectedItems(
-      Object.fromEntries(remainingSelectedItems.map(item => [item._id, item]))
-    )
-    setIsSelectAll(false)
-  }, [items, fetchStatus, selectedItems, setIsSelectAll, setSelectedItems])
-
-  return renderContent({
-    items,
-    fetchStatus,
-    hasMore,
-    fetchMore,
-    breadcrumbPath: [rootBreadcrumbPath],
-    isItemDisabled,
-    getItemDisabledReason,
-    withFilePath: true,
-    isFetchingMore: fetchStatus === 'loading' && items.length > 0,
-    keepItemsOnError: true,
-    emptyMessageKey: 'FilePicker.recents.empty',
-    errorMessageKey: 'FilePicker.recents.error'
-  })
-}
-
-const DataProxyRecentsContent = props => {
-  const { data, fetchStatus } = useRecentFiles()
-
-  return (
-    <RecentsContent
-      {...props}
-      items={data ?? []}
-      fetchStatus={fetchStatus}
-      hasMore={false}
-      fetchMore={null}
-    />
-  )
-}
+const DataProxyRecentsContent = lazy(() => import('./DataProxyRecentsContent'))
 
 const PersonalRecentsContent = ({
   displayedTypes,
@@ -117,9 +59,19 @@ export const FilePickerRecentsContent = ({
       isItemIncluded={isItemIncluded}
     />
   ) : (
-    <WithDataProxy>
+    <Suspense
+      fallback={
+        <RecentsContent
+          {...props}
+          items={[]}
+          fetchStatus="loading"
+          hasMore={false}
+          fetchMore={null}
+        />
+      }
+    >
       <DataProxyRecentsContent {...props} />
-    </WithDataProxy>
+    </Suspense>
   )
 }
 

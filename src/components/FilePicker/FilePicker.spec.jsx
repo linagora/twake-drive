@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React, { useState } from 'react'
 
 import { useQuery } from 'cozy-client'
@@ -533,7 +533,7 @@ describe('FilePicker', () => {
     })
   })
 
-  it('forgets the drive of a folder when coming back to the Recents root', () => {
+  it('forgets the drive of a folder when coming back to the Recents root', async () => {
     useBreadcrumbPath.mockImplementation(
       ({ currentFolderId, rootBreadcrumbPath }) => [
         { ...rootBreadcrumbPath, name: 'Recents root' },
@@ -568,6 +568,9 @@ describe('FilePicker', () => {
         }
       })
     )
+    // The DataProxy recents are a lazy chunk: let it load within the test
+    const useRecentFiles = require('@/hooks/useRecentFiles')
+    await waitFor(() => expect(useRecentFiles).toHaveBeenCalled())
   })
 
   it('navigates current-folder mobile row taps', () => {
