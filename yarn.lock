@@ -6810,7 +6810,7 @@ __metadata:
     cozy-logger: "npm:^1.18.1"
     cozy-minilog: "npm:^3.10.1"
     cozy-pouch-link: "npm:^62.5.0"
-    cozy-realtime: "npm:^5.9.3"
+    cozy-realtime: "npm:^6.0.0"
     cozy-search: "npm:^4.1.0"
     cozy-sharing: "npm:^47.0.0"
     cozy-stack-client: "npm:^62.5.0"
@@ -6934,14 +6934,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-realtime@npm:^5.9.3":
-  version: 5.9.3
-  resolution: "cozy-realtime@npm:5.9.3"
+"cozy-realtime@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "cozy-realtime@npm:6.0.0"
   dependencies:
     "@cozy/minilog": "npm:^1.0.0"
   peerDependencies:
     cozy-client: ">=13.15.1"
-  checksum: 10/f3c624c1761a2057ed73f6e4c40dc4ea94d441c12e748f7ac311c9449348854e0d1a8225edceae844ff88404e003571cc9e5e85eedcb776009b60f95dbc7e350
+  checksum: 10/f72955a279a31ce7fa78b3a86d3b10914f66004e78eb8748d3efba59667c79c0bf6430681ec4b28ae7af685dd41b93902636706bfd7d3de0dea4727af9dcee3c
   languageName: node
   linkType: hard
 
