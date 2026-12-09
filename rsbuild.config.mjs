@@ -51,11 +51,41 @@ const INTENT_PAGES = new Set([
   'intent-background'
 ])
 
+// A few large scripts, not one: Chrome compiles scripts in parallel, a
+// single one of 1.9 MB on one thread (the first request of MOVE came 55 ms
+// later than with 20 scripts). Shared by the pages of the intents only, so
+// that one's libraries are in the cache for the next.
+const intentLibraryGroup = (name, test, priority) => ({
+  name,
+  test,
+  priority,
+  chunks: chunk => INTENT_PAGES.has(chunk.name),
+  enforce: true
+})
+const INTENT_LIBRARY_GROUPS = {
+  intentReact: intentLibraryGroup(
+    'intent-lib-react',
+    /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+    30
+  ),
+  intentCozy: intentLibraryGroup(
+    'intent-lib-cozy',
+    /[\\/]node_modules[\\/](?:cozy-client|cozy-stack-client|cozy-flags|cozy-realtime|cozy-interapp|cozy-minilog|@cozy[\\/]minilog|sift|qs|lodash|date-fns|mime)[\\/]/,
+    20
+  ),
+  intentUi: intentLibraryGroup(
+    'intent-lib-ui',
+    /[\\/]node_modules[\\/](?:@material-ui|cozy-ui|cozy-ui-plus|@linagora[\\/]twake-icons|react-virtuoso|jss[^\\/]*|popper\.js|react-transition-group|css-vendor)[\\/]/,
+    10
+  )
+}
+
 config.environments = {
   web: {
     splitChunks: {
       preset: 'default',
-      chunks: chunk => !INTENT_PAGES.has(chunk.name)
+      chunks: chunk => !INTENT_PAGES.has(chunk.name),
+      cacheGroups: INTENT_LIBRARY_GROUPS
     },
     html: {
       template: ({ entryName }) => templates[entryName]
