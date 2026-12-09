@@ -1,11 +1,56 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 
-import { Icon } from '@linagora/twake-icons'
+import {
+  CalendarToday,
+  Discuss,
+  Email,
+  Icon,
+  Videos
+} from '@linagora/twake-icons'
 
 import ColoredFolder from './ColoredFolder'
 
-import { getIcon } from '@/components/IconPicker/IconIndex'
 import IconStack from '@/components/IconStack'
+import logger from '@/lib/logger'
+
+// The icons of the app folders (see findAppFolderIcon), shown in most file
+// lists, are at hand. Any other icon a user picked for a folder is looked up in
+// the icon picker's index of ~280 icons, loaded the first time one is shown: a
+// list without such a folder (the intents' file picker, most of the time) does
+// not download it.
+const APP_FOLDER_ICONS = { CalendarToday, Discuss, Email, Videos }
+
+let iconIndex = null
+const loadIconIndex = () =>
+  import(
+    /* webpackChunkName: "icon-index" */ '@/components/IconPicker/IconIndex'
+  ).then(module => (iconIndex = module))
+
+const resolveIcon = name =>
+  !name ? null : APP_FOLDER_ICONS[name] || iconIndex?.getIcon(name) || null
+
+export const useFolderIcon = name => {
+  const [icon, setIcon] = useState(() => resolveIcon(name))
+  useEffect(() => {
+    const now = resolveIcon(name)
+    setIcon(() => now)
+    if (now || !name || iconIndex) return
+    let cancelled = false
+    const load = async () => {
+      try {
+        await loadIconIndex()
+        if (!cancelled) setIcon(() => resolveIcon(name))
+      } catch (error) {
+        logger.error(`Could not load the icon ${name} of a folder`, error)
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [name])
+  return icon
+}
 
 export const CustomizedIcon = ({
   selectedColor = '#46a2ff',
@@ -13,6 +58,7 @@ export const CustomizedIcon = ({
   selectedIconColor,
   size
 }) => {
+  const icon = useFolderIcon(selectedIcon)
   return (
     <div>
       <IconStack
@@ -33,11 +79,7 @@ export const CustomizedIcon = ({
           </div>
         }
         foregroundIcon={
-          <Icon
-            icon={getIcon(selectedIcon)}
-            color={selectedIconColor}
-            size={size / 2.5 || 16}
-          />
+          <Icon icon={icon} color={selectedIconColor} size={size / 2.5 || 16} />
         }
       />
     </div>

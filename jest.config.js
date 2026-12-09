@@ -4,6 +4,7 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/jestHelpers/setupFilesAfterEnv.js'],
   moduleFileExtensions: ['js', 'jsx', 'ts', 'tsx', 'json', 'styl'],
   moduleNameMapper: {
+    '^@twake-icons-index(\\?.*)?$': '@linagora/twake-icons',
     '.(png|gif|jpe?g)$': '<rootDir>/jestHelpers/mocks/fileMock.js',
     'illu-folder-empty-space\\.svg$':
       '<rootDir>/jestHelpers/mocks/folderEmptySpaceIllustrationMock.js',

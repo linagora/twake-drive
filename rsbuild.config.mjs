@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import { defineConfig, mergeRsbuildConfig } from '@rsbuild/core'
 import { RsdoctorRspackPlugin } from '@rsdoctor/core'
 import { getRsbuildConfig } from 'rsbuild-config-cozy-app'
@@ -212,6 +214,12 @@ const mergedConfig = mergeRsbuildConfig(config, {
   },
   resolve: {
     alias: {
+      // @linagora/twake-icons by its file, so that a request may carry a query
+      // (its package exports refuse one): '@twake-icons-index?icon-index' is an
+      // instance of the module of its own, see src/components/IconPicker/IconIndex.js.
+      '@twake-icons-index': fileURLToPath(
+        import.meta.resolve('@linagora/twake-icons')
+      ),
       // cozy-viewer requires the CommonJS build of react-pdf. Both builds
       // reset the pdf.js worker on load, so keep a single one or it
       // overwrites the worker set up in src/lib/pdfjsWorker.js.
