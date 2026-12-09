@@ -6831,7 +6831,7 @@ __metadata:
     lodash: "npm:4.18.1"
     lottie-react: "npm:^2.4.1"
     marked: "npm:^16.3.0"
-    mime-types: "npm:2.1.35"
+    mime: "npm:4.1.0"
     mockdate: "npm:^3.0.5"
     node-fetch: "npm:2.6.7"
     node-polyglot: "npm:2.4.2"
