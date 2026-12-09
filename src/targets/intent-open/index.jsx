@@ -5,6 +5,8 @@
 // instead of waiting for it. The pdf.js worker follows it.
 import '@/targets/intents/styles'
 
+import SharingProvider from 'cozy-sharing'
+
 import { createEmbederService } from '@/modules/services/components/LazyEmbeder'
 import { provideServiceComponent } from '@/modules/services/components/serviceComponents'
 import { bootIntentPage } from '@/targets/intents/boot'
@@ -26,7 +28,7 @@ const loadEmbeder = () => {
 
 provideServiceComponent('OPEN', createEmbederService(loadEmbeder))
 
-bootIntentPage()
+bootIntentPage({ sharingProvider: SharingProvider })
 
 // In the HTTP cache by the time pdf.js starts its worker: Embeder sets its
 // URL (src/lib/pdfjsWorker.js).

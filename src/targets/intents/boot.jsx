@@ -14,8 +14,11 @@ import { startIntentEarly } from '@/modules/services/startIntent'
  * Renders the service of the intent of the page. The scripts come after the
  * root and the inlined intent: the intent, the code of its service and the
  * handshake start before the translations and the first render.
+ *
+ * @param {object} options
+ * @param {import('react').ElementType} options.sharingProvider - cozy-sharing's SharingProvider, or DeferredSharingProvider for a page whose first render needs no sharing.
  */
-export const bootIntentPage = () => {
+export const bootIntentPage = ({ sharingProvider }) => {
   const { root, data, client } = createIntentClient()
   const { intent } = getQueryParameter()
   startIntentEarly(client, intent)
@@ -27,6 +30,7 @@ export const bootIntentPage = () => {
         client={client}
         lang={data.locale}
         dictRequire={dictRequire}
+        sharingProvider={sharingProvider}
       >
         <SelectionProvider clearOnLocationChange={false}>
           <IntentHandler intentId={intent} />

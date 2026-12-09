@@ -5,4 +5,6 @@ import './styles'
 
 import { bootIntentPage } from './boot'
 
-bootIntentPage()
+import SharingProvider from 'cozy-sharing'
+
+bootIntentPage({ sharingProvider: SharingProvider })
