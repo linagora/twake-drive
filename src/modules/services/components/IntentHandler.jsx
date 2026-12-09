@@ -9,24 +9,13 @@ import { BreakpointsProvider } from 'cozy-ui/transpiled/react/providers/Breakpoi
 import CozyTheme from 'cozy-ui-plus/dist/providers/CozyTheme'
 
 import { getFilePickerConfig } from './FilePicker/config'
-import LazyEmbeder from './LazyEmbeder'
-import Lookup from './Lookup'
-import { MoveIntent } from './MoveIntent'
 import {
   getMoveIntentConfig,
   initializeMoveIntent
 } from './MoveIntent/initialization'
-import Picker from './Picker'
-import { Upload } from './Upload'
 import { getIntentData, getPickerNavigationConfig } from './intentConfig'
 import { initializePickerNavigation } from './pickerNavigation'
-
-const BACKGROUND_SERVICES = { UPLOAD: Upload, LOOKUP: Lookup }
-
-const getBackgroundService = intent => {
-  if (intent?.attributes?.type !== 'io.cozy.files') return null
-  return BACKGROUND_SERVICES[intent.attributes.action] ?? null
-}
+import { loadServiceComponent } from './serviceComponents'
 
 function isFileNavigationIntent(intent) {
   return (
@@ -68,6 +57,9 @@ const IntentHandler = ({ intentId }) => {
         const intentPromise = intents.request.get(intentId, { tryDOM: true })
         const servicePromise = intents.createService(intentId, window)
         const pendingIntent = await intentPromise
+        // the code of the service, loaded during the handshake
+        const pendingComponent = loadServiceComponent(pendingIntent)
+        pendingComponent.catch(() => {}) // awaited below, or replaced
         if (isActive) {
           setState(currentState => ({
             ...currentState,
@@ -77,8 +69,12 @@ const IntentHandler = ({ intentId }) => {
         service = await servicePromise
         if (!isActive) return
         const intent = service.getIntent()
-        let component = getBackgroundService(intent)
-        if (isOpenIntent(intent)) component = LazyEmbeder
+        const sameService =
+          intent?.attributes?.action === pendingIntent?.attributes?.action &&
+          intent?.attributes?.type === pendingIntent?.attributes?.type
+        const componentPromise = sameService
+          ? pendingComponent
+          : loadServiceComponent(intent)
         let pickerConfig = null
         if (isFileNavigationIntent(intent)) {
           const serviceData = service.getData?.()
@@ -92,8 +88,8 @@ const IntentHandler = ({ intentId }) => {
                 client,
                 getFilePickerConfig(intent, serviceData)
               )
-          component = isMove ? MoveIntent : Picker
         }
+        const component = await componentPromise
         if (!isActive) return
 
         setState({ component, service, intent, pickerConfig })
