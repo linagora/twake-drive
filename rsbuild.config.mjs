@@ -41,8 +41,22 @@ const templates = {
   'intent-background': './src/targets/intent-background/index.ejs'
 }
 
+// The pages of the intents are not split into chunks shared with the other
+// pages: one file each (with their lazy chunks), not ~20 that an HTTP/1.1
+// connection pool of 6 downloads in turns.
+const INTENT_PAGES = new Set([
+  'intent-open',
+  'intent-pick',
+  'intent-move',
+  'intent-background'
+])
+
 config.environments = {
   web: {
+    splitChunks: {
+      preset: 'default',
+      chunks: chunk => !INTENT_PAGES.has(chunk.name)
+    },
     html: {
       template: ({ entryName }) => templates[entryName]
     },
