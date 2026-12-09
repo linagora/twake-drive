@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React, { useState } from 'react'
 
 import { useQuery } from 'cozy-client'
@@ -204,7 +204,7 @@ describe('FilePicker', () => {
       if (options.as === 'filePicker-folders-folder-id') {
         return { data: [], fetchStatus: 'loaded', hasMore: false }
       }
-      if (options.as === 'io.cozy.files/folder-id') {
+      if (options.as === 'io.cozy.files/document/folder-id') {
         return { data: folder, fetchStatus: 'loaded' }
       }
       return { data: [], fetchStatus: 'loaded', hasMore: false }
@@ -319,7 +319,7 @@ describe('FilePicker', () => {
   it('keeps a stale cached folder in loading state', () => {
     const destinationFolderId = 'destination-folder-id'
     useQuery.mockImplementation((_definition, options) => {
-      if (options.as === `io.cozy.files/${destinationFolderId}`) {
+      if (options.as === `io.cozy.files/document/${destinationFolderId}`) {
         return { data: folder, fetchStatus: 'loaded' }
       }
       return { data: [], fetchStatus: 'loaded', hasMore: false }
@@ -357,7 +357,7 @@ describe('FilePicker', () => {
       if (options.as === 'filePicker-folders-folder-id') {
         return { data: [], fetchStatus: 'loaded', hasMore: false }
       }
-      if (options.as === 'io.cozy.files/folder-id') {
+      if (options.as === 'io.cozy.files/document/folder-id') {
         return { data: folder, fetchStatus: 'failed' }
       }
       return { data: [], fetchStatus: 'loading', hasMore: false }
@@ -420,7 +420,7 @@ describe('FilePicker', () => {
     expect(useQuery).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({
-        as: `io.cozy.files/${FILE_PICKER_SHARINGS_ROOT_ID}`,
+        as: `io.cozy.files/document/${FILE_PICKER_SHARINGS_ROOT_ID}`,
         enabled: false
       })
     )
@@ -492,7 +492,7 @@ describe('FilePicker', () => {
       if (options.as === 'io.cozy.files/drive-id/shared-folder-id') {
         return { data: driveFolder, fetchStatus: 'loaded' }
       }
-      if (options.as === `io.cozy.files/${ROOT_DIR_ID}`) {
+      if (options.as === `io.cozy.files/document/${ROOT_DIR_ID}`) {
         return { data: rootFolder, fetchStatus: 'loaded' }
       }
       return { data: [], fetchStatus: 'loaded' }
@@ -533,7 +533,7 @@ describe('FilePicker', () => {
     })
   })
 
-  it('forgets the drive of a folder when coming back to the Recents root', () => {
+  it('forgets the drive of a folder when coming back to the Recents root', async () => {
     useBreadcrumbPath.mockImplementation(
       ({ currentFolderId, rootBreadcrumbPath }) => [
         { ...rootBreadcrumbPath, name: 'Recents root' },
@@ -568,6 +568,9 @@ describe('FilePicker', () => {
         }
       })
     )
+    // The DataProxy recents are a lazy chunk: let it load within the test
+    const useRecentFiles = require('@/hooks/useRecentFiles')
+    await waitFor(() => expect(useRecentFiles).toHaveBeenCalled())
   })
 
   it('navigates current-folder mobile row taps', () => {

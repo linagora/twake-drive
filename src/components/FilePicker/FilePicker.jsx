@@ -14,7 +14,7 @@ import {
   FILE_PICKER_RECENTS_ROOT_ID,
   FILE_PICKER_SHARINGS_ROOT_ID
 } from './constants'
-import { buildCurrentFolderQuery } from './queries'
+import { buildCurrentFolderQuery, getCurrentFolderData } from './queries'
 
 import { ROOT_DIR_ID } from '@/constants/config'
 import { useFolderSort } from '@/hooks'
@@ -87,7 +87,8 @@ function useCurrentFolderResolver({
     ...query.options,
     enabled: enabled && !isVirtual
   })
-  const queriedFolder = enabled && !isVirtual ? (result.data ?? null) : null
+  const queriedFolder =
+    enabled && !isVirtual ? getCurrentFolderData(result.data) : null
   const queriedFolderId = queriedFolder?._id ?? queriedFolder?.id
   const hasMatchingFolder = queriedFolderId === location.folderId
   const hasStaleFolder = queriedFolder !== null && !hasMatchingFolder
@@ -96,7 +97,8 @@ function useCurrentFolderResolver({
       ? 'loaded'
       : hasStaleFolder || isQueryLoading(result)
         ? 'loading'
-        : result.fetchStatus === 'failed'
+        : // a folder of the user's Drive that the answer has not: missing
+          result.fetchStatus === 'failed' || queriedFolder === null
           ? 'failed'
           : 'loaded'
   const folder = useMemo(() => {

@@ -18,7 +18,10 @@ import {
   FILE_PICKER_SHARINGS_ROOT_ID
 } from './constants'
 import { isItemTypeDisplayed, isValidFile } from './helpers'
-import { buildDisplayedContentFolderQuery } from './queries'
+import {
+  buildCurrentFolderQuery,
+  buildDisplayedContentFolderQuery
+} from './queries'
 import { useFilePickerAdapter } from './useFilePickerAdapter'
 
 import { EmptyMessage as PickerViewEmptyMessage } from '@/components/PickerView/EmptyMessage'
@@ -329,7 +332,10 @@ const SharedDriveFolderContent = ({
     currentFolderId: folderId,
     rootBreadcrumbPath,
     sharedDocumentIds,
-    driveId
+    driveId,
+    // the query of the picker's current folder: one request for both, and
+    // without the children GET /files/:id would list
+    buildFolderQuery: buildCurrentFolderQuery
   })
   const { sharedDriveResult, fetchStatus, hasMore, fetchMore } =
     useSharedDriveFolder({ driveId, folderId })

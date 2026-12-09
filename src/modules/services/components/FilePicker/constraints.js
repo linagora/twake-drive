@@ -1,4 +1,4 @@
-import mimeTypes from 'mime-types'
+import mime from 'mime'
 
 import { models } from 'cozy-client'
 
@@ -21,9 +21,7 @@ export function getDownloadLinkDisabledState(actionConfig, selectedItems) {
 const { file: fileModel } = models
 
 const getFileMime = file => {
-  const mime = file?.mime || mimeTypes.lookup(file?.name)
-
-  return mime || null
+  return file?.mime || (file?.name && mime.getType(file.name)) || null
 }
 
 /**

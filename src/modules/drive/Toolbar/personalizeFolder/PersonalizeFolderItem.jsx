@@ -7,7 +7,7 @@ import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 import { useI18n } from 'twake-i18n'
 
 import { useModalContext } from '@/lib/ModalContext'
-import { FolderCustomizerModal } from '@/modules/views/Folder/FolderCustomizer'
+import { LazyFolderCustomizerModal as FolderCustomizerModal } from '@/modules/views/Folder/LazyFolderCustomizerModal'
 
 const PersonalizeFolderItem = ({
   displayedFolder,

@@ -4,6 +4,7 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/jestHelpers/setupFilesAfterEnv.js'],
   moduleFileExtensions: ['js', 'jsx', 'ts', 'tsx', 'json', 'styl'],
   moduleNameMapper: {
+    '^@twake-icons-index(\\?.*)?$': '@linagora/twake-icons',
     '.(png|gif|jpe?g)$': '<rootDir>/jestHelpers/mocks/fileMock.js',
     'illu-folder-empty-space\\.svg$':
       '<rootDir>/jestHelpers/mocks/folderEmptySpaceIllustrationMock.js',
@@ -66,7 +67,7 @@ module.exports = {
     '^.+\\.webapp$': '<rootDir>/test/jestLib/json-transformer.js'
   },
   transformIgnorePatterns: [
-    'node_modules/(?!cozy-ui|cozy-sharing|cozy-viewer|cozy-search|cozy-bar|cozy-devtools|marked|react-dnd|react-dnd-html5-backend|dnd-core|@react-dnd|pdfjs-dist|@linagora/twake-embed)',
+    'node_modules/(?!cozy-ui|cozy-sharing|cozy-viewer|cozy-search|cozy-bar|cozy-devtools|marked|react-dnd|react-dnd-html5-backend|dnd-core|@react-dnd|pdfjs-dist|@linagora/twake-embed|mime/)',
     'jest-runner'
   ],
   testEnvironment: 'jsdom',

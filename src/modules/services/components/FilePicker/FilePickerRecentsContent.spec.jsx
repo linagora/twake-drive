@@ -88,11 +88,12 @@ function setup({
 describe('FilePickerRecentsContent', () => {
   afterEach(() => jest.clearAllMocks())
 
-  it('passes recent files through in source order with their driveId', () => {
+  it('passes recent files through in source order with their driveId', async () => {
     const data = [sharedFile, localFile]
     setup({ data })
 
-    expect(useRecentFiles).toHaveBeenCalledTimes(1)
+    // The DataProxy recents are a lazy chunk
+    await waitFor(() => expect(useRecentFiles).toHaveBeenCalledTimes(1))
     expect(screen.getByTestId('items')).toHaveTextContent('shared-id,local-id')
     expect(screen.getByTestId('breadcrumb')).toHaveTextContent('Recents')
     expect(screen.getByTestId('has-more')).toHaveTextContent('false')

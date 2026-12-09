@@ -18,20 +18,23 @@ import { fetchFolder, useFolder } from '@/modules/breadcrumb/utils/fetchFolder'
  * @param {string} options.currentFolderId - The ID of the current folder.
  * @param {BreadcrumbPath} options.rootBreadcrumbPath - The root breadcrumb path object.
  * @param {string[]} [options.sharedDocumentIds] - The IDs of shared documents.
+ * @param {Function} [options.buildFolderQuery] - The query of a folder of the user's Drive (fetchFolder).
  * @returns {BreadcrumbPath[]} - The breadcrumb path as an array of objects.
  */
 export const useBreadcrumbPath = ({
   currentFolderId,
   rootBreadcrumbPath,
   sharedDocumentIds,
-  driveId
+  driveId,
+  buildFolderQuery
 }) => {
   const client = useClient()
   const [paths, setPaths] = useState([])
 
   const { folder, fetchStatus } = useFolder({
     folderId: currentFolderId,
-    driveId
+    driveId,
+    buildLocalQuery: buildFolderQuery
   })
   const folderAttributes = {
     id: folder?.id,
@@ -71,7 +74,12 @@ export const useBreadcrumbPath = ({
     }
 
     const processFolder = async id => {
-      const folder = await fetchFolder({ client, driveId, folderId: id })
+      const folder = await fetchFolder({
+        client,
+        driveId,
+        folderId: id,
+        buildLocalQuery: buildFolderQuery
+      })
       if (!folder) return undefined
 
       returnedPaths.unshift({ name: folder.name, id: folder.id })
@@ -129,6 +137,7 @@ export const useBreadcrumbPath = ({
     sharedDocumentIds,
     rootBreadcrumbPath,
     driveId,
+    buildFolderQuery,
     fetchStatus,
     folderAttributes.id,
     folderAttributes.name,

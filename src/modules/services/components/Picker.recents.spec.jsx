@@ -104,7 +104,7 @@ function makeClient() {
         doctype: 'io.cozy.files',
         data: []
       },
-      [`io.cozy.files/${rootId}`]: {
+      [`io.cozy.files/document/${rootId}`]: {
         definition: Q('io.cozy.files').getById(rootId),
         doctype: 'io.cozy.files',
         data: [

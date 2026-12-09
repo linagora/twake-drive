@@ -21,7 +21,10 @@ import {
   filePickerModes,
   filePickerSections
 } from '@/components/FilePicker/constants'
-import { buildCurrentFolderQuery } from '@/components/FilePicker/queries'
+import {
+  buildCurrentFolderQuery,
+  getCurrentFolderData
+} from '@/components/FilePicker/queries'
 import { FolderPickerAddFolderItem } from '@/components/FolderPicker/FolderPickerAddFolderItem'
 import { MoveDestinationActions } from '@/modules/move/components/MoveDestinationActions'
 
@@ -123,9 +126,10 @@ async function fetchCurrentDestination(client, location) {
     as: `move-confirm-${location.folderId}`,
     fetchPolicy: fetchPolicies.olderThan(0)
   })
-  if (!result?.data) return null
+  const folder = getCurrentFolderData(result?.data)
+  if (!folder) return null
   return {
-    ...result.data,
+    ...folder,
     ...(location.driveId ? { driveId: location.driveId } : {})
   }
 }

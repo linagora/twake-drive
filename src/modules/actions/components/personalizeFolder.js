@@ -3,7 +3,7 @@ import React from 'react'
 import { Palette } from '@linagora/twake-icons'
 import { makeAction } from 'cozy-ui/transpiled/react/ActionsMenu/Actions/makeAction'
 
-import { FolderCustomizerModal } from '../../views/Folder/FolderCustomizer'
+import { LazyFolderCustomizerModal as FolderCustomizerModal } from '../../views/Folder/LazyFolderCustomizerModal'
 
 const personalizeFolder = ({
   t,

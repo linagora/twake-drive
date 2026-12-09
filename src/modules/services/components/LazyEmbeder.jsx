@@ -28,19 +28,21 @@ const EmbederLoadError = ({ onReadyToUse, onRetry }) => {
 
 // The viewer and the OnlyOffice editor stay out of the entry chunks: only the
 // OPEN intent downloads them, not the other intents of this page.
-const makeEmbeder = () =>
+const importEmbeder = () => import('./Embeder')
+
+const makeEmbeder = loadEmbeder =>
   lazy(async () => {
     try {
-      return await import('./Embeder')
+      return await loadEmbeder()
     } catch (error) {
       logger.error(error)
       return { default: EmbederLoadError }
     }
   })
 
-const LazyEmbeder = ({ service, onReadyToUse }) => {
+const LazyEmbeder = ({ service, onReadyToUse, load = importEmbeder }) => {
   // lazy() keeps its result: a retry needs a new one
-  const [Embeder, setEmbeder] = useState(makeEmbeder)
+  const [Embeder, setEmbeder] = useState(() => makeEmbeder(load))
   // The intent throws when it is told twice, by the error then by the viewer
   const isReadyRef = useRef(false)
   const handleReadyToUse = useCallback(() => {
@@ -60,10 +62,19 @@ const LazyEmbeder = ({ service, onReadyToUse }) => {
       <Embeder
         service={service}
         onReadyToUse={handleReadyToUse}
-        onRetry={() => setEmbeder(makeEmbeder())}
+        onRetry={() => setEmbeder(makeEmbeder(load))}
       />
     </Suspense>
   )
+}
+
+/**
+ * The service of OPEN, the viewer given by `loadEmbeder` (by default a chunk
+ * of its own; the page of OPEN gives the one in its code).
+ */
+export const createEmbederService = (loadEmbeder = importEmbeder) => {
+  const EmbederService = props => <LazyEmbeder {...props} load={loadEmbeder} />
+  return EmbederService
 }
 
 export default LazyEmbeder

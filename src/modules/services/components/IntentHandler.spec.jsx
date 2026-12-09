@@ -9,6 +9,7 @@ import {
   buildContentFolderQuery,
   buildCurrentFolderQuery
 } from '@/components/FilePicker/queries'
+import { startIntentEarly } from '@/modules/services/startIntent'
 
 jest.mock('./Embeder', () => ({
   __esModule: true,
@@ -47,6 +48,7 @@ jest.mock('cozy-interapp', () =>
 )
 
 jest.mock('@/components/FilePicker/queries', () => ({
+  ...jest.requireActual('@/components/FilePicker/queries'),
   buildContentFolderQuery: jest.fn(),
   buildCurrentFolderQuery: jest.fn()
 }))
@@ -156,13 +158,18 @@ describe('IntentHandler', () => {
 
     expect(queryByTestId('picker')).toBe(null)
     expect(buildContentFolderQuery).toHaveBeenCalledWith(
+      'io.cozy.files.root-dir',
+      { attribute: 'name', order: 'asc' }
+    )
+    expect(buildCurrentFolderQuery).toHaveBeenCalledWith(
       'io.cozy.files.root-dir'
     )
 
     rootFolderPrefetch.resolve({ data: [] })
 
     await waitFor(() => expect(getByTestId('picker')).toBeInTheDocument())
-    expect(mockClient.query).toHaveBeenCalledTimes(1)
+    // the content of the folder and the folder
+    expect(mockClient.query).toHaveBeenCalledTimes(2)
   })
 
   it('shows the picker when the root folder prefetch fails', async () => {
@@ -322,5 +329,41 @@ describe('IntentHandler', () => {
     expect(buildContentFolderQuery).not.toHaveBeenCalled()
     expect(mockClient.query).not.toHaveBeenCalled()
     expect(logger.warn).not.toHaveBeenCalled()
+  })
+
+  it('takes over the intent the page started early, without a second handshake', async () => {
+    const intent = { attributes: { action: 'OPEN', type: 'io.cozy.files' } }
+    mockGetIntent.mockResolvedValue(intent)
+    mockCreateService.mockResolvedValue({
+      getIntent: () => intent,
+      getData: () => ({ id: 'file-1' })
+    })
+
+    startIntentEarly(mockClient, 'early-id')
+    expect(mockCreateService).toHaveBeenCalledTimes(1)
+    const { queryByTestId } = render(<IntentHandler intentId="early-id" />)
+
+    await waitFor(() =>
+      expect(queryByTestId('open-service')).toHaveTextContent('file-1')
+    )
+    expect(mockCreateService).toHaveBeenCalledTimes(1)
+  })
+
+  it('starts its own intent when the page started another one', async () => {
+    const intent = { attributes: { action: 'OPEN', type: 'io.cozy.files' } }
+    mockGetIntent.mockResolvedValue(intent)
+    mockCreateService.mockResolvedValue({
+      getIntent: () => intent,
+      getData: () => ({ id: 'file-2' })
+    })
+
+    startIntentEarly(mockClient, 'other-id')
+    const { queryByTestId } = render(<IntentHandler intentId="open-id" />)
+
+    await waitFor(() =>
+      expect(queryByTestId('open-service')).toHaveTextContent('file-2')
+    )
+    expect(mockCreateService).toHaveBeenCalledTimes(2)
+    expect(mockCreateService).toHaveBeenLastCalledWith('open-id', window)
   })
 })

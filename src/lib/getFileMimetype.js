@@ -1,9 +1,9 @@
-import mime from 'mime-types'
+import mime from 'mime'
 
 import { isFileType } from './fileTypes'
 
 const getMimetypeFromFilename = name => {
-  return mime.lookup(name) || 'application/octet-stream'
+  return mime.getType(name) || 'application/octet-stream'
 }
 
 const FILE_TYPE_BY_MIME_SUBTYPE = {

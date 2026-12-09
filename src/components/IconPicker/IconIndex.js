@@ -1,3 +1,8 @@
+// From an instance of @linagora/twake-icons of its own (the query): the bundler
+// keeps the exports of a module that any chunk uses, and the package is a single
+// module. Importing the ~280 icons of the picker from the instance every screen
+// uses would ship them all with each screen, the intents included. This one
+// lives in the chunks that need the index (see CustomizedIcon).
 import {
   Album,
   AlbumAdd,
@@ -278,7 +283,7 @@ import {
   Water,
   Work,
   WrenchCircle
-} from '@linagora/twake-icons'
+} from '@twake-icons-index?icon-index'
 
 const icons = {
   AlbumAdd,

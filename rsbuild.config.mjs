@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import { defineConfig, mergeRsbuildConfig } from '@rsbuild/core'
 import { RsdoctorRspackPlugin } from '@rsdoctor/core'
 import { getRsbuildConfig } from 'rsbuild-config-cozy-app'
@@ -26,14 +28,65 @@ const config = getRsbuildConfig({
 // [name]/index.html.
 const { main, public: publicEnv, intents, services } = config.environments
 
+// Drive's own intents have a page each, with the code of its service only
+// (manifest.webapp, `intents`): src/targets/intent-*. The page of every
+// intent, /intents, stays for the others and the intents created before.
 const templates = {
   main: main.html.template,
   public: publicEnv.html.template,
-  intents: intents.html.template
+  intents: intents.html.template,
+  'intent-open': intents.html.template,
+  'intent-pick': intents.html.template,
+  'intent-move': intents.html.template,
+  'intent-background': './src/targets/intent-background/index.ejs'
+}
+
+// The pages of the intents are not split into chunks shared with the other
+// pages: one file each (with their lazy chunks), not ~20 that an HTTP/1.1
+// connection pool of 6 downloads in turns.
+const INTENT_PAGES = new Set([
+  'intent-open',
+  'intent-pick',
+  'intent-move',
+  'intent-background'
+])
+
+// A few large scripts, not one: Chrome compiles scripts in parallel, a
+// single one of 1.9 MB on one thread (the first request of MOVE came 55 ms
+// later than with 20 scripts). Shared by the pages of the intents only, so
+// that one's libraries are in the cache for the next.
+const intentLibraryGroup = (name, test, priority) => ({
+  name,
+  test,
+  priority,
+  chunks: chunk => INTENT_PAGES.has(chunk.name),
+  enforce: true
+})
+const INTENT_LIBRARY_GROUPS = {
+  intentReact: intentLibraryGroup(
+    'intent-lib-react',
+    /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+    30
+  ),
+  intentCozy: intentLibraryGroup(
+    'intent-lib-cozy',
+    /[\\/]node_modules[\\/](?:cozy-client|cozy-stack-client|cozy-flags|cozy-realtime|cozy-interapp|cozy-minilog|@cozy[\\/]minilog|sift|qs|lodash|date-fns|mime)[\\/]/,
+    20
+  ),
+  intentUi: intentLibraryGroup(
+    'intent-lib-ui',
+    /[\\/]node_modules[\\/](?:@material-ui|cozy-ui|cozy-ui-plus|@linagora[\\/]twake-icons|react-virtuoso|jss[^\\/]*|popper\.js|react-transition-group|css-vendor)[\\/]/,
+    10
+  )
 }
 
 config.environments = {
   web: {
+    splitChunks: {
+      preset: 'default',
+      chunks: chunk => !INTENT_PAGES.has(chunk.name),
+      cacheGroups: INTENT_LIBRARY_GROUPS
+    },
     html: {
       template: ({ entryName }) => templates[entryName]
     },
@@ -41,7 +94,11 @@ config.environments = {
       entry: {
         main: main.source.entry.main,
         public: publicEnv.source.entry.public,
-        intents: intents.source.entry.intents
+        intents: intents.source.entry.intents,
+        'intent-open': './src/targets/intent-open/index.jsx',
+        'intent-pick': './src/targets/intent-pick/index.jsx',
+        'intent-move': './src/targets/intent-move/index.jsx',
+        'intent-background': './src/targets/intent-background/index.js'
       }
     },
     output: {
@@ -150,6 +207,27 @@ config.environments = {
               // pdf.js worker. Run it before src/lib/pdfjsWorker.js sets ours.
               test: /react-pdf[\\/]dist[\\/]esm[\\/]index\.js$/,
               sideEffects: true
+            },
+            {
+              // Only the locales a page loads, not the ones of every library
+              // (plugins/library-locales/loader.cjs).
+              test: /(?:cozy-sharing[\\/]locales|cozy-client[\\/]dist[\\/]models[\\/]document[\\/]locales)[\\/][a-z_A-Z]+\.json$/,
+              resourceQuery: { not: [/real/] },
+              type: 'javascript/auto',
+              loader: fileURLToPath(
+                new URL('./plugins/library-locales/loader.cjs', import.meta.url)
+              )
+            },
+            {
+              // twake-icons' own copy of mime: the one Drive bundles instead
+              // (plugins/twake-icons-mime/loader.cjs).
+              test: /@linagora[\\/]twake-icons[\\/]dist[\\/]index\.js$/,
+              loader: fileURLToPath(
+                new URL(
+                  './plugins/twake-icons-mime/loader.cjs',
+                  import.meta.url
+                )
+              )
             }
           ]
         },
@@ -212,6 +290,12 @@ const mergedConfig = mergeRsbuildConfig(config, {
   },
   resolve: {
     alias: {
+      // @linagora/twake-icons by its file, so that a request may carry a query
+      // (its package exports refuse one): '@twake-icons-index?icon-index' is an
+      // instance of the module of its own, see src/components/IconPicker/IconIndex.js.
+      '@twake-icons-index': fileURLToPath(
+        import.meta.resolve('@linagora/twake-icons')
+      ),
       // cozy-viewer requires the CommonJS build of react-pdf. Both builds
       // reset the pdf.js worker on load, so keep a single one or it
       // overwrites the worker set up in src/lib/pdfjsWorker.js.

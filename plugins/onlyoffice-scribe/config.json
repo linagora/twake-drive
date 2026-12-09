@@ -9,11 +9,7 @@
       "url": "index.html",
       "icons": "resources/%theme-type%(light|dark)/icon%scale%(100).%extension%(png)",
       "isViewer": false,
-      "EditorsSupport": [
-        "word",
-        "slide",
-        "cell"
-      ],
+      "EditorsSupport": ["word", "slide", "cell"],
       "type": "background",
       "initDataType": "none",
       "initOnSelectionChanged": true,
