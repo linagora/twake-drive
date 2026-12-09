@@ -7,6 +7,7 @@ import useFlag from 'cozy-flags/dist/useFlag'
 import { isItemTypeDisplayed } from '@/components/FilePicker/helpers'
 import { usePersonalRecents } from '@/hooks/usePersonalRecents'
 import useRecentFiles from '@/hooks/useRecentFiles'
+import { WithDataProxy } from '@/lib/DeferredDataProxy'
 import {
   isTrashedDocument,
   isUnreadableRecent
@@ -116,7 +117,9 @@ export const FilePickerRecentsContent = ({
       isItemIncluded={isItemIncluded}
     />
   ) : (
-    <DataProxyRecentsContent {...props} />
+    <WithDataProxy>
+      <DataProxyRecentsContent {...props} />
+    </WithDataProxy>
   )
 }
 
