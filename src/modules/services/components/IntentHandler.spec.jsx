@@ -48,6 +48,7 @@ jest.mock('cozy-interapp', () =>
 )
 
 jest.mock('@/components/FilePicker/queries', () => ({
+  ...jest.requireActual('@/components/FilePicker/queries'),
   buildContentFolderQuery: jest.fn(),
   buildCurrentFolderQuery: jest.fn()
 }))

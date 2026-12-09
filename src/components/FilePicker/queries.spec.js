@@ -3,7 +3,9 @@ import flag from 'cozy-flags'
 import { filePickerItemTypes } from './constants'
 import {
   buildContentFolderQuery,
-  buildDisplayedContentFolderQuery
+  buildCurrentFolderQuery,
+  buildDisplayedContentFolderQuery,
+  getCurrentFolderData
 } from './queries'
 
 import {
@@ -141,5 +143,36 @@ describe('FilePicker queries', () => {
 
     expect(definition.selector.type).toBe('directory')
     expect(definition.selector.name).toEqual({ $gt: null })
+  })
+})
+
+describe('buildCurrentFolderQuery', () => {
+  it('reads a folder of the Drive with _all_docs, not GET /files/:id and its children', () => {
+    const query = buildCurrentFolderQuery('folder-id')
+    expect(query.definition()).toMatchObject({
+      doctype: 'io.cozy.files',
+      ids: ['folder-id']
+    })
+    expect(query.definition().id).toBeUndefined()
+    expect(query.options.as).toBe('io.cozy.files/document/folder-id')
+  })
+
+  it('reads a folder of a shared drive by its route', () => {
+    const query = buildCurrentFolderQuery('folder-id', 'drive-id')
+    expect(query.definition()).toMatchObject({
+      id: 'folder-id',
+      sharingId: 'drive-id'
+    })
+    expect(query.options.as).toBe('io.cozy.files/drive-id/folder-id')
+  })
+})
+
+describe('getCurrentFolderData', () => {
+  it('gives the document of either answer, or null', () => {
+    const folder = { _id: 'folder-id' }
+    expect(getCurrentFolderData([folder])).toBe(folder)
+    expect(getCurrentFolderData(folder)).toBe(folder)
+    expect(getCurrentFolderData([])).toBe(null)
+    expect(getCurrentFolderData(undefined)).toBe(null)
   })
 })

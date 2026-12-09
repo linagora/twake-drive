@@ -7,6 +7,7 @@ import { useLocalFolderBrowser } from './useLocalFolderBrowser'
 import { useBreadcrumbPath } from '@/modules/breadcrumb/hooks/useBreadcrumbPath'
 
 jest.mock('cozy-client', () => ({
+  ...jest.requireActual('cozy-client'),
   isQueryLoading: result =>
     result.fetchStatus === 'pending' || result.fetchStatus === 'loading',
   useQuery: jest.fn()

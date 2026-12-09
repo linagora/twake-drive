@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 
 import { isQueryLoading, useQuery } from 'cozy-client'
 
+import { buildCurrentFolderQuery } from '@/components/FilePicker/queries'
 import { useBreadcrumbPath } from '@/modules/breadcrumb/hooks/useBreadcrumbPath'
 import { filterOutReceivedShares } from '@/modules/views/Folder/syncHelpers'
 
@@ -20,7 +21,10 @@ export const useLocalFolderBrowser = ({
   const path = useBreadcrumbPath({
     currentFolderId: folderId,
     rootBreadcrumbPath,
-    sharedDocumentIds
+    sharedDocumentIds,
+    // the query of the picker's current folder: one request for both, and
+    // without the children GET /files/:id would list
+    buildFolderQuery: buildCurrentFolderQuery
   })
   const contentFolderQuery = buildFolderQuery(folderId)
   const result = useQuery(

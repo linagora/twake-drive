@@ -1,13 +1,16 @@
 import { act, fireEvent, render, within } from '@testing-library/react'
 import React from 'react'
 
-import { Q, createMockClient } from 'cozy-client'
+import { createMockClient } from 'cozy-client'
 
 import { FILE_PICKER_VIEW_TYPE_STORAGE_KEY } from './constants'
 import FilePicker from './index'
 import AppLike from 'test/components/AppLike'
 
-import { buildContentFolderQuery } from '@/components/FilePicker/queries'
+import {
+  buildContentFolderQuery,
+  buildCurrentFolderQuery
+} from '@/components/FilePicker/queries'
 
 const mockRootId = 'io.cozy.files.root-dir'
 const mockFolder = {
@@ -55,8 +58,8 @@ const mockClient = createMockClient({
       doctype: 'io.cozy.files',
       data: [mockChildFile]
     },
-    [`io.cozy.files/${mockRootId}`]: {
-      definition: Q('io.cozy.files').getById(mockRootId),
+    [buildCurrentFolderQuery(mockRootId).options.as]: {
+      definition: buildCurrentFolderQuery(mockRootId).definition(),
       doctype: 'io.cozy.files',
       data: [
         {
@@ -68,8 +71,8 @@ const mockClient = createMockClient({
         }
       ]
     },
-    'io.cozy.files/folder-id': {
-      definition: Q('io.cozy.files').getById(mockFolder.id),
+    [buildCurrentFolderQuery(mockFolder.id).options.as]: {
+      definition: buildCurrentFolderQuery(mockFolder.id).definition(),
       doctype: 'io.cozy.files',
       data: [mockFolder]
     }

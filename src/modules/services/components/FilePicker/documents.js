@@ -1,6 +1,9 @@
 import { fetchPolicies, models } from 'cozy-client'
 
-import { buildCurrentFolderQuery } from '@/components/FilePicker/queries'
+import {
+  buildCurrentFolderQuery,
+  getCurrentFolderData
+} from '@/components/FilePicker/queries'
 import { isTrashedDocument } from '@/modules/filelist/helpers'
 
 export async function fetchPickerDocument(client, fileId, driveId = null) {
@@ -9,7 +12,10 @@ export async function fetchPickerDocument(client, fileId, driveId = null) {
     definition: query.definition(),
     options: { ...query.options, fetchPolicy: fetchPolicies.olderThan(0) }
   })
-  return data ?? null
+  const document = getCurrentFolderData(data)
+  // POST /files/_all_docs leaves a missing document out: the 404 of GET /files/:id
+  if (!document) throw Object.assign(new Error('Not Found'), { status: 404 })
+  return document
 }
 
 function isLocalPickerDocument(item) {

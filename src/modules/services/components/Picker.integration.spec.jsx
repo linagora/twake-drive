@@ -290,6 +290,16 @@ function setup(
             if (!file) throw new Error('Document not found')
             return { data: { ...file } }
           }
+          // POST /files/_all_docs: the documents found, none for a missing one
+          if (operation.ids) {
+            const found = []
+            for (const id of operation.ids) {
+              if (beforeRead) await beforeRead(id)
+              const file = documents.get(id)
+              if (file) found.push({ ...file })
+            }
+            return { data: found }
+          }
           if (operation.doctype === 'io.cozy.drive.settings') {
             return {
               data: savedSort
@@ -721,7 +731,12 @@ describe('PICK intent integration', () => {
     await waitFor(() =>
       expect(service.notifyReadyToUse).toHaveBeenCalledTimes(1)
     )
-    expect(requests.some(query => query.id === 'unresolvable')).toBe(false)
+    expect(
+      requests.some(
+        query =>
+          query.id === 'unresolvable' || query.ids?.includes('unresolvable')
+      )
+    ).toBe(false)
     expect(service.throw).not.toHaveBeenCalled()
   })
 
@@ -1993,7 +2008,11 @@ describe('MOVE intent navigation integration', () => {
       { ...documents.get('invoice'), path: '/invoice.pdf' }
     ])
     expect(writes).toHaveLength(1)
-    expect(requests.filter(query => query.id === 'invoice')).toHaveLength(1)
+    expect(
+      requests.filter(
+        query => query.id === 'invoice' || query.ids?.includes('invoice')
+      )
+    ).toHaveLength(1)
   })
 
   it('retains successful mutation results across a failed-only retry from different parents', async () => {

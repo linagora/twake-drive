@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useSharingContext } from 'cozy-sharing'
 
+import { buildCurrentFolderQuery } from './queries'
+
 import { useBreadcrumbPath } from '@/modules/breadcrumb/hooks/useBreadcrumbPath'
 import { useDriveQueries } from '@/modules/views/Drive/useDriveQueries'
 import { sortFiles } from '@/modules/views/Folder/sortFiles'
@@ -120,7 +122,10 @@ const MoveLocalFolderContent = ({
   const breadcrumbPath = useBreadcrumbPath({
     currentFolderId: folderId,
     rootBreadcrumbPath,
-    sharedDocumentIds
+    sharedDocumentIds,
+    // the query of the picker's current folder: one request for both, and
+    // without the children GET /files/:id would list
+    buildFolderQuery: buildCurrentFolderQuery
   })
   const queries = useDriveQueries(folderId, sortOrder)
   const [folders, files] = queries.allResults

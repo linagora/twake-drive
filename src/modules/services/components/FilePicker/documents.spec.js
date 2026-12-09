@@ -38,11 +38,12 @@ describe('isWithinPickerRoot', () => {
     const client = new CozyClient({
       links: [
         {
+          // POST /files/_all_docs: the documents found, none for a missing one
           request: async query => {
-            requests.push(query.id)
-            const document = documents.get(query.id)
-            if (!document) throw new Error('Document not found')
-            return { data: { ...document } }
+            const id = query.ids[0]
+            requests.push(id)
+            const document = documents.get(id)
+            return { data: document ? [{ ...document }] : [] }
           },
           persistCozyData: async () => {}
         }
@@ -179,7 +180,7 @@ describe('isWithinPickerRoot', () => {
       documents.delete(missingId)
 
       await expect(isWithinPickerRoot(client, file, root._id)).rejects.toThrow(
-        'Document not found'
+        'Not Found'
       )
     }
   )
