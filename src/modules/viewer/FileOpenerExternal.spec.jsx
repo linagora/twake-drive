@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
-import { createMockClient } from 'cozy-client'
+import CozyClient, { createMockClient } from 'cozy-client'
 import flag from 'cozy-flags'
 
 import FileOpenerExternal from './FileOpenerExternal'
@@ -100,13 +100,20 @@ describe('FileOpenerExternal', () => {
     flag('boards.client-url', null)
   })
 
-  const setup = ({ file, query, onReadyToUse, service }) => {
-    const client = createMockClient({})
-    client.fetchQueryAndGetFromState =
-      query || jest.fn().mockResolvedValue({ data: file })
-    client.requestQuery = jest.fn(async query => ({
-      data: query.doctype === 'io.cozy.apps' ? [boardsApp] : file
-    }))
+  // A pointer needs the app catalog in the store, which the mock client never
+  // fills: those tests answer through a real client instead
+  const setup = ({ file, query, onReadyToUse, service, catalog }) => {
+    const client = catalog
+      ? new CozyClient({ uri: 'https://alice.cozy.example' })
+      : createMockClient({})
+    if (catalog) {
+      client.requestQuery = jest.fn(async query => ({
+        data: query.doctype === 'io.cozy.apps' ? [boardsApp] : file
+      }))
+    } else {
+      client.fetchQueryAndGetFromState =
+        query || jest.fn().mockResolvedValue({ data: file })
+    }
     window.location.hash = service ? '#/' : `#/file/${file._id}`
 
     render(
@@ -167,7 +174,7 @@ describe('FileOpenerExternal', () => {
   it('hands a direct Drive link to the pointer app without mounting the viewer', async () => {
     flag('drive.docs-v2.enabled', true)
     flag('boards.client-url', 'https://boards.example')
-    setup({ file: pointerFile })
+    setup({ file: pointerFile, catalog: true })
 
     await waitFor(() =>
       expect(replaceLocation).toHaveBeenCalledWith(
@@ -185,7 +192,7 @@ describe('FileOpenerExternal', () => {
     async (_, enabled, service) => {
       flag('drive.docs-v2.enabled', enabled)
       flag('boards.client-url', 'https://boards.example')
-      const client = setup({ file: pointerFile, service })
+      const client = setup({ file: pointerFile, service, catalog: true })
 
       expect(await screen.findByText('Viewer')).toBeInTheDocument()
       expect(replaceLocation).not.toHaveBeenCalled()
