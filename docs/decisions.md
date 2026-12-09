@@ -283,3 +283,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-08, [PR](https://github.com/linagora/twake-drive/pull/4699)
 - Why: the switch to twake-mui only renames the variables both libraries share; `--dodgerBlue`, `--coolGrey`, `--silver`, `--hintTextColor` and `--errorBackground` have no twake-css counterpart, and `--errorColorLight` is unreadable under white text in dark.
 - Scope: desktop and mobile, the dropzone teaser, the folder picker header, the file thumbnails, the file name field and the upload queue.
+
+## 2026-12-09, [Tech] cozy-ui shadow variables stay until the switch to twake-mui
+
+- Decision: Drive keeps reading the cozy-ui shadow variables (`--shadowN`) until the switch to twake-mui, which renames them to `--twake-shadows-N`; they are not rewritten before with `Paper elevation` or the `u-elevation-*` classes.
+- Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-09, [PR](https://github.com/linagora/twake-drive/pull/4704)
+- Why: both libraries build the same ramp (in dark, only the 0.5px hairline differs: white 8% in twake-css, black 12% in cozy-ui), while `.u-elevation-1` renders differently in each (a fixed `0 4px 12px` shadow with a 1px border in cozy-ui, `--twake-shadows-1` in twake-css).
+- Scope: desktop and mobile, every shadow Drive styles by hand.
