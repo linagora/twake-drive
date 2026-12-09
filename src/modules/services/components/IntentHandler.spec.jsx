@@ -9,6 +9,7 @@ import {
   buildContentFolderQuery,
   buildCurrentFolderQuery
 } from '@/components/FilePicker/queries'
+import { startIntentEarly } from '@/modules/services/startIntent'
 
 jest.mock('./Embeder', () => ({
   __esModule: true,
@@ -322,5 +323,41 @@ describe('IntentHandler', () => {
     expect(buildContentFolderQuery).not.toHaveBeenCalled()
     expect(mockClient.query).not.toHaveBeenCalled()
     expect(logger.warn).not.toHaveBeenCalled()
+  })
+
+  it('takes over the intent the page started early, without a second handshake', async () => {
+    const intent = { attributes: { action: 'OPEN', type: 'io.cozy.files' } }
+    mockGetIntent.mockResolvedValue(intent)
+    mockCreateService.mockResolvedValue({
+      getIntent: () => intent,
+      getData: () => ({ id: 'file-1' })
+    })
+
+    startIntentEarly(mockClient, 'early-id')
+    expect(mockCreateService).toHaveBeenCalledTimes(1)
+    const { queryByTestId } = render(<IntentHandler intentId="early-id" />)
+
+    await waitFor(() =>
+      expect(queryByTestId('open-service')).toHaveTextContent('file-1')
+    )
+    expect(mockCreateService).toHaveBeenCalledTimes(1)
+  })
+
+  it('starts its own intent when the page started another one', async () => {
+    const intent = { attributes: { action: 'OPEN', type: 'io.cozy.files' } }
+    mockGetIntent.mockResolvedValue(intent)
+    mockCreateService.mockResolvedValue({
+      getIntent: () => intent,
+      getData: () => ({ id: 'file-2' })
+    })
+
+    startIntentEarly(mockClient, 'other-id')
+    const { queryByTestId } = render(<IntentHandler intentId="open-id" />)
+
+    await waitFor(() =>
+      expect(queryByTestId('open-service')).toHaveTextContent('file-2')
+    )
+    expect(mockCreateService).toHaveBeenCalledTimes(2)
+    expect(mockCreateService).toHaveBeenLastCalledWith('open-id', window)
   })
 })

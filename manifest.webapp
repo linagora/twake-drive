@@ -84,6 +84,26 @@
       "index": "index.html",
       "public": false
     },
+    "/intent-open": {
+      "folder": "/intent-open",
+      "index": "index.html",
+      "public": false
+    },
+    "/intent-pick": {
+      "folder": "/intent-pick",
+      "index": "index.html",
+      "public": false
+    },
+    "/intent-move": {
+      "folder": "/intent-move",
+      "index": "index.html",
+      "public": false
+    },
+    "/intent-background": {
+      "folder": "/intent-background",
+      "index": "index.html",
+      "public": false
+    },
     "/public": {
       "folder": "/public",
       "index": "index.html",
@@ -108,7 +128,7 @@
     {
       "action": "OPEN",
       "type": ["io.cozy.files"],
-      "href": "/intents"
+      "href": "/intent-open"
     },
     {
       "action": "OPEN",
@@ -118,22 +138,22 @@
     {
       "action": "PICK",
       "type": ["io.cozy.files"],
-      "href": "/intents"
+      "href": "/intent-pick"
     },
     {
       "action": "MOVE",
       "type": ["io.cozy.files"],
-      "href": "/intents"
+      "href": "/intent-move"
     },
     {
       "action": "UPLOAD",
       "type": ["io.cozy.files"],
-      "href": "/intents"
+      "href": "/intent-background"
     },
     {
       "action": "LOOKUP",
       "type": ["io.cozy.files"],
-      "href": "/intents"
+      "href": "/intent-background"
     }
   ],
   "entrypoints": [

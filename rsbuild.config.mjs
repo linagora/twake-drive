@@ -28,10 +28,17 @@ const config = getRsbuildConfig({
 // [name]/index.html.
 const { main, public: publicEnv, intents, services } = config.environments
 
+// Drive's own intents have a page each, with the code of its service only
+// (manifest.webapp, `intents`): src/targets/intent-*. The page of every
+// intent, /intents, stays for the others and the intents created before.
 const templates = {
   main: main.html.template,
   public: publicEnv.html.template,
-  intents: intents.html.template
+  intents: intents.html.template,
+  'intent-open': intents.html.template,
+  'intent-pick': intents.html.template,
+  'intent-move': intents.html.template,
+  'intent-background': './src/targets/intent-background/index.ejs'
 }
 
 config.environments = {
@@ -43,7 +50,11 @@ config.environments = {
       entry: {
         main: main.source.entry.main,
         public: publicEnv.source.entry.public,
-        intents: intents.source.entry.intents
+        intents: intents.source.entry.intents,
+        'intent-open': './src/targets/intent-open/index.jsx',
+        'intent-pick': './src/targets/intent-pick/index.jsx',
+        'intent-move': './src/targets/intent-move/index.jsx',
+        'intent-background': './src/targets/intent-background/index.js'
       }
     },
     output: {

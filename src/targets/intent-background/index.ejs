@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="{{.Locale}}">
+  <head>
+    <meta charset="utf-8" />
+    <title><%= htmlPlugin.options.title %></title>
+  </head>
+  <div
+    id="main"
+    data-cozy="{{.CozyData}}"
+  ></div>
+  <% htmlPlugin.files.js.forEach(function(file) { %>
+    <script src="<%- file %>"></script>
+  <% }); %>
+</html>
