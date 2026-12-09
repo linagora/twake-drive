@@ -234,3 +234,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-07, [PR](https://github.com/linagora/twake-drive/pull/4696)
 - Why: the switch to twake-mui removes the cozy-ui stylus path; the mixins keep the media queries readable in one place, and the CSS variables can be mapped to the twake-mui scale at the switch.
 - Scope: desktop and mobile, every Drive stylesheet.
+
+## 2026-12-09, [Product] The archive of a single folder is named after the folder
+
+- Decision: downloading one folder saves `<folder name>.zip`, with the name sent as is to the stack (no slug, non-latin names kept); a multi-selection, or a folder without a name, still gives `files.zip`.
+- Decided by: shepilov, in a session with an agent (Claude Code), 2026-12-09, [PR](https://github.com/linagora/twake-drive/pull/4700), [#4371](https://github.com/linagora/twake-drive/issues/4371)
+- Why: with `files.zip` for every folder, a user cannot tell which folder an archive comes from; an empty folder downloaded by mistake was taken for a broken download.
+- Scope: desktop and mobile, the toolbar, the row menu and the public pages; until [linagora/cozy-stack#5570](https://github.com/linagora/cozy-stack/pull/5570) is deployed, the zip holds the folder in a directory of the same name.
