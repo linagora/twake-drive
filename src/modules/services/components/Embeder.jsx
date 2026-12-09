@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Suspense, lazy } from 'react'
 import { HashRouter, Routes, Route } from 'react-router-dom'
 
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
@@ -11,8 +11,24 @@ import IntentError from './IntentError'
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
 import '@/lib/pdfjsWorker'
 import FileOpenerExternal from '@/modules/viewer/FileOpenerExternal'
-import OnlyOfficeView from '@/modules/views/OnlyOffice'
-import OnlyOfficePaywallView from '@/modules/views/OnlyOffice/OnlyOfficePaywallView'
+
+// The OnlyOffice editor, loaded when an Office file opens: a PDF or an image
+// does not wait for it.
+const OnlyOfficeView = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "intent-onlyoffice" */ '@/modules/views/OnlyOffice'
+    )
+)
+const OnlyOfficePaywallView = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "intent-onlyoffice-paywall" */ '@/modules/views/OnlyOffice/OnlyOfficePaywallView'
+    )
+)
+
+const centered =
+  'u-pos-absolute u-top-0 u-bottom-0 u-left-0 u-right-0 u-flex u-flex-items-center u-flex-justify-center'
 
 // Where FileOpenerExternal sends an Office file. Always mounted: the editor
 // stays when the frame gets too narrow to open it.
@@ -79,13 +95,28 @@ class Embeder extends React.Component {
                   key={path}
                   path={path}
                   element={
-                    <OnlyOfficeView
-                      isInIntent
-                      onIntentEnd={() => service.terminate()}
-                    />
+                    <Suspense
+                      fallback={
+                        <div className={centered}>
+                          <CircularProgress size={80} />
+                        </div>
+                      }
+                    >
+                      <OnlyOfficeView
+                        isInIntent
+                        onIntentEnd={() => service.terminate()}
+                      />
+                    </Suspense>
                   }
                 >
-                  <Route path="paywall" element={<OnlyOfficePaywallView />} />
+                  <Route
+                    path="paywall"
+                    element={
+                      <Suspense fallback={null}>
+                        <OnlyOfficePaywallView />
+                      </Suspense>
+                    }
+                  />
                 </Route>
               ))}
             </Routes>
