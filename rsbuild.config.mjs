@@ -187,6 +187,17 @@ config.environments = {
               loader: fileURLToPath(
                 new URL('./plugins/library-locales/loader.cjs', import.meta.url)
               )
+            },
+            {
+              // twake-icons' own copy of mime: the one Drive bundles instead
+              // (plugins/twake-icons-mime/loader.cjs).
+              test: /@linagora[\\/]twake-icons[\\/]dist[\\/]index\.js$/,
+              loader: fileURLToPath(
+                new URL(
+                  './plugins/twake-icons-mime/loader.cjs',
+                  import.meta.url
+                )
+              )
             }
           ]
         },
