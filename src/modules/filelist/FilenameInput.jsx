@@ -162,9 +162,17 @@ const FilenameInput = ({
 
   // Firefox does not natively reposition the cursor on click in this DOM context.
   // Workaround: manually compute and apply the caret position on mouseup.
+  const mouseDownAt = useRef(null)
+  const handleMouseDown = e => {
+    mouseDownAt.current = [e.clientX, e.clientY]
+  }
+
   const handleMouseUp = useCallback(e => {
     const input = textInput.current
     if (!input || e.target !== input) return
+    // A drag or a double click selected text: keep that selection
+    const [x, y] = mouseDownAt.current || []
+    if (e.detail > 1 || x !== e.clientX || y !== e.clientY) return
     const offset = getCaretPositionFromPoint(e.clientX, e.clientY)
     if (offset !== null) {
       input.setSelectionRange(offset, offset)
@@ -186,6 +194,7 @@ const FilenameInput = ({
         onFocus={handleFocus}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
+        onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         className={error ? styles['error'] : null}
         aria-label={inputAriaLabel}
