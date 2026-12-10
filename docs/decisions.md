@@ -310,3 +310,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the project owner in the review of Drive #4676, 2026-12-08.
 - Why: a manifest can declare creation and opening separately. A declaration without a usable opening URL must not hide a later one or transfer the document to another app.
 - Scope: pointer opening from Drive links and viewers.
+
+## 2026-12-10, [UI] A Docs document shows the Twake Docs icon
+
+- Decision: with `drive.docs-v2.enabled`, a `.docs-note` file shows the Twake Docs icon (the icon of the `docsng` app, `public/twake-theme/docs-icon.svg` of linagora/twake-docs) instead of the La Suite Docs one, wherever Drive draws a file icon. Without the flag the icon stays the La Suite one.
+- Decided by: Crash-- (CTO), 2026-12-10.
+- Why: these files are documents of Twake Docs; `@linagora/twake-icons` has no Docs icon yet.
+- Scope: `getMimeTypeIcon`, so the file list and grid, the action menu, the folder picker and the sharing shortcuts. The create menu already shows the icon of the app from its manifest.
