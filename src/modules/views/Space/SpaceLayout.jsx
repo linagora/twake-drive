@@ -7,6 +7,7 @@ import { Layout as LayoutUI } from 'cozy-ui/transpiled/react/Layout'
 import { ThemeProvider } from 'cozy-ui/transpiled/react/styles'
 
 import { connectSpaceOverlay } from './connectSpaceOverlay'
+import { makeOverlayTheme } from './makeOverlayTheme'
 
 import FilesRealTimeQueries from '@/components/FilesRealTimeQueries'
 import FileListRowsPlaceholder from '@/modules/filelist/FileListRowsPlaceholder'
@@ -50,18 +51,6 @@ const watchSpaceScroll = element => {
 }
 
 const reportOverlayRegion = region => space?.reportOverlayRegion(region)
-
-const makeOverlayTheme = overlay => outerTheme => {
-  const container = () => overlay.getBody()
-  return {
-    ...outerTheme,
-    props: {
-      ...outerTheme.props,
-      MuiDialog: { ...outerTheme.props?.MuiDialog, container },
-      MuiDrawer: { ...outerTheme.props?.MuiDrawer, container }
-    }
-  }
-}
 
 const useTwakeSpace = () => {
   const [overlay] = useState(() => connectSpaceOverlay(reportOverlayRegion))
