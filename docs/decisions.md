@@ -317,3 +317,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-10.
 - Why: these files are documents of Twake Docs; `@linagora/twake-icons` has no Docs icon yet.
 - Scope: `getMimeTypeIcon`, so the file list and grid, the action menu, the folder picker and the sharing shortcuts. The create menu already shows the icon of the app from its manifest.
+
+## 2026-12-10, [Product] A Docs document Drive cannot open says where it opens
+
+- Decision: with `drive.docs-v2.enabled`, a `.docs-note` file that no installed app opens never links to the `docs` app of the instance. Its link stays on the page, and opening it shows "This document opens in Twake Docs, with a Twake Workplace account." A shared link to the file alone shows the same message instead of the viewer and its download. The viewer arrows skip it.
+- Decided by: agent, to be confirmed by Crash-- (CTO).
+- Why: a shared link cannot read the app catalog, so Drive does not know the route of the Docs app there, and the old fallback opened `<instance>-docs`, which serves nothing, or offered the empty pointer file. Building the Docs URL without the catalog would copy the flag name and the route of the `docsng` manifest into Drive.
+- Scope: `useFileLink`, `FileOpener`, `LightFileViewer`, `useBrowsableFiles`. The explicit download of a selected file is unchanged.

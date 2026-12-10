@@ -8,6 +8,7 @@ import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import type { File } from '@/components/FolderPicker/types'
 import { joinPath } from '@/lib/path'
+import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
 import {
   pointerAppOf,
   pointerOpenURLOf
@@ -29,6 +30,7 @@ export interface LinkResult {
   to: Path
   openInNewTab: boolean
   isSharedDrive: boolean
+  unavailable: boolean
 }
 
 interface UseFileLinkResult {
@@ -116,14 +118,23 @@ const useFileLink = (
   const { apps } = usePointerApps()
   const pointer = pointerAppOf(apps, file)
   const pointerHref = pointerOpenURLOf(apps, file)
-  const app = pointerHref && pointer ? pointer.app.slug : computeApp(type)
-  const path = computePath(file, {
-    type,
-    pathname,
-    isPublic,
-    client,
-    isOwner: isSharingsOwner
-  })
+  // Without its app, the document stays where it is: the click tells why
+  const unavailable = isDocsWithoutApp(file, pointerHref)
+  const app =
+    pointerHref && pointer
+      ? pointer.app.slug
+      : unavailable
+        ? 'drive'
+        : computeApp(type)
+  const path = unavailable
+    ? '.'
+    : computePath(file, {
+        type,
+        pathname,
+        isPublic,
+        client,
+        isOwner: isSharingsOwner
+      })
 
   const shouldBeOpenedInNewTab =
     type === 'shortcut' || type === 'nextcloud-file'
@@ -142,7 +153,12 @@ const useFileLink = (
   // that already resolve to an absolute route (e.g. shared-drive-file ->
   // /shareddrive/...) must be left untouched, otherwise the prefix produces a
   // malformed /folder/<dir_id>/shareddrive/... link.
-  if (forceFolderPath && !shouldBeOpenedInNewTab && !path.startsWith('/')) {
+  if (
+    forceFolderPath &&
+    !unavailable &&
+    !shouldBeOpenedInNewTab &&
+    !path.startsWith('/')
+  ) {
     to = {
       ...to,
       pathname:
@@ -184,7 +200,9 @@ const useFileLink = (
 
   const openLink = useCallback(
     (evt: React.MouseEvent<HTMLElement>) => {
-      if (
+      if (unavailable) {
+        return
+      } else if (
         evt.ctrlKey ||
         evt.metaKey ||
         evt.shiftKey ||
@@ -197,7 +215,7 @@ const useFileLink = (
         window.location.href = href
       }
     },
-    [app, href, navigate, to, shouldBeOpenedInNewTab]
+    [app, href, navigate, to, shouldBeOpenedInNewTab, unavailable]
   )
 
   return {
@@ -205,7 +223,8 @@ const useFileLink = (
       app,
       href,
       to,
-      openInNewTab: shouldBeOpenedInNewTab
+      openInNewTab: shouldBeOpenedInNewTab,
+      unavailable
     },
     openLink
   }

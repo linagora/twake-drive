@@ -150,6 +150,9 @@
     "create-cozy": "Créer mon Twake"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "Ce document s’ouvre dans Twake Docs, avec un compte Twake Workplace."
+    },
     "share": {
       "cta": "Partager",
       "title": "Partager",

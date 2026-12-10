@@ -212,3 +212,62 @@ describe('computeIsSharingsOwner', () => {
     ).toBe(false)
   })
 })
+
+describe('useFileLink on a Docs file whose app is not known', () => {
+  const docs = {
+    _id: 'docs',
+    _type: 'io.cozy.files',
+    type: 'file',
+    name: 'Plan.docs-note',
+    dir_id: 'io.cozy.files.root-dir',
+    mime: 'application/vnd.twake.docs',
+    metadata: { externalId: 'd1' }
+  }
+  const usePointerAppsMock = usePointerApps as jest.Mock
+  const flagMock = flag as unknown as jest.Mock
+
+  const renderLink = (): ReturnType<typeof useFileLink> =>
+    renderHook(() => useFileLink(docs), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <MemoryRouter
+          future={ROUTER_FUTURE_FLAGS}
+          initialEntries={['/folder/io.cozy.files.root-dir']}
+        >
+          {children}
+        </MemoryRouter>
+      )
+    }).result.current
+
+  afterEach(() => {
+    flagMock.mockImplementation(() => false)
+    usePointerAppsMock.mockReturnValue({ apps: [], loaded: true })
+  })
+
+  it.each([
+    [
+      'its catalog failed, as on a public page',
+      { apps: [], loaded: false, failed: true }
+    ],
+    ['its catalog is loading', { apps: [], loaded: false, failed: false }],
+    ['no installed app opens it', { apps: [], loaded: true, failed: false }]
+  ])('never links to the docs app when %s', (_, pointerApps) => {
+    flagMock.mockImplementation(
+      (name: string) => name === 'drive.docs-v2.enabled'
+    )
+    usePointerAppsMock.mockReturnValue(pointerApps)
+
+    const { link } = renderLink()
+
+    expect(link.href).not.toContain('docs.cozy.localhost')
+    expect(link.href).not.toContain('/bridge/docs')
+    expect(link.to.pathname).not.toContain('/bridge/docs')
+    expect(link.unavailable).toBe(true)
+  })
+
+  it('keeps the link to the docs app with drive.docs-v2.enabled off', () => {
+    const { link } = renderLink()
+
+    expect(link.href).toContain('#/bridge/docs/d1')
+    expect(link.unavailable).toBe(false)
+  })
+})

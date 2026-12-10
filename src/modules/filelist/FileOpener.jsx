@@ -1,5 +1,8 @@
 import cx from 'classnames'
-import React, { useRef } from 'react'
+import React, { useCallback, useRef } from 'react'
+
+import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
+import { useI18n } from 'twake-i18n'
 
 import styles from './fileopener.styl'
 
@@ -19,11 +22,26 @@ const FileOpener = ({
 }) => {
   const rowRef = useRef()
   const { link, openLink } = useFileLink(file)
+  const { showAlert } = useAlert()
+  const { t } = useI18n()
+  const open = useCallback(
+    evt => {
+      if (link.unavailable) {
+        showAlert({
+          message: t('Files.pointer.unavailable'),
+          severity: 'secondary'
+        })
+      } else {
+        openLink(evt)
+      }
+    },
+    [link.unavailable, openLink, showAlert, t]
+  )
   const handlers = useLongPress({
     file,
     disabled,
     isRenaming,
-    openLink,
+    openLink: open,
     toggle,
     onInteractWithFile
   })

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 
 import { createMockClient } from 'cozy-client'
@@ -22,13 +22,20 @@ describe('FileOpener component', () => {
   const client = createMockClient({})
   const file = generateFile({ i: 1 })
 
-  const setup = ({ file, linkApp = 'drive' }) => {
+  const setup = ({
+    file,
+    linkApp = 'drive',
+    unavailable = false,
+    openLink
+  }) => {
     useFileLink.mockReturnValue({
       link: {
         app: linkApp,
         to: '/path/to/file',
-        href: 'http://cozy.tools:8080/files/123'
-      }
+        href: 'http://cozy.tools:8080/files/123',
+        unavailable
+      },
+      openLink
     })
 
     render(
@@ -56,5 +63,33 @@ describe('FileOpener component', () => {
     expect(anchorElement.getAttribute('href')).toBe(
       'http://cozy.tools:8080/files/123'
     )
+  })
+})
+
+describe('FileOpener on a file whose app is not known', () => {
+  it('tells the user instead of opening it', async () => {
+    const openLink = jest.fn()
+    useFileLink.mockReturnValue({
+      link: { app: 'drive', to: '/path/to/file', href: '', unavailable: true },
+      openLink
+    })
+    const file = generateFile({ i: 2 })
+    render(
+      <AppLike client={createMockClient({})}>
+        <FileOpener file={file}>{file.name}</FileOpener>
+      </AppLike>
+    )
+
+    // A double click opens a file on desktop
+    const row = await screen.findByText(file.name)
+    fireEvent.click(row)
+    fireEvent.click(row)
+
+    expect(
+      await screen.findByText(
+        'This document opens in Twake Docs, with a Twake Workplace account.'
+      )
+    ).toBeInTheDocument()
+    expect(openLink).not.toHaveBeenCalled()
   })
 })
