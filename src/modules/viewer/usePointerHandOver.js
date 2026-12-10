@@ -1,20 +1,23 @@
 import { useEffect, useMemo } from 'react'
 
 import { replaceLocation } from '@/hooks/helpers'
+import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
 import { pointerOpenURLOf } from '@/modules/externalApps/pointerApps'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 
 /**
  * The files the arrows of the viewer go through: they skip the pointers, each
- * of which would leave Drive for its app, except the file shown, and the index
- * of the file shown among them.
+ * of which would leave Drive for its app or has none to open it, except the
+ * file shown, and the index of the file shown among them.
  */
 export const useBrowsableFiles = (files, fileId) => {
   const { apps } = usePointerApps()
   return useMemo(() => {
-    const browsableFiles = files.filter(
-      f => f.id === fileId || !pointerOpenURLOf(apps, f)
-    )
+    const isPointer = f => {
+      const url = pointerOpenURLOf(apps, f)
+      return Boolean(url) || isDocsWithoutApp(f, url)
+    }
+    const browsableFiles = files.filter(f => f.id === fileId || !isPointer(f))
     const currentIndex = browsableFiles.findIndex(f => f.id === fileId)
     return { browsableFiles, currentIndex }
   }, [files, fileId, apps])
