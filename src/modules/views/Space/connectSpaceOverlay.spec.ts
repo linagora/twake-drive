@@ -1,4 +1,47 @@
-import { computeOverlayRegion, mirrorStyles } from './connectSpaceOverlay'
+import {
+  computeOverlayRegion,
+  mirrorStyles,
+  shareFocusedClipboard
+} from './connectSpaceOverlay'
+
+describe('shareFocusedClipboard', () => {
+  const appClipboard = { writeText: jest.fn() }
+  const overlayClipboard = { writeText: jest.fn() }
+  let frame: HTMLIFrameElement
+  let overlay: Document
+
+  beforeEach(() => {
+    frame = document.createElement('iframe')
+    document.body.appendChild(frame)
+    overlay = frame.contentDocument as Document
+    Object.defineProperty(navigator, 'clipboard', {
+      value: appClipboard,
+      configurable: true
+    })
+    Object.defineProperty(overlay.defaultView?.navigator, 'clipboard', {
+      value: overlayClipboard,
+      configurable: true
+    })
+    shareFocusedClipboard(window, overlay)
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'clipboard')
+    frame.remove()
+  })
+
+  it('copies through the overlay while a dialog there has the focus', () => {
+    jest.spyOn(overlay, 'hasFocus').mockReturnValue(true)
+
+    expect(navigator.clipboard).toBe(overlayClipboard)
+  })
+
+  it('copies through the app while the overlay has no focus', () => {
+    jest.spyOn(overlay, 'hasFocus').mockReturnValue(false)
+
+    expect(navigator.clipboard).toBe(appClipboard)
+  })
+})
 
 describe('computeOverlayRegion', () => {
   afterEach(() => {
