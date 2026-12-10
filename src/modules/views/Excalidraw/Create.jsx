@@ -1,5 +1,5 @@
 import React from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useParams } from 'react-router-dom'
 
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
 import Dialog, { DialogContent } from 'cozy-ui/transpiled/react/Dialog'
@@ -10,6 +10,7 @@ import { useCreateFile } from '@/modules/views/Excalidraw/useCreateFile'
 
 const Create = ({ isPublic = false }) => {
   const { folderId, driveId = undefined } = useParams()
+  const { state } = useLocation()
   const { status, fileId } = useCreateFile(folderId, driveId)
 
   if (status === 'error') {
@@ -19,9 +20,11 @@ const Create = ({ isPublic = false }) => {
   if (status === 'loaded' && fileId) {
     const url = makeExcalidrawFileRoute(fileId, {
       driveId,
-      fromPathname: driveId
-        ? `/shareddrive/${driveId}/${folderId}`
-        : `/folder/${folderId}`,
+      fromPathname:
+        state?.fromPathname ??
+        (driveId
+          ? `/shareddrive/${driveId}/${folderId}`
+          : `/folder/${folderId}`),
       fromPublicFolder: isPublic
     })
     return <Navigate to={url} replace />

@@ -1,5 +1,5 @@
 import React from 'react'
-import { useNavigate, useParams, Navigate } from 'react-router-dom'
+import { useLocation, useParams, Navigate } from 'react-router-dom'
 
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
 import Dialog, { DialogContent } from 'cozy-ui/transpiled/react/Dialog'
@@ -15,8 +15,8 @@ import useCreateFile from '@/modules/views/OnlyOffice/useCreateFile'
 
 const Create = ({ isPublic = false }) => {
   const { t } = useI18n()
-  const navigate = useNavigate()
   const { folderId, fileClass, driveId = undefined } = useParams()
+  const { state } = useLocation()
   const { status, fileId } = useCreateFile(folderId, fileClass, driveId)
   const folderPath = `/folder/${folderId}`
 
@@ -39,15 +39,13 @@ const Create = ({ isPublic = false }) => {
   if (status === 'loaded' && fileId) {
     const url = makeOnlyOfficeFileRoute(fileId, {
       fromCreate: true,
-      fromPathname: driveId
-        ? `/shareddrive/${driveId}/${folderId}`
-        : folderPath,
+      fromPathname:
+        state?.fromPathname ??
+        (driveId ? `/shareddrive/${driveId}/${folderId}` : folderPath),
       fromPublicFolder: isPublic,
       driveId
     })
-    return navigate(url, {
-      replace: true
-    })
+    return <Navigate to={url} replace />
   }
 
   return (
