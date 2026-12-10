@@ -6,7 +6,9 @@ import logger from '@/lib/logger'
 // as a photo album
 const REFERENCE_ID_SHAPES = {
   // <accountId>:<emailId>:<blobId>
-  'io.cozy.mails.attachments': /^[^:/]+:[^:/]+:[^:/]+$/
+  'io.cozy.mails.attachments': /^[^:/]+:[^:/]+:[^:/]+$/,
+  // The Matrix event id of a message: $ then URL-safe base64 (room v4+)
+  'io.cozy.chat.attachments': /^\$[A-Za-z0-9_-]+$/
 }
 const MAX_REFERENCE_ID_LENGTH = 256
 

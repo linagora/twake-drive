@@ -58,10 +58,15 @@ Add `reference` to record where the file comes from, so that the calling app fin
 ```
 
 - Drive adds it to the `referenced_by` of the stored file. The app finds the files of its references again with the [Lookup intent](lookup-intent.md), without any permission on the files.
-- `type` must be `io.cozy.mails.attachments` (an attachment of an email: `<accountId>:<emailId>:<blobId>`). Other doctypes are refused, so that an app cannot put a file in a list it does not own, such as a photo album.
-- `id` has the shape of its doctype: `<accountId>:<emailId>:<blobId>`, three nonempty parts without `:` or `/`, 256 characters at most.
+- `type` is one of:
+  - `io.cozy.mails.attachments`, an attachment of an email: `<accountId>:<emailId>:<blobId>`;
+  - `io.cozy.chat.attachments`, the attachment of a Twake Chat message: the Matrix event id of the message, `$` then URL-safe base64 (room versions 4 and later).
+
+  Other doctypes are refused, so that an app cannot put a file in a list it does not own, such as a photo album.
+- `id` has the shape of its doctype, 256 characters at most: for an email, three nonempty parts without `:` or `/`; for a chat message, `$` and at least one character of `A-Z a-z 0-9 _ -`.
 - The returned document carries the revision and the references of that write (`_rev`, `relationships.referenced_by`).
 - A reference that fails to be added is logged: the file stays stored and the intent still succeeds.
+- A refused reference ends the intent with the error `Unsupported reference` before anything is stored. A Drive older than a doctype refuses it the same way. Only on that message may the caller send the upload again without `reference`: any other error may come after the file was stored.
 
 ### Limitations
 

@@ -290,3 +290,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-09, [PR](https://github.com/linagora/twake-drive/pull/4704)
 - Why: both libraries build the same ramp (in dark, only the 0.5px hairline differs: white 8% in twake-css, black 12% in cozy-ui), while `.u-elevation-1` renders differently in each (a fixed `0 4px 12px` shadow with a 1px border in cozy-ui, `--twake-shadows-1` in twake-css).
 - Scope: desktop and mobile, every shadow Drive styles by hand.
+
+## 2026-12-10, [Product] The UPLOAD and LOOKUP intents take references of Twake Chat
+
+- Decision: besides `io.cozy.mails.attachments`, the references of the UPLOAD and LOOKUP intents may be `io.cozy.chat.attachments`, whose id is the Matrix event id of the message that holds the attachment: `$` then URL-safe base64 (room versions 4 and later), 256 characters at most. An id with `:` or `/` (older room versions) is refused, as every id of another shape. Completes the reference decision of 2026-11-26.
+- Decided by: Clément Guyon, 2026-12-10, [#4708](https://github.com/linagora/twake-drive/pull/4708)
+- Why: Twake Chat saves attachments through the UPLOAD intent and shows "See in Drive" on those already saved through LOOKUP, as Twake Mail does, without calling the Stack itself.
+- Scope: the UPLOAD and LOOKUP intents (`docs/upload-intent.md`, `docs/lookup-intent.md`).
