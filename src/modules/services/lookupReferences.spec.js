@@ -25,6 +25,13 @@ describe('getLookupReferences', () => {
     ).toEqual([attachment('a:e:b1')])
   })
 
+  it('accepts chat references mixed with mail ones', () => {
+    const chat = { type: 'io.cozy.chat.attachments', id: '$AbC-d_9' }
+    expect(
+      getLookupReferences({ references: [attachment('a:e:b1'), chat, chat] })
+    ).toEqual([attachment('a:e:b1'), chat])
+  })
+
   it.each([
     ['no data', undefined],
     ['no references', {}],
