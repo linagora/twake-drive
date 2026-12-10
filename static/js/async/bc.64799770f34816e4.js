@@ -1,0 +1,1 @@
+"use strict";(globalThis.rspackChunkcozy_drive=globalThis.rspackChunkcozy_drive||[]).push([["bc"],{By(c,e,r){var s=r("YS");r("Pl2"),r.d(e,{createPacketServices:()=>s.$})}}]);
