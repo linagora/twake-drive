@@ -1,4 +1,9 @@
 {
+  "Files": {
+    "share": {
+      "unavailable": "Delen is momenteel niet mogelijk. Er is niets gewijzigd."
+    }
+  },
   "FilePickerDemo": {
     "title": "File Picker-intentdemo"
   },

@@ -3,8 +3,23 @@ import {
   FileTypeSheet,
   FileTypeText
 } from '@linagora/twake-icons'
+import flag from 'cozy-flags'
 
 import getMimeTypeIcon from './getMimeTypeIcon'
+
+import IconDocs from '@/assets/icons/icon-docs.svg'
+
+jest.mock('cozy-flags', () => {
+  const flags = {}
+  const flag = jest.fn((name, value) => {
+    if (value !== undefined) {
+      flags[name] = value
+    }
+    return flags[name] ?? null
+  })
+  return { __esModule: true, default: flag }
+})
+jest.mock('@/assets/icons/icon-twake-docs.svg', () => 'icon-twake-docs')
 
 describe('getMimeTypeIcon', () => {
   it.each([
@@ -29,4 +44,17 @@ describe('getMimeTypeIcon', () => {
   ])('returns the right icon for %s (%s)', (name, mime, icon) => {
     expect(getMimeTypeIcon(false, name, mime)).toBe(icon)
   })
+
+  it.each([
+    [true, 'icon-twake-docs'],
+    [null, IconDocs]
+  ])(
+    'shows a Docs document with drive.docs-v2.enabled %s as %s',
+    (enabled, icon) => {
+      flag('drive.docs-v2.enabled', enabled)
+      expect(
+        getMimeTypeIcon(false, 'Plan.docs-note', 'application/vnd.twake.docs')
+      ).toBe(icon)
+    }
+  )
 })

@@ -13,10 +13,12 @@ import MidEllipsis from 'cozy-ui/transpiled/react/MidEllipsis'
 import Typography from 'cozy-ui/transpiled/react/Typography'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { ForwardOrDownloadButton } from 'cozy-viewer'
+import { useI18n } from 'twake-i18n'
 
 import styles from '@/modules/viewer/barviewer.styl'
 
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
+import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
 import PublicToolbar from '@/modules/public/PublicToolbar'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import {
@@ -29,6 +31,7 @@ const LightFileViewer = ({ files, isPublic, canWritePdf }) => {
   const { isDesktop, isMobile } = useBreakpoints()
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const { t } = useI18n()
   const { loading, isSharingShortcutCreated, addSharingLink } = sharingInfos
 
   const onlyOfficeOpener = useCallback(
@@ -48,6 +51,20 @@ const LightFileViewer = ({ files, isPublic, canWritePdf }) => {
   const isAddToMyCozyDisplayed = isShareNotAdded && isCozySharing
 
   if (loading) return <FilesViewerLoading />
+
+  // A shared link cannot read the app catalog: a Docs document has no app here
+  if (isDocsWithoutApp(files[0], null)) {
+    return (
+      <div
+        data-testid="pointer-unavailable"
+        className="u-flex u-flex-items-center u-flex-justify-center u-h-100 u-p-2"
+      >
+        <Typography variant="body1">
+          {t('Files.pointer.unavailable')}
+        </Typography>
+      </div>
+    )
+  }
 
   return (
     <div className={styles['viewer-wrapper-with-bar']}>

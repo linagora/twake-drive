@@ -151,6 +151,7 @@
   },
   "Files": {
     "share": {
+      "unavailable": "Die Freigabe ist derzeit nicht möglich. Es wurde nichts geändert.",
       "cta": "Freigeben",
       "title": "Freigeben",
       "details": {

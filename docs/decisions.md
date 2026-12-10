@@ -290,3 +290,37 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: JF-Cozy, in a session with an agent (Claude Code), 2026-12-09, [PR](https://github.com/linagora/twake-drive/pull/4704)
 - Why: both libraries build the same ramp (in dark, only the 0.5px hairline differs: white 8% in twake-css, black 12% in cozy-ui), while `.u-elevation-1` renders differently in each (a fixed `0 4px 12px` shadow with a 1px border in cozy-ui, `--twake-shadows-1` in twake-css).
 - Scope: desktop and mobile, every shadow Drive styles by hand.
+
+## 2026-12-01, [Product] Put the pointer files behind drive.docs-v2.enabled
+
+- Decision: Drive reads the pointer files that apps declare in their manifest only with the flag `drive.docs-v2.enabled`. Without it, Drive reads no app catalog and treats a pointer as a plain file: no app link, no share through the app, no hand-over from the viewer, no creation entry.
+- Decided by: Crash-- (CTO), 2026-12-01.
+- Why: the Docs work ships in steps; with the flag off, Drive behaves as it did before.
+- Scope: desktop and mobile web, every entry point that reads the pointers of the apps.
+- Drive ignores malformed pointer declarations independently. A valid MIME still identifies the owning app for sharing when its open or create path is unusable. Navigation must stay under the configured HTTP(S) client URL, including its path prefix.
+- Pointer consumers observe the same app catalogue query. A mount during a catalogue load or refresh subscribes to its result instead of starting another load; a failure is reported through the shared query state.
+- Viewer arrows skip pointers even across page boundaries. Prefetch counts navigable files, while the folder query keeps its original pagination cursor.
+- Creating an app document targets the displayed folder, or the Drive root when mobile Recents or Sharings has no displayed folder.
+- Pointer sharing targets only the `SHARE` service of the app whose manifest declared the pointer. If that service is unavailable, Drive does not substitute another app handling the same MIME type.
+- Authenticated Drive links that open a pointer hand it over to its app, including `/file/:fileId`. A viewer displaying a nested action such as sharing stays in Drive, as does the embedded OPEN intent, which must be able to answer its caller.
+
+## 2026-12-08, [Architecture] Resolve pointer opening routes within the owning app
+
+- Decision: for a given MIME type, keep the sharing owner selected by the 2026-12-01 pointer decision. For opening, use the first usable route declared for that MIME by that owner. If none works, keep the Drive fallback.
+- Decided by: the project owner in the review of Drive #4676, 2026-12-08.
+- Why: a manifest can declare creation and opening separately. A declaration without a usable opening URL must not hide a later one or transfer the document to another app.
+- Scope: pointer opening from Drive links and viewers.
+
+## 2026-12-10, [UI] A Docs document shows the Twake Docs icon
+
+- Decision: with `drive.docs-v2.enabled`, a `.docs-note` file shows the Twake Docs icon (the icon of the `docsng` app, `public/twake-theme/docs-icon.svg` of linagora/twake-docs) instead of the La Suite Docs one, wherever Drive draws a file icon. Without the flag the icon stays the La Suite one.
+- Decided by: Crash-- (CTO), 2026-12-10.
+- Why: these files are documents of Twake Docs; `@linagora/twake-icons` has no Docs icon yet.
+- Scope: `getMimeTypeIcon`, so the file list and grid, the action menu, the folder picker and the sharing shortcuts. The create menu already shows the icon of the app from its manifest.
+
+## 2026-12-10, [Product] A Docs document Drive cannot open says where it opens
+
+- Decision: with `drive.docs-v2.enabled`, a `.docs-note` file that no installed app opens never links to the `docs` app of the instance. Its link stays on the page, and opening it shows "This document opens in Twake Docs, with a Twake Workplace account." A shared link to the file alone shows the same message instead of the viewer and its download. The viewer arrows skip it.
+- Decided by: agent, to be confirmed by Crash-- (CTO).
+- Why: a shared link cannot read the app catalog, so Drive does not know the route of the Docs app there, and the old fallback opened `<instance>-docs`, which serves nothing, or offered the empty pointer file. Building the Docs URL without the catalog would copy the flag name and the route of the `docsng` manifest into Drive.
+- Scope: `useFileLink`, `FileOpener`, `LightFileViewer`, `useBrowsableFiles`. The explicit download of a selected file is unchanged.

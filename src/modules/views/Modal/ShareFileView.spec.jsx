@@ -38,6 +38,32 @@ jest.mock('@/components/LoaderModal', () => ({
   LoaderModal: () => <div>Loading</div>
 }))
 
+jest.mock('@/modules/views/Modal/PointerShareDialog', () => ({
+  PointerShareDialog: ({ unavailable, ownerSlug }) => (
+    <div>{unavailable ? 'Unavailable' : `Intent: ${ownerSlug}`}</div>
+  )
+}))
+
+const mockApps = [
+  {
+    slug: 'boards',
+    pointers: [
+      { mime: 'application/vnd.example.board', open: '/b/{externalId}' }
+    ]
+  }
+]
+const mockUsePointerApps = jest.fn()
+jest.mock('@/modules/externalApps/usePointerApps', () => ({
+  usePointerApps: () => mockUsePointerApps()
+}))
+
+const pointerFile = {
+  id: 'file-id',
+  name: 'Plan',
+  mime: 'application/vnd.example.board',
+  metadata: { externalId: 'b1' }
+}
+
 jest.mock('@/queries', () => ({
   buildFileOrFolderByIdQuery: jest.fn(() => ({
     definition: 'file-definition',
@@ -57,6 +83,11 @@ describe('ShareFileView', () => {
       search: ''
     })
     hasQueryBeenLoaded.mockReturnValue(true)
+    mockUsePointerApps.mockReturnValue({
+      apps: mockApps,
+      loaded: true,
+      failed: false
+    })
     useQuery.mockReturnValue({
       data: {
         id: 'file-id',
@@ -97,6 +128,81 @@ describe('ShareFileView', () => {
     )
   })
 
+  it('shares a pointer through the app that declares its mime type', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    useQuery.mockReturnValue({
+      data: {
+        id: 'file-id',
+        name: 'Plan',
+        mime: 'application/vnd.example.board',
+        metadata: { externalId: 'b1' }
+      },
+      fetchStatus: 'loaded'
+    })
+
+    render(<ShareFileView />)
+
+    expect(screen.getByText('Intent: boards')).toBeInTheDocument()
+    expect(ShareModal).not.toHaveBeenCalled()
+  })
+
+  it('shares a plain file without waiting for the apps', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: false
+    })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+    expect(screen.queryByText('Loading')).toBe(null)
+  })
+
+  it('waits for the apps before sharing a file that may be a pointer', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: false
+    })
+    useQuery.mockReturnValue({ data: pointerFile, fetchStatus: 'loaded' })
+
+    render(<ShareFileView />)
+
+    expect(screen.getByText('Loading')).toBeInTheDocument()
+    expect(ShareModal).not.toHaveBeenCalled()
+  })
+
+  it('says sharing is unavailable when the apps of a possible pointer cannot be loaded', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: true
+    })
+    useQuery.mockReturnValue({ data: pointerFile, fetchStatus: 'loaded' })
+
+    render(<ShareFileView />)
+
+    expect(screen.getByText('Unavailable')).toBeInTheDocument()
+    expect(ShareModal).not.toHaveBeenCalled()
+  })
+
+  it('shares a plain file when the apps cannot be loaded', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: true
+    })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+  })
+
   it('should preserve search params when closing the modal', () => {
     mockUseLocation.mockReturnValue({
       pathname: '/sharings/with-me/file/file-id/share',
@@ -115,5 +221,21 @@ describe('ShareFileView', () => {
       },
       { replace: true }
     )
+  })
+
+  it('shares a pointer as a file when Drive knows no pointer, as with drive.docs-v2.enabled off', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: true,
+      failed: false
+    })
+    useQuery.mockReturnValue({ data: pointerFile, fetchStatus: 'loaded' })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+    expect(screen.queryByText(/^Intent:/)).toBe(null)
+    expect(screen.queryByText('Loading')).toBe(null)
   })
 })

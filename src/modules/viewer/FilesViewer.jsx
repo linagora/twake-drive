@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react'
 import { RemoveScroll } from 'react-remove-scroll'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import {
+  useLocation,
+  useNavigate,
+  useOutlet,
+  useParams
+} from 'react-router-dom'
 
 import { Icon, Share } from '@linagora/twake-icons'
 import { useClient } from 'cozy-client'
@@ -25,6 +30,10 @@ import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
 import MoreMenu from '@/modules/viewer/MoreMenu'
 import { resolveShouldHideSharingActions } from '@/modules/viewer/shouldHideSharingActions'
+import {
+  useBrowsableFiles,
+  usePointerHandOver
+} from '@/modules/viewer/usePointerHandOver'
 import {
   isOfficeEnabled,
   makeOnlyOfficeFileRoute
@@ -52,7 +61,6 @@ const FilesViewer = ({
   resolvedFileId
 }) => {
   const [currentFile, setCurrentFile] = useState(null)
-  const [fetchingMore, setFetchingMore] = useState(false)
   const { isDesktop } = useBreakpoints()
   const routeFileId = useCurrentFileId()
   const fileId = resolvedFileId || routeFileId
@@ -77,13 +85,11 @@ const FilesViewer = ({
     [onChange]
   )
 
-  const currentIndex = useMemo(() => {
-    return files.findIndex(f => f.id === fileId)
-  }, [files, fileId])
+  const { browsableFiles, currentIndex } = useBrowsableFiles(files, fileId)
   const hasCurrentIndex = useMemo(() => currentIndex != -1, [currentIndex])
   const viewerFiles = useMemo(
-    () => (hasCurrentIndex ? files : [currentFile]),
-    [hasCurrentIndex, files, currentFile]
+    () => (hasCurrentIndex ? browsableFiles : [currentFile]),
+    [hasCurrentIndex, browsableFiles, currentFile]
   )
 
   useEffect(() => {
@@ -122,38 +128,23 @@ const FilesViewer = ({
     }
   }, [fileId, driveId, hasCurrentIndex, client, handleOnClose])
 
+  const { hasMore, fetchMore, bookmark, data } = filesQuery
+  const shouldFetchMore =
+    hasMore &&
+    (currentIndex === -1 || browsableFiles.length - currentIndex <= 5)
+  // A page of pointers advances the query cursor without adding a viewer neighbour.
+  const pageCursor = bookmark ?? data?.length
   useEffect(() => {
-    let isMounted = true
-
-    // If we get close of the last file fetched, but we know there are more in the folder
-    // (it shouldn't happen in /recent), we fetch more files
-    const fetchMoreIfNecessary = async () => {
-      if (fetchingMore) {
-        return
-      }
-
-      setFetchingMore(true)
+    if (!shouldFetchMore) return
+    const fetchNextPage = async () => {
       try {
-        const currentIndex = files.findIndex(f => f.id === fileId)
-
-        if (
-          (files.length - currentIndex <= 5 || currentIndex === -1) &&
-          filesQuery.hasMore &&
-          isMounted
-        ) {
-          await filesQuery.fetchMore()
-        }
-      } finally {
-        setFetchingMore(false)
+        await fetchMore()
+      } catch (error) {
+        logger.warn('Failed to load more files in the viewer', error)
       }
     }
-
-    fetchMoreIfNecessary()
-
-    return () => {
-      isMounted = false
-    }
-  }, [fetchingMore, filesQuery, files, fileId])
+    fetchNextPage()
+  }, [shouldFetchMore, pageCursor, fetchMore])
 
   const viewerIndex = useMemo(
     () => (hasCurrentIndex ? currentIndex : 0),
@@ -167,13 +158,20 @@ const FilesViewer = ({
     shouldHideIfSharedDriveRecipient: shouldHideSharingActions
   })
 
+  const shownFile = viewerFiles[viewerIndex]
+  const actionOutlet = useOutlet()
+  const isHandingOver = usePointerHandOver(shownFile, {
+    enabled: actionOutlet === null && shownFile?.id === fileId
+  })
+
   // If we can't find the file, we fallback to the (potentially loading)
   // direct stat made by the viewer
   if (
-    currentIndex === -1 &&
-    (!currentFile ||
-      currentFile.id !== fileId ||
-      (driveId && currentFile.driveId !== driveId))
+    (currentIndex === -1 &&
+      (!currentFile ||
+        currentFile.id !== fileId ||
+        (driveId && currentFile.driveId !== driveId))) ||
+    isHandingOver
   ) {
     return <FilesViewerLoading />
   }

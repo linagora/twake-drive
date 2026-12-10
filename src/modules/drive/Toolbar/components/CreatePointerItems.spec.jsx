@@ -1,0 +1,91 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import React from 'react'
+
+import { createMockClient } from 'cozy-client'
+import flag from 'cozy-flags'
+
+import CreatePointerItems from './CreatePointerItems'
+import AppLike from 'test/components/AppLike'
+
+import { ROOT_DIR_ID } from '@/constants/config'
+import { usePointerApps } from '@/modules/externalApps/usePointerApps'
+
+jest.mock('@/modules/externalApps/usePointerApps', () => ({
+  usePointerApps: jest.fn()
+}))
+jest.mock('cozy-ui-plus/dist/AppIcon', () => () => null)
+
+const boards = {
+  slug: 'boards',
+  name: 'Boards',
+  client_url_flag: 'boards.client-url',
+  pointers: [
+    {
+      mime: 'application/vnd.example.board',
+      create: '/#/b/new/?dir_id={dirId}'
+    }
+  ]
+}
+
+const setup = (apps, displayedFolder = null) => {
+  usePointerApps.mockReturnValue({ apps, loaded: true, failed: false })
+  render(
+    <AppLike
+      client={createMockClient({
+        clientOptions: { uri: window.location.origin }
+      })}
+    >
+      <CreatePointerItems
+        displayedFolder={displayedFolder}
+        isReadOnly={false}
+        onClick={jest.fn()}
+      />
+    </AppLike>
+  )
+}
+
+describe('CreatePointerItems', () => {
+  beforeEach(() => {
+    flag.mockImplementation(name =>
+      name === 'boards.client-url' ? window.location.origin : false
+    )
+  })
+
+  afterEach(() => {
+    flag.mockImplementation(() => false)
+    window.history.replaceState(null, '', '/')
+  })
+
+  it.each([
+    ['the root when no folder is displayed', null, ROOT_DIR_ID],
+    ['the displayed subfolder', { _id: 'folder-42' }, 'folder-42']
+  ])('opens the creation URL for %s', (_, displayedFolder, expectedDirId) => {
+    setup([boards], displayedFolder)
+
+    fireEvent.click(screen.getByText('Boards'))
+
+    expect(window.location.hash).toBe(`#/b/new/?dir_id=${expectedDirId}`)
+  })
+
+  it('hides a creation route outside the configured prefix without hiding valid entries', () => {
+    flag.mockReturnValue(window.location.origin + '/workspace/')
+    setup([
+      {
+        ...boards,
+        slug: 'other',
+        name: 'Other',
+        pointers: [{ mime: 'text/plain', create: '/../other' }]
+      },
+      boards
+    ])
+
+    expect(screen.queryByText('Other')).toBe(null)
+    expect(screen.getByText('Boards')).toBeInTheDocument()
+  })
+
+  it('offers nothing when Drive knows no pointer, as with drive.docs-v2.enabled off', () => {
+    setup([])
+
+    expect(screen.queryByText('Boards')).toBe(null)
+  })
+})

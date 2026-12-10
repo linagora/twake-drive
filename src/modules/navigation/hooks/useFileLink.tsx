@@ -8,6 +8,12 @@ import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import type { File } from '@/components/FolderPicker/types'
 import { joinPath } from '@/lib/path'
+import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
+import {
+  pointerAppOf,
+  pointerOpenURLOf
+} from '@/modules/externalApps/pointerApps'
+import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import {
   computeFileType,
   computeApp,
@@ -24,6 +30,7 @@ export interface LinkResult {
   to: Path
   openInNewTab: boolean
   isSharedDrive: boolean
+  unavailable: boolean
 }
 
 interface UseFileLinkResult {
@@ -106,14 +113,28 @@ const useFileLink = (
     isPublic,
     cozyUrl
   })
-  const app = computeApp(type)
-  const path = computePath(file, {
-    type,
-    pathname,
-    isPublic,
-    client,
-    isOwner: isSharingsOwner
-  })
+  // A pointer file is opened by the app that declares its mime type, at the
+  // path of its manifest, on its client URL (ADR 052)
+  const { apps } = usePointerApps()
+  const pointer = pointerAppOf(apps, file)
+  const pointerHref = pointerOpenURLOf(apps, file)
+  // Without its app, the document stays where it is: the click tells why
+  const unavailable = isDocsWithoutApp(file, pointerHref)
+  const app =
+    pointerHref && pointer
+      ? pointer.app.slug
+      : unavailable
+        ? 'drive'
+        : computeApp(type)
+  const path = unavailable
+    ? '.'
+    : computePath(file, {
+        type,
+        pathname,
+        isPublic,
+        client,
+        isOwner: isSharingsOwner
+      })
 
   const shouldBeOpenedInNewTab =
     type === 'shortcut' || type === 'nextcloud-file'
@@ -132,7 +153,12 @@ const useFileLink = (
   // that already resolve to an absolute route (e.g. shared-drive-file ->
   // /shareddrive/...) must be left untouched, otherwise the prefix produces a
   // malformed /folder/<dir_id>/shareddrive/... link.
-  if (forceFolderPath && !shouldBeOpenedInNewTab && !path.startsWith('/')) {
+  if (
+    forceFolderPath &&
+    !unavailable &&
+    !shouldBeOpenedInNewTab &&
+    !path.startsWith('/')
+  ) {
     to = {
       ...to,
       pathname:
@@ -154,8 +180,9 @@ const useFileLink = (
 
   // nextcloud-file is a special case because Nextcloud are not in cozy ecosystem
   // so we open their link directly
-  const href =
-    type === 'nextcloud-file'
+  const href = pointerHref
+    ? pointerHref
+    : type === 'nextcloud-file'
       ? path
       : generateWebLink({
           slug: app,
@@ -173,7 +200,9 @@ const useFileLink = (
 
   const openLink = useCallback(
     (evt: React.MouseEvent<HTMLElement>) => {
-      if (
+      if (unavailable) {
+        return
+      } else if (
         evt.ctrlKey ||
         evt.metaKey ||
         evt.shiftKey ||
@@ -186,7 +215,7 @@ const useFileLink = (
         window.location.href = href
       }
     },
-    [app, href, navigate, to, shouldBeOpenedInNewTab]
+    [app, href, navigate, to, shouldBeOpenedInNewTab, unavailable]
   )
 
   return {
@@ -194,7 +223,8 @@ const useFileLink = (
       app,
       href,
       to,
-      openInNewTab: shouldBeOpenedInNewTab
+      openInNewTab: shouldBeOpenedInNewTab,
+      unavailable
     },
     openLink
   }
