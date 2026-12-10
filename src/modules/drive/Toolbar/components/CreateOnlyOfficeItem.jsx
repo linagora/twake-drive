@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useLocation, useParams, useNavigate } from 'react-router-dom'
 
 import { Icon } from '@linagora/twake-icons'
 import ActionsMenuItem from 'cozy-ui/transpiled/react/ActionsMenu/ActionsMenuItem'
@@ -9,6 +9,7 @@ import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
 
 import { ROOT_DIR_ID, TRASH_DIR_ID } from '@/constants/config'
+import { getSpaceReturnState } from '@/modules/routeUtils'
 import {
   makeOnlyOfficeIconByClass,
   canWriteOfficeDocument
@@ -18,6 +19,7 @@ const CreateOnlyOfficeItem = ({ fileClass, isReadOnly, onClick }) => {
   const { folderId = ROOT_DIR_ID, driveId = undefined } = useParams()
   const { t } = useI18n()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { showAlert } = useAlert()
 
   const _folderId = folderId === TRASH_DIR_ID ? ROOT_DIR_ID : folderId
@@ -40,7 +42,8 @@ const CreateOnlyOfficeItem = ({ fileClass, isReadOnly, onClick }) => {
       navigate(
         driveId
           ? `/onlyoffice/create/${driveId}/${_folderId}/${fileClass}`
-          : `/onlyoffice/create/${_folderId}/${fileClass}`
+          : `/onlyoffice/create/${_folderId}/${fileClass}`,
+        { state: getSpaceReturnState(pathname) }
       )
     } else {
       navigate(
@@ -57,7 +60,8 @@ const CreateOnlyOfficeItem = ({ fileClass, isReadOnly, onClick }) => {
     navigate,
     driveId,
     _folderId,
-    fileClass
+    fileClass,
+    pathname
   ])
 
   const ClassIcon = useMemo(
