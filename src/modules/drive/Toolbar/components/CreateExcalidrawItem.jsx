@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useLocation, useParams, useNavigate } from 'react-router-dom'
 
 import { Icon } from '@linagora/twake-icons'
 import ActionsMenuItem from 'cozy-ui/transpiled/react/ActionsMenu/ActionsMenuItem'
@@ -10,11 +10,13 @@ import { useI18n } from 'twake-i18n'
 
 import ExcalidrawIcon from '@/assets/icons/icon-excalidraw.svg'
 import { ROOT_DIR_ID, TRASH_DIR_ID } from '@/constants/config'
+import { getSpaceReturnState } from '@/modules/routeUtils'
 
 const CreateExcalidrawItem = ({ isReadOnly, onClick }) => {
   const { folderId = ROOT_DIR_ID, driveId = undefined } = useParams()
   const { t } = useI18n()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { showAlert } = useAlert()
 
   const _folderId = folderId === TRASH_DIR_ID ? ROOT_DIR_ID : folderId
@@ -36,9 +38,19 @@ const CreateExcalidrawItem = ({ isReadOnly, onClick }) => {
     navigate(
       driveId
         ? `/excalidraw/create/${driveId}/${_folderId}`
-        : `/excalidraw/create/${_folderId}`
+        : `/excalidraw/create/${_folderId}`,
+      { state: getSpaceReturnState(pathname) }
     )
-  }, [isReadOnly, showAlert, t, onClick, navigate, driveId, _folderId])
+  }, [
+    isReadOnly,
+    showAlert,
+    t,
+    onClick,
+    navigate,
+    driveId,
+    _folderId,
+    pathname
+  ])
 
   return (
     <ActionsMenuItem data-testid="create-an-excalidraw" onClick={handleClick}>

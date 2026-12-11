@@ -21,6 +21,9 @@ export const isSpacePath = pathname => pathname.startsWith(SPACE_EMBED_PREFIX)
 export const getSpacePath = (driveId, folderId) =>
   `${SPACE_EMBED_PREFIX}${driveId}/${folderId}`
 
+export const getSpaceReturnState = pathname =>
+  isSpacePath(pathname) ? { fromPathname: pathname } : null
+
 export const SHARED_DRIVE_ROOT_FILE_ROUTE = 'shareddrive/:driveId/file/:fileId'
 
 export const SHARED_DRIVE_ROOT_FILE_PATH_SCOPE = {
