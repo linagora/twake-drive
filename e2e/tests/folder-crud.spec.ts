@@ -3,6 +3,7 @@ import path from 'path'
 
 import { USERS } from '../helpers/config'
 import { test, expect, stamp, safeUnlink } from '../helpers/fixtures'
+import { createFile, createFolder } from '../helpers/stack'
 import { SidebarPage } from '../pages/SidebarPage'
 
 const FIXTURE = path.resolve(__dirname, '..', 'fixtures', 'sample.txt')
@@ -65,10 +66,66 @@ test.describe('Folder CRUD', () => {
       await aliceDrive.uploadFiles(filePath)
       await aliceDrive.row(original).waitVisible()
       await aliceDrive.row(original).rename(renamed)
-      await expect(aliceDrive.row(renamed).cell).toBeVisible()
+      await expect(aliceDrive.virtualRow(renamed)).toHaveAttribute(
+        'draggable',
+        'true'
+      )
     } finally {
       await safeUnlink(filePath)
     }
+  })
+
+  test('places the caret and selects text with the mouse during rename', async ({
+    alicePage,
+    aliceDrive
+  }) => {
+    const instance = USERS.alice.instance
+    const parentId = await createFolder({ instance, name: `Rename ${stamp()}` })
+    const name = 'Quarterly report.txt'
+    const destination = 'Archive'
+    await createFile({ instance, parentId, name, content: name })
+    const archiveId = await createFolder({
+      instance,
+      parentId,
+      name: destination
+    })
+    await alicePage.goto(`${ALICE_ROOT}/${parentId}`)
+    const input = await aliceDrive.row(name).startRename()
+    const selectedText = () =>
+      input.evaluate((field: HTMLInputElement) =>
+        field.value.slice(field.selectionStart!, field.selectionEnd!)
+      )
+
+    expect(await selectedText()).toBe(name.slice(0, -4))
+    await input.dragTo(input, {
+      sourcePosition: { x: 25, y: 12 },
+      targetPosition: { x: 26, y: 12 }
+    })
+    expect(await selectedText()).toBe('')
+    const caret = await input.evaluate(
+      (field: HTMLInputElement) => field.selectionStart
+    )
+    expect(caret).toBeGreaterThan(0)
+    expect(caret).toBeLessThan('Quarterly'.length)
+
+    await input.dragTo(input, {
+      sourcePosition: { x: 8, y: 12 },
+      targetPosition: { x: 34, y: 12 }
+    })
+    expect(await selectedText()).toMatch(/^[a-z]+$/i)
+
+    await input.dblclick({ position: { x: 25, y: 12 } })
+    expect((await selectedText()).trimEnd()).toBe('Quarterly')
+
+    await input.press('Home')
+    await input.click({ modifiers: ['Shift'], position: { x: 34, y: 12 } })
+    expect(await selectedText()).toMatch(/^Q[a-z]+$/)
+
+    await input.press('Escape')
+    await aliceDrive.dragRowOnto(name, destination)
+    await aliceDrive.row(name).waitHidden()
+    await alicePage.goto(`${ALICE_ROOT}/${archiveId}`)
+    await expect(aliceDrive.row(name).cell).toBeVisible()
   })
 
   test('moves a folder into a sibling folder', async ({

@@ -9,10 +9,6 @@ import { createMockClient } from 'cozy-client'
 import FilenameInput from './FilenameInput'
 import AppLike from 'test/components/AppLike'
 
-jest.mock('@/modules/filelist/getCaretPositionFromPoint', () => ({
-  getCaretPositionFromPoint: () => 3
-}))
-
 describe('FilenameInput', () => {
   const client = createMockClient({
     clientOptions: {
@@ -166,36 +162,6 @@ describe('FilenameInput', () => {
 
       fireEvent.change(input, { target: { value: 'fixed' } })
       expect(input).not.toHaveAttribute('aria-invalid')
-    })
-  })
-
-  describe('mouse selection', () => {
-    const renderWithSelection = () => {
-      setup({ name: 'document.pdf' })
-      const input = screen.getByRole('textbox')
-      input.setSelectionRange(2, 6)
-      return input
-    }
-
-    it('keeps the text selected by dragging', () => {
-      const input = renderWithSelection()
-      fireEvent.mouseDown(input, { clientX: 10, clientY: 5 })
-      fireEvent.mouseUp(input, { clientX: 40, clientY: 5, detail: 1 })
-      expect([input.selectionStart, input.selectionEnd]).toEqual([2, 6])
-    })
-
-    it('keeps the word selected by a double click', () => {
-      const input = renderWithSelection()
-      fireEvent.mouseDown(input, { clientX: 10, clientY: 5 })
-      fireEvent.mouseUp(input, { clientX: 10, clientY: 5, detail: 2 })
-      expect([input.selectionStart, input.selectionEnd]).toEqual([2, 6])
-    })
-
-    it('moves the caret on a plain click', () => {
-      const input = renderWithSelection()
-      fireEvent.mouseDown(input, { clientX: 10, clientY: 5 })
-      fireEvent.mouseUp(input, { clientX: 10, clientY: 5, detail: 1 })
-      expect([input.selectionStart, input.selectionEnd]).toEqual([3, 3])
     })
   })
 

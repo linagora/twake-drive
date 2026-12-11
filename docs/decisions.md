@@ -297,3 +297,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Benoit Tellier, 2026-12-03, for a customer that calls its teams after its units, as in Twake Calendar; the variable of the stack by Théo Poizat, in a session with an agent (Claude Code), 2026-12-10.
 - Why: a customer wording changes no behaviour, and an asset of the context needs no build, no fork of the locales and no new setting per text. A stack asset is the runtime file a cozy app can load: Drive has no server of its own, the stack resolves the context of the instance and falls back on the `default` context, and the CSP already allows scripts of the instance domain. A URL written in the pages answered 404 for a context without the asset, and was asked again on every load; the variable of the stack removes both (review of #4688). A flag would carry the same data, but the stack inlines the flags in the HTML of every app (review of #4688).
 - Scope: `src/targets/*/index.ejs`, `src/lib/i18nOverrides.js`, `src/lib/DriveProvider.jsx`, `src/lib/IntentProvider.jsx`, `src/targets/browser/setupAppContext.js`, `src/targets/public/index.jsx`, `src/locales/index.js`, `docs/i18n-overrides.example.js`, README; twake-i18n (linagora/cozy-libs); cozy-stack (linagora/cozy-stack#5596). Texts of the embedded libraries with their own locales (cozy-sharing, cozy-viewer, cozy-ui, the bar) are out of it.
+
+## 2026-12-11, [UX] Inline filename editing uses native text selection
+
+- Decision: while a file or folder name is being edited, the browser handles caret placement and text selection. The item is draggable again when editing ends.
+- Decided by: Anton Shepilov, [PR #4712](https://github.com/linagora/twake-drive/pull/4712#issuecomment-7615056766).
+- Why: a draggable row prevents Firefox from positioning the caret, and manually placing the caret on mouseup collapses text the user selected.
+- Scope: Drive web, inline filename editing in list and grid views.

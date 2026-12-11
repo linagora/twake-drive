@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
 import { useDrag, useDrop } from 'react-dnd'
 import { getEmptyImage } from 'react-dnd-html5-backend'
+import { useSelector } from 'react-redux'
 
 import { getDraggedItems, isItemDraggable, isItemDragged } from './helpers'
+
+import { getRenamingFile, isRenaming } from '@/modules/drive/rename'
 
 /**
  * Makes a file of a virtualized list draggable, and a drop target for the
@@ -23,6 +26,11 @@ export const useDragAndDrop = ({ item, context }) => {
     dragProps
   } = context
   const { onDrop, dragId } = dragProps
+  const isEditingName = useSelector(
+    state =>
+      item.type === 'tempDirectory' ||
+      (isRenaming(state) && getRenamingFile(state)?.id === item.id)
+  )
   const isSelected = isSelectedItem(item)
   const draggedItems = getDraggedItems({ item, selectedItems })
 
@@ -62,7 +70,10 @@ export const useDragAndDrop = ({ item, context }) => {
     dragPreviewRef(getEmptyImage(), { captureDraggingState: true })
   }, [dragPreviewRef])
 
-  const dragAndDropRef = node => dragRef(dropRef(node))
+  const dragAndDropRef = node => {
+    dropRef(node)
+    dragRef(isEditingName ? null : node)
+  }
 
   return {
     isDragging,
