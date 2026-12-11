@@ -97,10 +97,8 @@ test.describe('Folder CRUD', () => {
       )
 
     expect(await selectedText()).toBe(name.slice(0, -4))
-    await input.dragTo(input, {
-      sourcePosition: { x: 25, y: 12 },
-      targetPosition: { x: 26, y: 12 }
-    })
+    // A click that moves 1px keeps the selection in Chromium on Linux
+    await input.click({ position: { x: 25, y: 12 } })
     expect(await selectedText()).toBe('')
     const caret = await input.evaluate(
       (field: HTMLInputElement) => field.selectionStart
