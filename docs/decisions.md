@@ -304,3 +304,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Anton Shepilov, [PR #4712](https://github.com/linagora/twake-drive/pull/4712#issuecomment-7615056766).
 - Why: a draggable row prevents Firefox from positioning the caret, and manually placing the caret on mouseup collapses text the user selected.
 - Scope: Drive web, inline filename editing in list and grid views.
+
+## 2026-12-11, [Tech] Load custom wording on older Stack versions
+
+- Decision: Replaces the decision of 2026-12-03, "A deployment can replace texts of Drive", for asset loading. Drive loads the optional deferred script through `/assets/drive/i18n-overrides.js` on the instance domain.
+- Decided by: agent in the Codex session of 2026-12-11, pending Drive maintainer review.
+- Why: The existing asset endpoint uses the instance context and falls back to the `default` context. It lets Drive render on Stack versions that predate `I18nOverrides`. The browser revalidates the asset on each load and Drive uses its default wording when the asset returns 404.
+- Scope: Drive web app, public share and intent pages. [E2E failure on Stack #5594](https://github.com/linagora/cozy-stack/actions/runs/48586166682).
