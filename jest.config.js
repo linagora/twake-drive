@@ -69,7 +69,7 @@ module.exports = {
     'node_modules/(?!cozy-ui|cozy-sharing|cozy-viewer|cozy-search|cozy-bar|cozy-devtools|marked|react-dnd|react-dnd-html5-backend|dnd-core|@react-dnd|pdfjs-dist|@linagora/twake-embed)',
     'jest-runner'
   ],
-  testEnvironment: 'jsdom',
+  testEnvironment: '<rootDir>/jestHelpers/jsdomEnvironment.js',
   testEnvironmentOptions: {
     url: 'http://cozy.localhost:8080/'
   },
