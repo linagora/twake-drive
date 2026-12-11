@@ -318,3 +318,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Julien Ficheux, in a session with an agent (Claude Code), 2026-12-16, [PR](https://github.com/linagora/twake-drive/pull/4732); by Bobpodvalnyi (product owner), full screen on mobile in a Figma comment on the [mockup](https://www.figma.com/design/NYgsH6s0LKkpo0aQRG9fAI/New-UI?node-id=39509-2194), and the role of "Done" in a [comment](https://github.com/linagora/twake-drive/issues/4706#issuecomment-7694122617).
 - Why: the mockup draws the panel under the button with no backdrop, changes are saved automatically, and a gear in the mobile bar truncates the name of the folder.
 - Scope: desktop and mobile, `src/modules/notificationPreferences`, behind `drive.sharing-activity.enabled`.
+
+## 2026-12-11, [Tech] The tests run on jsdom 31
+
+- Decision: the tests run on jsdom 31 through the project environment `jestHelpers/jsdomEnvironment.js`, built on `@jest/environment-jsdom-abstract`, instead of `jest-environment-jsdom`, which carries jsdom 26. The `jsdom` devDependency follows the 31 line.
+- Decided by: Crash-- (CTO), 2026-12-11.
+- Why: the selector engine of jsdom 26 dominated the CPU of the Testing Library queries, and jsdom 31 drops it.
+- Scope: test environment, devDependencies, and the specs that relied on jsdom 26 behaviours.
