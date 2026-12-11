@@ -32,9 +32,12 @@ describe('ScribeResizeHandle', () => {
   // jsdom has no PointerEvent: without it, the events lose their clientX
   beforeAll(() => {
     window.PointerEvent = window.MouseEvent
+    // The synthetic events have no active pointer to capture
+    jest.spyOn(Element.prototype, 'setPointerCapture').mockImplementation()
   })
   afterAll(() => {
     delete window.PointerEvent
+    jest.restoreAllMocks()
   })
   beforeEach(() => {
     window.innerWidth = 1280
