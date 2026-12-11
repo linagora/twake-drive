@@ -19,8 +19,6 @@ jest.mock('react-router-dom', () => ({
   useLocation: () => ({ state: null })
 }))
 
-const originalHistory = window.history
-
 describe('useRedirectLink', () => {
   const mockClient = {
     collection: jest.fn().mockReturnValue({
@@ -46,9 +44,9 @@ describe('useRedirectLink', () => {
   })
 
   afterEach(() => {
-    window.history = originalHistory
     window.history.replaceState({}, '', '/')
     jest.clearAllMocks()
+    jest.restoreAllMocks()
   })
 
   it('should redirect with navigate when is not public', async () => {
@@ -138,17 +136,7 @@ describe('useRedirectLink', () => {
   })
 
   it('should go back to the page before the redirect in public when the instance is unknown', async () => {
-    delete window.history
-    window.history = Object.defineProperties(
-      {},
-      {
-        ...Object.getOwnPropertyDescriptors(originalHistory),
-        length: {
-          configurable: true,
-          value: 2
-        }
-      }
-    )
+    jest.spyOn(History.prototype, 'length', 'get').mockReturnValue(2)
     mockClient.collection().fetchOwnPermissions.mockResolvedValueOnce({
       included: [
         {
