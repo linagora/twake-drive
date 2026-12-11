@@ -323,7 +323,7 @@ export class FileRow {
     await dialog.waitFor({ state: 'hidden' })
   }
 
-  async rename(newName: string): Promise<void> {
+  async startRename(): Promise<Locator> {
     const menu = await this.openMenu()
     await menu
       .getByRole('menuitem', {
@@ -332,6 +332,11 @@ export class FileRow {
       .click()
     const input = this.page.getByTestId('name-input').locator('input')
     await input.waitFor({ state: 'visible' })
+    return input
+  }
+
+  async rename(newName: string): Promise<void> {
+    const input = await this.startRename()
     await input.fill(newName)
     await input.press('Enter')
     await this.fileList
