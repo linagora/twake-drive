@@ -304,3 +304,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Anton Shepilov, [PR #4712](https://github.com/linagora/twake-drive/pull/4712#issuecomment-7615056766).
 - Why: a draggable row prevents Firefox from positioning the caret, and manually placing the caret on mouseup collapses text the user selected.
 - Scope: Drive web, inline filename editing in list and grid views.
+
+## 2026-12-11, [Tech] The tests run on jsdom 31
+
+- Decision: the tests run on jsdom 31 through the project environment `jestHelpers/jsdomEnvironment.js`, built on `@jest/environment-jsdom-abstract`, instead of `jest-environment-jsdom`, which carries jsdom 26. The `jsdom` devDependency follows the 31 line.
+- Decided by: Crash-- (CTO), 2026-12-11.
+- Why: the selector engine of jsdom 26 dominated the CPU of the Testing Library queries, and jsdom 31 drops it.
+- Scope: test environment, devDependencies, and the specs that relied on jsdom 26 behaviours.

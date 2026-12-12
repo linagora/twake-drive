@@ -195,5 +195,22 @@ describe('FilenameInput', () => {
       expect(onSubmit).toHaveBeenCalledWith('test-file')
       expect(onAbort).not.toHaveBeenCalled()
     })
+
+    it('should not submit the saved name again when blurred after saving', async () => {
+      const { onSubmit } = setup({
+        onSubmit: jest.fn().mockResolvedValue()
+      })
+      const input = screen.getByRole('textbox')
+
+      await act(async () => {
+        fireEvent.change(input, { target: { value: 'test-file' } })
+        fireEvent.keyDown(input, { keyCode: 13 })
+      })
+      await act(async () => {
+        fireEvent.blur(input)
+      })
+
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+    })
   })
 })

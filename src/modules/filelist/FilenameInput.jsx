@@ -37,6 +37,9 @@ const FilenameInput = ({
   // when Enter and blur fire in quick succession
   const isSubmittingRef = useRef(false)
   const isSavingRef = useRef(false)
+  // A browser can blur the input as it unmounts after a save: without this,
+  // that blur would submit the same name again
+  const savedValueRef = useRef(null)
 
   const save = useCallback(async () => {
     if (isSavingRef.current) return
@@ -50,6 +53,7 @@ const FilenameInput = ({
 
     try {
       await onSubmit(value)
+      savedValueRef.current = value
     } catch (_e) {
       setError(true)
     } finally {
@@ -101,7 +105,7 @@ const FilenameInput = ({
   const submit = () => {
     // Use ref for synchronous guard - state updates are async
     // so they don't prevent double submission in same event loop
-    if (isSubmittingRef.current) return
+    if (isSubmittingRef.current || savedValueRef.current === value) return
 
     isSubmittingRef.current = true
     setWorking(true)
