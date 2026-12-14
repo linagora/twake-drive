@@ -18,7 +18,9 @@ exports[`Breadcrumbs template should match snapshot 1`] = `
           Drive
         </span>
         <svg
+          aria-hidden="true"
           class="twake-icon fil-path-separator"
+          focusable="false"
           height="16"
           viewBox="0 0 16 16"
           width="16"
@@ -38,7 +40,9 @@ exports[`Breadcrumbs template should match snapshot 1`] = `
           grandParent
         </span>
         <svg
+          aria-hidden="true"
           class="twake-icon fil-path-separator"
+          focusable="false"
           height="16"
           viewBox="0 0 16 16"
           width="16"
@@ -58,7 +62,9 @@ exports[`Breadcrumbs template should match snapshot 1`] = `
           parent
         </span>
         <svg
+          aria-hidden="true"
           class="twake-icon fil-path-separator"
+          focusable="false"
           height="16"
           viewBox="0 0 16 16"
           width="16"

@@ -1958,14 +1958,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@linagora/twake-icons@npm:^2.13.1":
-  version: 2.13.1
-  resolution: "@linagora/twake-icons@npm:2.13.1"
+"@linagora/twake-icons@npm:^3.4.1":
+  version: 3.4.1
+  resolution: "@linagora/twake-icons@npm:3.4.1"
   dependencies:
     mime: "npm:4.1.0"
   peerDependencies:
     react: ^18 || ^19
-  checksum: 10/e847e7bd623ff04d8e920b82d3871e361b99967ed213306f9c7273f5cbbdacf51b7896024647056b5160bab8f06c7f9ae8529f845cc86f02e4ad2656e0bf9738
+  checksum: 10/da6e19ea0fbbf67844658ac4c515dcb8bb3ce2228e8d6a68755c66780ab853a91fec8e8b273eb21e0c725c52e72a26c95a5e30c0a48023ef093b3ae768c64397
   languageName: node
   linkType: hard
 
@@ -6782,7 +6782,7 @@ __metadata:
     "@embedpdf/react-pdf-viewer": "npm:2.14.3"
     "@excalidraw/excalidraw": "npm:0.18.1"
     "@linagora/twake-embed": "npm:^3.8.0"
-    "@linagora/twake-icons": "npm:^2.13.1"
+    "@linagora/twake-icons": "npm:^3.4.1"
     "@playwright/test": "npm:1.64.1"
     "@rsbuild/core": "npm:^2.3.7"
     "@rsdoctor/core": "npm:2.0.4"
