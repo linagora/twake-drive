@@ -80,7 +80,7 @@ function followFocus(app: Document): () => HTMLElement | null {
 
 // A browser lets only the focused document write to the clipboard, and the
 // focus is in the overlay while a dialog is open there.
-export function shareFocusedClipboard(app: Window, overlay: Document): void {
+export const shareFocusedClipboard = (app: Window, overlay: Document): void => {
   const overlayNavigator = overlay.defaultView?.navigator
   if (overlayNavigator === undefined) return
   const appClipboard = app.navigator.clipboard
