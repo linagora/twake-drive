@@ -42,7 +42,7 @@ test.describe.serial('Note shared alone as a shared drive', () => {
     }).toPass({ timeout: 10_000 })
   })
 
-  test('Bob opens the note in Notes from his Sharings tab', async ({
+  test('Bob opens the note in Notes from his Sharings tab, and Back returns there', async ({
     bobPage,
     bobDrive
   }) => {
@@ -51,6 +51,9 @@ test.describe.serial('Note shared alone as a shared drive', () => {
     await new NotesPage(bobPage).expectOpenedOn(USERS.alice, note.id, () =>
       bobDrive.row(note.name).open()
     )
+
+    await bobPage.goBack()
+    await bobDrive.row(note.name).waitVisible()
   })
 
   test('Bob opens the note in Notes from the invitation e-mail link', async ({
