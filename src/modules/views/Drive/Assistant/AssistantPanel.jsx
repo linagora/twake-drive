@@ -42,7 +42,7 @@ const useKeyboardSafeHeight = (ref, isOpen) => {
 
 export const AssistantPanel = () => {
   const { t } = useI18n()
-  const { type: themeType } = useCozyTheme()
+  const { isLight } = useCozyTheme()
   const { isOpen, canWrite, close, applyResult } = useAssistant()
   const panelRef = useRef(null)
   // IntentIframe keeps the onResult of its mount: without the latest
@@ -59,7 +59,7 @@ export const AssistantPanel = () => {
     tools: canWrite ? makeTools({ t }) : [],
     // Lets the assistant answer from the files of the user
     documents: true,
-    theme: { type: themeType }
+    theme: { type: isLight ? 'light' : 'dark' }
   }
 
   return (

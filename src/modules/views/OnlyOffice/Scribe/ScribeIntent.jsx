@@ -24,7 +24,7 @@ import { makeRules } from '@/modules/views/OnlyOffice/Scribe/rules'
  */
 export const ScribeIntent = ({ source, onResult, onCancel }) => {
   const { t } = useI18n()
-  const { type: themeType } = useCozyTheme()
+  const { isLight } = useCozyTheme()
   const { content, target, canReplace, documentType } = useScribe()
   const isMounted = useRef(false)
 
@@ -56,7 +56,7 @@ export const ScribeIntent = ({ source, onResult, onCancel }) => {
     ...(capabilities.length > 0 && { capabilities }),
     ...(suggestions.length > 0 && { suggestions }),
     ...(instructions !== null && { instructions }),
-    theme: { type: themeType },
+    theme: { type: isLight ? 'light' : 'dark' },
     source,
     ...(rules !== null && { rules })
   }
