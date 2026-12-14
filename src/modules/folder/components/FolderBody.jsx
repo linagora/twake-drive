@@ -116,7 +116,9 @@ const FolderBody = ({
               className={cx(
                 viewType === 'grid' ? styles['fil-folder-body-grid'] : '',
                 {
-                  'u-ov-hidden': !isDesktop
+                  // Without shrink-0 the hidden overflow lets the rows' box
+                  // shrink to the list's height and cut them, so the list never scrolls
+                  'u-ov-hidden u-flex-shrink-0': !isDesktop
                 }
               )}
             >
