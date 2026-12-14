@@ -27,7 +27,7 @@ const ExcalidrawEditor = ({
 }) => {
   // Follow the Cozy theme (light, dark, or OS-driven) so the canvas matches the
   // top bar, like the rest of the app.
-  const { type: theme } = useCozyTheme()
+  const { isLight } = useCozyTheme()
   const [excalidrawAPI, setExcalidrawAPI] = useState(null)
   const { status, scene, onChange, flush } = useSceneSync(file, {
     readOnly: isReadOnly
@@ -80,7 +80,7 @@ const ExcalidrawEditor = ({
           appState: scene.appState,
           files: scene.files
         }}
-        theme={theme}
+        theme={isLight ? 'light' : 'dark'}
         UIOptions={UI_OPTIONS}
         viewModeEnabled={isReadOnly}
         isCollaborating={isCollaborating}
