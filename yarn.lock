@@ -6811,7 +6811,7 @@ __metadata:
     cozy-minilog: "npm:^3.10.1"
     cozy-pouch-link: "npm:^62.5.0"
     cozy-realtime: "npm:^6.0.0"
-    cozy-search: "npm:^4.1.0"
+    cozy-search: "npm:^5.0.0"
     cozy-sharing: "npm:^47.0.0"
     cozy-stack-client: "npm:^62.5.0"
     cozy-tsconfig: "npm:^1.8.1"
@@ -6945,13 +6945,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-search@npm:^4.1.0":
-  version: 4.1.0
-  resolution: "cozy-search@npm:4.1.0"
+"cozy-search@npm:^5.0.0":
+  version: 5.0.0
+  resolution: "cozy-search@npm:5.0.0"
   dependencies:
     classnames: "npm:^2.5.1"
     lodash: "npm:^4.17.21"
-    mime-types: "npm:2.1.35"
+    mime: "npm:4.1.0"
   peerDependencies:
     "@linagora/twake-icons": ">=2.6.6"
     cozy-client: ">=60.30.6"
@@ -6962,7 +6962,7 @@ __metadata:
     react-dom: ">=18.0.0"
     react-router-dom: ^6.28.0
     twake-i18n: ">=0.3.0"
-  checksum: 10/4d51673467935eafcaec77a343b66f00dc4cc4f9261428aa9359943c73b036ff19c8e784878110fbb41daf9393de64522efe408e89ec748862fc764eff70c7ba
+  checksum: 10/764a3e2063d82351155cc6c03b6f34717e618fbaf0e97c4cf5126ebfc7a1f538dfc1ceb447fa82a78d5ba0b7f22c01a3fb882626c32dc77659b068e83a87674a
   languageName: node
   linkType: hard
 
