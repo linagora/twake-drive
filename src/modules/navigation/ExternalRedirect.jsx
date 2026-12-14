@@ -7,6 +7,7 @@ import Empty from 'cozy-ui/transpiled/react/Empty'
 import { translate } from 'twake-i18n'
 
 import EmptyIcon from '@/assets/icons/icon-folder-broken.svg'
+import { replaceLocation } from '@/hooks/helpers'
 import { DummyLayout } from '@/modules/layout/DummyLayout'
 
 export const isNavigableUrl = url => {
@@ -31,8 +32,7 @@ export const ExternalRedirect = ({ t }) => {
   const hasFailed =
     fetchStatus === 'failed' || (isLoaded && (!url || !isNavigableUrl(url)))
   if (isLoaded && !hasFailed) {
-    // eslint-disable-next-line react-hooks/immutability
-    window.location.href = url
+    replaceLocation(url)
   }
 
   return (

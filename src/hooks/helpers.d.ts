@@ -1,5 +1,7 @@
 export declare function changeLocation(url: string): void
 
+export declare function replaceLocation(url: string): void
+
 export declare function displayedFolderOrRootFolder(displayedFolder: unknow): {
   id: string
 }
