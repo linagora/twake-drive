@@ -1,4 +1,4 @@
-import mimeTypes from 'mime-types'
+import mime from 'mime'
 
 import { isDirectory, isFile } from 'cozy-client/dist/models/file'
 
@@ -14,7 +14,8 @@ export const getCompliantTypes = types => {
       .replaceAll(' ', '')
       .split(',')
       .filter(type =>
-        type !== 'folder' ? !!mimeTypes.contentType(type) : true
+        // A mime type ('image/png', 'image/*') or a known extension
+        type !== 'folder' ? type.includes('/') || !!mime.getType(type) : true
       )
   }
 
