@@ -6,6 +6,7 @@ import {
   createFile,
   createFolder,
   fetchFileContent,
+  fetchFileMetadataByPath,
   trashById
 } from '../helpers/stack'
 import { MoveIntentDemoPage } from '../pages/MoveIntentDemoPage'
@@ -143,8 +144,7 @@ test.describe('MOVE demo page', () => {
   })
 
   test('cancels through the service without moving or producing results', async ({
-    alicePage,
-    aliceDrive
+    alicePage
   }) => {
     const demo = new MoveIntentDemoPage(alicePage)
     await demo.start({
@@ -156,10 +156,11 @@ test.describe('MOVE demo page', () => {
     await demo.cancel()
     await demo.expectDismissed()
     expect(demo.moveRequestCount(sourceId)).toBe(0)
-    await alicePage.goto(`${USERS.alice.appUrl}/#/folder`)
-    await aliceDrive.row(sourceName).waitVisible()
-    await alicePage.goto(`${USERS.alice.appUrl}/#/folder/${destinationId}`)
-    await aliceDrive.row(sourceName).waitHidden()
+    const source = await fetchFileMetadataByPath({
+      instance: USERS.alice.instance,
+      path: `/${sourceName}`
+    })
+    expect(source.data?.id).toBe(sourceId)
   })
 
   test('shows a real initialization error and supports documented reload recovery', async ({
