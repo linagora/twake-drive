@@ -202,6 +202,42 @@ export async function createNote({
   return { id: body.data.id, name: body.data.attributes.name }
 }
 
+/** Create a shortcut (a `.url` file) to `url` and return its id. */
+export async function createShortcut({
+  instance,
+  name,
+  url,
+  parentId = ROOT_DIR_ID,
+  token = makeFilesToken(instance)
+}: {
+  instance: string
+  name: string
+  url: string
+  parentId?: string
+  token?: string
+}): Promise<string> {
+  const res = await fetch(`http://${instance}/shortcuts`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/vnd.api+json'
+    },
+    body: JSON.stringify({
+      data: {
+        type: 'io.cozy.files.shortcuts',
+        attributes: { name, url, dir_id: parentId }
+      }
+    })
+  })
+  if (!res.ok) {
+    throw new Error(
+      `Create shortcut ${name} on ${instance} failed (${res.status}): ${await res.text()}`
+    )
+  }
+  const body = (await res.json()) as { data: { id: string } }
+  return body.data.id
+}
+
 interface SharingDoc {
   id: string
   attributes: {
