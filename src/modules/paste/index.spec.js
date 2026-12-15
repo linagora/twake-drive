@@ -408,13 +408,14 @@ describe('handlePasteOperation', () => {
   describe('Shared drives the user owns', () => {
     const driveRoot = { _id: 'drive-root', path: '/Drive' }
     const plainShareRoot = { _id: 'plain-root', path: '/Drive/Plain' }
+    const nestedDriveRoot = { _id: 'nested-root', path: '/Drive/Nested' }
 
     // Same lookup as cozy-sharing: the first shared path that is a prefix
     const setupOwnedDrive = sharedPaths => {
       mockClient.getStackClient = () => ({ uri: 'https://alice.example' })
       mockClient.fetchQueryAndGetFromState = jest.fn(
         async ({ definition }) => ({
-          data: [driveRoot, plainShareRoot].filter(
+          data: [driveRoot, plainShareRoot, nestedDriveRoot].filter(
             folder => folder.path === definition.selector.path
           )
         })
@@ -432,7 +433,12 @@ describe('handlePasteOperation', () => {
             ? { id: 'drive-sharing', attributes: { drive: true, owner: true } }
             : id === plainShareRoot._id
               ? { id: 'plain-sharing', attributes: { owner: true } }
-              : null
+              : id === nestedDriveRoot._id
+                ? {
+                    id: 'nested-sharing',
+                    attributes: { drive: true, owner: true }
+                  }
+                : null
       }
     }
 
@@ -513,6 +519,32 @@ describe('handlePasteOperation', () => {
         ownedFiles.map(() => false)
       )
       expect(move).not.toHaveBeenCalled()
+      expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
+    })
+
+    it('asks before moving into a drive nested in the drive of the file', async () => {
+      const sharingContext = setupOwnedDrive([
+        driveRoot.path,
+        nestedDriveRoot.path
+      ])
+      const ownedFile = { ...mockFiles[0], path: '/Drive/test1.txt' }
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _file, _folder, _onConfirm, onCancel) => onCancel()
+      )
+
+      await cut(
+        [ownedFile],
+        { ...nestedDriveRoot, name: 'Nested' },
+        sharingContext
+      )
+
+      expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
+        'moveInside',
+        ownedFile,
+        expect.objectContaining({ _id: 'nested-root' }),
+        expect.any(Function),
+        expect.any(Function)
+      )
       expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
     })
 

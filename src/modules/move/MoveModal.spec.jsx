@@ -608,6 +608,37 @@ describe('MoveModal component', () => {
       }
     )
 
+    it('asks before moving from a drive the user owns into a drive nested in it', async () => {
+      defaultTargetFolder.path = '/bills/Nested'
+      const fetchRoot = jest
+        .spyOn(mockClient, 'fetchQueryAndGetFromState')
+        .mockResolvedValue({ data: [{ _id: 'bills', path: '/bills' }] })
+      const drives = {
+        bills: 'bills-drive',
+        destinationFolder: 'nested-drive'
+      }
+      setup({
+        entries: defaultEntries.slice(0, 1),
+        sharedPaths: ['/bills', '/bills/Nested'],
+        getSharedParentPath: path =>
+          path.startsWith('/bills/') ? '/bills' : null,
+        sharingContext: {
+          getSharingForSelf: id =>
+            drives[id]
+              ? { id: drives[id], attributes: { drive: true, owner: true } }
+              : null
+        }
+      })
+
+      fireEvent.click(await screen.findByText('Move'))
+
+      expect(
+        await screen.findByText('Move to a shared folder?')
+      ).toBeInTheDocument()
+      expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
+      fetchRoot.mockRestore()
+    })
+
     it('should display an alert when moving files inside a shared folder', async () => {
       setup({
         sharedPaths: ['/Destination Folder'],
@@ -798,7 +829,9 @@ describe('MoveModal component', () => {
 
       fireEvent.click(await screen.findByText('Move'))
 
-      const cancelButton = await screen.findByRole('button', { name: 'Cancel' })
+      const cancelButton = await screen.findByRole('button', {
+        name: 'Cancel'
+      })
       fireEvent.click(cancelButton)
 
       expect(moveRelateToSharedDrive).not.toHaveBeenCalled()

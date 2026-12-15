@@ -124,6 +124,29 @@ export const makeOwnedDriveLookup = (client, sharingContext) => {
   }
 }
 
+/**
+ * Tells whether a move stays in the same shared drive the user owns, with the
+ * lookup the move itself uses. A failed lookup counts as a change of drive, so
+ * that the user is asked.
+ *
+ * @param {Function} findOwnedDrive - A lookup of makeOwnedDriveLookup
+ * @param {import('@/components/FolderPicker/types').File} file - The moved file
+ * @param {import('@/components/FolderPicker/types').File} targetFolder - The destination folder
+ * @returns {Promise<boolean>}
+ */
+export const isSameOwnedDrive = async (findOwnedDrive, file, targetFolder) => {
+  try {
+    const [source, destination] = await Promise.all([
+      findOwnedDrive(file, file.path),
+      findOwnedDrive(targetFolder, joinPath(targetFolder.path, file.name))
+    ])
+    return source.driveId === destination.driveId
+  } catch (error) {
+    logger.error('Failed to look up the shared drives of a move:', error)
+    return false
+  }
+}
+
 class MoveCancelledError extends Error {
   constructor() {
     super('Move cancelled by user')
@@ -399,9 +422,15 @@ const createMoveWithConfirmation = (
  * @param {import('@/components/FolderPicker/types').File} file - File to analyze
  * @param {import('@/components/FolderPicker/types').File} targetFolder - Target folder
  * @param {Object} sharingContext - Sharing context with helper functions
+ * @param {boolean} sameOwnedDrive - Whether both sides are in the same shared drive the user owns
  * @returns {Object} Sharing analysis result
  */
-const analyzeSharingContext = (file, targetFolder, sharingContext) => {
+const analyzeSharingContext = (
+  file,
+  targetFolder,
+  sharingContext,
+  sameOwnedDrive
+) => {
   const { getSharedParentPath, hasSharedParent, byDocId } = sharingContext
 
   const sharedParentPath = file.path ? getSharedParentPath(file.path) : ''
@@ -417,6 +446,7 @@ const analyzeSharingContext = (file, targetFolder, sharingContext) => {
     (!file.driveId &&
       !targetFolder.driveId &&
       sharedParentPath &&
+      sameOwnedDrive &&
       targetPath.startsWith(joinPath(sharedParentPath, ''))) ||
     (!!file.driveId &&
       !!targetFolder.driveId &&
@@ -462,7 +492,8 @@ const handleSharingValidation = async (
     const sharingAnalysis = analyzeSharingContext(
       file,
       targetFolder,
-      sharingContext
+      sharingContext,
+      await isSameOwnedDrive(findOwnedDrive, file, targetFolder)
     )
     const {
       areMovedFilesShared,

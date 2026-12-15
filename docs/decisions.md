@@ -314,4 +314,4 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-11-27, [UX] Keep sharing confirmations for cross-drive moves
 
-The Move dialog, MOVE intent, and cut-and-paste use the source and destination drive IDs to decide whether a move crosses drives. A matching folder path can suppress the sharing warning only within My Drive. Two different shared drives can both contain a folder named `/Team`. [Decision by shepilov](https://github.com/linagora/cozy-stack/pull/5342#issuecomment-7220425626)
+The Move dialog, MOVE intent, and cut-and-paste use the source and destination drive IDs to decide whether a move crosses drives. A matching folder path can suppress the sharing warning only within My Drive, and only when both sides resolve to the same shared drive the user owns, with the lookup the move uses. Two different shared drives can both contain a folder named `/Team`, and a drive the user owns can contain another one. [Decision by shepilov](https://github.com/linagora/cozy-stack/pull/5342#issuecomment-7220425626), [review of #4665](https://github.com/linagora/twake-drive/pull/4665)
