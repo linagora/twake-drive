@@ -154,6 +154,8 @@ export function useMoveOperation({
   const [successfulEntries, setSuccessfulEntries] = useState([])
   const [successfulTrashedFiles, setSuccessfulTrashedFiles] = useState([])
   const [folderSelected, setFolderSelected] = useState(null)
+  // The folder as picked, before an owned drive adds its driveId
+  const [pickedFolder, setPickedFolder] = useState(null)
   const [isMoveInProgress, setMoveInProgress] = useState(false)
   const [moveResults, setMoveResults] = useState([])
   const [pendingWarnings, setPendingWarnings] = useState([])
@@ -164,14 +166,16 @@ export function useMoveOperation({
   const handleConfirm = async folder => {
     if (moveInProgressRef.current || remainingEntries.length === 0) return
     const destination = successfulEntries.length > 0 ? folderSelected : folder
+    const picked = successfulEntries.length > 0 ? pickedFolder : folder
     setFolderSelected(destination)
+    setPickedFolder(picked)
     const sourceGroups = onComplete
       ? groupMoveSourcesByParent(remainingEntries)
       : [remainingEntries]
     const warnings = sourceGroups
       .map(group =>
         getMoveWarning({
-          folder: destination,
+          folder: picked,
           entries: group,
           sourceDriveId: onComplete ? (group[0].driveId ?? driveId) : driveId,
           sharingContext: { byDocId, getSharedParentPath, hasSharedParent },
