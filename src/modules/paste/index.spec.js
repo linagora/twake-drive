@@ -575,6 +575,86 @@ describe('handlePasteOperation', () => {
     })
 
     it.each([
+      [
+        [true, true],
+        [true, true, true]
+      ],
+      [
+        [true, false],
+        [false, false, false]
+      ]
+    ])(
+      'asks once per share before moving files of two shares, answering %j',
+      async (answers, moved) => {
+        const sharingContext = {
+          ...setupOwnedDrive(['/Bills', '/Team']),
+          getSharingForSelf: () => null
+        }
+        const files = [
+          { ...mockFiles[0], path: '/Bills/test1.txt' },
+          { ...mockFiles[1], path: '/Bills/test2.txt' },
+          { ...mockFiles[1], _id: 'file3', path: '/Team/test3.txt' }
+        ]
+        const pendingAnswers = [...answers]
+        mockOptions.showMoveValidationModal = jest.fn(
+          (_type, _file, _folder, onConfirm, onCancel) =>
+            pendingAnswers.shift() ? onConfirm() : onCancel()
+        )
+
+        const results = await cut(
+          files,
+          { ...mockTargetFolder, path: '/Target' },
+          sharingContext
+        )
+
+        expect(
+          mockOptions.showMoveValidationModal.mock.calls.map(([type, file]) => [
+            type,
+            file._id
+          ])
+        ).toEqual([
+          ['moveOutside', 'file1'],
+          ['moveOutside', 'file3']
+        ])
+        expect(results.map(result => result.success)).toEqual(moved)
+        expect(move).toHaveBeenCalledTimes(moved.filter(Boolean).length)
+      }
+    )
+
+    it('renames a confirmed file whose name is taken in the target', async () => {
+      const sharingContext = {
+        ...setupOwnedDrive(['/Bills']),
+        getSharingForSelf: () => null
+      }
+      const file = {
+        ...mockFiles[0],
+        _rev: '1-a',
+        name: 'report.txt',
+        path: '/Bills/report.txt',
+        needsRename: true,
+        uniqueName: 'report (1).txt'
+      }
+      const update = jest.fn().mockResolvedValue({})
+      mockClient.collection = jest.fn(() => ({ update }))
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _file, _folder, onConfirm) => onConfirm()
+      )
+
+      await cut(
+        [file],
+        { ...mockTargetFolder, path: '/Target' },
+        sharingContext
+      )
+
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'report (1).txt' })
+      )
+      expect(move).toHaveBeenCalledWith(mockClient, file, expect.anything(), {
+        force: false
+      })
+    })
+
+    it.each([
       ['/Drive/Inbox', false],
       ['/Drive-Other/Inbox', true]
     ])(
