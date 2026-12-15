@@ -1,6 +1,6 @@
 import { USERS } from '../helpers/config'
 import { escapeRegExp, stamp, test } from '../helpers/fixtures'
-import { createFile, createFolder } from '../helpers/stack'
+import { createFile, createFolder, createShortcut } from '../helpers/stack'
 import { FileViewerPage } from '../pages/FileViewerPage'
 import { SearchPage } from '../pages/SearchPage'
 
@@ -45,5 +45,26 @@ test.describe('Search', () => {
     const viewer = new FileViewerPage(alicePage)
     await viewer.waitForOpen()
     await viewer.expectFileName(name)
+  })
+
+  test('opens a shortcut from its suggestion, and Back returns to the search', async ({
+    alicePage
+  }) => {
+    const name = `Search shortcut ${stamp()}`
+    await createShortcut({
+      instance: ALICE.instance,
+      name: `${name}.url`,
+      url: `${ALICE.appUrl}/#/recent`
+    })
+
+    const search = new SearchPage(alicePage)
+    await search.open(ALICE.appUrl)
+    await search.search(name)
+    await search.openSuggestion(name)
+    await alicePage.waitForURL(/#\/recent$/)
+
+    // The redirect page left the history: Back does not open the shortcut again
+    await alicePage.goBack()
+    await alicePage.waitForURL(/#\/search/)
   })
 })
