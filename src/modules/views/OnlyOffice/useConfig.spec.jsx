@@ -9,7 +9,7 @@ import { useI18n } from 'twake-i18n'
 
 import { officeDoc } from 'test/data'
 
-import { changeLocation } from '@/hooks/helpers'
+import { replaceLocation } from '@/hooks/helpers'
 import { useOnlyOfficeContext } from '@/modules/views/OnlyOffice/OnlyOfficeProvider'
 import { isOfficeEnabled } from '@/modules/views/OnlyOffice/helpers'
 import useConfig from '@/modules/views/OnlyOffice/useConfig'
@@ -50,7 +50,7 @@ jest.mock('@/lib/logger', () => ({
 }))
 jest.mock('@/hooks/helpers', () => ({
   ...jest.requireActual('@/hooks/helpers'),
-  changeLocation: jest.fn()
+  replaceLocation: jest.fn()
 }))
 
 // Same instance as the client so the doc is opened locally (no redirect branch).
@@ -459,7 +459,7 @@ describe('useConfig', () => {
       })
 
       await waitFor(() =>
-        expect(changeLocation).toHaveBeenCalledWith(
+        expect(replaceLocation).toHaveBeenCalledWith(
           'https://alice-drive.cozy.example/public/?sharecode=abc123&isOnlyOfficeDocShared=true&onlyOfficeDocId=owner-file-id&username=Bob#/'
         )
       )
@@ -485,6 +485,6 @@ describe('useConfig', () => {
     })
 
     await waitFor(() => expect(result.current.status).toBe('viewer'))
-    expect(changeLocation).not.toHaveBeenCalled()
+    expect(replaceLocation).not.toHaveBeenCalled()
   })
 })
