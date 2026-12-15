@@ -574,6 +574,34 @@ describe('handlePasteOperation', () => {
       expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
     })
 
+    it.each([
+      ['/Drive/Inbox', false],
+      ['/Drive-Other/Inbox', true]
+    ])(
+      'checks the boundary of a plain share when moving to %s',
+      async (targetPath, asks) => {
+        const sharingContext = {
+          ...setupOwnedDrive([driveRoot.path]),
+          getSharingForSelf: () => null
+        }
+        const sharedFile = { ...mockFiles[0], path: '/Drive/test1.txt' }
+        mockOptions.showMoveValidationModal = jest.fn(
+          (_type, _file, _folder, _onConfirm, onCancel) => onCancel()
+        )
+
+        await cut(
+          [sharedFile],
+          { ...mockTargetFolder, path: targetPath },
+          sharingContext
+        )
+
+        expect(mockOptions.showMoveValidationModal).toHaveBeenCalledTimes(
+          asks ? 1 : 0
+        )
+        expect(move).toHaveBeenCalledTimes(asks ? 0 : 1)
+      }
+    )
+
     it('recognizes the drive around a plain share nested in it', async () => {
       const sharingContext = setupOwnedDrive([
         plainShareRoot.path,

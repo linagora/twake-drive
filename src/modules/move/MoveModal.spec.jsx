@@ -608,6 +608,35 @@ describe('MoveModal component', () => {
       }
     )
 
+    it.each([
+      ['/bills/Inbox', false],
+      ['/bills-other/Inbox', true]
+    ])(
+      'checks the shared folder boundary when moving to %s',
+      async (targetPath, asks) => {
+        defaultTargetFolder.path = targetPath
+        setup({
+          entries: defaultEntries.slice(0, 1),
+          sharedPaths: ['/bills'],
+          getSharedParentPath: path =>
+            path.startsWith('/bills/') ? '/bills' : null,
+          sharingContext: {
+            hasSharedParent: path => path.startsWith('/bills/')
+          }
+        })
+
+        fireEvent.click(await screen.findByText('Move'))
+
+        if (asks) {
+          expect(await screen.findByText('I understand')).toBeInTheDocument()
+          expect(move).not.toHaveBeenCalled()
+        } else {
+          await waitFor(() => expect(move).toHaveBeenCalled())
+          expect(screen.queryByText('I understand')).toBe(null)
+        }
+      }
+    )
+
     it('asks before moving from a drive the user owns into a drive nested in it', async () => {
       defaultTargetFolder.path = '/bills/Nested'
       const fetchRoot = jest
