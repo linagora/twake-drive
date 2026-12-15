@@ -91,20 +91,25 @@ test.describe('Folder CRUD', () => {
     })
     await alicePage.goto(`${ALICE_ROOT}/${parentId}`)
     const input = await aliceDrive.row(name).startRename()
-    const selectedText = () =>
+    const selectedText = (): Promise<string> =>
       input.evaluate((field: HTMLInputElement) =>
         field.value.slice(field.selectionStart!, field.selectionEnd!)
       )
 
     expect(await selectedText()).toBe(name.slice(0, -4))
-    // A click that moves 1px keeps the selection in Chromium on Linux
-    await input.click({ position: { x: 25, y: 12 } })
+    // In Chromium on Linux, dragging 1px inside the selection can leave it intact.
+    // Click on the boundary after "Quar", measured with the field's own font
+    const caretX = await input.evaluate((field: HTMLInputElement) => {
+      const style = getComputedStyle(field)
+      const context = document.createElement('canvas').getContext('2d')!
+      context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+      return parseFloat(style.paddingLeft) + context.measureText('Quar').width
+    })
+    await input.click({ position: { x: caretX, y: 12 } })
     expect(await selectedText()).toBe('')
-    const caret = await input.evaluate(
-      (field: HTMLInputElement) => field.selectionStart
-    )
-    expect(caret).toBeGreaterThan(0)
-    expect(caret).toBeLessThan('Quarterly'.length)
+    await input.pressSequentially('#')
+    expect(await input.inputValue()).toBe(`Quar#${name.slice(4)}`)
+    await input.press('Backspace')
 
     await input.dragTo(input, {
       sourcePosition: { x: 8, y: 12 },
