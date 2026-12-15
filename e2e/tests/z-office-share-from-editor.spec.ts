@@ -44,6 +44,7 @@ test('shares an Office document from its editor', async ({
   await waitForSharingRow(bobPage, USERS.bob, bobDrive, name)
 
   // Bob edits on Alice's instance; Back must not hit the redirect again.
+  const sharingsUrl = bobPage.url()
   await bobDrive.row(name).open()
   await expect(bobPage).toHaveURL(
     new RegExp(
@@ -51,6 +52,8 @@ test('shares an Office document from its editor', async ({
     ),
     { timeout: 60_000 }
   )
+  await new OnlyOfficePage(bobPage).expectEditorOpen(60_000)
   await bobPage.goBack()
+  await expect(bobPage).toHaveURL(sharingsUrl)
   await bobDrive.row(name).waitVisible()
 })
