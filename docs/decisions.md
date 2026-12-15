@@ -311,3 +311,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent in the Codex session of 2026-12-11, pending Drive maintainer review.
 - Why: The existing asset endpoint uses the instance context and falls back to the `default` context. It lets Drive render on Stack versions that predate `I18nOverrides`. The browser revalidates the asset on each load and Drive uses its default wording when the asset returns 404.
 - Scope: Drive web app, public share and intent pages. [E2E failure on Stack #5594](https://github.com/linagora/cozy-stack/actions/runs/48586166682).
+
+## 2026-12-15, [Tech] Review passes run on a company machine
+
+- Decision: pull requests are reviewed by the `review-pass` skill of this repository, run from cron on a machine logged in to the company Claude account. A review request to the GitHub account of that machine starts it.
+- Decided by: JF-Cozy, [PR #4726](https://github.com/linagora/twake-drive/pull/4726).
+- Why: the passes ran on one developer's machine, with a personal Claude account. The company has a Claude account but no API key, which rules out a workflow using one.
+- Scope: `.claude/skills/review-pass`, `docs/review-pass.md`.
