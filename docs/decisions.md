@@ -311,3 +311,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent in the Codex session of 2026-12-11, pending Drive maintainer review.
 - Why: The existing asset endpoint uses the instance context and falls back to the `default` context. It lets Drive render on Stack versions that predate `I18nOverrides`. The browser revalidates the asset on each load and Drive uses its default wording when the asset returns 404.
 - Scope: Drive web app, public share and intent pages. [E2E failure on Stack #5594](https://github.com/linagora/cozy-stack/actions/runs/48586166682).
+
+## 2026-11-27, [UX] Keep sharing confirmations for cross-drive moves
+
+The Move dialog, MOVE intent, and cut-and-paste use the source and destination drive IDs to decide whether a move crosses drives. A matching folder path can suppress the sharing warning only within My Drive, and only when both sides resolve to the same shared drive the user owns, with the lookup the move uses. Two different shared drives can both contain a folder named `/Team`, and a drive the user owns can contain another one. Cut-and-paste asks its one confirmation before moving any file of the batch. [Decision by shepilov](https://github.com/linagora/cozy-stack/pull/5342#issuecomment-7220425626), [review of #4665](https://github.com/linagora/twake-drive/pull/4665)

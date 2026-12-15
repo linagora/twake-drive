@@ -17,17 +17,26 @@ import {
   hasOneOfEntriesShared
 } from '@/modules/move/helpers'
 import { computeNextcloudFolderQueryId } from '@/modules/nextcloud/helpers'
-import { executeMove, makeOwnedDriveLookup } from '@/modules/paste'
+import {
+  executeMove,
+  isSameOwnedDrive,
+  makeOwnedDriveLookup
+} from '@/modules/paste'
 
 function isInsideSameSharedFolder({
   folder,
   sourceDriveId,
   sharedParentPath,
   targetPath,
+  sameOwnedDrive,
   isPublic
 }) {
   return (
-    (sharedParentPath && targetPath.startsWith(sharedParentPath)) ||
+    (!sourceDriveId &&
+      !folder.driveId &&
+      sharedParentPath &&
+      sameOwnedDrive &&
+      targetPath.startsWith(joinPath(sharedParentPath, ''))) ||
     (!!folder.driveId && !!sourceDriveId && folder.driveId === sourceDriveId) ||
     isPublic
   )
@@ -47,6 +56,7 @@ function getMoveWarning({
   folder,
   entries,
   sourceDriveId,
+  sameOwnedDrive,
   sharingContext,
   isPublic
 }) {
@@ -67,6 +77,7 @@ function getMoveWarning({
       sourceDriveId,
       sharedParentPath,
       targetPath,
+      sameOwnedDrive,
       isPublic
     })
   )
@@ -151,6 +162,8 @@ export function useMoveOperation({
   const [successfulEntries, setSuccessfulEntries] = useState([])
   const [successfulTrashedFiles, setSuccessfulTrashedFiles] = useState([])
   const [folderSelected, setFolderSelected] = useState(null)
+  // The folder as picked, before an owned drive adds its driveId
+  const [pickedFolder, setPickedFolder] = useState(null)
   const [isMoveInProgress, setMoveInProgress] = useState(false)
   const [moveResults, setMoveResults] = useState([])
   const [pendingWarnings, setPendingWarnings] = useState([])
@@ -160,22 +173,47 @@ export function useMoveOperation({
 
   const handleConfirm = async folder => {
     if (moveInProgressRef.current || remainingEntries.length === 0) return
+    // The drive lookup can wait for a request: keep the modal locked meanwhile
+    moveInProgressRef.current = true
+    setMoveInProgress(true)
     const destination = successfulEntries.length > 0 ? folderSelected : folder
+    const picked = successfulEntries.length > 0 ? pickedFolder : folder
     setFolderSelected(destination)
+    setPickedFolder(picked)
     const sourceGroups = onComplete
       ? groupMoveSourcesByParent(remainingEntries)
       : [remainingEntries]
-    const warnings = sourceGroups
-      .map(group =>
-        getMoveWarning({
-          folder: destination,
-          entries: group,
-          sourceDriveId: onComplete ? (group[0].driveId ?? driveId) : driveId,
-          sharingContext: { byDocId, getSharedParentPath, hasSharedParent },
-          isPublic
-        })
-      )
-      .filter(Boolean)
+    // The same lookup as the move, so that both see the same drives
+    const findOwnedDrive = makeOwnedDriveLookup(client, {
+      sharedPaths,
+      getSharingForSelf
+    })
+    let warnings
+    try {
+      warnings = (
+        await Promise.all(
+          sourceGroups.map(async group =>
+            getMoveWarning({
+              folder: picked,
+              entries: group,
+              sourceDriveId: onComplete
+                ? (group[0].driveId ?? driveId)
+                : driveId,
+              sameOwnedDrive: await isSameOwnedDrive(
+                findOwnedDrive,
+                group[0],
+                picked
+              ),
+              sharingContext: { byDocId, getSharedParentPath, hasSharedParent },
+              isPublic
+            })
+          )
+        )
+      ).filter(Boolean)
+    } finally {
+      moveInProgressRef.current = false
+      setMoveInProgress(false)
+    }
     setConfirmedWarnings([])
     setPendingWarnings(warnings)
     if (warnings.length === 0) moveEntries(destination)

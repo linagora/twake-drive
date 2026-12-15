@@ -302,6 +302,7 @@ describe('handlePasteOperation', () => {
         _id: 'shared-file',
         driveId: 'source-drive',
         name: 'shared.txt',
+        path: '/Team/shared.txt',
         type: 'file',
         cozyMetadata: { createdOn: 'https://alice.mycozy.cloud' }
       }
@@ -309,10 +310,19 @@ describe('handlePasteOperation', () => {
         _id: 'target-folder',
         driveId: 'destination-drive',
         name: 'Target Folder',
-        path: '/Target Folder',
+        path: '/Team/Inbox',
         cozyMetadata: { createdOn: 'https://charlie.mycozy.cloud' }
       }
       resolveNameConflictsForCut.mockResolvedValue([sharedFile])
+
+      mockOptions.sharingContext = {
+        byDocId: {},
+        getSharedParentPath: () => '/Team',
+        hasSharedParent: () => true
+      }
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _file, _target, confirm) => confirm()
+      )
 
       const result = await handlePasteOperation(
         mockClient,
@@ -322,6 +332,13 @@ describe('handlePasteOperation', () => {
         mockOptions
       )
 
+      expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
+        'moveInside',
+        sharedFile,
+        sharedTarget,
+        expect.any(Function),
+        expect.any(Function)
+      )
       expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
         mockClient,
         {
@@ -391,13 +408,14 @@ describe('handlePasteOperation', () => {
   describe('Shared drives the user owns', () => {
     const driveRoot = { _id: 'drive-root', path: '/Drive' }
     const plainShareRoot = { _id: 'plain-root', path: '/Drive/Plain' }
+    const nestedDriveRoot = { _id: 'nested-root', path: '/Drive/Nested' }
 
     // Same lookup as cozy-sharing: the first shared path that is a prefix
     const setupOwnedDrive = sharedPaths => {
       mockClient.getStackClient = () => ({ uri: 'https://alice.example' })
       mockClient.fetchQueryAndGetFromState = jest.fn(
         async ({ definition }) => ({
-          data: [driveRoot, plainShareRoot].filter(
+          data: [driveRoot, plainShareRoot, nestedDriveRoot].filter(
             folder => folder.path === definition.selector.path
           )
         })
@@ -415,7 +433,12 @@ describe('handlePasteOperation', () => {
             ? { id: 'drive-sharing', attributes: { drive: true, owner: true } }
             : id === plainShareRoot._id
               ? { id: 'plain-sharing', attributes: { owner: true } }
-              : null
+              : id === nestedDriveRoot._id
+                ? {
+                    id: 'nested-sharing',
+                    attributes: { drive: true, owner: true }
+                  }
+                : null
       }
     }
 
@@ -498,6 +521,166 @@ describe('handlePasteOperation', () => {
       expect(move).not.toHaveBeenCalled()
       expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
     })
+
+    it('asks before moving into a drive nested in the drive of the file', async () => {
+      const sharingContext = setupOwnedDrive([
+        driveRoot.path,
+        nestedDriveRoot.path
+      ])
+      const ownedFile = { ...mockFiles[0], path: '/Drive/test1.txt' }
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _file, _folder, _onConfirm, onCancel) => onCancel()
+      )
+
+      await cut(
+        [ownedFile],
+        { ...nestedDriveRoot, name: 'Nested' },
+        sharingContext
+      )
+
+      expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
+        'moveInside',
+        ownedFile,
+        expect.objectContaining({ _id: 'nested-root' }),
+        expect.any(Function),
+        expect.any(Function)
+      )
+      expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
+    })
+
+    it('asks before moving any file when a later one leaves the drive', async () => {
+      const sharingContext = setupOwnedDrive([driveRoot.path])
+      const privateFile = { ...mockFiles[0], path: '/test1.txt' }
+      const ownedFile = { ...mockFiles[1], path: '/Drive/test2.txt' }
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _file, _folder, _onConfirm, onCancel) => onCancel()
+      )
+
+      const results = await cut(
+        [privateFile, ownedFile],
+        { ...mockTargetFolder, path: '/Target' },
+        sharingContext
+      )
+
+      expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
+        'moveOutside',
+        ownedFile,
+        expect.anything(),
+        expect.any(Function),
+        expect.any(Function)
+      )
+      expect(results.map(result => result.success)).toEqual([false, false])
+      expect(move).not.toHaveBeenCalled()
+      expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      [
+        [true, true],
+        [true, true, true]
+      ],
+      [
+        [true, false],
+        [false, false, false]
+      ]
+    ])(
+      'asks once per share before moving files of two shares, answering %j',
+      async (answers, moved) => {
+        const sharingContext = {
+          ...setupOwnedDrive(['/Bills', '/Team']),
+          getSharingForSelf: () => null
+        }
+        const files = [
+          { ...mockFiles[0], path: '/Bills/test1.txt' },
+          { ...mockFiles[1], path: '/Bills/test2.txt' },
+          { ...mockFiles[1], _id: 'file3', path: '/Team/test3.txt' }
+        ]
+        const pendingAnswers = [...answers]
+        mockOptions.showMoveValidationModal = jest.fn(
+          (_type, _file, _folder, onConfirm, onCancel) =>
+            pendingAnswers.shift() ? onConfirm() : onCancel()
+        )
+
+        const results = await cut(
+          files,
+          { ...mockTargetFolder, path: '/Target' },
+          sharingContext
+        )
+
+        expect(
+          mockOptions.showMoveValidationModal.mock.calls.map(([type, file]) => [
+            type,
+            file._id
+          ])
+        ).toEqual([
+          ['moveOutside', 'file1'],
+          ['moveOutside', 'file3']
+        ])
+        expect(results.map(result => result.success)).toEqual(moved)
+        expect(move).toHaveBeenCalledTimes(moved.filter(Boolean).length)
+      }
+    )
+
+    it('renames a confirmed file whose name is taken in the target', async () => {
+      const sharingContext = {
+        ...setupOwnedDrive(['/Bills']),
+        getSharingForSelf: () => null
+      }
+      const file = {
+        ...mockFiles[0],
+        _rev: '1-a',
+        name: 'report.txt',
+        path: '/Bills/report.txt',
+        needsRename: true,
+        uniqueName: 'report (1).txt'
+      }
+      const update = jest.fn().mockResolvedValue({})
+      mockClient.collection = jest.fn(() => ({ update }))
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _file, _folder, onConfirm) => onConfirm()
+      )
+
+      await cut(
+        [file],
+        { ...mockTargetFolder, path: '/Target' },
+        sharingContext
+      )
+
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'report (1).txt' })
+      )
+      expect(move).toHaveBeenCalledWith(mockClient, file, expect.anything(), {
+        force: false
+      })
+    })
+
+    it.each([
+      ['/Drive/Inbox', false],
+      ['/Drive-Other/Inbox', true]
+    ])(
+      'checks the boundary of a plain share when moving to %s',
+      async (targetPath, asks) => {
+        const sharingContext = {
+          ...setupOwnedDrive([driveRoot.path]),
+          getSharingForSelf: () => null
+        }
+        const sharedFile = { ...mockFiles[0], path: '/Drive/test1.txt' }
+        mockOptions.showMoveValidationModal = jest.fn(
+          (_type, _file, _folder, _onConfirm, onCancel) => onCancel()
+        )
+
+        await cut(
+          [sharedFile],
+          { ...mockTargetFolder, path: targetPath },
+          sharingContext
+        )
+
+        expect(mockOptions.showMoveValidationModal).toHaveBeenCalledTimes(
+          asks ? 1 : 0
+        )
+        expect(move).toHaveBeenCalledTimes(asks ? 0 : 1)
+      }
+    )
 
     it('recognizes the drive around a plain share nested in it', async () => {
       const sharingContext = setupOwnedDrive([
