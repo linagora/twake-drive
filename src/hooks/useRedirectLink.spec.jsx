@@ -137,7 +137,7 @@ describe('useRedirectLink', () => {
     expect(render.result.current.canRedirect).toBe(true)
   })
 
-  it('should redirect with navigate(-2) in public when the instance is unknown', async () => {
+  it('should go back to the page before the redirect in public when the instance is unknown', async () => {
     delete window.history
     window.history = Object.defineProperties(
       {},
@@ -145,7 +145,7 @@ describe('useRedirectLink', () => {
         ...Object.getOwnPropertyDescriptors(originalHistory),
         length: {
           configurable: true,
-          value: 3
+          value: 2
         }
       }
     )
@@ -166,7 +166,7 @@ describe('useRedirectLink', () => {
 
     render.result.current.redirectBack()
 
-    expect(mockNavigate).toHaveBeenCalledWith(-2)
+    expect(mockNavigate).toHaveBeenCalledWith(-1)
     expect(render.result.current.redirectLink).toBe('drive#/folder/id123')
     expect(render.result.current.canRedirect).toBe(true)
   })

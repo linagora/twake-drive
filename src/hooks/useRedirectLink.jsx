@@ -106,14 +106,12 @@ const useRedirectLink = ({ isPublic = false } = {}) => {
     }
 
     /**
-     * If file is not open in new tab, we can redirect the user to the previous page
-     * There is a double redirection for public file :
-     * 1. To know that the file is a share, the other
-     * 2. To open it on the host instance
-     * so there is an additional entry in the history to skip to access the previous page
+     * If file is not open in new tab, we can redirect the user to the previous page.
+     * The page that found the file is a share replaced itself with this one,
+     * so the previous entry is the page the user came from.
      */
-    if (window.history.length > 2) {
-      return navigate(-2)
+    if (window.history.length > 1) {
+      return navigate(-1)
     }
 
     // We do nothing because we don't know where to redirect the user
@@ -124,7 +122,7 @@ const useRedirectLink = ({ isPublic = false } = {}) => {
     (!isPublic ||
       isFromPublicFolder ||
       !!currentMemberInstance ||
-      window.history.length > 2)
+      window.history.length > 1)
 
   return {
     redirectLink,
