@@ -8,7 +8,7 @@ import { useSharingContext } from 'cozy-sharing'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
-import { changeLocation } from '@/hooks/helpers'
+import { replaceLocation } from '@/hooks/helpers'
 import logger from '@/lib/logger'
 import { useOnlyOfficeContext } from '@/modules/views/OnlyOffice/OnlyOfficeProvider'
 import { makeOfficeApiUrl } from '@/modules/views/OnlyOffice/apiUrl'
@@ -83,7 +83,7 @@ const useConfig = () => {
       // No hash: the public page routes to the editor from these two params.
       const { document_id } = data.data.attributes
 
-      changeLocation(
+      replaceLocation(
         makePublicEditorUrl({
           attributes: data.data.attributes,
           searchParams: [
