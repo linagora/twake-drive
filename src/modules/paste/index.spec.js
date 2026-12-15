@@ -548,6 +548,32 @@ describe('handlePasteOperation', () => {
       expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
     })
 
+    it('asks before moving any file when a later one leaves the drive', async () => {
+      const sharingContext = setupOwnedDrive([driveRoot.path])
+      const privateFile = { ...mockFiles[0], path: '/test1.txt' }
+      const ownedFile = { ...mockFiles[1], path: '/Drive/test2.txt' }
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _file, _folder, _onConfirm, onCancel) => onCancel()
+      )
+
+      const results = await cut(
+        [privateFile, ownedFile],
+        { ...mockTargetFolder, path: '/Target' },
+        sharingContext
+      )
+
+      expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
+        'moveOutside',
+        ownedFile,
+        expect.anything(),
+        expect.any(Function),
+        expect.any(Function)
+      )
+      expect(results.map(result => result.success)).toEqual([false, false])
+      expect(move).not.toHaveBeenCalled()
+      expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
+    })
+
     it('recognizes the drive around a plain share nested in it', async () => {
       const sharingContext = setupOwnedDrive([
         plainShareRoot.path,
