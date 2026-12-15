@@ -22,6 +22,7 @@ const OnlyOffice = ({
   return (
     <Dialog open={true} fullScreen transitionDuration={0}>
       <OnlyOfficeProvider
+        key={fileId}
         fileId={fileId}
         driveId={driveId}
         isPublic={isPublic}
