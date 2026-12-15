@@ -106,7 +106,7 @@
     "cozy-minilog": "^3.10.1",
     "cozy-pouch-link": "^62.5.0",
     "cozy-realtime": "^6.0.0",
-    "cozy-search": "^5.0.0",
+    "cozy-search": "^5.0.2",
     "cozy-sharing": "^47.0.0",
     "cozy-stack-client": "^62.5.0",
     "cozy-ui": "^148.0.1",

@@ -6811,7 +6811,7 @@ __metadata:
     cozy-minilog: "npm:^3.10.1"
     cozy-pouch-link: "npm:^62.5.0"
     cozy-realtime: "npm:^6.0.0"
-    cozy-search: "npm:^5.0.0"
+    cozy-search: "npm:^5.0.2"
     cozy-sharing: "npm:^47.0.0"
     cozy-stack-client: "npm:^62.5.0"
     cozy-tsconfig: "npm:^1.8.1"
@@ -6945,9 +6945,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-search@npm:^5.0.0":
-  version: 5.0.0
-  resolution: "cozy-search@npm:5.0.0"
+"cozy-search@npm:^5.0.2":
+  version: 5.0.2
+  resolution: "cozy-search@npm:5.0.2"
   dependencies:
     classnames: "npm:^2.5.1"
     lodash: "npm:^4.17.21"
@@ -6962,7 +6962,7 @@ __metadata:
     react-dom: ">=18.0.0"
     react-router-dom: ^6.28.0
     twake-i18n: ">=0.3.0"
-  checksum: 10/764a3e2063d82351155cc6c03b6f34717e618fbaf0e97c4cf5126ebfc7a1f538dfc1ceb447fa82a78d5ba0b7f22c01a3fb882626c32dc77659b068e83a87674a
+  checksum: 10/44fc1bf2da93ab788b7d6b2626f88f0aba939b8f6d086108cde9a55a8d5cd90637a0b069e44c01f36c1317a04728880cd33328662035515342e62afe1d9f6655
   languageName: node
   linkType: hard
 
