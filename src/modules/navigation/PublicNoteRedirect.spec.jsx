@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react'
+import { act, render, waitFor } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
@@ -17,10 +17,17 @@ jest.mock('@/hooks/helpers', () => ({
 }))
 
 describe('PublicNoteRedirect', () => {
-  it('replaces the redirect page in the history, so Back does not come back to it', async () => {
-    const noteUrl = 'https://alice-notes.cozy.example/public/#/n/note-id'
-    fetchURL.mockResolvedValue(noteUrl)
-    window.location.hash = '#/note/note-id'
+  it('goes to the note the user is on, not to a note left while it loaded', async () => {
+    const noteUrl = id => `https://alice-notes.cozy.example/public/#/n/${id}`
+    let resolveFirstNote
+    fetchURL
+      .mockReturnValueOnce(
+        new Promise(resolve => {
+          resolveFirstNote = resolve
+        })
+      )
+      .mockResolvedValueOnce(noteUrl('note-b'))
+    window.location.hash = '#/note/note-a'
 
     render(
       <AppLike client={createMockClient({})}>
@@ -29,7 +36,13 @@ describe('PublicNoteRedirect', () => {
         </Routes>
       </AppLike>
     )
+    await waitFor(() => expect(fetchURL).toHaveBeenCalledTimes(1))
+    window.location.hash = '#/note/note-b'
+    await waitFor(() =>
+      expect(replaceLocation).toHaveBeenCalledWith(noteUrl('note-b'))
+    )
+    await act(async () => resolveFirstNote(noteUrl('note-a')))
 
-    await waitFor(() => expect(replaceLocation).toHaveBeenCalledWith(noteUrl))
+    expect(replaceLocation).toHaveBeenCalledTimes(1)
   })
 })
