@@ -22,7 +22,7 @@ import { uploadFiles } from '@/modules/navigation/duck'
  */
 export const useScannerService = (displayedFolder: {
   id: string
-  driveId: string
+  driveId?: string
 }): {
   hasScanner: boolean
   startScanner: () => Promise<void>

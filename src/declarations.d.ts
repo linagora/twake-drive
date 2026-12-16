@@ -107,7 +107,7 @@ declare module 'cozy-client/dist/models/note' {
   export const fetchURL: (
     client: import('cozy-client/types/CozyClient').CozyClient,
     file: { id: string },
-    options: { pathname: string }
+    options?: { pathname?: string; driveId?: string; returnUrl?: string | null }
   ) => Promise<string>
 }
 
