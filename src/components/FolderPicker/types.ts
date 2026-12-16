@@ -10,7 +10,7 @@ export interface FolderPickerEntry {
   _type: string
   type: string
   name: string
-  mime: string
+  mime?: string
   dir_id?: string
   class?: string
   path?: string

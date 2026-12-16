@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { Icon, FileTypeFolder } from '@linagora/twake-icons'
+import type { IOCozyFile } from 'cozy-client/types/types'
 import Avatar from 'cozy-ui/transpiled/react/Avatar'
 
 import { FolderPickerEntry } from '@/components/FolderPicker/types'
@@ -19,7 +20,12 @@ const FolderPickerHeaderIllustration: React.FC<
 
     // this is a cozy files
     if (firstItem.class) {
-      return <FileThumbnail file={firstItem} isInSyncFromSharing={false} />
+      return (
+        <FileThumbnail
+          file={firstItem as IOCozyFile}
+          isInSyncFromSharing={false}
+        />
+      )
     }
 
     // this is a cozy-flagship file, doesn't have a class yet
