@@ -346,3 +346,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent in the Claude Code session of 2026-12-16, pending Drive maintainer review.
 - Why: cozy-ui generates its declarations from JavaScript: a `forwardRef` component comes out as taking no props (`Buttons`, `ListItem`, `ActionsMenuItem`), a destructured one as requiring every prop (`Badge`, `Avatar`, `Empty`), and the MUI v4 typings behind `IconButton` do not match `@types/react` 18. A declaration in one file is removed with the import at the switch to twake-mui, which ships its own.
 - Scope: Drive web, the TypeScript files that import a cozy-ui component.
+
+## 2026-12-16, [Tech] A JavaScript component rendered from TypeScript describes its props in JSDoc
+
+- Decision: when a TypeScript file renders a component written in JavaScript and TypeScript infers its props wrongly, the component file describes them in JSDoc: `@param` on a function component, `@typedef` and `@type` on a `forwardRef`. A prop that a caller leaves out is marked optional. The component code does not change.
+- Decided by: agent in the Claude Code session of 2026-12-16, pending Drive maintainer review.
+- Why: TypeScript infers every destructured prop of a JavaScript component as required, and no prop at all for a `forwardRef`. JSDoc sits next to the code it describes, becomes the prop types when the file moves to TypeScript, and leaves the built files unchanged.
+- Scope: Drive web, the JavaScript components that TypeScript files import (`Filter`, `FolderViewHeader`, `AddMenuProvider`, `MoveModal` to begin with).
