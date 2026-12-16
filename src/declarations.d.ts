@@ -116,6 +116,24 @@ declare module 'cozy-ui-plus/dist/Paywall' {
   }>
 }
 
+declare module 'cozy-ui-plus/dist/providers/CozyTheme' {
+  const CozyTheme: React.ComponentType<{
+    ignoreItself?: boolean
+    ignoreCozySettings?: boolean
+    className?: string
+    children?: React.ReactNode
+  }>
+  export default CozyTheme
+}
+
+declare module 'cozy-bar' {
+  export const BarRight: React.ComponentType<{ children?: React.ReactNode }>
+}
+
+declare module 'cozy-stack-client/dist/NotesSchema' {
+  export const getDefaultSchema: () => { nodes: unknown[]; marks: unknown[] }
+}
+
 declare module '*.svg' {
   import { FC, SVGProps } from 'react'
   const content: FC<SVGProps<SVGElement>>
