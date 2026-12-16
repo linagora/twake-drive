@@ -108,7 +108,7 @@ describe('useShiftSelection', () => {
     it('should attach keyboard listener when items are loaded after initial render', () => {
       const { rerender } = renderHook(
         ({ items }) => useShiftSelection({ items }, mockRef),
-        { initialProps: { items: [] } }
+        { initialProps: { items: [] as IOCozyFile[] } }
       )
 
       expect(mockAddEventListener).not.toHaveBeenCalled()
