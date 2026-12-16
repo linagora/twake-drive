@@ -44,7 +44,12 @@ const FolderPickerFooter: React.FC<FolderPickerFooterProps> = ({
 
   return (
     <>
-      <Buttons variant="secondary" label={secondaryText} onClick={onClose} />
+      <Buttons
+        variant="secondary"
+        label={secondaryText}
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
+        onClick={onClose}
+      />
       <Buttons
         label={primaryText}
         onClick={handleClick}

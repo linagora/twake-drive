@@ -311,3 +311,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent in the Codex session of 2026-12-11, pending Drive maintainer review.
 - Why: The existing asset endpoint uses the instance context and falls back to the `default` context. It lets Drive render on Stack versions that predate `I18nOverrides`. The browser revalidates the asset on each load and Drive uses its default wording when the asset returns 404.
 - Scope: Drive web app, public share and intent pages. [E2E failure on Stack #5594](https://github.com/linagora/cozy-stack/actions/runs/48586166682).
+
+## 2026-12-16, [Tech] Drive declares the props of the cozy-ui components whose declarations are unusable
+
+- Decision: when the declarations cozy-ui ships for a component cannot be used from TypeScript, Drive declares the module in `src/declarations.d.ts`, with the props cozy-ui lists in its `propTypes` and reads in its code, limited to what the TypeScript files of Drive import. A call site gets no cast and no `@ts-expect-error` to pass a prop the component accepts.
+- Decided by: agent in the Claude Code session of 2026-12-16, pending Drive maintainer review.
+- Why: cozy-ui generates its declarations from JavaScript: a `forwardRef` component comes out as taking no props (`Buttons`, `ListItem`, `ActionsMenuItem`), a destructured one as requiring every prop (`Badge`, `Avatar`, `Empty`), and the MUI v4 typings behind `IconButton` do not match `@types/react` 18. A declaration in one file is removed with the import at the switch to twake-mui, which ships its own.
+- Scope: Drive web, the TypeScript files that import a cozy-ui component.
