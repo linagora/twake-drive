@@ -939,5 +939,40 @@
   },
   "OpenInNewTabButton": {
     "label": "Abrir en una pestaña nueva"
+  },
+  "NotificationPreferences": {
+    "title": "Preferencias de notificación",
+    "introduction": "Elija sobre qué actividad de Drive recibe correos electrónicos y con qué frecuencia.",
+    "frequency": {
+      "title": "Frecuencia de los correos electrónicos",
+      "instant": "Al momento",
+      "daily": "Resumen diario",
+      "weekly": "Resumen semanal"
+    },
+    "activity": {
+      "title": "Actividad de archivos y carpetas",
+      "fileUpdated": {
+        "label": "Mis archivos modificados",
+        "description": "Cuando alguien edita un archivo de su propiedad."
+      },
+      "fileCreated": {
+        "label": "Archivos cargados en mis carpetas",
+        "description": "Cuando alguien carga un archivo en una de sus unidades de equipo o en una carpeta que ha compartido por enlace."
+      },
+      "folderCreated": {
+        "label": "Subcarpetas creadas",
+        "description": "Cuando alguien crea una subcarpeta en una de sus carpetas."
+      },
+      "itemOpened": {
+        "label": "Archivo o carpeta consultados",
+        "description": "Cuando alguien abre un archivo o una carpeta que ha compartido."
+      },
+      "itemDownloaded": {
+        "label": "Archivo o carpeta descargados",
+        "description": "Cuando alguien descarga un archivo o una carpeta que ha compartido."
+      }
+    },
+    "note": "Las notificaciones se aplican a los enlaces públicos y a las unidades de equipo.",
+    "done": "Listo"
   }
 }

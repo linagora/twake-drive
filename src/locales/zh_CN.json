@@ -268,5 +268,40 @@
   "FileOpenerExternal": {
     "unavailable": "此文件不可用",
     "unavailableReason": "文件可能已被移动或删除，或者您已无权访问。"
+  },
+  "NotificationPreferences": {
+    "title": "通知偏好设置",
+    "introduction": "选择您希望通过电子邮件接收哪些 Drive 动态以及接收频率。",
+    "frequency": {
+      "title": "电子邮件频率",
+      "instant": "实时",
+      "daily": "每日摘要",
+      "weekly": "每周摘要"
+    },
+    "activity": {
+      "title": "文件和文件夹动态",
+      "fileUpdated": {
+        "label": "我的文件被修改",
+        "description": "当有人编辑您拥有的文件时。"
+      },
+      "fileCreated": {
+        "label": "文件上传到我的文件夹",
+        "description": "当有人将文件上传到您的团队驱动器或您通过链接分享的文件夹时。"
+      },
+      "folderCreated": {
+        "label": "子文件夹已创建",
+        "description": "当有人在您的某个文件夹中创建子文件夹时。"
+      },
+      "itemOpened": {
+        "label": "文件或文件夹被访问",
+        "description": "当有人打开您分享的文件或文件夹时。"
+      },
+      "itemDownloaded": {
+        "label": "文件或文件夹被下载",
+        "description": "当有人下载您分享的文件或文件夹时。"
+      }
+    },
+    "note": "通知适用于公开链接和团队驱动器。",
+    "done": "完成"
   }
 }

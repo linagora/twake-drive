@@ -939,5 +939,40 @@
   },
   "OpenInNewTabButton": {
     "label": "Apri in una nuova scheda"
+  },
+  "NotificationPreferences": {
+    "title": "Preferenze di notifica",
+    "introduction": "Scegli per quali attività di Drive ricevere e-mail e con quale frequenza.",
+    "frequency": {
+      "title": "Frequenza delle e-mail",
+      "instant": "In tempo reale",
+      "daily": "Riepilogo giornaliero",
+      "weekly": "Riepilogo settimanale"
+    },
+    "activity": {
+      "title": "Attività di file e cartelle",
+      "fileUpdated": {
+        "label": "I miei file modificati",
+        "description": "Quando qualcuno modifica un file di tua proprietà."
+      },
+      "fileCreated": {
+        "label": "File caricati nelle mie cartelle",
+        "description": "Quando qualcuno carica un file in uno dei tuoi drive del team o in una cartella che hai condiviso tramite link."
+      },
+      "folderCreated": {
+        "label": "Sottocartelle create",
+        "description": "Quando qualcuno crea una sottocartella in una delle tue cartelle."
+      },
+      "itemOpened": {
+        "label": "File o cartella visualizzati",
+        "description": "Quando qualcuno apre un file o una cartella che hai condiviso."
+      },
+      "itemDownloaded": {
+        "label": "File o cartella scaricati",
+        "description": "Quando qualcuno scarica un file o una cartella che hai condiviso."
+      }
+    },
+    "note": "Le notifiche riguardano i link pubblici e i drive del team.",
+    "done": "Fine"
   }
 }

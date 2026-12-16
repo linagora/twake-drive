@@ -284,5 +284,40 @@
   "FileOpenerExternal": {
     "unavailable": "Dit bestand is niet beschikbaar",
     "unavailableReason": "Het is mogelijk verplaatst of verwijderd, of u hebt er geen toegang meer toe."
+  },
+  "NotificationPreferences": {
+    "title": "Meldingsvoorkeuren",
+    "introduction": "Kies over welke Drive-activiteit je e-mails ontvangt en hoe vaak.",
+    "frequency": {
+      "title": "E-mailfrequentie",
+      "instant": "Direct",
+      "daily": "Dagelijks overzicht",
+      "weekly": "Wekelijks overzicht"
+    },
+    "activity": {
+      "title": "Activiteit van bestanden en mappen",
+      "fileUpdated": {
+        "label": "Mijn bestanden gewijzigd",
+        "description": "Wanneer iemand een bestand bewerkt waarvan je eigenaar bent."
+      },
+      "fileCreated": {
+        "label": "Bestanden geüpload naar mijn mappen",
+        "description": "Wanneer iemand een bestand uploadt naar een van je teamstations of naar een map die je via een link hebt gedeeld."
+      },
+      "folderCreated": {
+        "label": "Submappen aangemaakt",
+        "description": "Wanneer iemand een submap aanmaakt in een van je mappen."
+      },
+      "itemOpened": {
+        "label": "Bestand of map geopend",
+        "description": "Wanneer iemand een bestand of map opent die je hebt gedeeld."
+      },
+      "itemDownloaded": {
+        "label": "Bestand of map gedownload",
+        "description": "Wanneer iemand een bestand of map downloadt die je hebt gedeeld."
+      }
+    },
+    "note": "Meldingen gelden voor openbare links en teamstations.",
+    "done": "Klaar"
   }
 }

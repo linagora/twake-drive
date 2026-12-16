@@ -939,5 +939,40 @@
       "CONSTRAINT_VIOLATION": "Les éléments sélectionnés ne respectent pas les contraintes de cette action.",
       "DOCUMENTS_FAILED": "Impossible de récupérer les documents sélectionnés et leurs chemins."
     }
+  },
+  "NotificationPreferences": {
+    "title": "Préférences de notification",
+    "introduction": "Choisissez les activités de Drive pour lesquelles vous recevez des e-mails, et à quelle fréquence.",
+    "frequency": {
+      "title": "Fréquence des e-mails",
+      "instant": "En temps réel",
+      "daily": "Résumé quotidien",
+      "weekly": "Résumé hebdomadaire"
+    },
+    "activity": {
+      "title": "Activité des fichiers et dossiers",
+      "fileUpdated": {
+        "label": "Mes fichiers modifiés",
+        "description": "Lorsqu'une personne modifie un fichier qui vous appartient."
+      },
+      "fileCreated": {
+        "label": "Fichiers importés dans mes dossiers",
+        "description": "Lorsqu'une personne importe un fichier dans l'un de vos Drives d'équipe ou dans un dossier que vous avez partagé par lien."
+      },
+      "folderCreated": {
+        "label": "Sous-dossiers créés",
+        "description": "Lorsqu'une personne crée un sous-dossier dans l'un de vos dossiers."
+      },
+      "itemOpened": {
+        "label": "Fichier ou dossier consulté",
+        "description": "Lorsqu'une personne ouvre un fichier ou un dossier que vous avez partagé."
+      },
+      "itemDownloaded": {
+        "label": "Fichier ou dossier téléchargé",
+        "description": "Lorsqu'une personne télécharge un fichier ou un dossier que vous avez partagé."
+      }
+    },
+    "note": "Les notifications concernent les liens publics et les Drives d'équipe.",
+    "done": "Terminé"
   }
 }
