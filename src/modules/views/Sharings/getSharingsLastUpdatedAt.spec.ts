@@ -155,8 +155,10 @@ describe('getSharingsLastUpdatedAt', () => {
       updated_at: '2026-05-01T00:00:00.000Z',
       metadata: {
         target: {
+          title: 'Shared folder',
+          category: 'directory',
           updated_at: '2026-07-01T00:00:00.000Z'
-        }
+        } as NonNullable<IOCozyFile['metadata']['target']>
       }
     })
 

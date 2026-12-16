@@ -16,6 +16,7 @@ export const isDriveBackedFile = (file: File): boolean => !!file.driveId
 export interface TrashableItem {
   _id?: string
   id?: string
+  type?: string
   dir_id?: string | null
   trashed?: boolean
   path?: string
