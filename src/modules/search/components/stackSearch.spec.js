@@ -32,8 +32,26 @@ describe('makeNormalizedStackHit', () => {
       path: '/Documents',
       url: '/folder/d1/file/f1',
       parentUrl: '/folder/d1',
-      openOn: 'drive'
+      openOn: 'drive',
+      snippet: null
     })
+  })
+
+  it('keeps the snippet of a hit found by its text', () => {
+    const highlight = {
+      field: 'content',
+      text: 'Sales and invoices',
+      ranges: [[10, 8]]
+    }
+    const file = makeNormalizedStackHit({
+      _id: 'f1',
+      type: 'file',
+      name: 'a.txt',
+      dir_id: 'd1',
+      path: '/a.txt',
+      meta: { highlights: [highlight] }
+    })
+    expect(file.snippet).toEqual(highlight)
   })
 
   it('routes shared drive files and folders to the shared drive', () => {

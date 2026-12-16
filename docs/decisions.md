@@ -318,3 +318,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Julien Ficheux, in a session with an agent (Claude Code), 2026-12-16, [PR](https://github.com/linagora/twake-drive/pull/4732); by Bobpodvalnyi (product owner), full screen on mobile in a Figma comment on the [mockup](https://www.figma.com/design/NYgsH6s0LKkpo0aQRG9fAI/New-UI?node-id=39509-2194), and the role of "Done" in a [comment](https://github.com/linagora/twake-drive/issues/4706#issuecomment-7694122617).
 - Why: the mockup draws the panel under the button with no backdrop, changes are saved automatically, and a gear in the mobile bar truncates the name of the folder.
 - Scope: desktop and mobile, `src/modules/notificationPreferences`, behind `drive.sharing-activity.enabled`.
+
+## 2026-12-16, [UX] A search hit found by its text shows its snippet under its path
+
+- Decision: the search page shows the snippet the stack returns in `meta.highlights` ([cozy-stack#5670](https://github.com/linagora/cozy-stack/pull/5670)) under the path of the hit, on 2 lines at most, with the matched words in the primary color, as in the names. A hit found by its name only, or by the local index, has no snippet.
+- Decided by: Anton Shepilov, in a session with an agent (Claude Code), 2026-12-16
+- Why: a file found by a word of its text has nothing in its name or path that matches; the snippet says why it is there. The stack sends plain text with ranges in UTF-16 code units, the unit of JavaScript strings, so Drive renders text and never HTML from a file.
+- Scope: desktop and mobile web, `makeNormalizedStackHit`, `useSearch`, `SuggestionItem`; twake-drive-mobile keeps its own local index and has no snippets.
