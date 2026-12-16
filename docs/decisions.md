@@ -325,3 +325,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent in the Claude Code session of 2026-12-16, pending Drive maintainer review.
 - Why: TypeScript infers every destructured prop of a JavaScript component as required, and no prop at all for a `forwardRef`. JSDoc sits next to the code it describes, becomes the prop types when the file moves to TypeScript, and leaves the built files unchanged.
 - Scope: Drive web, the JavaScript components that TypeScript files import (`Filter`, `FolderViewHeader`, `AddMenuProvider`, `MoveModal` to begin with).
+
+## 2026-12-16, [Tech] The type check is part of `yarn lint`
+
+- Decision: `lint:js` runs `rs lint --type-check`, so `yarn lint` fails on a TypeScript error anywhere in the project of `tsconfig.json`, the E2E helpers included. `yarn typecheck` stays as the types-only run. A type error is fixed at its cause, in the type that is wrong, not silenced with `@ts-expect-error` or `any`.
+- Decided by: the requester of the Claude Code session of 2026-12-16, who asked for the type check in `yarn lint`; wording by the agent, pending Drive maintainer review.
+- Why: the type check was a separate script, outside `yarn lint`, and the project had 140 type errors that nothing reported. Once at zero, only a check that fails with the lint keeps it there. Measured on the same machine, `rs lint` takes about 1.8 s without the type check and 3.3 s with it.
+- Scope: Drive web, `package.json` scripts and every TypeScript file under `src`, `test`, `plugins` and `e2e`.
