@@ -104,7 +104,7 @@ describe('useSharingsFilters', () => {
     expect(screen.getByTestId('has-active-filters').textContent).toBe('true')
   })
 
-  it.each([SHARING_TAB_WITH_ME, SHARING_TAB_BY_ME])(
+  it.each<SharingsTab>([SHARING_TAB_WITH_ME, SHARING_TAB_BY_ME])(
     'supports contact, file type and modification date on the %s tab',
     tab => {
       setup({ tab })

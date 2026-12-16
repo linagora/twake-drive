@@ -2,6 +2,8 @@ import { renderHook } from '@testing-library/react'
 import React from 'react'
 import { MemoryRouter } from 'react-router-dom'
 
+import type { IOCozyFile } from 'cozy-client/types/types'
+
 import { computeIsSharingsOwner, useFileLink } from './useFileLink'
 
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
@@ -31,7 +33,7 @@ describe('useFileLink with forceFolderPath', () => {
     type: 'directory',
     name: 'Folder',
     dir_id: 'io.cozy.files.root-dir'
-  }
+  } as IOCozyFile
 
   it.each([
     '/folder/io.cozy.files.root-dir',
@@ -78,7 +80,7 @@ describe('computeIsSharingsOwner', () => {
           type: 'file',
           name: 'file.pdf',
           dir_id: 'io.cozy.files.root-dir'
-        },
+        } as IOCozyFile,
         pathname: '/sharings/by-me',
         isPublic: false,
         sharingContext: ownerSharingContext
@@ -95,7 +97,7 @@ describe('computeIsSharingsOwner', () => {
           type: 'file',
           name: 'nested-file.pdf',
           dir_id: 'shared-folder-1'
-        },
+        } as IOCozyFile,
         pathname: '/sharings/with-me/folder/shared-folder-1',
         isPublic: false,
         sharingContext: {
@@ -116,7 +118,7 @@ describe('computeIsSharingsOwner', () => {
           type: 'file',
           name: 'file.pdf',
           dir_id: 'io.cozy.files.root-dir'
-        },
+        } as IOCozyFile,
         pathname: '/sharings/by-me',
         isPublic: false,
         sharingContext: {
@@ -136,7 +138,7 @@ describe('computeIsSharingsOwner', () => {
           type: 'file',
           name: 'file.pdf',
           dir_id: 'io.cozy.files.root-dir'
-        },
+        } as IOCozyFile,
         pathname: '/sharings/by-me',
         isPublic: true,
         sharingContext: ownerSharingContext
