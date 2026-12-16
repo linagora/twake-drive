@@ -50,7 +50,7 @@ export const restoreNextcloudFile = ({
           .map(file =>
             file.restore_path ? getParentPath(file.restore_path) : undefined
           )
-          .filter(Boolean)
+          .filter(Boolean) as string[]
 
         const uniqueRestorePaths = Array.from(new Set(restorePaths))
 

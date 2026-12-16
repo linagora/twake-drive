@@ -8,7 +8,7 @@ export const computeNextcloudFolderQueryId = ({
   sourceAccount,
   path
 }: {
-  sourceAccount: string
+  sourceAccount?: string
   path: string
 }): string => {
   return `io.cozy.remote.nextcloud.files/sourceAccount/${sourceAccount}/path${path}`

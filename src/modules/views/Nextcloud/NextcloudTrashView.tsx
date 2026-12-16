@@ -1,6 +1,7 @@
 import React, { FC } from 'react'
 import { Outlet, useParams } from 'react-router-dom'
 
+import type { UseQueryReturnValue } from 'cozy-client/types/types'
 import { Content } from 'cozy-ui/transpiled/react/Layout'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
@@ -36,7 +37,7 @@ const NextcloudTrashView: FC = () => {
         <NextcloudBanner />
         <NextcloudTrashFolderBody
           path={path}
-          queryResults={[nextcloudResult]}
+          queryResults={[nextcloudResult as UseQueryReturnValue]}
         />
         <Outlet />
       </Content>
