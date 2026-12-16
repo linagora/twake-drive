@@ -339,3 +339,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Clément Guyon, 2026-12-10, [#4708](https://github.com/linagora/twake-drive/pull/4708)
 - Why: Twake Chat saves attachments through the UPLOAD intent and shows "See in Drive" on those already saved through LOOKUP, as Twake Mail does, without calling the Stack itself. As for mail ids, the id is the capability: whoever knows an event id may add a file to its references, and LOOKUP answers the first one stored; an event id is hard to know before Chat saves the attachment, so it adds no exposure the mail type does not have.
 - Scope: the UPLOAD and LOOKUP intents (`docs/upload-intent.md`, `docs/lookup-intent.md`).
+
+## 2026-12-16, [Tech] Drive declares the props of the cozy-ui components whose declarations are unusable
+
+- Decision: when the declarations cozy-ui ships for a component cannot be used from TypeScript, Drive declares the module in `src/declarations.d.ts`, with the props cozy-ui lists in its `propTypes` and reads in its code, limited to what the TypeScript files of Drive import. A call site gets no cast and no `@ts-expect-error` to pass a prop the component accepts.
+- Decided by: agent in the Claude Code session of 2026-12-16, pending Drive maintainer review.
+- Why: cozy-ui generates its declarations from JavaScript: a `forwardRef` component comes out as taking no props (`Buttons`, `ListItem`, `ActionsMenuItem`), a destructured one as requiring every prop (`Badge`, `Avatar`, `Empty`), and the MUI v4 typings behind `IconButton` do not match `@types/react` 18. A declaration in one file is removed with the import at the switch to twake-mui, which ships its own.
+- Scope: Drive web, the TypeScript files that import a cozy-ui component.
