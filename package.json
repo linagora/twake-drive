@@ -16,7 +16,7 @@
     "lint": "npm-run-all --parallel 'lint:*'",
     "fmt": "rs fmt '{src,test,plugins}/**/*.{js,jsx,ts,tsx}'",
     "lint:styles": "stylint src --config ./node_modules/stylus-config-cozy-app/.stylintrc",
-    "lint:js": "rs lint src test plugins",
+    "lint:js": "rs lint --type-check src test plugins",
     "lint:fmt": "rs fmt --check '{src,test,plugins}/**/*.{js,jsx,ts,tsx}'",
     "typecheck": "rs lint --type-check-only src test plugins",
     "test": "env NODE_ENV='test' jest",
