@@ -441,7 +441,7 @@ function readEditor(): ScribeModel {
           const merge = laid.tcPr?.vMerge
           if (merge === 'continue') cell.vmerge = 'cont'
           else if (merge && isContinued(r, c)) cell.vmerge = 'master'
-          if ((laid.tcPr?.gridSpan ?? 1) > 1) cell.hspan = laid.tcPr.gridSpan
+          if ((laid.tcPr?.gridSpan ?? 1) > 1) cell.hspan = laid.tcPr?.gridSpan
           return cell
         })
       )
@@ -480,7 +480,7 @@ function readEditor(): ScribeModel {
   const MARK_CAP = 8
   const selection = doc.GetRangeBySelect()
   const selMarkup: any[] = []
-  let selMarkupTruncated = false
+  let selMarkupTruncated = false as boolean
   if (selection) {
     const selStart = selection.GetStartPos()
     const selEnd = selection.GetEndPos()
