@@ -151,7 +151,7 @@ export async function createFile({
         Authorization: `Bearer ${token}`,
         'Content-Type': contentType
       },
-      body: content
+      body: content as BodyInit
     }
   )
   if (!res.ok) {
