@@ -48,11 +48,12 @@ describe('makeOverlayTheme', () => {
     return overlayBody
   }
 
-  it('shows the suggestions of a field in the document of its dialog', () => {
+  it('shows the suggestions of a field in the document of its dialog', async () => {
     const overlayBody = setup()
 
     expect(within(overlayBody).getByRole('textbox')).toBeInTheDocument()
-    expect(within(overlayBody).getByText('Alice')).toBeInTheDocument()
+    // Popper positions the list in a promise: wait for it, outside of act
+    expect(await within(overlayBody).findByText('Alice')).toBeInTheDocument()
     expect(within(document.body).queryByText('Alice')).toBe(null)
   })
 })
