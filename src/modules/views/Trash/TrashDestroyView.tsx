@@ -51,7 +51,7 @@ const TrashDestroyView: FC = () => {
   if (hasQueryBeenLoaded(fileResult) && hasData) {
     return (
       <DestroyConfirm
-        files={fileResult.data}
+        files={fileResult.data as IOCozyFile[]}
         onConfirm={handleConfirm}
         onClose={handleClose}
       />
