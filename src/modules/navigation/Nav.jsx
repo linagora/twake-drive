@@ -87,9 +87,7 @@ export const Nav = ({
       {isDesktop && flag('drive.shared-drive.enabled') ? (
         <SharedDriveList clickState={clickState} />
       ) : null}
-      {isDesktop ? (
-        <ExternalDrives clickState={clickState} className="u-mt-half" />
-      ) : null}
+      {isDesktop ? <ExternalDrives clickState={clickState} /> : null}
     </UINav>
   )
 }

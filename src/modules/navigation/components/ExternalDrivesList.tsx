@@ -10,14 +10,10 @@ import { ExternalDriveListItem } from './ExternalDriveListItem'
 import { buildExternalDrivesQuery } from '@/queries'
 
 interface ExternalDriveListProps {
-  className?: string
   clickState: [string, (value: string | undefined) => void]
 }
 
-const ExternalDrives: FC<ExternalDriveListProps> = ({
-  className,
-  clickState
-}) => {
+const ExternalDrives: FC<ExternalDriveListProps> = ({ clickState }) => {
   const { t } = useI18n()
   const externalDrivesQuery = buildExternalDrivesQuery({
     sortAttribute: 'name',
@@ -32,10 +28,7 @@ const ExternalDrives: FC<ExternalDriveListProps> = ({
 
   if (externalDrivesResult.data && externalDrivesResult.data.length > 0) {
     return (
-      <NavDesktopDropdown
-        label={t('Nav.item_external_drives')}
-        className={className}
-      >
+      <NavDesktopDropdown label={t('Nav.item_external_drives')}>
         {externalDrivesResult.data.map(file => (
           <ExternalDriveListItem
             key={file._id}
