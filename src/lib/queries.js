@@ -3,8 +3,9 @@ import { hasQueryBeenLoaded } from 'cozy-client'
 /**
  * Check if the query has been loaded and if it has data
  *
- * @param {import('cozy-client/types/types').UseQueryReturnValue} queryResult
- * @returns {boolean}
+ * @template {{ data?: unknown }} T
+ * @param {T} queryResult
+ * @returns {queryResult is T & { data: NonNullable<T['data']> }}
  */
 export const hasDataLoaded = queryResult => {
   return hasQueryBeenLoaded(queryResult) && queryResult.data

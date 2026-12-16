@@ -387,7 +387,7 @@ export const buildFolderByPathQuery: QueryBuilder<string> = path => ({
 
 interface buildNextcloudFolderQueryParams {
   sourceAccount?: string
-  path: string
+  path?: string
 }
 
 export const buildNextcloudFolderQuery: QueryBuilder<
@@ -523,7 +523,7 @@ export const buildMagicFolderQuery: QueryBuilder<
 
 interface buildNextcloudTrashFolderQueryParams {
   sourceAccount?: string
-  path: string
+  path?: string
 }
 
 export const buildNextcloudTrashFolderQuery: QueryBuilder<

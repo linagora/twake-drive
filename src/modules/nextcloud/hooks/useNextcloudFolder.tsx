@@ -9,8 +9,8 @@ import {
 
 interface NextcloudFolderProps {
   sourceAccount?: string
-  path: string
-  insideTrash: boolean
+  path?: string
+  insideTrash?: boolean
 }
 
 interface NextcloudFolderReturn {

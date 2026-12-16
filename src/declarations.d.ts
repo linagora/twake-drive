@@ -165,7 +165,7 @@ declare module 'cozy-ui/transpiled/react/ActionsMenu/Actions' {
   export function divider(): Action
 
   export function makeActions(
-    arg1: (((props?: T) => Action) | boolean)[],
+    arg1: (((props?: T) => Action<never>) | boolean)[],
     T
   ): Record<string, Action>[]
 }
