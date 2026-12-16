@@ -22,6 +22,12 @@ const useStyles = makeStyles(theme => ({
   }
 }))
 
+/**
+ * @param {object} props
+ * @param {string | null} [props.value] - One of FILE_TYPE_VALUES
+ * @param {(value: string) => void} props.onChange
+ * @param {() => void} props.onClear
+ */
 function FileTypeFilter({ value = null, onChange, onClear }) {
   const classes = useStyles()
   const { t } = useI18n()
