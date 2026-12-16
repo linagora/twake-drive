@@ -11,7 +11,8 @@ import { joinPath } from '@/lib/path'
 import {
   computeFileType,
   computeApp,
-  computePath
+  computePath,
+  type InstanceOptionsClient
 } from '@/modules/navigation/hooks/helpers'
 import { usePublicContext } from '@/modules/public/PublicProvider'
 import { getFolderPath } from '@/modules/routeUtils'
@@ -23,7 +24,6 @@ export interface LinkResult {
   href: string
   to: Path
   openInNewTab: boolean
-  isSharedDrive: boolean
 }
 
 interface UseFileLinkResult {
@@ -160,8 +160,9 @@ const useFileLink = (
       : generateWebLink({
           slug: app,
           cozyUrl,
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-          subDomainType: client?.getInstanceOptions().subdomain,
+          subDomainType: (
+            client as InstanceOptionsClient | null
+          )?.getInstanceOptions().subdomain as string,
           // Inside notes, we need to add / at the end of /public/ or /preview/ to avoid 409 error
           pathname:
             type === 'public-note-same-instance'
