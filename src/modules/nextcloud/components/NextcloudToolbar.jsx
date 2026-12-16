@@ -73,7 +73,6 @@ const NextcloudToolbar = () => {
           actions={addActions}
           docs={[]}
           anchorOrigin={{
-            strategy: 'fixed',
             vertical: 'bottom',
             horizontal: 'right'
           }}

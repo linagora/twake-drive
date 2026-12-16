@@ -40,7 +40,6 @@ const MoreMenu: FC<MoreMenuProps> = ({ actions, docs = [], disabled }) => {
           actions={actions}
           docs={docs}
           anchorOrigin={{
-            strategy: 'fixed',
             vertical: 'bottom',
             horizontal: 'right'
           }}
