@@ -186,6 +186,18 @@ declare module 'cozy-sharing' {
     docId: string
   ) => import('cozy-sharing/types').SharingRecipient[]
 
+  export const SharedBadge: React.ComponentType<{
+    docId?: string
+    className?: string
+    small?: boolean
+    xsmall?: boolean
+  }>
+
+  export const SharingOwnerAvatar: React.ComponentType<{
+    docId?: string
+    size?: string
+  }>
+
   export const MemberAvatar: React.ComponentType<{
     recipient: import('cozy-sharing/types').SharingMemberRecipient
     size?: string

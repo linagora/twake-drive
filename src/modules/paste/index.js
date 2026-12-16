@@ -188,7 +188,7 @@ export const executeMove = async (
  * drives, which checks the access to each side.
  *
  * @param {CozyClient} client - The cozy client instance
- * @param {import('@/components/FolderPicker/types').File} entry - The file to copy
+ * @param {import('@/components/FolderPicker/types').File | import('@/components/FolderPicker/types').FolderPickerEntry} entry - The file to copy
  * @param {import('@/components/FolderPicker/types').File} destDirectory - The destination directory
  * @returns {Promise<Object>} The result of the copy operation
  */
