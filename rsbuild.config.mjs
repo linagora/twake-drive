@@ -1,5 +1,4 @@
 import { defineConfig, mergeRsbuildConfig } from '@rsbuild/core'
-import { RsdoctorRspackPlugin } from '@rsdoctor/core'
 import { getRsbuildConfig } from 'rsbuild-config-cozy-app'
 
 import { preloadLocalesPlugin } from './plugins/preload-locales/index.mjs'
@@ -219,23 +218,6 @@ const mergedConfig = mergeRsbuildConfig(config, {
       // The legacy build polyfills Promise.withResolvers, missing before
       // Safari 17.4, in both the main thread and the worker.
       'pdfjs-dist$': 'pdfjs-dist/legacy/build/pdf.mjs'
-    }
-  },
-  // Trying rsdoctor in CI to measure build size
-  tools: {
-    rspack: {
-      plugins: [
-        process.env.RSDOCTOR_CI &&
-          new RsdoctorRspackPlugin({
-            output: {
-              mode: 'brief',
-              options: {
-                type: ['json']
-              },
-              reportDir: '.'
-            }
-          })
-      ]
     }
   }
 })
