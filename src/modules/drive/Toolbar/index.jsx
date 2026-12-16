@@ -2,6 +2,7 @@ import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React from 'react'
 
+import flag from 'cozy-flags'
 import { SharedDocument, useSharingContext } from 'cozy-sharing'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
@@ -15,6 +16,7 @@ import SearchButton from '@/modules/drive/Toolbar/components/SearchButton'
 import ViewSwitcher from '@/modules/drive/Toolbar/components/ViewSwitcher'
 import ShareButton from '@/modules/drive/Toolbar/share/ShareButton'
 import SharedRecipients from '@/modules/drive/Toolbar/share/SharedRecipients'
+import NotificationPreferencesButton from '@/modules/notificationPreferences/NotificationPreferencesButton'
 import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 import {
   isSharedDriveDoc,
@@ -87,11 +89,15 @@ const Toolbar = ({
       </InsideRegularFolder>
       <ViewSwitcher className="u-mr-half" />
       <BarRightOnMobile>
-        {isMobile && (
+        {isMobile ? (
           <>
             <AssistantButton {...assistant} />
             <SearchButton />
           </>
+        ) : (
+          flag('drive.sharing-activity.enabled') && (
+            <NotificationPreferencesButton />
+          )
         )}
         {showMoreMenu && <MoreMenu {...moreMenuProps} />}
       </BarRightOnMobile>
