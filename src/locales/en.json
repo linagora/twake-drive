@@ -939,5 +939,40 @@
       "CONSTRAINT_VIOLATION": "The selected items do not meet the requirements for this action.",
       "DOCUMENTS_FAILED": "Could not retrieve the selected documents and their paths."
     }
+  },
+  "NotificationPreferences": {
+    "title": "Notification preferences",
+    "introduction": "Choose which Drive activity you get emails about and how often.",
+    "frequency": {
+      "title": "Email frequency",
+      "instant": "As it happens",
+      "daily": "Daily digest",
+      "weekly": "Weekly digest"
+    },
+    "activity": {
+      "title": "File and folder activity",
+      "fileUpdated": {
+        "label": "My files modified",
+        "description": "When someone edits a file you own."
+      },
+      "fileCreated": {
+        "label": "Files uploaded to my folders",
+        "description": "When someone uploads a file to one of your team drives or to a folder you shared by link."
+      },
+      "folderCreated": {
+        "label": "Subfolders created",
+        "description": "When someone creates a subfolder in one of your folders."
+      },
+      "itemOpened": {
+        "label": "File or folder accessed",
+        "description": "When someone opens a file or folder you've shared."
+      },
+      "itemDownloaded": {
+        "label": "File or folder downloaded",
+        "description": "When someone downloads a file or folder you've shared."
+      }
+    },
+    "note": "Notifications cover public links and team drives.",
+    "done": "Done"
   }
 }

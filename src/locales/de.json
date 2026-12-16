@@ -939,5 +939,40 @@
   },
   "OpenInNewTabButton": {
     "label": "In neuem Tab öffnen"
+  },
+  "NotificationPreferences": {
+    "title": "Benachrichtigungen",
+    "introduction": "Wählen Sie aus, über welche Drive-Aktivitäten Sie per E-Mail informiert werden und wie oft.",
+    "frequency": {
+      "title": "E-Mail-Häufigkeit",
+      "instant": "Sofort",
+      "daily": "Tägliche Zusammenfassung",
+      "weekly": "Wöchentliche Zusammenfassung"
+    },
+    "activity": {
+      "title": "Datei- und Ordneraktivität",
+      "fileUpdated": {
+        "label": "Meine Dateien geändert",
+        "description": "Wenn jemand eine Datei bearbeitet, die Ihnen gehört."
+      },
+      "fileCreated": {
+        "label": "Dateien in meine Ordner hochgeladen",
+        "description": "Wenn jemand eine Datei in eines Ihrer Team-Drives oder in einen Ordner hochlädt, den Sie per Link freigegeben haben."
+      },
+      "folderCreated": {
+        "label": "Unterordner erstellt",
+        "description": "Wenn jemand einen Unterordner in einem Ihrer Ordner erstellt."
+      },
+      "itemOpened": {
+        "label": "Datei oder Ordner aufgerufen",
+        "description": "Wenn jemand eine Datei oder einen Ordner öffnet, die bzw. den Sie freigegeben haben."
+      },
+      "itemDownloaded": {
+        "label": "Datei oder Ordner heruntergeladen",
+        "description": "Wenn jemand eine Datei oder einen Ordner herunterlädt, die bzw. den Sie freigegeben haben."
+      }
+    },
+    "note": "Benachrichtigungen gelten für öffentliche Links und Team-Drives.",
+    "done": "Fertig"
   }
 }

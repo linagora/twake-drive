@@ -573,5 +573,40 @@
   },
   "OpenInNewTabButton": {
     "label": "新しいタブで開く"
+  },
+  "NotificationPreferences": {
+    "title": "通知設定",
+    "introduction": "メールで通知を受け取る Drive のアクティビティと頻度を選択してください。",
+    "frequency": {
+      "title": "メールの頻度",
+      "instant": "リアルタイム",
+      "daily": "日次ダイジェスト",
+      "weekly": "週次ダイジェスト"
+    },
+    "activity": {
+      "title": "ファイルとフォルダーのアクティビティ",
+      "fileUpdated": {
+        "label": "自分のファイルの変更",
+        "description": "自分が所有するファイルを誰かが編集したとき。"
+      },
+      "fileCreated": {
+        "label": "自分のフォルダーへのファイルのアップロード",
+        "description": "チームドライブ、またはリンクで共有したフォルダーに誰かがファイルをアップロードしたとき。"
+      },
+      "folderCreated": {
+        "label": "サブフォルダーの作成",
+        "description": "自分のフォルダーに誰かがサブフォルダーを作成したとき。"
+      },
+      "itemOpened": {
+        "label": "ファイルまたはフォルダーへのアクセス",
+        "description": "共有したファイルまたはフォルダーを誰かが開いたとき。"
+      },
+      "itemDownloaded": {
+        "label": "ファイルまたはフォルダーのダウンロード",
+        "description": "共有したファイルまたはフォルダーを誰かがダウンロードしたとき。"
+      }
+    },
+    "note": "通知は、公開リンクとチームドライブが対象です。",
+    "done": "完了"
   }
 }

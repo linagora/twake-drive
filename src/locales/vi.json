@@ -939,5 +939,40 @@
   },
   "OpenInNewTabButton": {
     "label": "Mở trong thẻ mới"
+  },
+  "NotificationPreferences": {
+    "title": "Tùy chọn thông báo",
+    "introduction": "Chọn hoạt động trên Drive mà bạn muốn nhận email và tần suất nhận.",
+    "frequency": {
+      "title": "Tần suất email",
+      "instant": "Ngay khi xảy ra",
+      "daily": "Bản tóm tắt hằng ngày",
+      "weekly": "Bản tóm tắt hằng tuần"
+    },
+    "activity": {
+      "title": "Hoạt động của tệp và thư mục",
+      "fileUpdated": {
+        "label": "Tệp của tôi được chỉnh sửa",
+        "description": "Khi có người chỉnh sửa tệp thuộc sở hữu của bạn."
+      },
+      "fileCreated": {
+        "label": "Tệp được tải lên thư mục của tôi",
+        "description": "Khi có người tải tệp lên một trong các ổ đĩa nhóm của bạn hoặc lên thư mục bạn đã chia sẻ qua liên kết."
+      },
+      "folderCreated": {
+        "label": "Thư mục con được tạo",
+        "description": "Khi có người tạo thư mục con trong một thư mục của bạn."
+      },
+      "itemOpened": {
+        "label": "Tệp hoặc thư mục được truy cập",
+        "description": "Khi có người mở tệp hoặc thư mục bạn đã chia sẻ."
+      },
+      "itemDownloaded": {
+        "label": "Tệp hoặc thư mục được tải xuống",
+        "description": "Khi có người tải xuống tệp hoặc thư mục bạn đã chia sẻ."
+      }
+    },
+    "note": "Thông báo áp dụng cho liên kết công khai và ổ đĩa nhóm.",
+    "done": "Xong"
   }
 }
