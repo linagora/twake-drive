@@ -20,6 +20,20 @@ import { ScannerProvider } from '@/modules/drive/Toolbar/components/Scanner/Scan
 
 export const AddMenuContext = createContext()
 
+/**
+ * @param {object} props
+ * @param {boolean} [props.disabled]
+ * @param {boolean} [props.canCreateFolder]
+ * @param {boolean} [props.canUpload]
+ * @param {() => void} [props.refreshFolderContent]
+ * @param {React.ReactNode} [props.children]
+ * @param {boolean} [props.isPublic]
+ * @param {import('cozy-client/types/types').IOCozyFile | null} [props.displayedFolder]
+ * @param {boolean} [props.isSelectionBarVisible]
+ * @param {{ AddMenu?: object }} [props.componentsProps]
+ * @param {boolean} [props.isReadOnly]
+ * @param {() => void} [props.onAddFolder]
+ */
 const AddMenuProvider = ({
   disabled,
   canCreateFolder,
