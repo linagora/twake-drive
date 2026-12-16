@@ -6785,7 +6785,6 @@ __metadata:
     "@linagora/twake-icons": "npm:^3.4.1"
     "@playwright/test": "npm:1.64.1"
     "@rsbuild/core": "npm:^2.3.7"
-    "@rsdoctor/core": "npm:2.0.4"
     "@sentry/react": "npm:7.120.4"
     "@swc-contrib/mut-cjs-exports": "npm:^14.7.0"
     "@swc/core": "npm:^1.15.18"
