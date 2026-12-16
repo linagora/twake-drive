@@ -311,3 +311,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent in the Codex session of 2026-12-11, pending Drive maintainer review.
 - Why: The existing asset endpoint uses the instance context and falls back to the `default` context. It lets Drive render on Stack versions that predate `I18nOverrides`. The browser revalidates the asset on each load and Drive uses its default wording when the asset returns 404.
 - Scope: Drive web app, public share and intent pages. [E2E failure on Stack #5594](https://github.com/linagora/cozy-stack/actions/runs/48586166682).
+
+## 2026-12-16, [UX] Notification preferences open under their button, full screen on mobile
+
+- Decision: on desktop, the notification preferences open from a gear button in the toolbar of every view that renders it, also during a selection, in a surface anchored under the button, right edges aligned, with a shadow and no backdrop. On mobile, they open from the "More" menu and are full screen, without the "Done" button, as the back arrow closes them. Each change applies at once, "Done" only closes.
+- Decided by: Julien Ficheux, in a session with an agent (Claude Code), 2026-12-16, [PR](https://github.com/linagora/twake-drive/pull/4732); by Bobpodvalnyi (product owner), full screen on mobile in a Figma comment on the [mockup](https://www.figma.com/design/NYgsH6s0LKkpo0aQRG9fAI/New-UI?node-id=39509-2194), and the role of "Done" in a [comment](https://github.com/linagora/twake-drive/issues/4706#issuecomment-7694122617).
+- Why: the mockup draws the panel under the button with no backdrop, changes are saved automatically, and a gear in the mobile bar truncates the name of the folder.
+- Scope: desktop and mobile, `src/modules/notificationPreferences`, behind `drive.sharing-activity.enabled`.
