@@ -45,11 +45,12 @@ const FolderPickerAddFolderItem: FC<FolderPickerAddFolderItemProps> = ({
       return
     }
     try {
-      await client.create(
+      await client!.create(
         'io.cozy.files',
         { type: 'directory', name, dirId: currentFolderId },
-        null,
-        { driveId: driveId ?? null, forceLink: 'stack' }
+        // cozy-client takes `null` for both, its typings only `undefined`
+        null as unknown as undefined,
+        { driveId: (driveId ?? null) as string | undefined, forceLink: 'stack' }
       )
       afterSubmit?.()
     } catch (error: unknown) {
