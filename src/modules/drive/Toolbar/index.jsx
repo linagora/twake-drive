@@ -40,12 +40,11 @@ const Toolbar = ({
   const { showSelectionBar, isSelectionBarVisible } = useSelectionContext()
   const { allLoaded } = useSharingContext() // We need to wait for the sharing context to be completely loaded to avoid race conditions
 
-  const isDisabled = disabled || isSelectionBarVisible
-  const isSharingDisabled = isDisabled || !allLoaded
+  const isSharingDisabled = isSelectionBarVisible || !allLoaded
   const isSharedDriveRecipient = isSharedDriveDoc(displayedFolder)
 
   const moreMenuProps = {
-    isDisabled,
+    isDisabled: isSelectionBarVisible,
     hasWriteAccess,
     isSharedWithMe,
     canCreateFolder,
