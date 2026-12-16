@@ -18,6 +18,7 @@
     "lint:styles": "stylint src --config ./node_modules/stylus-config-cozy-app/.stylintrc",
     "lint:js": "rs lint src test plugins",
     "lint:fmt": "rs fmt --check '{src,test,plugins}/**/*.{js,jsx,ts,tsx}'",
+    "typecheck": "rs lint --type-check-only src test plugins",
     "test": "env NODE_ENV='test' jest",
     "e2e": "playwright test --config e2e/playwright.config.ts",
     "e2e:persist": "E2E_PERSIST=1 yarn e2e",
