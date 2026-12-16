@@ -29,7 +29,9 @@ const ViewSwitcherContext = createContext<ViewSwitcherContextProps>({
   switchView: async () => Promise.resolve()
 })
 
-const ViewSwitcherContextProvider: React.FC = ({ children }) => {
+const ViewSwitcherContextProvider: React.FC<React.PropsWithChildren> = ({
+  children
+}) => {
   const client = useClient()
   const { isPublic } = usePublicContext()
   const [viewType, setViewType] = useState(DEFAULT_VIEW_TYPE)
