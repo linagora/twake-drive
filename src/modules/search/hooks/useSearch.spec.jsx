@@ -43,13 +43,18 @@ describe('useSearch', () => {
 
   it('searches with the stack and fetches the next pages', async () => {
     isStackSearchUnavailable.mockReturnValue(false)
+    const snippet = { text: 'the report', ranges: [[4, 6]] }
     searchFilesOnStack
-      .mockResolvedValueOnce({ files: [file('a')], cursor: 'c1' })
+      .mockResolvedValueOnce({
+        files: [{ ...file('a'), snippet }],
+        cursor: 'c1'
+      })
       .mockResolvedValueOnce({ files: [file('b')], cursor: null })
 
     const { result } = renderHook(() => useSearch('rep', { limit: 1 }))
     await act(() => result.current.makeIndexes())
     await waitFor(() => expect(result.current.suggestions).toHaveLength(1))
+    expect(result.current.suggestions[0].snippet).toBe(snippet)
     expect(result.current.hasMore).toBe(true)
     expect(indexFiles).not.toHaveBeenCalled()
 

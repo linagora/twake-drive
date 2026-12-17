@@ -6,6 +6,7 @@ import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 
 import FileIconMime from '@/modules/filelist/icons/FileIconMime'
 import FileIconShortcut from '@/modules/filelist/icons/FileIconShortcut'
+import SuggestionItemSnippet from '@/modules/search/components/SuggestionItemSnippet'
 import SuggestionItemTextHighlighted from '@/modules/search/components/SuggestionItemTextHighlighted'
 import SuggestionItemTextSecondary from '@/modules/search/components/SuggestionItemTextSecondary'
 
@@ -38,14 +39,22 @@ const SuggestionItem = ({ suggestion, query, onClick, isMobile = false }) => {
           <SuggestionItemTextHighlighted text={file.name} query={query} />
         }
         secondary={
-          suggestion.parentUrl !== null && (
-            <SuggestionItemTextSecondary
-              text={suggestion.subtitle}
-              url={suggestion.parentUrl}
-              query={query}
-              isMobile={isMobile}
-            />
-          )
+          <>
+            {suggestion.parentUrl !== null && (
+              <SuggestionItemTextSecondary
+                text={suggestion.subtitle}
+                url={suggestion.parentUrl}
+                query={query}
+                isMobile={isMobile}
+              />
+            )}
+            {suggestion.snippet && (
+              <SuggestionItemSnippet
+                text={suggestion.snippet.text}
+                ranges={suggestion.snippet.ranges}
+              />
+            )}
+          </>
         }
       />
     </ListItem>

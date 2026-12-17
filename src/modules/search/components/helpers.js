@@ -133,7 +133,8 @@ export const resetStackSearchAvailability = () => {
  * need the exact routes.
  *
  * @param {object} file - a hit of FileCollection.search
- * @returns {object} the normalized file
+ * @returns {object} the normalized file, with the snippet of its text when it
+ * was found by its text
  */
 export const makeNormalizedStackHit = file => {
   const isDir = file.type === TYPE_DIRECTORY
@@ -176,7 +177,8 @@ export const makeNormalizedStackHit = file => {
     path,
     url,
     parentUrl: isSharedDriveRootPdf ? null : dirUrl,
-    openOn
+    openOn,
+    snippet: file.meta?.highlights?.[0] ?? null
   }
 }
 

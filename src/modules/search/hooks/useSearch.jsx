@@ -19,7 +19,8 @@ const toSuggestion = result => ({
   openOn: result.openOn,
   type: result.type,
   mime: result.mime,
-  class: result.class
+  class: result.class,
+  snippet: result.snippet ?? null
 })
 
 /**
