@@ -2,7 +2,8 @@ import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React from 'react'
 
-import { TableRow, TableCell } from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableCell from 'cozy-ui/transpiled/react/TableCell'
+import TableRow from 'cozy-ui/transpiled/react/TableRow'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import styles from '@/styles/filelist.styl'
@@ -31,14 +32,16 @@ const FilePlaceholder = ({ index }) => {
   const { isMobile } = useBreakpoints()
 
   return (
-    <TableRow className={styles['fil-content-row']}>
+    <TableRow component="div" className={styles['fil-content-row']}>
       <TableCell
+        component="div"
         className={cx(
           styles['fil-content-cell'],
           styles['fil-content-file-select']
         )}
       />
       <TableCell
+        component="div"
         className={cx(
           styles['fil-content-cell'],
           styles['fil-file-thumbnail'],
@@ -50,21 +53,25 @@ const FilePlaceholder = ({ index }) => {
         <PlaceholderBlock width="2rem" />
       </TableCell>
       <TableCell
+        component="div"
         className={cx(styles['fil-content-cell'], styles['fil-content-file'])}
       >
         <PlaceholderBlock width={`${seededRandomBetween(3, 12, index)}rem`} />
       </TableCell>
       <TableCell
+        component="div"
         className={cx(styles['fil-content-cell'], styles['fil-content-date'])}
       >
         <PlaceholderBlock width="5rem" />
       </TableCell>
       <TableCell
+        component="div"
         className={cx(styles['fil-content-cell'], styles['fil-content-size'])}
       >
         <PlaceholderBlock width={`${seededRandomBetween(3.75, 5, index)}rem`} />
       </TableCell>
       <TableCell
+        component="div"
         className={cx(styles['fil-content-cell'], styles['fil-content-status'])}
       >
         <PlaceholderBlock width="1.25rem" />

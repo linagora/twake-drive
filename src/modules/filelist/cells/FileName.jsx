@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { isDirectory } from 'cozy-client/dist/models/file'
 import MidEllipsis from 'cozy-ui/transpiled/react/MidEllipsis'
-import { TableCell } from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableCell from 'cozy-ui/transpiled/react/TableCell'
 import { useI18n } from 'twake-i18n'
 
 import { FileNameLabel } from './FileNameLabel'
@@ -47,7 +47,7 @@ const FileName = ({
   const parentFolderPath = getParentFolderPath(attributes)
 
   return (
-    <TableCell className={classes}>
+    <TableCell component="div" className={classes}>
       {isRenaming ? (
         <RenameInput
           file={attributes}
