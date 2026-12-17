@@ -8,6 +8,8 @@ import {
   filterOutReceivedShares
 } from './syncHelpers'
 
+import { SHAREDWITHME_DIR_ID } from '@/constants/config'
+
 const queryResults = [
   {
     id: 'directory',
@@ -266,6 +268,16 @@ describe('syncHelpers', () => {
       }
       expect(isReceivedShare(shortcut, null)).toBe(true)
       expect(isReceivedShare(sharingRoot, null)).toBe(false)
+    })
+
+    it('keeps the received shares in Partages reçus, but not their shortcuts', () => {
+      const received = { ...sharingRoot, dir_id: SHAREDWITHME_DIR_ID }
+      const shortcut = {
+        ...received,
+        metadata: { sharing: { status: 'seen' } }
+      }
+      expect(isReceivedShare(received, () => false)).toBe(false)
+      expect(isReceivedShare(shortcut, () => false)).toBe(true)
     })
   })
 
