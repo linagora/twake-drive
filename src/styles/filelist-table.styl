@@ -1,0 +1,145 @@
+@require 'breakpoints.styl'
+
+// Flex layout of the file list over the MUI theme of the cozy-ui Table parts.
+// MUI injects that theme after Drive's styles, so the properties it sets go
+// through `.<class>[role]` selectors to outrank it: MUI gives a role to each
+// part it renders as a div, and only to those. The other properties keep one
+// class, so the rules of filelist.styl still override them. The duplicates
+// check is off: this file restates some rules of filelist.styl on purpose.
+// @stylint off
+
+.fil-file-list-container[role]
+    position relative
+    display flex
+    flex-direction column
+    flex 1 1 100%
+    width auto
+    height 100%
+    text-align left
+    color var(--secondaryTextColor)
+
+.fil-content-head
+.fil-content-mobile-head
+    flex 0 0 2rem
+
+.fil-content-head[role]
+.fil-content-mobile-head[role]
+    display block
+    background-color transparent
+
+.fil-content-mobile-head[role]
+.fil-content-head-grid-view[role]
+    display none
+
+.fil-content-body
+    flex 1 1 auto
+    flex-direction column
+    overflow auto
+
+.fil-content-body[role]
+    display flex
+
+.fil-content-row
+.fil-content-row-head
+    box-sizing border-box
+    flex-direction row
+    align-items center
+    flex 0 0 auto
+    height 3rem
+    width 100%
+
+.fil-content-row[role]
+.fil-content-row-head[role]
+    display flex
+
+.fil-content-row
+    border-top .063rem solid var(--dividerColor)
+
+    &:hover
+        background-color var(--actionColorHover)
+
+        @media (hover: none)
+            background-color transparent
+
+    &:last-child
+        border-bottom .063rem solid var(--dividerColor)
+
+.fil-content-header
+.fil-content-mobile-header
+    text-transform uppercase
+
+.fil-content-cell[role]
+.fil-content-header[role]
+.fil-content-mobile-header[role]
+    box-sizing border-box
+    padding .875rem 1rem
+    border-bottom 0
+    height auto
+    color inherit
+    font-family inherit
+    font-size .875rem
+    font-weight inherit
+    line-height 1.3
+    letter-spacing inherit
+    text-align inherit
+
+.fil-content-cell[role]
+    display flex
+
+.fil-content-header[role]
+.fil-content-mobile-header[role]
+    display block
+    padding .5rem 1rem
+    font-size .75rem
+    font-weight bold
+
+.fil-content-mobile-header[role]
+    padding .5rem
+
+.fil-content-header--capitalize[role]
+    text-transform capitalize
+
+.fil-content-header-sortasc[role]
+.fil-content-header-sortdesc[role]
+    color var(--primaryTextColor)
+
+.fil-content-file-select[role]
+    padding 0
+    font-size .875rem
+    text-align center
+
+.fil-content-sharing-shortcut[role]
+.fil-content-header-sharing-shortcut[role]
+    padding 0
+
+.fil-content-file-action[role]
+.fil-content-header-action[role]
+    display flex
+    padding-right .8rem
+
++medium-screen()
+    .fil-content-row
+    .fil-content-row-head
+        max-width 100vw
+
++small-screen()
+    .fil-content-body
+        max-height 100%
+
+    .fil-content-head[role]
+    .fil-content-date[role]
+    .fil-content-size[role]
+        display none
+
+    .fil-content-mobile-head[role]
+        display flex
+
+    .fil-content-status[role]
+        display block
+        padding 0
+
+    .fil-content-file-action[role]
+    .fil-content-header-action[role]
+        box-sizing content-box
+        padding-right .2rem
+// @stylint on
