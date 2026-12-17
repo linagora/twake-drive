@@ -148,7 +148,7 @@ const SharingsFolderView = ({ sharedDocumentIds }) => {
             queryResults={allResults}
             currentFolderId={currentFolderId}
             displayedFolder={displayedFolder}
-            canDrag
+            canDrag={hasWrite}
             canUpload={hasWrite}
             orderProps={{
               sortOrder,
