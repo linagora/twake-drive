@@ -40,6 +40,7 @@ import { isNextcloudShortcut } from '@/modules/nextcloud/helpers'
 import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 import FolderView from '@/modules/views/Folder/FolderView'
 import FolderViewHeader from '@/modules/views/Folder/FolderViewHeader'
+import FolderViewBodyVz from '@/modules/views/Folder/virtualized/FolderViewBody'
 import { buildFavoritesQuery } from '@/queries'
 
 const FavoritesView: FC = () => {
@@ -55,7 +56,7 @@ const FavoritesView: FC = () => {
     useNativeFileSharing()
   const dispatch = useDispatch()
   const { showAlert } = useAlert()
-  const [sortOrder] = useFolderSort('favorites')
+  const [sortOrder, setSortOrder, isSettingsLoaded] = useFolderSort('favorites')
 
   const favoritesQuery = buildFavoritesQuery({
     sortAttribute: sortOrder.attribute,
@@ -118,13 +119,28 @@ const FavoritesView: FC = () => {
           <Breadcrumb path={[{ name: t('breadcrumb.title_favorites') }]} />
           <Toolbar canUpload={false} canCreateFolder={false} />
         </FolderViewHeader>
-        <FolderBody
-          folderId={ROOT_DIR_ID}
-          queryResults={[favoritesResult]}
-          actions={actions}
-          canSort={true}
-          canInteractWith={handleInteractWith}
-        />
+        {isMobile ? (
+          <FolderBody
+            folderId={ROOT_DIR_ID}
+            queryResults={[favoritesResult]}
+            actions={actions}
+            canSort={true}
+            canInteractWith={handleInteractWith}
+          />
+        ) : (
+          <FolderViewBodyVz
+            currentFolderId={ROOT_DIR_ID}
+            queryResults={[favoritesResult]}
+            actions={actions}
+            canDrag={false}
+            orderProps={{
+              sortOrder,
+              setOrder: setSortOrder,
+              isSettingsLoaded
+            }}
+            canInteractWith={handleInteractWith}
+          />
+        )}
         <Outlet />
         {isMobile && (
           <AddMenuProvider
