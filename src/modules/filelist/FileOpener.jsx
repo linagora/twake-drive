@@ -19,17 +19,31 @@ const FileOpener = ({
 }) => {
   const rowRef = useRef()
   const { link, openLink } = useFileLink(file)
+  const isTrashedInDrive = isTrashedDriveItem(file)
   const handlers = useLongPress({
     file,
     disabled,
     isRenaming,
-    openLink,
+    openLink: isTrashedInDrive ? () => {} : openLink,
     toggle,
     onInteractWithFile
   })
 
-  if (isRenaming || isTrashedDriveItem(file)) {
+  if (isRenaming) {
     return children
+  }
+
+  if (isTrashedInDrive) {
+    return (
+      <div
+        className={cx(styles['file-opener'], {
+          [styles['file-opener--fill-height']]: fillHeight
+        })}
+        {...handlers}
+      >
+        {children}
+      </div>
+    )
   }
 
   return (
