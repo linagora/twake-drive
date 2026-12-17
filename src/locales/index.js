@@ -1,4 +1,4 @@
-import { initFormat } from 'twake-i18n'
+import { initFormat, loadRegisteredLocales } from 'twake-i18n'
 
 import { makePolyglot } from '@/lib/i18nOverrides'
 
@@ -43,6 +43,16 @@ let loadedDictRequire = () => ({})
  * @returns {Promise<Function>} A synchronous `dictRequire` for twake-i18n.
  */
 export async function loadLocales(locale, loadDictionary = importLocale) {
+  const [dictRequire] = await Promise.all([
+    loadDriveLocales(locale, loadDictionary),
+    // The dictionaries of the libraries and the locale of the dates, which
+    // share the chunk of this locale
+    loadRegisteredLocales(locale)
+  ])
+  return dictRequire
+}
+
+async function loadDriveLocales(locale, loadDictionary) {
   loadedLocale = locale
   // A failed fallback chunk renders translation keys rather than a blank page
   const fallbackDictionaryPromise = loadDictionary(FALLBACK_LOCALE).catch(
