@@ -1,7 +1,6 @@
 // eslint-disable-next-line no-redeclare,no-unused-vars
 /* global localStorage */
 
-import localforage from 'localforage'
 import flow from 'lodash/flow'
 import React, { Component } from 'react'
 
@@ -26,6 +25,7 @@ import {
   DESKTOP_BANNER
 } from '@/components/pushClient'
 import Config from '@/config/config.json'
+import localforage from '@/lib/lazyLocalforage'
 
 class BannerClient extends Component {
   state = {
