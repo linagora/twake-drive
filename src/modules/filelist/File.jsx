@@ -7,7 +7,8 @@ import { useSelector } from 'react-redux'
 
 import { isDirectory } from 'cozy-client/dist/models/file'
 import Box from 'cozy-ui/transpiled/react/Box'
-import { TableRow, TableCell } from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableCell from 'cozy-ui/transpiled/react/TableCell'
+import TableRow from 'cozy-ui/transpiled/react/TableRow'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
@@ -40,7 +41,11 @@ import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 
 const FileWrapper = ({ children, viewType, className, onContextMenu }) =>
   viewType === 'list' ? (
-    <TableRow className={className} onContextMenu={onContextMenu}>
+    <TableRow
+      component="div"
+      className={className}
+      onContextMenu={onContextMenu}
+    >
       {children}
     </TableRow>
   ) : (
@@ -57,7 +62,9 @@ const FileWrapper = ({ children, viewType, className, onContextMenu }) =>
 
 const ThumbnailWrapper = ({ children, viewType, className }) =>
   viewType === 'list' ? (
-    <TableCell className={className}>{children}</TableCell>
+    <TableCell component="div" className={className}>
+      {children}
+    </TableCell>
   ) : (
     <div className={className}>{children}</div>
   )

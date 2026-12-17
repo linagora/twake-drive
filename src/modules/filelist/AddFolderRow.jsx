@@ -1,7 +1,8 @@
 import cx from 'classnames'
 import React from 'react'
 
-import { TableRow, TableCell } from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableCell from 'cozy-ui/transpiled/react/TableCell'
+import TableRow from 'cozy-ui/transpiled/react/TableRow'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import styles from '@/styles/filelist.styl'
@@ -14,14 +15,16 @@ const AddFolderRow = ({ onSubmit, onAbort }) => {
   const { isMobile } = useBreakpoints()
 
   return (
-    <TableRow className={styles['fil-content-row']}>
+    <TableRow component="div" className={styles['fil-content-row']}>
       <TableCell
+        component="div"
         className={cx(
           styles['fil-content-cell'],
           styles['fil-content-file-select']
         )}
       />
       <TableCell
+        component="div"
         className={cx(
           styles['fil-content-cell'],
           styles['fil-file-thumbnail'],
@@ -33,6 +36,7 @@ const AddFolderRow = ({ onSubmit, onAbort }) => {
         <FileThumbnail file={{ type: 'directory' }} />
       </TableCell>
       <TableCell
+        component="div"
         className={cx(styles['fil-content-cell'], styles['fil-content-file'])}
       >
         <FilenameInput onSubmit={onSubmit} onAbort={onAbort} />
@@ -45,6 +49,7 @@ const AddFolderRow = ({ onSubmit, onAbort }) => {
         </>
       )}
       <TableCell
+        component="div"
         className={cx(
           styles['fil-content-cell'],
           styles['fil-content-file-action']

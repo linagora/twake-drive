@@ -1,7 +1,7 @@
 import cx from 'classnames'
 import React, { useCallback } from 'react'
 
-import { TableHeader } from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableCell from 'cozy-ui/transpiled/react/TableCell'
 import { useI18n } from 'twake-i18n'
 
 import styles from '@/styles/filelist.styl'
@@ -23,7 +23,8 @@ const HeaderCell = ({
     [onSort, attr, order, defaultOrder]
   )
   return (
-    <TableHeader
+    <TableCell
+      component="div"
       onClick={sortCallback}
       className={cx(
         styles['fil-content-header'],
@@ -40,7 +41,7 @@ const HeaderCell = ({
       )}
     >
       {t(`table.head_${label}`)}
-    </TableHeader>
+    </TableCell>
   )
 }
 

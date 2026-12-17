@@ -3,11 +3,9 @@ import React, { useState, useCallback } from 'react'
 
 import { Icon, List, ListMin } from '@linagora/twake-icons'
 import Button from 'cozy-ui/transpiled/react/Buttons'
-import {
-  TableHead,
-  TableHeader,
-  TableRow
-} from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableCell from 'cozy-ui/transpiled/react/TableCell'
+import TableHead from 'cozy-ui/transpiled/react/TableHead'
+import TableRow from 'cozy-ui/transpiled/react/TableRow'
 import { useI18n } from 'twake-i18n'
 
 import MobileSortMenu from './MobileSortMenu'
@@ -38,10 +36,11 @@ const FileListHeaderMobile = ({
   )
 
   return (
-    <TableHead className={styles['fil-content-mobile-head']}>
-      <TableRow className={styles['fil-content-row-head']}>
+    <TableHead component="div" className={styles['fil-content-mobile-head']}>
+      <TableRow component="div" className={styles['fil-content-row-head']}>
         {canSort ? (
-          <TableHeader
+          <TableCell
+            component="div"
             onClick={showSortMenu}
             className={cx(
               styles['fil-content-mobile-header'],
@@ -53,7 +52,7 @@ const FileListHeaderMobile = ({
             )}
           >
             {t(`table.mobile.head_${sort.attribute}_${sort.order}`)}
-          </TableHeader>
+          </TableCell>
         ) : (
           <div className="u-flex-auto" /> // to keep the viewType switch to the right side
         )}
@@ -66,7 +65,8 @@ const FileListHeaderMobile = ({
             onSort={(attr, order) => onFolderSort(folderId, attr, order)}
           />
         )}
-        <TableHeader
+        <TableCell
+          component="div"
           className={cx(
             styles['fil-content-mobile-header'],
             styles['fil-content-header-action'],
@@ -82,7 +82,7 @@ const FileListHeaderMobile = ({
               <Icon icon={viewType === 'list' ? ListMin : List} size={17} />
             }
           />
-        </TableHeader>
+        </TableCell>
       </TableRow>
     </TableHead>
   )
