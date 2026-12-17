@@ -147,11 +147,11 @@ describe('SharingsFilters', () => {
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
-  it('selects and clears a sharing contact', () => {
+  it('selects and clears a sharing contact', async () => {
     const { defaultProps, rerender } = setup()
 
     fireEvent.click(screen.getByDisplayValue('Contact'))
-    fireEvent.click(screen.getByRole('option', { name: /Design team/ }))
+    fireEvent.click(await screen.findByRole('option', { name: /Design team/ }))
 
     expect(defaultProps.setFilter).toHaveBeenCalledWith(
       'contact',

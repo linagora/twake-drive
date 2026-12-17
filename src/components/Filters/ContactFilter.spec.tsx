@@ -105,16 +105,17 @@ const renderContactFilter = (
   }
 }
 
-const openContactFilter = (): void => {
+const openContactFilter = async (): Promise<void> => {
   fireEvent.click(screen.getByRole('button', { name: 'Contact' }))
+  await screen.findByRole('searchbox', { name: 'Search' })
 }
 
 describe('ContactFilter', () => {
-  it('opens the autocomplete and selects a group', () => {
+  it('opens the autocomplete and selects a group', async () => {
     const { defaultProps } = renderContactFilter()
 
     expect(screen.queryByRole('listbox')).toBe(null)
-    openContactFilter()
+    await openContactFilter()
 
     expect(
       screen.queryByRole('option', { name: /Thomas Jolly \(me\)/ })
@@ -134,9 +135,9 @@ describe('ContactFilter', () => {
     expect(screen.queryByRole('listbox')).toBe(null)
   })
 
-  it('matches names without accents and email addresses', () => {
+  it('matches names without accents and email addresses', async () => {
     renderContactFilter()
-    openContactFilter()
+    await openContactFilter()
 
     const searchInput = screen.getByRole('searchbox', { name: 'Search' })
 
@@ -156,9 +157,9 @@ describe('ContactFilter', () => {
     expect(screen.queryByRole('option', { name: /Élodie Martin/ })).toBe(null)
   })
 
-  it('clears the contact search through the clear button', () => {
+  it('clears the contact search through the clear button', async () => {
     renderContactFilter()
-    openContactFilter()
+    await openContactFilter()
 
     const searchInput = screen.getByRole('searchbox', { name: 'Search' })
     fireEvent.change(searchInput, { target: { value: 'elodie' } })
@@ -173,9 +174,9 @@ describe('ContactFilter', () => {
     expect(screen.queryAllByRole('option')).toHaveLength(OPTIONS.length)
   })
 
-  it('limits suggestions and finds options beyond the limit through search', () => {
+  it('limits suggestions and finds options beyond the limit through search', async () => {
     renderContactFilter({ options: MANY_OPTIONS })
-    openContactFilter()
+    await openContactFilter()
 
     expect(screen.queryAllByRole('option')).toHaveLength(20)
     expect(screen.queryByRole('option', { name: /Contact 25/ })).toBe(null)
@@ -206,10 +207,10 @@ describe('ContactFilter', () => {
     expect(screen.queryByRole('listbox')).toBe(null)
   })
 
-  it('shows the loading and empty states', () => {
+  it('shows the loading and empty states', async () => {
     const { rerender } = renderContactFilter({ loading: true })
 
-    openContactFilter()
+    await openContactFilter()
     expect(screen.queryByRole('status')).toHaveTextContent('Loading')
 
     rerender(
