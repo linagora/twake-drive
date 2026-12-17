@@ -34,7 +34,8 @@ const FolderViewBodyContent = ({
     sortOrder: {},
     setOrder: () => {}
   },
-  refreshFolderContent
+  refreshFolderContent,
+  canInteractWith
 }) => {
   const folderViewRef = useRef()
   // Stores the actual scroll container HTMLElement from virtuoso's scrollerRef callback.
@@ -113,48 +114,6 @@ const FolderViewBodyContent = ({
     ]
   )
 
-  const tableComponent = (
-    <Table
-      rows={sortedRows}
-      columns={columns}
-      dragProps={dragProps}
-      fetchMore={fetchMore}
-      isSelectedItem={isSelectedItem}
-      selectedItems={selectedItems}
-      currentFolderId={currentFolderId}
-      withFilePath={withFilePath}
-      actions={actions}
-      driveId={driveId}
-      ref={folderViewRef}
-      virtuosoRef={virtuosoRef}
-      scrollerRef={setScrollElement}
-      onInteractWithFile={onInteractWithFile}
-      orderProps={orderProps}
-      refreshFolderContent={refreshFolderContent}
-    />
-  )
-
-  const gridComponent = (
-    <Grid
-      items={sortedRows}
-      currentFolderId={currentFolderId}
-      withFilePath={withFilePath}
-      actions={actions}
-      fetchMore={fetchMore}
-      selectedItems={selectedItems}
-      isSelectedItem={isSelectedItem}
-      driveId={driveId}
-      dragProps={dragProps}
-      onInteractWithFile={onInteractWithFile}
-      ref={folderViewRef}
-      virtuosoRef={virtuosoRef}
-      scrollerRef={setScrollElement}
-      refreshFolderContent={refreshFolderContent}
-    />
-  )
-
-  const viewContent = viewType === 'list' ? tableComponent : gridComponent
-
   return (
     <div className="u-h-100 u-w-100">
       <SelectionBar actions={actions} />
@@ -164,7 +123,45 @@ const FolderViewBodyContent = ({
         scrollElement={scrollElement}
         onSelectEnd={setLastInteractedItem}
       >
-        {viewContent}
+        {viewType === 'list' ? (
+          <Table
+            rows={sortedRows}
+            columns={columns}
+            dragProps={dragProps}
+            fetchMore={fetchMore}
+            isSelectedItem={isSelectedItem}
+            selectedItems={selectedItems}
+            currentFolderId={currentFolderId}
+            withFilePath={withFilePath}
+            actions={actions}
+            driveId={driveId}
+            ref={folderViewRef}
+            virtuosoRef={virtuosoRef}
+            scrollerRef={setScrollElement}
+            orderProps={orderProps}
+            refreshFolderContent={refreshFolderContent}
+            canInteractWith={canInteractWith}
+            onInteractWithFile={onInteractWithFile}
+          />
+        ) : (
+          <Grid
+            items={sortedRows}
+            currentFolderId={currentFolderId}
+            withFilePath={withFilePath}
+            actions={actions}
+            fetchMore={fetchMore}
+            selectedItems={selectedItems}
+            isSelectedItem={isSelectedItem}
+            driveId={driveId}
+            dragProps={dragProps}
+            ref={folderViewRef}
+            virtuosoRef={virtuosoRef}
+            scrollerRef={setScrollElement}
+            refreshFolderContent={refreshFolderContent}
+            canInteractWith={canInteractWith}
+            onInteractWithFile={onInteractWithFile}
+          />
+        )}
       </RectangularSelection>
     </div>
   )
