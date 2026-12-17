@@ -318,3 +318,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Julien Ficheux, in a session with an agent (Claude Code), 2026-12-16, [PR](https://github.com/linagora/twake-drive/pull/4732); by Bobpodvalnyi (product owner), full screen on mobile in a Figma comment on the [mockup](https://www.figma.com/design/NYgsH6s0LKkpo0aQRG9fAI/New-UI?node-id=39509-2194), and the role of "Done" in a [comment](https://github.com/linagora/twake-drive/issues/4706#issuecomment-7694122617).
 - Why: the mockup draws the panel under the button with no backdrop, changes are saved automatically, and a gear in the mobile bar truncates the name of the folder.
 - Scope: desktop and mobile, `src/modules/notificationPreferences`, behind `drive.sharing-activity.enabled`.
+
+## 2026-12-17, [UX] No selection checkbox on mobile
+
+- Decision: on mobile, the file list and the grid show no selection checkbox; a long press selects an item, then a tap adds or removes others, and a selected item keeps its selected background.
+- Decided by: Julien Ficheux, in a session with an agent (Claude Code), 2026-12-17, [PR](https://github.com/linagora/twake-drive/pull/4738).
+- Why: the virtualized grid already has none, and the long press covers selection on a touch screen.
+- Scope: mobile, the file list and grid of `src/modules/filelist`.

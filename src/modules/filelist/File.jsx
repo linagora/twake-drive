@@ -149,7 +149,7 @@ const File = ({
       <SelectBox
         viewType={viewType}
         withSelectionCheckbox={
-          withSelectionCheckbox && contextMenuActions?.length > 0
+          withSelectionCheckbox && !isMobile && contextMenuActions?.length > 0
         }
         selected={selected}
         onClick={toggle}
