@@ -221,7 +221,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
               queryResults={[filesResult]}
               currentFolderId={currentFolderId}
               displayedFolder={displayedFolder}
-              canDrag
+              canDrag={hasWritePermissions}
               canUpload={hasWritePermissions}
               refreshFolderContent={refreshFolderContent}
             />

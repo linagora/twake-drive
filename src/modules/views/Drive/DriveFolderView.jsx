@@ -189,7 +189,7 @@ const DriveFolderView = () => {
                 queryResults={allResults}
                 currentFolderId={currentFolderId}
                 displayedFolder={displayedFolder}
-                canDrag
+                canDrag={canWriteToCurrentFolder}
                 canUpload={canWriteToCurrentFolder}
                 orderProps={orderProps}
               />

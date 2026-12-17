@@ -25,7 +25,7 @@ export const useDragAndDrop = ({ item, context }) => {
     setItemsInDropProcess,
     dragProps
   } = context
-  const { onDrop, dragId } = dragProps
+  const { onDrop, dragId, enabled: isDragEnabled = false } = dragProps
   const isEditingName = useSelector(
     state =>
       item.type === 'tempDirectory' ||
@@ -40,12 +40,13 @@ export const useDragAndDrop = ({ item, context }) => {
       isDragging: monitor =>
         isItemDragged({ item, draggedItems: monitor.getItem().draggedItems }),
       item: { draggedItems },
-      canDrag: () => isItemDraggable({ isSelected, selectedItems }),
+      canDrag: () =>
+        isItemDraggable({ isDragEnabled, isSelected, selectedItems }),
       collect: monitor => ({
         isDragging: monitor.isDragging()
       })
     }),
-    [dragId, item, selectedItems]
+    [dragId, item, selectedItems, isDragEnabled]
   )
 
   const [{ isOver }, dropRef] = useDrop(

@@ -293,7 +293,7 @@ function SharedDriveFolderViewContent({ sharing, driveId, folderId }) {
             queryResults={queryResults}
             currentFolderId={folderId}
             displayedFolder={displayedFolder}
-            canDrag
+            canDrag={canWriteToCurrentFolder}
             canUpload={canWriteToCurrentFolder}
             withFilePath={false}
             driveId={driveId}
