@@ -65,6 +65,8 @@ jest.mock('modules/public/LightFileViewer', () => {
 
 jest.mock('@/modules/views/Pdf', () => () => <div data-testid="pdf-editor" />)
 
+jest.mock('@/lib/pdfjsWorker', () => ({}))
+
 jest.mock('react-pdf', () => ({
   Document: ({ onLoadSuccess, children }) => {
     useEffect(() => onLoadSuccess({ numPages: 1 }), [onLoadSuccess])
@@ -109,7 +111,7 @@ describe('Public AppRouter', () => {
   it('should render viewer when accessing a file', async () => {
     setupRouter({ data: { type: 'file' } })
 
-    expect(screen.getByText('LightFileViewer')).toBeInTheDocument()
+    expect(await screen.findByText('LightFileViewer')).toBeInTheDocument()
   })
 
   const textDocument = {
@@ -124,7 +126,7 @@ describe('Public AppRouter', () => {
   it('should render onlyoffice view when accessing a document file with /', async () => {
     setupRouter({ data: textDocument })
 
-    expect(screen.getByText('OnlyOfficeView')).toBeInTheDocument()
+    expect(await screen.findByText('OnlyOfficeView')).toBeInTheDocument()
   })
 
   it('should render onlyoffice view when  accessing a document file with /onlyofficeid', async () => {

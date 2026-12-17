@@ -1,9 +1,24 @@
 import React from 'react'
 import { Route } from 'react-router-dom'
 
-import OnlyOfficeView from '@/modules/views/OnlyOffice'
-import OnlyOfficeCreateView from '@/modules/views/OnlyOffice/Create'
-import OnlyOfficePaywallView from '@/modules/views/OnlyOffice/OnlyOfficePaywallView'
+import Loader from '@/components/Loader'
+import { lazyComponent } from '@/lib/lazyComponent'
+
+// The editor and its scribe stay out of the startup chunks: they are
+// downloaded when an Office document opens.
+const OnlyOfficeView = lazyComponent(
+  () => import('@/modules/views/OnlyOffice'),
+  {
+    fallback: <Loader />
+  }
+)
+const OnlyOfficeCreateView = lazyComponent(
+  () => import('@/modules/views/OnlyOffice/Create'),
+  { fallback: <Loader /> }
+)
+const OnlyOfficePaywallView = lazyComponent(
+  () => import('@/modules/views/OnlyOffice/OnlyOfficePaywallView')
+)
 
 // The route fragment is returned from a plain function (not a component) so that
 // React Router's createRoutesFromChildren still sees the <Route> elements

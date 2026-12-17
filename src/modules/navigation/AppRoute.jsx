@@ -3,29 +3,20 @@ import { Route, useParams, Outlet, Navigate } from 'react-router-dom'
 
 import flag from 'cozy-flags'
 
-import AIAssistantPaywallView from '../views/AI/AIAssistantPaywallView'
 import { DriveFolderView } from '../views/Drive/DriveFolderView'
-import FilesViewerDrive from '../views/Drive/FilesViewerDrive'
 import { getExcalidrawRoutes } from '../views/Excalidraw/routes'
-import { FilePickerDemoView } from '../views/FilePickerDemo/FilePickerDemoView'
-import { MoveIntentDemoView } from '../views/MoveIntentDemo/MoveIntentDemoView'
-import OnlyOfficePaywallView from '../views/OnlyOffice/OnlyOfficePaywallView'
 import { getOnlyOfficeRoutes } from '../views/OnlyOffice/routes'
 import { getPdfRoutes } from '../views/Pdf/routes'
 import RecentView from '../views/Recent'
-import FilesViewerRecent from '../views/Recent/FilesViewerRecent'
 import RecentNoAccessView from '../views/Recent/RecentNoAccessView'
-import FilesViewerSharedDrive from '../views/SharedDrive/FilesViewerSharedDrive'
-import FilesViewerSharedDriveRootFile from '../views/SharedDrive/FilesViewerSharedDriveRootFile'
 import SharingsView from '../views/Sharings'
-import SharingsFilesViewer from '../views/Sharings/FilesViewerSharings'
 import SharingsFolderView from '../views/Sharings/SharingsFolderView'
-import FilesViewerTrash from '../views/Trash/FilesViewerTrash'
 import TrashFolderView from '../views/Trash/TrashFolderView'
 import ExternalRedirect from './ExternalRedirect'
 import Index from './Index'
 
-import FileHistory from '@/components/FileHistory'
+import { FilesViewerLoading } from '@/components/FilesViewerLoading'
+import Loader from '@/components/Loader'
 import {
   ROOT_DIR_ID,
   SHARING_TAB_BY_ME,
@@ -33,28 +24,12 @@ import {
   SHARING_TAB_WITH_ME,
   TRASH_DIR_ID
 } from '@/constants/config'
+import { lazyComponent } from '@/lib/lazyComponent'
 import { SentryRoutes } from '@/lib/sentry'
-import { UploaderComponent } from '@/modules//views/Upload/UploaderComponent'
 import Layout from '@/modules/layout/Layout'
 import { PublicNoteRedirect } from '@/modules/navigation/PublicNoteRedirect'
 import { SHARED_DRIVE_ROOT_FILE_ROUTE } from '@/modules/routeUtils'
-import FileOpenerExternal from '@/modules/viewer/FileOpenerExternal'
 import { FavoritesView } from '@/modules/views/Favorites/FavoritesView'
-import { FolderDuplicateView } from '@/modules/views/Folder/FolderDuplicateView'
-import { DuplicateSharedDriveFilesView } from '@/modules/views/Modal/DuplicateSharedDriveFilesView'
-import { MoveFilesView } from '@/modules/views/Modal/MoveFilesView'
-import { MoveSharedDriveFilesView } from '@/modules/views/Modal/MoveSharedDriveFilesView'
-import { QualifyFileView } from '@/modules/views/Modal/QualifyFileView'
-import { ShareDisplayedFolderView } from '@/modules/views/Modal/ShareDisplayedFolderView'
-import { ShareFileView } from '@/modules/views/Modal/ShareFileView'
-import { NextcloudDeleteView } from '@/modules/views/Nextcloud/NextcloudDeleteView'
-import { NextcloudDestroyView } from '@/modules/views/Nextcloud/NextcloudDestroyView'
-import { NextcloudDuplicateView } from '@/modules/views/Nextcloud/NextcloudDuplicateView'
-import { NextcloudFolderView } from '@/modules/views/Nextcloud/NextcloudFolderView'
-import { NextcloudMoveView } from '@/modules/views/Nextcloud/NextcloudMoveView'
-import { NextcloudTrashEmptyView } from '@/modules/views/Nextcloud/NextcloudTrashEmptyView'
-import { NextcloudTrashView } from '@/modules/views/Nextcloud/NextcloudTrashView'
-import SearchView from '@/modules/views/Search/SearchView'
 import { SharedDriveFolderView } from '@/modules/views/SharedDrive/SharedDriveFolderView'
 import { LegacySharingsRedirect } from '@/modules/views/Sharings/LegacySharingsRedirect'
 import {
@@ -65,8 +40,129 @@ import {
   SpaceLayout,
   SpaceRootRedirect
 } from '@/modules/views/Space/SpaceLayout'
-import { TrashDestroyView } from '@/modules/views/Trash/TrashDestroyView'
-import { TrashEmptyView } from '@/modules/views/Trash/TrashEmptyView'
+
+// Only the folder views are in the startup chunks. The viewer, the modals and
+// the views opened less often are downloaded when their route matches. The
+// viewer is prefetched once the app has loaded, as most visits open a file.
+const viewerOptions = { fallback: <FilesViewerLoading /> }
+const FilesViewerDrive = lazyComponent(
+  () => import(/* webpackPrefetch: true */ '../views/Drive/FilesViewerDrive'),
+  viewerOptions
+)
+const FilesViewerRecent = lazyComponent(
+  () => import('../views/Recent/FilesViewerRecent'),
+  viewerOptions
+)
+const FilesViewerSharedDrive = lazyComponent(
+  () => import('../views/SharedDrive/FilesViewerSharedDrive'),
+  viewerOptions
+)
+const FilesViewerSharedDriveRootFile = lazyComponent(
+  () => import('../views/SharedDrive/FilesViewerSharedDriveRootFile'),
+  viewerOptions
+)
+const SharingsFilesViewer = lazyComponent(
+  () => import('../views/Sharings/FilesViewerSharings'),
+  viewerOptions
+)
+const FilesViewerTrash = lazyComponent(
+  () => import('../views/Trash/FilesViewerTrash'),
+  viewerOptions
+)
+const FileOpenerExternal = lazyComponent(
+  () => import('@/modules/viewer/FileOpenerExternal'),
+  viewerOptions
+)
+
+const FileHistory = lazyComponent(() => import('@/components/FileHistory'))
+const AIAssistantPaywallView = lazyComponent(
+  () => import('../views/AI/AIAssistantPaywallView')
+)
+const OnlyOfficePaywallView = lazyComponent(
+  () => import('../views/OnlyOffice/OnlyOfficePaywallView')
+)
+const FolderDuplicateView = lazyComponent(
+  () => import('@/modules/views/Folder/FolderDuplicateView'),
+  { name: 'FolderDuplicateView' }
+)
+const DuplicateSharedDriveFilesView = lazyComponent(
+  () => import('@/modules/views/Modal/DuplicateSharedDriveFilesView'),
+  { name: 'DuplicateSharedDriveFilesView' }
+)
+const MoveFilesView = lazyComponent(
+  () => import('@/modules/views/Modal/MoveFilesView'),
+  { name: 'MoveFilesView' }
+)
+const MoveSharedDriveFilesView = lazyComponent(
+  () => import('@/modules/views/Modal/MoveSharedDriveFilesView'),
+  { name: 'MoveSharedDriveFilesView' }
+)
+const QualifyFileView = lazyComponent(
+  () => import('@/modules/views/Modal/QualifyFileView'),
+  { name: 'QualifyFileView' }
+)
+const ShareDisplayedFolderView = lazyComponent(
+  () => import('@/modules/views/Modal/ShareDisplayedFolderView'),
+  { name: 'ShareDisplayedFolderView' }
+)
+const ShareFileView = lazyComponent(
+  () => import('@/modules/views/Modal/ShareFileView'),
+  { name: 'ShareFileView' }
+)
+const TrashDestroyView = lazyComponent(
+  () => import('@/modules/views/Trash/TrashDestroyView'),
+  { name: 'TrashDestroyView' }
+)
+const TrashEmptyView = lazyComponent(
+  () => import('@/modules/views/Trash/TrashEmptyView'),
+  { name: 'TrashEmptyView' }
+)
+
+const pageOptions = name => ({ name, fallback: <Loader /> })
+const UploaderComponent = lazyComponent(
+  () => import('@/modules/views/Upload/UploaderComponent'),
+  pageOptions('UploaderComponent')
+)
+const FilePickerDemoView = lazyComponent(
+  () => import('../views/FilePickerDemo/FilePickerDemoView'),
+  pageOptions('FilePickerDemoView')
+)
+const MoveIntentDemoView = lazyComponent(
+  () => import('../views/MoveIntentDemo/MoveIntentDemoView'),
+  pageOptions('MoveIntentDemoView')
+)
+const SearchView = lazyComponent(
+  () => import('@/modules/views/Search/SearchView'),
+  pageOptions('default')
+)
+const NextcloudFolderView = lazyComponent(
+  () => import('@/modules/views/Nextcloud/NextcloudFolderView'),
+  pageOptions('NextcloudFolderView')
+)
+const NextcloudTrashView = lazyComponent(
+  () => import('@/modules/views/Nextcloud/NextcloudTrashView'),
+  pageOptions('NextcloudTrashView')
+)
+const NextcloudMoveView = lazyComponent(
+  () => import('@/modules/views/Nextcloud/NextcloudMoveView'),
+  { name: 'NextcloudMoveView' }
+)
+const NextcloudDeleteView = lazyComponent(
+  () => import('@/modules/views/Nextcloud/NextcloudDeleteView'),
+  { name: 'NextcloudDeleteView' }
+)
+const NextcloudDuplicateView = lazyComponent(
+  () => import('@/modules/views/Nextcloud/NextcloudDuplicateView'),
+  { name: 'NextcloudDuplicateView' }
+)
+const NextcloudTrashEmptyView = lazyComponent(
+  () => import('@/modules/views/Nextcloud/NextcloudTrashEmptyView'),
+  { name: 'NextcloudTrashEmptyView' }
+)
+const NextcloudDestroyView = lazyComponent(
+  () => import('@/modules/views/Nextcloud/NextcloudDestroyView'),
+  { name: 'NextcloudDestroyView' }
+)
 
 const FilesRedirect = () => {
   const { folderId } = useParams()
