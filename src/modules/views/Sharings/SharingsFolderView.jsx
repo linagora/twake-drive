@@ -3,7 +3,6 @@ import { useDispatch } from 'react-redux'
 import { useNavigate, Outlet, useLocation } from 'react-router-dom'
 
 import { useQuery, useClient } from 'cozy-client'
-import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 import SharedDocuments from 'cozy-sharing/dist/components/SharedDocuments'
 import { makeActions } from 'cozy-ui/transpiled/react/ActionsMenu/Actions'
@@ -142,7 +141,7 @@ const SharingsFolderView = ({ sharedDocumentIds }) => {
           )}
           <Toolbar canUpload={hasWrite} canCreateFolder={hasWrite} />
         </FolderViewHeader>
-        {flag('drive.virtualization.enabled') && !isMobile ? (
+        {!isMobile ? (
           <FolderViewBodyVz
             actions={actions}
             queryResults={allResults}

@@ -1,15 +1,12 @@
-import { render, fireEvent, waitFor } from '@testing-library/react'
+import { render, fireEvent, waitFor, within } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
 import { useQuery } from 'cozy-client'
 import flag from 'cozy-flags'
+import { VirtuosoMockContext } from 'cozy-ui/transpiled/react/Table/Virtualized'
 
-import {
-  generateFileFixtures,
-  getByTextWithMarkup,
-  removeNonASCII
-} from '../testUtils'
+import { generateFileFixtures, removeNonASCII } from '../testUtils'
 import { SharingsView } from './index'
 import { SharingsTabProvider } from './useSharingsTab'
 import AppLike from 'test/components/AppLike'
@@ -94,20 +91,24 @@ const setup = ({
 
   const rendered = render(
     <AppLike client={client} store={store}>
-      <Routes>
-        <Route
-          path="/sharings/with-me"
-          element={<SharingsRoute tab={SHARING_TAB_WITH_ME} />}
-        />
-        <Route
-          path="/sharings/by-me"
-          element={<SharingsRoute tab={SHARING_TAB_BY_ME} />}
-        />
-        <Route
-          path="/sharings/drives"
-          element={<SharingsRoute tab={SHARING_TAB_DRIVES} />}
-        />
-      </Routes>
+      <VirtuosoMockContext.Provider
+        value={{ viewportHeight: 400, itemHeight: 48 }}
+      >
+        <Routes>
+          <Route
+            path="/sharings/with-me"
+            element={<SharingsRoute tab={SHARING_TAB_WITH_ME} />}
+          />
+          <Route
+            path="/sharings/by-me"
+            element={<SharingsRoute tab={SHARING_TAB_BY_ME} />}
+          />
+          <Route
+            path="/sharings/drives"
+            element={<SharingsRoute tab={SHARING_TAB_DRIVES} />}
+          />
+        </Routes>
+      </VirtuosoMockContext.Provider>
     </AppLike>
   )
   return { ...rendered, client }
@@ -188,38 +189,22 @@ describe('Sharings View', () => {
 
     useQuery.mockReturnValue(filesFixtureWithPath)
 
-    const { getByText } = setup()
+    const { getByTitle, getByText } = setup()
 
     await waitFor(() => {
-      // Get the HTMLElement containing the filename if exist. If not throw
-      const el0 = getByText(`foobar0`)
-      // Check if the filename is displayed with the extension. If not throw
-      getByTextWithMarkup(getByText, `foobar0.pdf`)
-      // get the FileRow element
-      const fileRow0 = el0.closest('.fil-content-row')
-      // check if the date is right
-      expect(fileRow0.getElementsByTagName('time')[0].dateTime).toEqual(
-        updated_at
-      )
-      // check the path to the parent's folder
-      const linkElement0 = fileRow0.getElementsByClassName('fil-file-path')[0]
+      const fileRow0 = getByTitle('foobar0.pdf').closest('tr')
+      expect(fileRow0.querySelector('time').dateTime).toEqual(updated_at)
+      const linkElement0 = fileRow0.querySelector('.fil-file-path')
       expect(removeNonASCII(linkElement0.textContent)).toEqual(path)
-
       expect(linkElement0.href.endsWith(`#/folder/${dir_id}`)).toBe(true)
 
-      // check if the ActionMenu is displayed
-      fireEvent.click(fileRow0.getElementsByTagName('button')[0])
-      const el1 = getByText(`foobar1`)
-      const parentDiv1 = el1.closest('.fil-file')
+      const fileRow1 = getByTitle('foobar1.pdf').closest('tr')
       expect(
-        removeNonASCII(
-          parentDiv1.getElementsByClassName('fil-file-path')[0].textContent
-        )
+        removeNonASCII(fileRow1.querySelector('.fil-file-path').textContent)
       ).toEqual(path)
 
-      // navigates  to the history view
-      const historyItem = getByText('History')
-      fireEvent.click(historyItem)
+      fireEvent.click(within(fileRow0).getByRole('button', { name: 'More' }))
+      fireEvent.click(getByText('History'))
     })
 
     expect(window.location.hash).toBe(
@@ -251,10 +236,10 @@ describe('Sharings View', () => {
       })
     )
 
-    const { getByText } = setup()
+    const { getByTitle } = setup()
 
     await waitFor(() => {
-      const fileRow = getByText('foobar0').closest('.fil-content-row')
+      const fileRow = getByTitle('foobar0.pdf').closest('tr')
       expect(fileRow.querySelector('time').dateTime).toBe(sharingUpdatedAt)
     })
   })
@@ -267,21 +252,21 @@ describe('Sharings View', () => {
       })
     )
 
-    const { getByText, queryByText, getByRole } = setup()
+    const { getByTitle, queryByTitle, getByRole } = setup()
 
     // Default with-me tab: only the file shared by someone else is listed.
     await waitFor(() => {
-      expect(getByText('foobar1')).toBeInTheDocument()
+      expect(getByTitle('foobar1.pdf')).toBeInTheDocument()
     })
-    expect(queryByText('foobar0')).toBeNull()
+    expect(queryByTitle('foobar0.pdf')).toBe(null)
 
     // Switching to the by-me tab swaps the list to the owned file.
     fireEvent.click(getByRole('tab', { name: 'By me' }))
 
     await waitFor(() => {
-      expect(getByText('foobar0')).toBeInTheDocument()
+      expect(getByTitle('foobar0.pdf')).toBeInTheDocument()
     })
-    expect(queryByText('foobar1')).toBeNull()
+    expect(queryByTitle('foobar1.pdf')).toBe(null)
   })
 
   it('filters the active tab by the file type stored in the URL', async () => {
@@ -295,12 +280,12 @@ describe('Sharings View', () => {
       data: [{ ...filesFixture[0], mime: 'application/pdf' }, folder]
     })
 
-    const { getByRole, getByText, queryByText } = setup({
+    const { getByRole, getByTitle, queryByTitle } = setup({
       initialSearch: '?f.type=directory'
     })
 
-    const sharedFolderName = await waitFor(() => getByText('Shared folder'))
-    expect(queryByText('foobar0')).toBe(null)
+    const sharedFolderName = await waitFor(() => getByTitle('Shared folder'))
+    expect(queryByTitle('foobar0.pdf')).toBe(null)
     expect(sharedFolderName.closest('a')).toHaveAttribute(
       'href',
       expect.stringContaining('?f.type=directory')
@@ -309,7 +294,7 @@ describe('Sharings View', () => {
     fireEvent.click(getByRole('button', { name: 'Clear all' }))
 
     await waitFor(() => {
-      expect(getByText('foobar0')).toBeInTheDocument()
+      expect(getByTitle('foobar0.pdf')).toBeInTheDocument()
     })
     expect(window.location.hash).toBe('#/sharings/with-me')
   })

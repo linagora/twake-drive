@@ -21,8 +21,7 @@ export const DEFAULT_FLAGS: Record<string, boolean | string | number> = {
   'drive.new-file-viewer-ui.enabled': false,
   'drive.onlyoffice.pdf-editing.enabled': false,
   'drive.public_link_events.enabled': false,
-  'drive.recents.enabled': false,
-  'drive.virtualization.enabled': true
+  'drive.recents.enabled': false
 }
 
 export function setFlags(

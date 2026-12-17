@@ -325,3 +325,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Julien Ficheux, in a session with an agent (Claude Code), 2026-12-17, [PR](https://github.com/linagora/twake-drive/pull/4738).
 - Why: the virtualized grid already has none, and the long press covers selection on a touch screen.
 - Scope: mobile, the file list and grid of `src/modules/filelist`.
+
+## 2026-12-17, [Product] Desktop always uses the virtualized file list
+
+- Decision: Drive has no `drive.virtualization.enabled` flag any more: desktop always renders the virtualized file list, mobile keeps the legacy one. No action a view offered on desktop disappears in the switch.
+- Decided by: Zoé (product owner) and Julien Ficheux, in a session with an agent (Claude Code), 2026-12-17, [PR #4739](https://github.com/linagora/twake-drive/pull/4739).
+- Why: twake-mui does not port cozy-ui's `deprecated/Table`, on which the legacy list is built, and the legacy desktop list only served the instances without the flag.
+- Scope: desktop, the views of `src/modules/views` that read the flag; mobile is unchanged.

@@ -2,7 +2,6 @@ import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { useClient } from 'cozy-client'
-import flag from 'cozy-flags'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useBreakpoints } from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
@@ -33,7 +32,7 @@ export const AddFolder = ({ visible, onSubmit, onAbort }) => {
   const Comp =
     viewType === 'grid'
       ? AddFolderCard
-      : flag('drive.virtualization.enabled') && !isMobile
+      : !isMobile
         ? AddFolderRowVz
         : AddFolderRow
 
