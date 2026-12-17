@@ -357,4 +357,18 @@ describe('uploadFileFromUrl through the real CozyClient creation boundary', () =
     ).rejects.toThrow('Unsupported reference')
     expect(requests).toEqual([])
   })
+
+  it('keeps the message of a refused reference, so the caller may retry without it', () => {
+    expect(normalizeUrlUploadError(new Error('Unsupported reference'))).toEqual(
+      expect.objectContaining({ message: 'Unsupported reference' })
+    )
+  })
+
+  it.each([
+    new Error('quota exceeded'),
+    new Error('Unsupported reference: https://source.example/?key=secret'),
+    new Error('unsupported reference')
+  ])('still hides the message of %p behind a generic one', error => {
+    expect(normalizeUrlUploadError(error).message).toBe('URL upload failed')
+  })
 })

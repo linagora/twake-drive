@@ -332,3 +332,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Zoé (product owner) and Julien Ficheux, in a session with an agent (Claude Code), 2026-12-17, [PR #4739](https://github.com/linagora/twake-drive/pull/4739).
 - Why: twake-mui does not port cozy-ui's `deprecated/Table`, on which the legacy list is built, and the legacy desktop list only served the instances without the flag.
 - Scope: desktop, the views of `src/modules/views` that read the flag; mobile is unchanged.
+
+## 2026-12-10, [Product] The UPLOAD and LOOKUP intents take references of Twake Chat
+
+- Decision: besides `io.cozy.mails.attachments`, the references of the UPLOAD and LOOKUP intents may be `io.cozy.chat.attachments`, whose id is the Matrix event id of the message that holds the attachment: `$` then URL-safe base64 (room versions 4 and later), 256 characters at most. An id with `:` or `/` (older room versions) is refused, as every id of another shape. Completes the reference decision of 2026-11-26.
+- Decided by: Clément Guyon, 2026-12-10, [#4708](https://github.com/linagora/twake-drive/pull/4708)
+- Why: Twake Chat saves attachments through the UPLOAD intent and shows "See in Drive" on those already saved through LOOKUP, as Twake Mail does, without calling the Stack itself. As for mail ids, the id is the capability: whoever knows an event id may add a file to its references, and LOOKUP answers the first one stored; an event id is hard to know before Chat saves the attachment, so it adds no exposure the mail type does not have.
+- Scope: the UPLOAD and LOOKUP intents (`docs/upload-intent.md`, `docs/lookup-intent.md`).
