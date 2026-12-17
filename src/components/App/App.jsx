@@ -1,11 +1,10 @@
 import PropTypes from 'prop-types'
-import React, { Fragment } from 'react'
+import React from 'react'
 import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
 import { Provider } from 'react-redux'
 
 import { BarProvider } from 'cozy-bar'
-import flag from 'cozy-flags'
 import { WebviewIntentProvider } from 'cozy-intent'
 
 import MoveValidationModals from '@/components/MoveValidationModals'
@@ -20,10 +19,6 @@ import { PublicProvider } from '@/modules/public/PublicProvider'
 import { onFileUploaded } from '@/modules/views/Upload/UploadUtils'
 
 const Providers = ({ children }) => {
-  const [DnDProvider, dnDProviderProps] = flag('drive.virtualization.enabled')
-    ? [DndProvider, { backend: HTML5Backend }]
-    : [Fragment, {}]
-
   return (
     <BarProvider>
       <PushBannerProvider>
@@ -31,10 +26,10 @@ const Providers = ({ children }) => {
           <AcceptingSharingProvider>
             <ViewSwitcherContextProvider>
               <ModalContextProvider>
-                <DnDProvider {...dnDProviderProps}>
+                <DndProvider backend={HTML5Backend}>
                   {children}
                   <MoveValidationModals />
-                </DnDProvider>
+                </DndProvider>
               </ModalContextProvider>
             </ViewSwitcherContextProvider>
           </AcceptingSharingProvider>

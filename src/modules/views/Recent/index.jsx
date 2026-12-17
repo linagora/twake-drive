@@ -135,7 +135,7 @@ const RecentViewContent = ({
           <Toolbar canUpload={false} canCreateFolder={false} />
         </FolderViewHeader>
         {isFetchingMore && <LinearProgress />}
-        {flag('drive.virtualization.enabled') && !base.isMobile ? (
+        {!base.isMobile ? (
           <FolderViewBodyVz
             actions={actions}
             queryResults={[recentsResult]}

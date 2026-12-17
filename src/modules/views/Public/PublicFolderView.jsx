@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
-import flag from 'cozy-flags'
 import {
   useSharingContext,
   SharingBannerPlugin,
@@ -176,10 +175,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
     isMobile: base.isMobile
   })
 
-  const DropzoneComp =
-    flag('drive.virtualization.enabled') && !base.isMobile
-      ? DropzoneDnD
-      : Dropzone
+  const DropzoneComp = !base.isMobile ? DropzoneDnD : Dropzone
 
   return (
     <Main isPublic={true}>
@@ -215,7 +211,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
               </>
             )}
           </FolderViewHeader>
-          {flag('drive.virtualization.enabled') && !base.isMobile ? (
+          {!base.isMobile ? (
             <FolderViewBodyVz
               actions={actions}
               queryResults={[filesResult]}

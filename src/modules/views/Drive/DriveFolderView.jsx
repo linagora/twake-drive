@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react'
 import { Outlet, useParams } from 'react-router-dom'
 
-import flag from 'cozy-flags'
 import {
   useSharingContext,
   useNativeFileSharing,
@@ -155,10 +154,7 @@ const DriveFolderView = () => {
 
   const orderProps = { sortOrder, setOrder: setSortOrder, isSettingsLoaded }
 
-  const DropzoneComp =
-    flag('drive.virtualization.enabled') && !base.isMobile
-      ? DropzoneDnD
-      : Dropzone
+  const DropzoneComp = !base.isMobile ? DropzoneDnD : Dropzone
 
   return (
     <AssistantProvider folderId={currentFolderId}>
@@ -183,7 +179,7 @@ const DriveFolderView = () => {
                 toggleThumbnailSize={toggleThumbnailSize}
               />
             </FolderViewHeader>
-            {flag('drive.virtualization.enabled') && !base.isMobile ? (
+            {!base.isMobile ? (
               <FolderViewBodyVz
                 actions={actions}
                 queryResults={allResults}

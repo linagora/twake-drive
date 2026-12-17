@@ -3,7 +3,6 @@ import { useDispatch } from 'react-redux'
 import { Outlet, useParams, useNavigate, useLocation } from 'react-router-dom'
 
 import { hasQueryBeenLoaded, useClient, useQuery } from 'cozy-client'
-import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 import { makeActions } from 'cozy-ui/transpiled/react/ActionsMenu/Actions'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
@@ -271,7 +270,7 @@ function SharedDriveFolderViewContent({ sharing, driveId, folderId }) {
     [actionsOptions]
   )
 
-  const isVirtualized = flag('drive.virtualization.enabled') && !isMobile
+  const isVirtualized = !isMobile
   const DropzoneComp = isVirtualized ? DropzoneDnD : Dropzone
 
   return (
