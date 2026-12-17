@@ -1,5 +1,4 @@
-import React, { useState, type FormEvent, type ReactElement } from 'react'
-import Autosuggest from 'react-autosuggest'
+import React, { lazy, Suspense, useState, type ReactElement } from 'react'
 
 import { Account, Bottom, Icon } from '@linagora/twake-icons'
 import ActionsMenuWrapper from 'cozy-ui/transpiled/react/ActionsMenu/ActionsMenuWrapper'
@@ -12,11 +11,11 @@ import type {
   ContactFilterProps
 } from './ContactFilter.types'
 import { ContactFilterMenuSurface } from './ContactFilterMenuSurface'
-import { ContactFilterSearchInput } from './ContactFilterSearchInput'
-import { ContactFilterSuggestion } from './ContactFilterSuggestion'
-import { ContactFilterSuggestionsContainer } from './ContactFilterSuggestionsContainer'
 import { Filter } from './Filter'
 import { filterContactFilterOptions } from './contactFilterOptions'
+
+// The autocomplete only shows once the filter is opened
+const ContactFilterSearch = lazy(() => import('./ContactFilterSearch'))
 
 let contactFilterMenuId = 0
 
@@ -57,32 +56,6 @@ const ContactFilter = ({
   const handleClear = (): void => {
     onClear()
     handleClose()
-  }
-
-  const renderSuggestion = (
-    option: ContactFilterOption,
-    { isHighlighted }: Autosuggest.RenderSuggestionParams
-  ): ReactElement => {
-    return (
-      <ContactFilterSuggestion
-        currentUserLabel={t('filters.contact.me')}
-        highlighted={isHighlighted}
-        option={option}
-      />
-    )
-  }
-
-  const renderSuggestionsContainer = (
-    params: Autosuggest.RenderSuggestionsContainerParams
-  ): ReactElement => {
-    return (
-      <ContactFilterSuggestionsContainer
-        {...params}
-        emptyMessage={t('search.empty.title')}
-        loading={loading}
-        loadingMessage={t('loading.message')}
-      />
-    )
   }
 
   return (
@@ -144,46 +117,16 @@ const ContactFilter = ({
           className={`${styles.menu} u-bxz u-p-half`}
           id={menuId}
         >
-          <Autosuggest<ContactFilterOption, never>
-            alwaysRenderSuggestions
-            focusInputOnSuggestionClick={false}
-            getSuggestionValue={(option: ContactFilterOption): string =>
-              option.label
-            }
-            highlightFirstSuggestion
-            id={menuId}
-            inputProps={{
-              autoFocus: true,
-              'aria-label': t('search.action'),
-              onChange: (
-                _event: FormEvent<HTMLElement>,
-                { newValue }: Autosuggest.ChangeEvent
-              ): void => {
-                setInputValue(newValue)
-              },
-              placeholder: t('search.action'),
-              type: 'search',
-              value: inputValue
-            }}
-            onSuggestionSelected={(
-              _event: FormEvent<HTMLElement>,
-              {
-                suggestion
-              }: Autosuggest.SuggestionSelectedEventData<ContactFilterOption>
-            ): void => {
-              handleSelect(suggestion)
-            }}
-            onSuggestionsFetchRequested={() => {}}
-            renderInputComponent={ContactFilterSearchInput}
-            renderSuggestion={renderSuggestion}
-            renderSuggestionsContainer={renderSuggestionsContainer}
-            suggestions={suggestions}
-            theme={{
-              container: 'u-w-100',
-              suggestionsContainer: `${styles.suggestionsContainer} u-mt-half`,
-              suggestionsList: `${styles.suggestionsList} u-m-0 u-p-0`
-            }}
-          />
+          <Suspense fallback={null}>
+            <ContactFilterSearch
+              id={menuId}
+              inputValue={inputValue}
+              loading={loading}
+              onInputChange={setInputValue}
+              onSelect={handleSelect}
+              suggestions={suggestions}
+            />
+          </Suspense>
         </ContactFilterMenuSurface>
       </ActionsMenuWrapper>
     </>
