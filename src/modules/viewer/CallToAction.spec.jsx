@@ -1,12 +1,15 @@
 import { render, waitFor } from '@testing-library/react'
-import localforage from 'localforage'
 import React from 'react'
 
 import CallToAction from './CallToAction'
 
 import { NOVIEWER_DESKTOP_CTA } from '@/components/pushClient'
+import { isPromotionDismissed } from '@/lib/dismissedPromotions'
 
-jest.mock('localforage')
+jest.mock('@/lib/dismissedPromotions', () => ({
+  dismissPromotion: jest.fn(),
+  isPromotionDismissed: jest.fn()
+}))
 jest.mock('config/config.json', () => ({
   promoteApp: { isActivated: true }
 }))
@@ -18,9 +21,9 @@ jest.mock('components/pushClient', () => ({
 }))
 
 describe('CallToAction', () => {
-  it('should get item noviewer desktop from localforage', async () => {
+  it('should check whether the noviewer desktop promotion was dismissed', async () => {
     // Given
-    localforage.getItem = jest.fn().mockResolvedValueOnce(false)
+    isPromotionDismissed.mockResolvedValueOnce(false)
 
     // When
     await waitFor(async () => {
@@ -28,12 +31,12 @@ describe('CallToAction', () => {
     })
 
     // Then
-    expect(localforage.getItem).toHaveBeenCalledWith(NOVIEWER_DESKTOP_CTA)
+    expect(isPromotionDismissed).toHaveBeenCalledWith(NOVIEWER_DESKTOP_CTA)
   })
 
   it('should use rel="noreferrer" (which implies rel="noopener", because it is a security risk', async () => {
     // Given
-    localforage.getItem = jest.fn().mockResolvedValueOnce(false)
+    isPromotionDismissed.mockResolvedValueOnce(false)
 
     // When
     let container
