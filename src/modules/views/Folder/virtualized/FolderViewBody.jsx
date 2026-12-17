@@ -26,7 +26,8 @@ const FolderViewBody = ({
   withFilePath = false,
   refreshFolderContent = null,
   driveId,
-  orderProps
+  orderProps,
+  canInteractWith
 }) => {
   const { isDesktop } = useBreakpoints()
   const IsAddingFolder = useSelector(isTypingNewFolderName)
@@ -101,6 +102,7 @@ const FolderViewBody = ({
         keepQueryOrder
       }}
       refreshFolderContent={refreshFolderContent}
+      canInteractWith={canInteractWith}
     />
   )
 }

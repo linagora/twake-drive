@@ -42,11 +42,12 @@ const Grid = forwardRef(
       dragProps,
       currentFolderId,
       driveId,
-      onInteractWithFile,
       selectedItems,
       isSelectedItem,
+      canInteractWith,
       virtuosoRef: parentVirtuosoRef,
-      scrollerRef
+      scrollerRef,
+      onInteractWithFile
     },
     ref
   ) => {
@@ -72,6 +73,7 @@ const Grid = forwardRef(
                   isReferencedByShareInSharingContext(file, sharingsValue)
                 }
                 isOver={isOver}
+                canInteractWith={canInteractWith}
                 onInteractWithFile={onInteractWithFile}
               />
             </RightClickFileMenu>
@@ -94,7 +96,8 @@ const Grid = forwardRef(
         sharingsValue,
         onInteractWithFile,
         currentFolderId,
-        driveId
+        driveId,
+        canInteractWith
       ]
     )
 
