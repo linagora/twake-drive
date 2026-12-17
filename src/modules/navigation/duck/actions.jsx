@@ -3,7 +3,6 @@ import React from 'react'
 import { isDirectory } from 'cozy-client/dist/models/file'
 import { resetQuery as resetQueryAction } from 'cozy-client/dist/store'
 import flag from 'cozy-flags'
-import { QuotaPaywall } from 'cozy-ui-plus/dist/Paywall'
 
 import {
   ROOT_DIR_ID,
@@ -13,6 +12,7 @@ import {
   MAX_UPLOAD_FILE_COUNT
 } from '@/constants/config'
 import { getEntriesTypeTranslated } from '@/lib/entries'
+import { lazyComponent } from '@/lib/lazyComponent'
 import logger from '@/lib/logger'
 import { showModal } from '@/lib/react-cozy-helpers'
 import { getFolderContent, getFolderContentQueries } from '@/modules/selectors'
@@ -27,6 +27,11 @@ import {
 import UploadConflictDialog from '@/modules/upload/UploadConflictDialog'
 import UploadLimitDialog from '@/modules/upload/UploadLimitDialog'
 import { hasPreflightUploadConflicts } from '@/modules/upload/preflightConflicts'
+
+// Only shown once an upload exceeds the quota; its markdown renderer is heavy
+const QuotaPaywall = lazyComponent(() => import('cozy-ui-plus/dist/Paywall'), {
+  name: 'QuotaPaywall'
+})
 
 export const SORT_FOLDER = 'SORT_FOLDER'
 export const OPERATION_REDIRECTED = 'navigation/OPERATION_REDIRECTED'
