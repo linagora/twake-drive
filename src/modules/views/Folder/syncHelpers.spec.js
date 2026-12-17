@@ -4,7 +4,7 @@ import {
   computeSyncingFakeFile,
   checkSyncingFakeFileObsolescence,
   isReferencedByShareInSharingContext,
-  isReceivedShare,
+  shouldHideFromDriveListing,
   filterOutReceivedShares
 } from './syncHelpers'
 
@@ -205,7 +205,7 @@ describe('syncHelpers', () => {
     })
   })
 
-  describe('isReceivedShare', () => {
+  describe('shouldHideFromDriveListing', () => {
     const sharingRoot = {
       _id: 'shared-folder-id',
       relationships: {
@@ -224,19 +224,19 @@ describe('syncHelpers', () => {
     }
 
     it('returns true when referenced by a sharing the user does not own', () => {
-      expect(isReceivedShare(sharingRoot, () => false)).toBe(true)
+      expect(shouldHideFromDriveListing(sharingRoot, () => false)).toBe(true)
     })
 
     it('returns false for the owner of the sharing', () => {
-      expect(isReceivedShare(sharingRoot, () => true)).toBe(false)
+      expect(shouldHideFromDriveListing(sharingRoot, () => true)).toBe(false)
     })
 
     it('returns false when not referenced by any sharing', () => {
-      expect(isReceivedShare(ownFile, () => false)).toBe(false)
+      expect(shouldHideFromDriveListing(ownFile, () => false)).toBe(false)
     })
 
     it('returns false when there is no referenced_by relationship', () => {
-      expect(isReceivedShare({ _id: 'x' }, () => false)).toBe(false)
+      expect(shouldHideFromDriveListing({ _id: 'x' }, () => false)).toBe(false)
     })
 
     it('returns false when referenced_by.data is null', () => {
@@ -244,7 +244,7 @@ describe('syncHelpers', () => {
         _id: 'x',
         relationships: { referenced_by: { data: null } }
       }
-      expect(isReceivedShare(file, () => false)).toBe(false)
+      expect(shouldHideFromDriveListing(file, () => false)).toBe(false)
     })
 
     it('returns true for a sharing shortcut cozy-sharing takes for an owned file', () => {
@@ -253,12 +253,12 @@ describe('syncHelpers', () => {
         class: 'shortcut',
         metadata: { sharing: { status: 'seen' } }
       }
-      expect(isReceivedShare(shortcut, () => true)).toBe(true)
+      expect(shouldHideFromDriveListing(shortcut, () => true)).toBe(true)
     })
 
     it('returns false for a shortcut created by the user', () => {
       const bookmark = { _id: 'x', class: 'shortcut', metadata: {} }
-      expect(isReceivedShare(bookmark, () => true)).toBe(false)
+      expect(shouldHideFromDriveListing(bookmark, () => true)).toBe(false)
     })
 
     it('only recognizes the sharing shortcuts while the sharings are loading', () => {
@@ -266,8 +266,8 @@ describe('syncHelpers', () => {
         ...sharingRoot,
         metadata: { sharing: { status: 'new' } }
       }
-      expect(isReceivedShare(shortcut, null)).toBe(true)
-      expect(isReceivedShare(sharingRoot, null)).toBe(false)
+      expect(shouldHideFromDriveListing(shortcut, null)).toBe(true)
+      expect(shouldHideFromDriveListing(sharingRoot, null)).toBe(false)
     })
 
     it('keeps the received shares in Partages reçus, but not their shortcuts', () => {
@@ -276,8 +276,8 @@ describe('syncHelpers', () => {
         ...received,
         metadata: { sharing: { status: 'seen' } }
       }
-      expect(isReceivedShare(received, () => false)).toBe(false)
-      expect(isReceivedShare(shortcut, () => false)).toBe(true)
+      expect(shouldHideFromDriveListing(received, () => false)).toBe(false)
+      expect(shouldHideFromDriveListing(shortcut, () => false)).toBe(true)
     })
   })
 

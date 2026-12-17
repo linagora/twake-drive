@@ -6,7 +6,7 @@ import { useSharingContext } from 'cozy-sharing'
 import { useBreadcrumbPath } from '@/modules/breadcrumb/hooks/useBreadcrumbPath'
 import { useDriveQueries } from '@/modules/views/Drive/useDriveQueries'
 import { sortFiles } from '@/modules/views/Folder/sortFiles'
-import { isReceivedShare } from '@/modules/views/Folder/syncHelpers'
+import { shouldHideFromDriveListing } from '@/modules/views/Folder/syncHelpers'
 
 const useMoveDocuments = (folders, files) => {
   // The picker needs the stored documents, not hydrated old-version relationships.
@@ -128,7 +128,7 @@ const MoveLocalFolderContent = ({
   const items = useMemo(() => {
     const isOwner = allLoaded ? sharing.isOwner : null
     const fetched = filterReceivedShares
-      ? listed.filter(item => !isReceivedShare(item, isOwner))
+      ? listed.filter(item => !shouldHideFromDriveListing(item, isOwner))
       : listed
     const ids = new Set(fetched.map(item => item._id))
     const added = additionalItems.filter(
