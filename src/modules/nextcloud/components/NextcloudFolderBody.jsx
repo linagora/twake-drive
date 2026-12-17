@@ -3,6 +3,7 @@ import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
 
 import { useClient } from 'cozy-client'
 import { makeActions } from 'cozy-ui/transpiled/react/ActionsMenu/Actions'
+import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
 import { moveNextcloud } from './actions/moveNextcloud'
@@ -17,6 +18,7 @@ import { downloadNextcloudFile } from '@/modules/nextcloud/components/actions/do
 import { openWithinNextcloud } from '@/modules/nextcloud/components/actions/openWithinNextcloud'
 import { rename } from '@/modules/nextcloud/components/actions/rename'
 import { shareNextcloudFile } from '@/modules/nextcloud/components/actions/shareNextcloudFile'
+import FolderViewBodyVz from '@/modules/views/Folder/virtualized/FolderViewBody'
 
 const NextcloudFolderBody = ({ path, queryResults }) => {
   const [searchParams] = useSearchParams()
@@ -25,6 +27,7 @@ const NextcloudFolderBody = ({ path, queryResults }) => {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { hasClipboardData } = useClipboardContext()
+  const { isMobile } = useBreakpoints()
 
   const allItems =
     queryResults?.reduce((acc, result) => {
@@ -65,12 +68,21 @@ const NextcloudFolderBody = ({ path, queryResults }) => {
     }
   )
 
-  return (
+  return isMobile ? (
     <FolderBody
       folderId={path}
       queryResults={queryResults}
       actions={fileActions}
       withFilePath={false}
+    />
+  ) : (
+    <FolderViewBodyVz
+      currentFolderId={path}
+      queryResults={queryResults}
+      actions={fileActions}
+      canUpload={false}
+      canDrag={false}
+      orderProps={{ keepQueryOrder: true }}
     />
   )
 }
