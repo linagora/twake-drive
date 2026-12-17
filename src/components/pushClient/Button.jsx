@@ -1,4 +1,3 @@
-import localforage from 'localforage'
 import React, { useState, useEffect } from 'react'
 
 import { Icon, CrossSmall, Drive } from '@linagora/twake-icons'
@@ -18,6 +17,7 @@ import {
   DESKTOP_BANNER
 } from '@/components/pushClient'
 import Config from '@/config/config.json'
+import localforage from '@/lib/lazyLocalforage'
 
 const ButtonClient = ({ client, t }) => {
   const [mustShow, setMustShow] = useState(false)
