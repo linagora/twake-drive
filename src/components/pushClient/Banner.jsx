@@ -25,7 +25,10 @@ import {
   DESKTOP_BANNER
 } from '@/components/pushClient'
 import Config from '@/config/config.json'
-import localforage from '@/lib/lazyLocalforage'
+import {
+  dismissPromotion,
+  isPromotionDismissed
+} from '@/lib/dismissedPromotions'
 
 class BannerClient extends Component {
   state = {
@@ -38,7 +41,7 @@ class BannerClient extends Component {
 
   async componentDidMount() {
     this.willUnmount = false
-    const seen = (await localforage.getItem(DESKTOP_BANNER)) || false
+    const seen = await isPromotionDismissed(DESKTOP_BANNER)
     if (!seen) {
       const mustSee = !(await isClientAlreadyInstalled(this.props.client))
       if (mustSee && !this.willUnmount) {
@@ -51,7 +54,7 @@ class BannerClient extends Component {
   }
 
   markAsSeen() {
-    localforage.setItem(DESKTOP_BANNER, true)
+    dismissPromotion(DESKTOP_BANNER)
     this.setState({ mustShow: false })
   }
 

@@ -6874,7 +6874,6 @@ __metadata:
     jest: "npm:^30.0.0"
     jest-environment-jsdom: "npm:^30.0.0"
     jiti: "npm:^2.6.1"
-    localforage: "npm:1.10.0"
     lodash: "npm:4.18.1"
     lottie-react: "npm:^2.4.1"
     marked: "npm:^16.3.0"
@@ -11328,7 +11327,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"localforage@npm:1.10.0, localforage@npm:^1.8.1":
+"localforage@npm:^1.8.1":
   version: 1.10.0
   resolution: "localforage@npm:1.10.0"
   dependencies:
