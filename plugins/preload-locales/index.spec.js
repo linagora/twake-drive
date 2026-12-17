@@ -1,20 +1,15 @@
 import { addLocalePreloads } from './index.mjs'
 
 const html = '<html lang="{{.Locale}}"><head></head><body></body></html>'
-const namedChunks = new Map([
-  ['main', { files: new Set(['static/js/main.1a.js']) }],
-  [
-    'locale-en-json',
-    { files: new Set(['static/js/async/locale-en-json.2b.js']) }
-  ],
+const chunkGroup = (...files) => ({ getFiles: () => files })
+const namedChunkGroups = new Map([
+  ['main', chunkGroup('static/js/main.1a.js')],
+  ['locale-en-json', chunkGroup('static/js/async/locale-en-json.2b.js')],
   [
     'locale-fr-json',
-    { files: new Set(['static/js/async/locale-fr-json.3c.js']) }
+    chunkGroup('static/js/async/5e.js', 'static/js/async/locale-fr-json.3c.js')
   ],
-  [
-    'locale-ja-json',
-    { files: new Set(['static/js/async/locale-ja-json.4d.js']) }
-  ]
+  ['locale-ja-json', chunkGroup('static/js/async/locale-ja-json.4d.js')]
 ])
 
 // cozy-flagship-app serves index.html itself and only substitutes the literal
@@ -28,7 +23,10 @@ const renderLikeFlagship = (template, values) =>
 const parse = source => new DOMParser().parseFromString(source, 'text/html')
 
 describe('addLocalePreloads', () => {
-  const output = addLocalePreloads(html, { namedChunks, publicPath: '/' })
+  const output = addLocalePreloads(html, {
+    namedChunkGroups,
+    publicPath: '/'
+  })
 
   it('shows no template text when served by the flagship app', () => {
     const doc = parse(renderLikeFlagship(output, { Locale: 'fr' }))
@@ -53,5 +51,11 @@ describe('addLocalePreloads', () => {
     )
     const doc = parse(renderLikeFlagship(output, { Locale: 'fr' }))
     expect(doc.querySelectorAll('link[rel="preload"]')).toHaveLength(1)
+  })
+
+  it('preloads the chunks split out of a locale chunk group', () => {
+    expect(output).toContain(
+      '<link rel="{{if eq .Locale `fr`}}preload{{end}}" as="script" href="/static/js/async/5e.js" />'
+    )
   })
 })

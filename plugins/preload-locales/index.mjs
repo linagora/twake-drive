@@ -8,16 +8,19 @@
 // the condition stays inside the rel attribute so that, left unrendered, it
 // gives an inert link instead of visible text. Backquotes keep the attribute
 // quotes balanced.
-export const addLocalePreloads = (html, { namedChunks, publicPath }) => {
+// Libraries name their dictionary chunks the same way, so Rspack merges them
+// into the app's chunk group, and its vendor split can move their part into
+// another chunk: preload every file of the group.
+export const addLocalePreloads = (html, { namedChunkGroups, publicPath }) => {
   const preloads = []
-  for (const [name, chunk] of namedChunks) {
+  for (const [name, chunkGroup] of namedChunkGroups) {
     const locale = name.match(/^locale-(.+)-json$/)?.[1]
     if (!locale) continue
     const rel =
       locale === 'en'
         ? 'preload'
         : `{{if eq .Locale \`${locale}\`}}preload{{end}}`
-    for (const file of chunk.files) {
+    for (const file of chunkGroup.getFiles()) {
       if (!file.endsWith('.js')) continue
       preloads.push(
         `<link rel="${rel}" as="script" href="${publicPath}${file}" />`
@@ -32,7 +35,7 @@ export const preloadLocalesPlugin = {
   setup(api) {
     api.modifyHTML((html, { compilation }) =>
       addLocalePreloads(html, {
-        namedChunks: compilation.namedChunks,
+        namedChunkGroups: compilation.namedChunkGroups,
         publicPath: compilation.outputOptions.publicPath
       })
     )
