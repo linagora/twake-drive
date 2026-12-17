@@ -2,6 +2,8 @@ import get from 'lodash/get'
 
 import { isSharingShortcut } from 'cozy-client/dist/models/file'
 
+import { SHAREDWITHME_DIR_ID } from '@/constants/config'
+
 /**
  * Whether there is a file referenced by a share id
  * @param {array} queryResults - List of folders and files
@@ -148,12 +150,15 @@ export const computeSyncingFakeFile = ({
  *
  * A sharing shortcut only exists on the recipient side. It does not go through
  * `isOwner`, which answers true for the files it has no sharing for.
+ *
+ * A received share in Partages reçus is where it belongs, so it is not counted.
  * @param {object} file - An io.cozy.files doc
  * @param {function|null} isOwner - cozy-sharing predicate, true when the instance owns the sharing of the given file id, null until the sharings are loaded
  * @returns {bool}
  */
 export const isReceivedShare = (file, isOwner) => {
   if (isSharingShortcut(file)) return true
+  if (file.dir_id === SHAREDWITHME_DIR_ID) return false
   if (!isOwner) return false
 
   const fileReferences = get(file, 'relationships.referenced_by.data') || []
