@@ -140,23 +140,20 @@ export const computeSyncingFakeFile = ({
 }
 
 /**
- * Whether the file is the root of a sharing the current instance received
- * (i.e. is referenced by an io.cozy.sharings the user does not own).
- *
- * The stack tags both the owner's shared folder and the recipient's copy with
- * an io.cozy.sharings reference, so ownership is what tells them apart: the
- * recipient must not see the received share among their own files (it belongs
- * in the Sharings section), while the owner keeps their folder in place.
- *
- * A sharing shortcut only exists on the recipient side. It does not go through
- * `isOwner`, which answers true for the files it has no sharing for.
- *
- * A received share in Partages reçus is where it belongs, so it is not counted.
+ * Whether a file or folder is hidden from the Drive listings (My Drive, the
+ * Move dialog and the file picker) because it belongs in the Sharings section:
+ * - a shortcut the stack creates for a received sharing, always. The document
+ *   alone tells it apart, so it does not go through `isOwner`, which answers
+ *   true for the files it has no sharing for;
+ * - the root of a received share, once the sharings are loaded. The stack tags
+ *   both the owner's shared folder and the recipient's copy with an
+ *   io.cozy.sharings reference, so ownership is what tells them apart. It stays
+ *   listed in Partages reçus, where the stack puts it.
  * @param {object} file - An io.cozy.files doc
  * @param {function|null} isOwner - cozy-sharing predicate, true when the instance owns the sharing of the given file id, null until the sharings are loaded
  * @returns {bool}
  */
-export const isReceivedShare = (file, isOwner) => {
+export const shouldHideFromDriveListing = (file, isOwner) => {
   if (isSharingShortcut(file)) return true
   if (file.dir_id === SHAREDWITHME_DIR_ID) return false
   if (!isOwner) return false
@@ -181,7 +178,9 @@ export const isReceivedShare = (file, isOwner) => {
 export const filterOutReceivedShares = (queryResults, isOwner) =>
   queryResults.map(result => {
     if (!result?.data) return result
-    const data = result.data.filter(file => !isReceivedShare(file, isOwner))
+    const data = result.data.filter(
+      file => !shouldHideFromDriveListing(file, isOwner)
+    )
     return { ...result, data, count: data.length }
   })
 
