@@ -49,6 +49,21 @@ import FolderViewBodyVz from '@/modules/views/Folder/virtualized/FolderViewBody'
 import { useReportSpaceFiles } from '@/modules/views/Space/useReportSpaceFiles'
 import { buildSharedDriveIdQuery } from '@/queries'
 
+const FOLDER_ACTIONS = [
+  share,
+  download,
+  hr,
+  rename,
+  moveTo,
+  duplicateTo,
+  personalizeFolder,
+  infos,
+  hr,
+  versions,
+  hr,
+  trash
+]
+
 function SharedDriveFolderActions({
   driveId,
   folderId,
@@ -249,24 +264,7 @@ function SharedDriveFolderViewContent({ sharing, driveId, folderId }) {
   )
 
   const actions = useMemo(
-    () =>
-      makeActions(
-        [
-          share,
-          download,
-          hr,
-          rename,
-          moveTo,
-          duplicateTo,
-          personalizeFolder,
-          infos,
-          hr,
-          versions,
-          hr,
-          trash
-        ],
-        actionsOptions
-      ),
+    () => makeActions(FOLDER_ACTIONS, actionsOptions),
     [actionsOptions]
   )
 
