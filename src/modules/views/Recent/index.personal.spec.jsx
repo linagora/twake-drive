@@ -109,7 +109,7 @@ const firstPage = {
       name: 'spec.txt',
       dir_id: 'drive-root',
       driveId: 'drive-1',
-      path: '/spec.txt'
+      path: '/Team/spec.txt'
     }),
     file('note', {
       name: 'meeting.cozy-note',
@@ -142,16 +142,6 @@ const page = (ids, nextCursor) => ({
     ? { links: { next: `/files/recents?page%5Bcursor%5D=${nextCursor}` } }
     : {})
 })
-
-const sharedDrives = {
-  data: [
-    {
-      type: 'io.cozy.sharings',
-      id: 'drive-1',
-      attributes: { description: 'Team drive', drive: true }
-    }
-  ]
-}
 
 const trashPage = {
   data: [
@@ -195,7 +185,6 @@ const setup = ({ pages = [firstPage] } = {}) => {
         ? remainingPages.shift()
         : remainingPages[0]
     }
-    if (path === '/sharings/drives') return sharedDrives
     if (method === 'POST' && path.includes('/trash/')) {
       const id = path.split('/').pop()
       return { data: file(id, { trashed: false }) }
@@ -287,7 +276,7 @@ describe('Recent view with the personal recents of the stack', () => {
         [...document.querySelectorAll('.fil-file-path')].map(node =>
           removeNonASCII(node.textContent)
         )
-      ).toEqual(expect.arrayContaining(['2026', '/', 'Team drive']))
+      ).toEqual(expect.arrayContaining(['2026', '/', 'Team']))
     )
   })
 
