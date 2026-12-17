@@ -3,6 +3,7 @@ import React from 'react'
 import { useParams } from 'react-router-dom'
 
 import { createMockClient, useQuery } from 'cozy-client'
+import flag from 'cozy-flags'
 
 import { SharedDriveFolderView } from './SharedDriveFolderView'
 import AppLike from 'test/components/AppLike'
@@ -17,6 +18,7 @@ jest.mock('cozy-client', () => ({
   ...jest.requireActual('cozy-client'),
   useQuery: jest.fn()
 }))
+jest.mock('cozy-flags', () => jest.fn())
 jest.mock('@/components/useHead', () => jest.fn())
 jest.mock('@/hooks', () => ({
   ...jest.requireActual('@/hooks'),
@@ -34,6 +36,13 @@ jest.mock('@/modules/shareddrives/components/SharedDriveBreadcrumb', () => ({
 jest.mock('@/modules/shareddrives/components/SharedDriveFolderBody', () => ({
   SharedDriveFolderBody: () => <div data-testid="shared-drive-content" />
 }))
+const mockFolderViewBody = jest.fn(() => (
+  <div data-testid="shared-drive-content" />
+))
+jest.mock(
+  '@/modules/views/Folder/virtualized/FolderViewBody',
+  () => props => mockFolderViewBody(props)
+)
 jest.mock('@/modules/drive/Toolbar', () => ({ showShareButton, canUpload }) => (
   <>
     {showShareButton ? <button>Share</button> : null}
@@ -137,6 +146,15 @@ describe('SharedDriveFolderView', () => {
     render(<SharedDriveFolderView />, { wrapper: WriterWrapper })
 
     expect(screen.getAllByRole('button', { name: 'Upload' })).toHaveLength(1)
+  })
+
+  it('offers to summarise a file with AI on desktop', () => {
+    flag.mockImplementation(name => name === 'drive.virtualization.enabled')
+
+    render(<SharedDriveFolderView />, { wrapper: Wrapper })
+
+    const { actions } = mockFolderViewBody.mock.lastCall[0]
+    expect(actions.some(action => 'summariseByAI' in action)).toBe(true)
   })
 
   it('does not show the root share button in a subfolder', () => {

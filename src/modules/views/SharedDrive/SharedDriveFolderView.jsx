@@ -24,7 +24,8 @@ import {
   rename,
   trash,
   hr,
-  share
+  share,
+  summariseByAI
 } from '@/modules/actions'
 import { duplicateTo } from '@/modules/actions/components/duplicateTo'
 import { moveTo } from '@/modules/actions/components/moveTo'
@@ -52,6 +53,8 @@ import { buildSharedDriveIdQuery } from '@/queries'
 const FOLDER_ACTIONS = [
   share,
   download,
+  hr,
+  summariseByAI,
   hr,
   rename,
   moveTo,
