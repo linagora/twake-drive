@@ -4,11 +4,12 @@ import { Route, Navigate } from 'react-router-dom'
 import { shouldBeOpenedByOnlyOffice } from 'cozy-client/dist/models/file'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
-import FileHistory from '@/components/FileHistory'
+import { FilesViewerLoading } from '@/components/FilesViewerLoading'
+import Loader from '@/components/Loader'
+import { lazyComponent } from '@/lib/lazyComponent'
 import { SentryRoutes } from '@/lib/sentry'
 import ExternalRedirect from '@/modules/navigation/ExternalRedirect'
 import { PublicNoteRedirect } from '@/modules/navigation/PublicNoteRedirect'
-import LightFileViewer from '@/modules/public/LightFileViewer'
 import PublicLayout from '@/modules/public/PublicLayout'
 import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import {
@@ -16,11 +17,6 @@ import {
   isExcalidrawEnabled
 } from '@/modules/views/Excalidraw/helpers'
 import { getPublicExcalidrawRoutes } from '@/modules/views/Excalidraw/routes'
-import { PublicFolderDuplicateView } from '@/modules/views/Folder/PublicFolderDuplicateView'
-import { MovePublicFilesView } from '@/modules/views/Modal/MovePublicFilesView'
-import OnlyOfficeView from '@/modules/views/OnlyOffice'
-import OnlyOfficeCreateView from '@/modules/views/OnlyOffice/Create'
-import OnlyOfficePaywallView from '@/modules/views/OnlyOffice/OnlyOfficePaywallView'
 import {
   isOfficeEnabled,
   canEditPdfWithOnlyOffice,
@@ -28,8 +24,39 @@ import {
 } from '@/modules/views/OnlyOffice/helpers'
 import { isPdfEditorEnabled } from '@/modules/views/Pdf/helpers'
 import { getPublicPdfRoutes } from '@/modules/views/Pdf/routes'
-import { PublicFileViewer } from '@/modules/views/Public/PublicFileViewer'
 import { PublicFolderView } from '@/modules/views/Public/PublicFolderView'
+
+// The folder view is in the startup chunks. The viewer, the editors and the
+// modals are downloaded when their route matches: a shared folder does not
+// need the viewer to show its files.
+const LightFileViewer = lazyComponent(
+  () => import('@/modules/public/LightFileViewer'),
+  { fallback: <FilesViewerLoading /> }
+)
+const PublicFileViewer = lazyComponent(
+  () => import('@/modules/views/Public/PublicFileViewer'),
+  { name: 'PublicFileViewer', fallback: <FilesViewerLoading /> }
+)
+const OnlyOfficeView = lazyComponent(
+  () => import('@/modules/views/OnlyOffice'),
+  { fallback: <Loader /> }
+)
+const OnlyOfficeCreateView = lazyComponent(
+  () => import('@/modules/views/OnlyOffice/Create'),
+  { fallback: <Loader /> }
+)
+const OnlyOfficePaywallView = lazyComponent(
+  () => import('@/modules/views/OnlyOffice/OnlyOfficePaywallView')
+)
+const FileHistory = lazyComponent(() => import('@/components/FileHistory'))
+const MovePublicFilesView = lazyComponent(
+  () => import('@/modules/views/Modal/MovePublicFilesView'),
+  { name: 'MovePublicFilesView' }
+)
+const PublicFolderDuplicateView = lazyComponent(
+  () => import('@/modules/views/Folder/PublicFolderDuplicateView'),
+  { name: 'PublicFolderDuplicateView' }
+)
 
 // Group the flag-gated editor routes so the AppRouter switch stays small.
 const getPublicEditorRoutes = ({ isReadOnly, isExcalidrawShared, data }) => (

@@ -7,6 +7,7 @@ import Viewer, { FooterActionButtons, ToolbarButtons } from 'cozy-viewer'
 import { PdfEditButton } from './PdfEditButton'
 import './pdfViewerLayers.css'
 
+import '@/lib/pdfjsWorker'
 import { makeOnlyOfficeFileRoute } from '@/modules/views/OnlyOffice/helpers'
 import { isPdf, makePdfRoute } from '@/modules/views/Pdf/helpers'
 

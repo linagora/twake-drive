@@ -4,7 +4,6 @@ import { Outlet, useNavigate, useParams } from 'react-router-dom'
 
 import { BarComponent } from 'cozy-bar'
 import { RealTimeQueries } from 'cozy-client'
-import CozyDevtools from 'cozy-devtools'
 import flag from 'cozy-flags'
 import FlagSwitcher from 'cozy-flags/dist/FlagSwitcher'
 import { Layout as LayoutUI } from 'cozy-ui/transpiled/react/Layout'
@@ -24,6 +23,7 @@ import useCurrentFolderId from '@/hooks/useCurrentFolderId'
 import useCurrentFolderWriteAccess from '@/hooks/useCurrentFolderWriteAccess'
 import { NEXTCLOUD_MIGRATIONS_DOCTYPE } from '@/lib/doctypes'
 import { initFlags } from '@/lib/flags'
+import { lazyComponent } from '@/lib/lazyComponent'
 import AddMenuProvider from '@/modules/drive/AddMenu/AddMenuProvider'
 import AddButton from '@/modules/drive/Toolbar/components/AddButton'
 import { NavProvider, useNavContext } from '@/modules/navigation/NavContext'
@@ -36,6 +36,9 @@ import { SelectionProvider } from '@/modules/selection/SelectionProvider'
 import { NewItemHighlightProvider } from '@/modules/upload/NewItemHighlightProvider'
 import { UploadButton } from '@/modules/upload/UploadButton'
 import UploadQueue from '@/modules/upload/UploadQueue'
+
+// Only the debug flag shows the devtools: keep them out of the startup chunks
+const CozyDevtools = lazyComponent(() => import('cozy-devtools'))
 
 initFlags()
 
