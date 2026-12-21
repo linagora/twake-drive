@@ -249,6 +249,12 @@
       "type": "io.cozy.settings",
       "verbs": ["GET"]
     },
+    "notificationPreferences": {
+      "description": "Required to save the notification preferences",
+      "type": "io.cozy.settings",
+      "verbs": ["PUT"],
+      "values": ["io.cozy.settings.notifications"]
+    },
     "oauth": {
       "description": "Required to display the cozy-desktop banner",
       "type": "io.cozy.oauth.clients",
