@@ -6859,11 +6859,11 @@ __metadata:
     cozy-pouch-link: "npm:^62.5.0"
     cozy-realtime: "npm:^6.0.0"
     cozy-search: "npm:^5.0.6"
-    cozy-sharing: "npm:^48.0.1"
+    cozy-sharing: "npm:^48.0.3"
     cozy-stack-client: "npm:^63.0.1"
     cozy-tsconfig: "npm:^1.8.1"
     cozy-ui: "npm:^148.0.2"
-    cozy-ui-plus: "npm:^15.0.25"
+    cozy-ui-plus: "npm:^15.0.26"
     cozy-viewer: "npm:^33.0.19"
     css-mediaquery: "npm:0.1.2"
     date-fns: "npm:2.30.0"
@@ -7013,15 +7013,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-sharing@npm:^48.0.1":
-  version: 48.0.1
-  resolution: "cozy-sharing@npm:48.0.1"
+"cozy-sharing@npm:^48.0.3":
+  version: 48.0.3
+  resolution: "cozy-sharing@npm:48.0.3"
   dependencies:
     "@cozy/minilog": "npm:^1.0.0"
     classnames: "npm:^2.5.1"
     date-fns: "npm:2.30.0"
     lodash: "npm:^4.17.21"
-    react-tooltip: "npm:^3.11.1"
     rooks: "npm:7.14.1"
     snarkdown: "npm:^2.0.0"
   peerDependencies:
@@ -7037,7 +7036,7 @@ __metadata:
     react: ">=16.12.0"
     react-router: ">=5.0.1"
     twake-i18n: ">=0.3.0"
-  checksum: 10/1fad22700c8d6d1b750c19990d175fbb5054b476a2000101eb1fe79122038fbf53de0cd2c20a2812289427c54b14daa5b3124d60b44f4f334e311ce60ad9d02a
+  checksum: 10/a71a7da284cf8af3b611df17a52ddb7eaa2099b5f0be658aa923cc68a9d3bdb7ef2ba2f9a8b25333f9984655e2a163b129c2d1bf03ecfb16e87084bfde8ec5f2
   languageName: node
   linkType: hard
 
@@ -7081,9 +7080,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-ui-plus@npm:^15.0.25":
-  version: 15.0.25
-  resolution: "cozy-ui-plus@npm:15.0.25"
+"cozy-ui-plus@npm:^15.0.26":
+  version: 15.0.27
+  resolution: "cozy-ui-plus@npm:15.0.27"
   dependencies:
     classnames: "npm:^2.5.1"
     final-form: "npm:4.20.9"
@@ -7104,7 +7103,7 @@ __metadata:
     react: ^16 || ^17 || ^18
     react-dom: ^16 || ^17 || ^18
     twake-i18n: ">=0.3.0"
-  checksum: 10/1a841fda80614b2d02d8b03ce1c25a20ce9510d7d64f1034d3df3c92a9351aa63c1b1c706e79147a76e0fbcff76843ecd772a10dada1d2b199318b5c951ddf6c
+  checksum: 10/8cf3a32ad022b8bb64c237f872f5713f40dc6e5f8605bfce99ff019632f0da72308c3ddd1f6bcf64c44926d1bc64620b49a669568056306eca2f4f616e944d68
   languageName: node
   linkType: hard
 
@@ -13955,18 +13954,6 @@ __metadata:
   dependencies:
     object-assign: "npm:^3.0.0"
   checksum: 10/495a9262a72dbb25ddfa0e44bef7c78401c2fd265115553e8789ac2a72908f12d9a4109437be36bcae45d9dd4e932fef08e94ad232f01e68051cb607120094d7
-  languageName: node
-  linkType: hard
-
-"react-tooltip@npm:^3.11.1":
-  version: 3.11.6
-  resolution: "react-tooltip@npm:3.11.6"
-  dependencies:
-    prop-types: "npm:^15.6.0"
-  peerDependencies:
-    react: "*"
-    react-dom: "*"
-  checksum: 10/89ec5e02c9204866f9ba9c9c1f1b26698cbd53695be29c9132a387d94832ffbe047bfa8e1a381f0b3039ca6458115d1611ea36ac44ca0e362214f601b82c3361
   languageName: node
   linkType: hard
 
