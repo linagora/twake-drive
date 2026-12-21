@@ -91,7 +91,7 @@ const FolderBody = ({
             viewType={viewType}
           />
         ) : null}
-        <FileListBody selectionModeActive={false}>
+        <FileListBody>
           {!hasData && !needsToWait && (
             <div
               className={cx(
@@ -144,7 +144,6 @@ const FolderBody = ({
                           actions={actions}
                           refreshFolderContent={refreshFolderContent}
                           isInSyncFromSharing={isInSyncFromSharing}
-                          withSelectionCheckbox
                           canInteractWith={canInteractWith}
                         />
                       </RightClickFileMenu>

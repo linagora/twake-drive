@@ -101,7 +101,7 @@ const FolderViewBody = ({
             switchViewType={switchView}
           />
         )}
-        <FileListBody selectionModeActive={false}>
+        <FileListBody>
           {!hasDataToShow && !needsToWait && (
             <FileListBodyWrapper viewType={viewType} isDesktop={isDesktop}>
               <AddFolder
@@ -129,10 +129,8 @@ const FolderViewBody = ({
                 {syncingFakeFile && (
                   <File
                     attributes={syncingFakeFile}
-                    withSelectionCheckbox={false}
                     actions={[]}
                     isInSyncFromSharing={true}
-                    disableSelection={true}
                   />
                 )}
                 <AddFolder
@@ -149,7 +147,6 @@ const FolderViewBody = ({
                       <File
                         key={file._id}
                         attributes={file}
-                        withSelectionCheckbox
                         withFilePath={withFilePath}
                         thumbnailSizeBig={isBigThumbnail}
                         actions={actions}
