@@ -26,9 +26,6 @@
     &:hover
         background inherit
 
-.fil-content-row-bigger
-    height 8rem
-
 .fil-content-head-grid-view
     display none
 
@@ -56,9 +53,6 @@
         transform rotate(-90deg) translateY(-100%)
         transform-origin top right
         opacity 0
-
-    &--center
-        align-items center
 
 .fil-content-grid-item
     height 12rem
@@ -124,7 +118,6 @@ column-width-large = 40%
 column-width-medium = 20%
 column-width-small = 15%
 column-width-thumbnail = 3rem
-column-width-thumbnail-bigger = 7rem
 
 .fil-content-file
     flex 0 1 column-width-large
@@ -154,13 +147,6 @@ column-width-thumbnail-bigger = 7rem
         overflow       hidden
         color var(--primaryTextColor)
         height 100%
-
-.fil-content-row-bigger
-    .fil-content-cell.fil-content-file
-        flex 0 1 "calc(%s - %s)" % (column-width-large column-width-thumbnail-bigger)
-
-    .fil-content-file-action
-        margin-right 0
 
 .fil-content-grid-view.fil-content-cell
     white-space normal
@@ -226,10 +212,6 @@ column-width-thumbnail-bigger = 7rem
 .fil-content-size
     flex 0 0 column-width-small
 
-.fil-content-narrow
-    flex 0 0 column-width-thumbnail
-    text-align center
-
 .fil-content-status
 .fil-content-header-status
     flex 0 0 column-width-medium
@@ -286,10 +268,6 @@ column-width-thumbnail-bigger = 7rem
         text-overflow ellipsis
         white-space nowrap
 
-    .fil-file-filename-spinner
-        display table-cell
-        white-space nowrap
-
 .fil-file-description
     display flex
     justify-content flex-start
@@ -326,13 +304,6 @@ column-width-thumbnail-bigger = 7rem
 
 .fil-file-infos
     display none
-
-.fil-file-shared
-    color var(--actionColorActive)
-    font-size .75rem
-
-.fil-file-shared-icon
-    margin-right .2rem
 
 @keyframes placeHolderShimmer
     0%
@@ -422,10 +393,6 @@ column-width-thumbnail-bigger = 7rem
 // -- responsive
 
 +medium-screen()
-    .fil-content-table-selection
-        .fil-content-body
-            margin-bottom 3rem
-
     .fil-content-body--withFabActive
         padding-bottom calc(56px + 2rem) // Fab size + margins around
 
@@ -436,9 +403,6 @@ column-width-thumbnail-bigger = 7rem
 
     .fil-content-row
         height 4rem
-
-    .fil-content-row-bigger
-        height 8rem
 
     .fil-content-head
     .fil-content-date
@@ -462,7 +426,6 @@ column-width-thumbnail-bigger = 7rem
         width 100%
 
     .fil-content-cell.fil-content-file
-    .fil-content-row-bigger .fil-content-cell.fil-content-file
         flex 1 1 auto
 
     .fil-content-status
