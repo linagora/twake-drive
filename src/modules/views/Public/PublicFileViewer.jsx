@@ -1,11 +1,14 @@
 import React, { useMemo, useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 
+import { Dialog } from 'cozy-ui/transpiled/react/CozyDialogs'
 import { ForwardOrDownloadButton } from 'cozy-viewer'
+import { useI18n } from 'twake-i18n'
 
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import useHead from '@/components/useHead'
 import { useCurrentFolderId } from '@/hooks'
+import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import usePublicFilesQuery from '@/modules/views/Public/usePublicFilesQuery'
@@ -13,6 +16,7 @@ import usePublicFilesQuery from '@/modules/views/Public/usePublicFilesQuery'
 const PublicFileViewer = () => {
   const { fileId } = useParams()
   const navigate = useNavigate()
+  const { t } = useI18n()
   useHead()
 
   const [fetchingMore, setFetchingMore] = useState(false)
@@ -81,6 +85,16 @@ const PublicFileViewer = () => {
   // direct stat made by the viewer
   if (currentIndex === -1) {
     return <FilesViewerLoading />
+  }
+
+  if (isProtectedDocsPointer(viewableFiles[viewerIndex])) {
+    return (
+      <Dialog
+        open
+        title={t('FileOpenerExternal.unavailable')}
+        onClose={handleClose}
+      />
+    )
   }
 
   return (

@@ -22,7 +22,10 @@ const FileOpener = ({
   children
 }) => {
   const rowRef = useRef()
-  const { link, openLink } = useFileLink(file, { fromFileList: true })
+  const { link, openLink } = useFileLink(file, {
+    fromFileList: true,
+    fromFolderRow: true
+  })
   const { showAlert } = useAlert()
   const { t } = useI18n()
   const showGenericUnavailability =
