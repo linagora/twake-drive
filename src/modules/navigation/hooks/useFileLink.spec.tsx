@@ -1,15 +1,15 @@
 import { renderHook } from '@testing-library/react'
 import React from 'react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import type { IOCozyFile } from 'cozy-client/types/types'
+import flag from 'cozy-flags'
 
 import { computeIsSharingsOwner, useFileLink } from './useFileLink'
 
-import flag from 'cozy-flags'
-
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
+import { PublicProvider } from '@/modules/public/PublicProvider'
 
 jest.mock('cozy-client', () => ({
   ...jest.requireActual('cozy-client'),
@@ -24,9 +24,6 @@ jest.mock('cozy-sharing', () => ({ useSharingContext: jest.fn() }))
 jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => ({
   __esModule: true,
   default: jest.fn(() => ({ isDesktop: true }))
-}))
-jest.mock('@/modules/public/PublicProvider', () => ({
-  usePublicContext: jest.fn(() => ({ isPublic: false }))
 }))
 jest.mock('@/modules/externalApps/usePointerApps', () => ({
   usePointerApps: jest.fn(() => ({ apps: [], loaded: true }))
@@ -271,5 +268,183 @@ describe('useFileLink on a Docs file whose app is not known', () => {
 
     expect(link.href).toContain('#/bridge/docs/d1')
     expect(link.unavailable).toBe(false)
+  })
+})
+
+describe('useFileLink on a protected Docs pointer', () => {
+  const externalId = '20288689-db7a-4f26-80ae-9362779a4d5f'
+  const metadata = { externalId: 'a120f756-ba48-45d0-81d0-ad28d9bce3f6' }
+  const mime = 'application/vnd.twake.docs'
+  const folderPath = '/folder/folder-id'
+  const clientUrl = 'https://docs.example'
+  const docs = {
+    _id: 'drive-file',
+    _type: 'io.cozy.files',
+    type: 'file',
+    name: 'Plan.docs-note',
+    dir_id: 'folder-id',
+    mime
+  }
+  const pointer = { externalId }
+  const pointerFile = { ...docs, pointer, metadata }
+  const app = {
+    slug: 'docsng',
+    client_url_flag: 'docsng.client-url',
+    pointers: [{ mime, open: '/docs/{externalId}/' }]
+  }
+  const flagMock = jest.mocked(flag)
+  const usePointerAppsMock = jest.mocked(usePointerApps)
+
+  const renderLink = ({
+    file = pointerFile,
+    pathname = folderPath,
+    isPublic = false
+  }: {
+    file?: typeof docs & { driveId?: string }
+    pathname?: string
+    isPublic?: boolean
+  } = {}): ReturnType<typeof useFileLink>['link'] =>
+    renderHook(() => useFileLink(file), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <MemoryRouter future={ROUTER_FUTURE_FLAGS} initialEntries={[pathname]}>
+          <PublicProvider isPublic={isPublic}>
+            <Routes>
+              <Route path="/folder/:folderId" element={children} />
+              <Route
+                path="/sharings/with-me/folder/:folderId"
+                element={children}
+              />
+            </Routes>
+          </PublicProvider>
+        </MemoryRouter>
+      )
+    }).result.current.link
+
+  const expectUnavailableInDrive = (
+    link: ReturnType<typeof useFileLink>['link']
+  ): void => {
+    expect(link.app).toBe('drive')
+    expect(link.unavailable).toBe(true)
+    expect(link.to.pathname).toBe(folderPath)
+    expect(new URL(link.href).hash).toBe(`#${folderPath}`)
+  }
+
+  beforeEach(() => {
+    flagMock.mockImplementation((name: string) =>
+      name === app.client_url_flag
+        ? clientUrl
+        : name === 'drive.docs-v2.enabled'
+    )
+    usePointerAppsMock.mockReturnValue({
+      apps: [app],
+      loaded: true,
+      failed: false
+    })
+  })
+
+  afterEach(() => {
+    flagMock.mockImplementation(() => false)
+    usePointerAppsMock.mockReturnValue({
+      apps: [],
+      loaded: true,
+      failed: false
+    })
+  })
+
+  it.each([undefined, metadata])(
+    'opens the protected UUID with ordinary metadata %p',
+    ordinaryMetadata => {
+      const file = ordinaryMetadata ? pointerFile : { ...docs, pointer }
+      const link = renderLink({ file })
+
+      expect(link.href).toBe(`${clientUrl}/docs/${externalId}/`)
+      expect(link.app).toBe('docsng')
+      expect(link.unavailable).toBe(false)
+    }
+  )
+
+  it.each([null, 'not-a-uuid'])(
+    'does not fall back to ordinary metadata for protected ID %p',
+    externalId => {
+      const file = { ...pointerFile, pointer: { externalId } }
+
+      expectUnavailableInDrive(renderLink({ file }))
+    }
+  )
+
+  it('stays in Drive when the manifest route is unusable, even with ordinary metadata', () => {
+    usePointerAppsMock.mockReturnValue({
+      apps: [{ ...app, pointers: [{ mime, create: '/docs/new/' }] }],
+      loaded: true,
+      failed: false
+    })
+
+    expectUnavailableInDrive(renderLink())
+  })
+
+  it('stays in Drive when the manifest client URL is unusable, even with ordinary metadata', () => {
+    flagMock.mockImplementation((name: string) =>
+      name === app.client_url_flag
+        ? 'not a URL'
+        : name === 'drive.docs-v2.enabled'
+    )
+
+    expectUnavailableInDrive(renderLink())
+  })
+
+  it('keeps the legacy link with the flag off', () => {
+    flagMock.mockImplementation(() => false)
+    usePointerAppsMock.mockReturnValue({
+      apps: [],
+      loaded: true,
+      failed: false
+    })
+
+    const link = renderLink()
+
+    expect(new URL(link.href).hash).toBe(`#/bridge/docs/${metadata.externalId}`)
+    expect(link.unavailable).toBe(false)
+  })
+
+  it('opens a historical document with no protected pointer via ordinary metadata', () => {
+    const file = { ...docs, metadata }
+
+    expect(renderLink({ file }).href).toBe(
+      `${clientUrl}/docs/${metadata.externalId}/`
+    )
+  })
+
+  it.each<[string, NonNullable<Parameters<typeof renderLink>[0]>]>([
+    ['a public folder', { isPublic: true }],
+    [
+      'a shared-drive file in a folder route',
+      { file: { ...pointerFile, driveId: 'shared-drive' } }
+    ],
+    [
+      'the shared-with-me route',
+      { pathname: '/sharings/with-me/folder/folder-id' }
+    ]
+  ])('does not use the protected UUID for %s', (_, options) => {
+    expect(renderLink(options).href).toBe(
+      `${clientUrl}/docs/${metadata.externalId}/`
+    )
+  })
+
+  it('uses ordinary metadata for another pointer MIME in the personal folder', () => {
+    const file = { ...pointerFile, mime: 'application/vnd.example.board' }
+    usePointerAppsMock.mockReturnValue({
+      apps: [
+        {
+          ...app,
+          pointers: [{ mime: file.mime, open: '/boards/{externalId}/' }]
+        }
+      ],
+      loaded: true,
+      failed: false
+    })
+
+    expect(renderLink({ file }).href).toBe(
+      `${clientUrl}/boards/${metadata.externalId}/`
+    )
   })
 })

@@ -394,3 +394,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent, to be confirmed by Crash-- (CTO).
 - Why: a shared link cannot read the app catalog, so Drive does not know the route of the Docs app there, and the old fallback opened `<instance>-docs`, which serves nothing, or offered the empty pointer file. Building the Docs URL without the catalog would copy the flag name and the route of the `docsng` manifest into Drive.
 - Scope: `useFileLink`, `FileOpener`, `LightFileViewer`, `useBrowsableFiles`. The explicit download of a selected file is unchanged.
+
+## 2026-12-21, [Architecture] Open protected Docs pointers by their protected identity
+
+- Decision: with `drive.docs-v2.enabled`, an `io.cozy.files` entry with the Docs MIME type and a `pointer` field in a non-public `/folder/…` view uses the UUID in `pointer.externalId` to resolve the owning app's manifest route. If that ID is missing or invalid, or the manifest cannot supply a usable opening URL, Drive keeps the user on the current page and reports the document as unavailable. It never falls back to `metadata.externalId` or `/bridge/docs` for this entry.
+- Decided by: the project owner in the local follow-up to Drive #4676, 2026-12-21.
+- Why: the protected field is the source of identity for these Docs entries; reading the ordinary metadata instead could open a different document. The already-listed file and installed app catalog suffice, with no second read or copy of the value.
+- Scope: opening in the personal folder UI only; files with `driveId`, public and shared views, other MIME types and entries without a protected pointer retain their existing handling. These UI conditions do not grant access or replace authorization checks.
