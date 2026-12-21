@@ -973,6 +973,8 @@
       }
     },
     "note": "Las notificaciones se aplican a los enlaces públicos y a las unidades de equipo.",
-    "done": "Listo"
+    "done": "Listo",
+    "loadError": "No se han podido cargar sus preferencias de notificación.",
+    "saveError": "No se han podido guardar sus preferencias de notificación. Inténtelo de nuevo."
   }
 }

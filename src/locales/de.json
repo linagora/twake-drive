@@ -973,6 +973,8 @@
       }
     },
     "note": "Benachrichtigungen gelten für öffentliche Links und Team-Drives.",
-    "done": "Fertig"
+    "done": "Fertig",
+    "loadError": "Ihre Benachrichtigungseinstellungen konnten nicht geladen werden.",
+    "saveError": "Ihre Benachrichtigungseinstellungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut."
   }
 }

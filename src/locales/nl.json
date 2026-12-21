@@ -318,6 +318,8 @@
       }
     },
     "note": "Meldingen gelden voor openbare links en teamstations.",
-    "done": "Klaar"
+    "done": "Klaar",
+    "loadError": "Je meldingsvoorkeuren konden niet worden geladen.",
+    "saveError": "Je meldingsvoorkeuren konden niet worden opgeslagen. Probeer het opnieuw."
   }
 }

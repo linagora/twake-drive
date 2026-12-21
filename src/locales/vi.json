@@ -973,6 +973,8 @@
       }
     },
     "note": "Thông báo áp dụng cho liên kết công khai và ổ đĩa nhóm.",
-    "done": "Xong"
+    "done": "Xong",
+    "loadError": "Không thể tải tùy chọn thông báo của bạn.",
+    "saveError": "Không thể lưu tùy chọn thông báo của bạn. Vui lòng thử lại."
   }
 }

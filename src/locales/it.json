@@ -973,6 +973,8 @@
       }
     },
     "note": "Le notifiche riguardano i link pubblici e i drive del team.",
-    "done": "Fine"
+    "done": "Fine",
+    "loadError": "Impossibile caricare le tue preferenze di notifica.",
+    "saveError": "Impossibile salvare le tue preferenze di notifica. Riprova."
   }
 }

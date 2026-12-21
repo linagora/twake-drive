@@ -299,6 +299,8 @@
       }
     },
     "note": "Powiadomienia dotyczą linków publicznych i dysków zespołu.",
-    "done": "Gotowe"
+    "done": "Gotowe",
+    "loadError": "Nie udało się wczytać preferencji powiadomień.",
+    "saveError": "Nie udało się zapisać preferencji powiadomień. Spróbuj ponownie."
   }
 }
