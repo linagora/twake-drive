@@ -128,9 +128,9 @@ const getMimeClaim = (apps: Catalogue, mime: string): PointerAppClaim => {
 /** Resolve a pointer's MIME claim without treating ambiguity as an unclaimed file. */
 export const pointerAppOf = (
   apps: Catalogue,
-  file?: PointerFile | null
+  file?: PointerFile | null,
+  externalId: string | null = getExternalId(file)
 ): PointerAppClaim => {
-  const externalId = getExternalId(file)
   const mime = file?.mime
   return externalId && typeof mime === 'string'
     ? getMimeClaim(apps, mime)
@@ -140,10 +140,10 @@ export const pointerAppOf = (
 /** Where a pointer file opens: the open path of its app, on the client URL of the app. */
 export const pointerOpenURLOf = (
   apps: Catalogue,
-  file?: PointerFile | null
+  file?: PointerFile | null,
+  externalId: string | null = getExternalId(file)
 ): string | null => {
-  const externalId = getExternalId(file)
-  const pointer = pointerAppOf(apps, file)
+  const pointer = pointerAppOf(apps, file, externalId)
   if (!pointer || pointer === 'ambiguous' || !externalId) return null
   for (const route of pointer.app.pointers ?? []) {
     if (route.mime !== pointer.route.mime || !route.open) continue
