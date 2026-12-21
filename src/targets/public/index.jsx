@@ -14,7 +14,6 @@ import '@/lib/pdfjsWorker'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
-import 'whatwg-fetch'
 
 import CozyClient, { models } from 'cozy-client'
 import getSharedDocument from 'cozy-sharing/dist/getSharedDocument'

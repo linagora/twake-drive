@@ -6909,7 +6909,6 @@ __metadata:
     twake-i18n: "npm:^0.8.1"
     typescript: "npm:4.9.5"
     undici: "npm:^6.29.1"
-    whatwg-fetch: "npm:3.0.0"
   languageName: unknown
   linkType: soft
 
@@ -16540,13 +16539,6 @@ __metadata:
   dependencies:
     iconv-lite: "npm:0.6.3"
   checksum: 10/bbef815eb67f91487c7f2ef96329743f5fd8357d7d62b1119237d25d41c7e452dff8197235b2d3c031365a17f61d3bb73ca49d0ed1582475aa4a670815e79534
-  languageName: node
-  linkType: hard
-
-"whatwg-fetch@npm:3.0.0":
-  version: 3.0.0
-  resolution: "whatwg-fetch@npm:3.0.0"
-  checksum: 10/45e359e7120453cd2849f6f1f12dd01e0042ec3f0ddea09d8ef9355cf9f4057f5132ba2d66ca91942947682719c5ecacbe7a2f35f4cfcfb26d211dd2b2ff6d3e
   languageName: node
   linkType: hard
 

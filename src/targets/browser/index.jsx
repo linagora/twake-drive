@@ -15,7 +15,6 @@ import '@/lib/pdfjsWorker'
 // https://github.com/welldone-software/why-did-you-render
 // import './wdyr'
 
-import 'whatwg-fetch'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
