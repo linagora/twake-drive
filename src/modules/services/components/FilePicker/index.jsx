@@ -24,7 +24,8 @@ import {
 } from './constants'
 import {
   getActionDisabledState,
-  getDownloadLinkDisabledState
+  getDownloadLinkDisabledState,
+  getLinkDisabledState
 } from './constraints'
 import { useFilePickerViewType } from './useFilePickerViewType'
 
@@ -146,7 +147,7 @@ const FilePicker = ({
   const hasSelection = itemsIdsSelected.length > 0
 
   const publicLinkState = hasSelection
-    ? getActionDisabledState(publicLinkAction, selectedItems)
+    ? getLinkDisabledState(publicLinkAction, selectedItems)
     : { disabled: true, reasonKey: null }
   const downloadLinkState = hasSelection
     ? getDownloadLinkDisabledState(downloadLinkAction, selectedItems)
@@ -164,7 +165,7 @@ const FilePicker = ({
 
       // Sharing takes priority over download
       const sharingState = publicLinkAction
-        ? getActionDisabledState(publicLinkAction, [item])
+        ? getLinkDisabledState(publicLinkAction, [item])
         : { disabled: true }
       const downloadState = downloadLinkAction
         ? getDownloadLinkDisabledState(downloadLinkAction, [item])
