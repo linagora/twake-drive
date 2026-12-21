@@ -1,5 +1,4 @@
 import { compose, createStore, applyMiddleware } from 'redux'
-import { createLogger } from 'redux-logger'
 import thunkMiddleware from 'redux-thunk'
 
 import flag from 'cozy-flags'
@@ -23,7 +22,7 @@ const configureStore = options => {
   const middlewares = [thunkMiddleware.withExtraArgument({ client, t })]
 
   if (flag('drive.logger')) {
-    middlewares.push(createLogger(loggerOptions()))
+    middlewares.push(lazyLoggerMiddleware)
   }
 
   // Enable Redux dev tools
@@ -43,6 +42,18 @@ const configureStore = options => {
   }
 
   return store
+}
+
+// redux-logger only serves debugging: it is loaded once its flag is on, and
+// the actions dispatched before it is there are not logged
+const lazyLoggerMiddleware = store => {
+  let logger = null
+  const loadLogger = async () => {
+    const { createLogger } = await import('redux-logger')
+    logger = createLogger(loggerOptions())(store)
+  }
+  loadLogger().catch(() => {})
+  return next => action => (logger ? logger(next)(action) : next(action))
 }
 
 const loggerOptions = () =>
