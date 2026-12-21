@@ -332,3 +332,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Zoé (product owner) and Julien Ficheux, in a session with an agent (Claude Code), 2026-12-17, [PR #4739](https://github.com/linagora/twake-drive/pull/4739).
 - Why: twake-mui does not port cozy-ui's `deprecated/Table`, on which the legacy list is built, and the legacy desktop list only served the instances without the flag.
 - Scope: desktop, the views of `src/modules/views` that read the flag; mobile is unchanged.
+
+## 2026-12-15, [Tech] Review passes run on a company machine
+
+- Decision: pull requests are reviewed by the `review-pass` skill of this repository, run from cron on a machine logged in to the company Claude account. A review request to the GitHub account of that machine starts it.
+- Decided by: JF-Cozy, [PR #4726](https://github.com/linagora/twake-drive/pull/4726).
+- Why: the passes ran on one developer's machine, with a personal Claude account. The company has a Claude account but no API key, which rules out a workflow using one.
+- Scope: `.claude/skills/review-pass`, `docs/review-pass.md`.
