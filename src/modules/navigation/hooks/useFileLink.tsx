@@ -129,7 +129,12 @@ const useFileLink = (
     'pointer' in file
   const type = protectedPersonalDocs
     ? 'docs'
-    : computeFileType(file, { isOfficeEnabled, isExcalidrawEnabled, isPublic, cozyUrl })
+    : computeFileType(file, {
+        isOfficeEnabled,
+        isExcalidrawEnabled,
+        isPublic,
+        cozyUrl
+      })
   // A pointer file is opened by the app that declares its mime type, at the
   // path of its manifest, on its client URL (ADR 052)
   const { apps } = usePointerApps()
@@ -153,15 +158,16 @@ const useFileLink = (
       : unavailable
         ? 'drive'
         : computeApp(type)
-  const path = unavailable || protectedPersonalDocs
-    ? '.'
-    : computePath(file, {
-        type,
-        pathname,
-        isPublic,
-        client,
-        isOwner: isSharingsOwner
-      })
+  const path =
+    unavailable || protectedPersonalDocs
+      ? '.'
+      : computePath(file, {
+          type,
+          pathname,
+          isPublic,
+          client,
+          isOwner: isSharingsOwner
+        })
 
   const shouldBeOpenedInNewTab =
     type === 'shortcut' || type === 'nextcloud-file'
