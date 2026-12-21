@@ -103,7 +103,7 @@
     "cozy-interapp": "^0.24.1",
     "cozy-logger": "^1.18.1",
     "cozy-minilog": "^3.10.1",
-    "cozy-pouch-link": "^62.5.0",
+    "cozy-pouch-link": "^63.0.2",
     "cozy-realtime": "^6.0.0",
     "cozy-search": "^5.0.6",
     "cozy-sharing": "^48.0.3",
