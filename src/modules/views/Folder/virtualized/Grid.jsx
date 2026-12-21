@@ -63,7 +63,6 @@ const Grid = forwardRef(
               <GridFile
                 key={file?._id}
                 attributes={file}
-                withSelectionCheckbox={false}
                 withFilePath={withFilePath}
                 actions={actions}
                 refreshFolderContent={refreshFolderContent}

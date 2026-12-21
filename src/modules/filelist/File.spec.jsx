@@ -33,13 +33,7 @@ const client = createMockClient({
 const setup = ({
   attributes = folder,
   actions = actionsMenu,
-  selected = false,
-  withSelectionCheckbox = true,
-  selectionModeActive = false,
-  onFileOpen = jest.fn(),
-  onCheckboxToggle = jest.fn(),
   isInSyncFromSharing = false,
-  disableSelection = false,
   getFileLastUpdatedAt = null,
   showDirectoryLastUpdated = false
 } = {}) => {
@@ -47,13 +41,7 @@ const setup = ({
     <DumbFile
       attributes={attributes}
       actions={actions}
-      selected={selected}
-      withSelectionCheckbox={withSelectionCheckbox}
-      selectionModeActive={selectionModeActive}
-      onFileOpen={onFileOpen}
-      onCheckboxToggle={onCheckboxToggle}
       isInSyncFromSharing={isInSyncFromSharing}
-      disableSelection={disableSelection}
     />
   )
   const root = render(
@@ -84,15 +72,7 @@ describe('File', () => {
         }
       })
       expect(root.queryByText('Recovered files')).toBeInTheDocument()
-      expect(root.queryByRole('checkbox')).toBeEnabled()
       expect(root.queryByRole('button', { name: 'More' })).toBeEnabled()
-    })
-
-    it('should show a select box', () => {
-      const { root } = setup()
-      const { getByRole } = root
-
-      expect(getByRole('checkbox'))
     })
 
     it('should not show spinner', () => {
@@ -131,17 +111,6 @@ describe('File', () => {
       expect(queryByText('SelectAllMenuItem')).toBeNull()
     })
 
-    it('should show select all in selection bar', () => {
-      const { root } = setup()
-      const { getByRole, queryByText } = root
-
-      const checkbox = getByRole('checkbox')
-
-      fireEvent.click(checkbox)
-
-      expect(queryByText('SelectAllMenuItem'))
-    })
-
     it('shows a provider timestamp for a directory when enabled', () => {
       const lastUpdatedAt = '2026-07-29T08:00:00.000Z'
       const { root } = setup({
@@ -172,20 +141,6 @@ describe('File', () => {
         fireEvent.click(getByRole('button', { name: 'More' }))
       })
       expect(queryByText('ActionsMenuItem')).toBeNull()
-    })
-
-    it('should not show a select box when syncing', () => {
-      const { root } = setup({ isInSyncFromSharing: true })
-      const { queryByRole } = root
-
-      expect(queryByRole('checkbox')).toBeNull()
-    })
-
-    it('should not show a select box when selection disabled', () => {
-      const { root } = setup({ disableSelection: true })
-      const { queryByRole } = root
-
-      expect(queryByRole('checkbox')).toBeNull()
     })
 
     it('should not have clickable sharing avatars', () => {

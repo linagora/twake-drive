@@ -13,10 +13,6 @@
     display flex
 
 .fil-content-row
-    &:hover
-        .fil-content-file-select
-            opacity .5
-
     &--center
         justify-content center
 
@@ -44,21 +40,12 @@
     text-align center
     &:hover
         background-color var(--contrastBackgroundColor)
-        .fil-content-file-select
-            opacity 1
-
         .fil-content-file-action
             opacity 1
 
     &.fil-content-column-virtualized
         box-sizing border-box
         height 100%
-
-    .fil-content-file-select
-        position absolute
-        top 0
-        left 0
-        z-index var(--zIndex-popover)
 
     .fil-content-file-action
         position absolute
@@ -75,10 +62,6 @@
 
 .fil-content-grid-item
     height 12rem
-
-.fil-content-column-selected
-    .fil-content-file-select
-        opacity 1
 
 .fil-content-column-disabled
     opacity .4
@@ -160,8 +143,7 @@ column-width-thumbnail-bigger = 7rem
 .fil-content-cell
     &.fil-content-file
         // The other columns don't shrink: the name gives way when the list is
-        // narrower than they need, beside the assistant for instance. The row
-        // of a new folder has the same cells, so its input stays aligned
+        // narrower than they need, beside the assistant for instance
         flex 0 1 "calc(%s - %s)" % (column-width-large column-width-thumbnail)
         display flex
         align-items center
@@ -172,9 +154,6 @@ column-width-thumbnail-bigger = 7rem
         overflow       hidden
         color var(--primaryTextColor)
         height 100%
-
-    &.fil-content-file-select
-        padding 0
 
 .fil-content-row-bigger
     .fil-content-cell.fil-content-file
@@ -276,31 +255,10 @@ column-width-thumbnail-bigger = 7rem
         color var(--actionColorActive)
 
 .fil-content-file-select
-    flex       0 0 2rem
-    opacity    0
-    padding    0
-    text-align center
-    font-size  .875rem
-    cursor     default
-
-    [data-input="checkbox"] label
-        cursor default
-        padding 0
+    flex 0 0 2rem
 
 .fil-content-file-action
     opacity     0
-
-.fil-content-body--selectable
-    .fil-content-file-select
-        opacity .5
-
-.fil-content-row-selected
-    &:hover
-        .fil-content-file-select
-            opacity 1
-
-    .fil-content-file-select
-        opacity 1
 
 .fil-content-row-actioned
     .fil-content-file-action
@@ -524,7 +482,6 @@ column-width-thumbnail-bigger = 7rem
 
         &.fil-content-file-select
             display none
-            padding 0 0 0 .25rem
 
     .fil-content-body--selectable
         .fil-content-file-action
@@ -542,10 +499,6 @@ column-width-thumbnail-bigger = 7rem
         display flex
         flex-direction column
         align-items center
-
-        .fil-content-file-select
-            top 0
-            left 0
 
         .fil-content-file-action
             opacity 1

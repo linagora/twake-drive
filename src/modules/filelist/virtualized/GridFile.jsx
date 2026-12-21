@@ -10,13 +10,7 @@ import Box from 'cozy-ui/transpiled/react/Box'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
-import {
-  SelectBox,
-  FileName,
-  Status,
-  FileAction,
-  SharingShortcutBadge
-} from '../cells'
+import { FileName, Status, FileAction, SharingShortcutBadge } from '../cells'
 
 import styles from '@/styles/filelist.styl'
 
@@ -40,13 +34,11 @@ const GridFile = ({
   attributes,
   actions,
   isRenaming,
-  withSelectionCheckbox,
   withFilePath,
   disabled,
   refreshFolderContent,
   isInSyncFromSharing,
   breakpoints: { isMobile },
-  disableSelection = false,
   canInteractWith,
   onContextMenu,
   isOver,
@@ -116,19 +108,6 @@ const GridFile = ({
       )}
       onContextMenu={onContextMenu}
     >
-      <SelectBox
-        viewType="grid"
-        withSelectionCheckbox={
-          withSelectionCheckbox && contextMenuActions?.length > 0
-        }
-        selected={selected}
-        onClick={e => toggle(e)}
-        disabled={
-          !canInteractWithFile ||
-          isRowDisabledOrInSyncFromSharing ||
-          disableSelection
-        }
-      />
       <FileOpener
         file={attributes}
         disabled={
@@ -206,7 +185,6 @@ GridFile.propTypes = {
   attributes: PropTypes.object.isRequired,
   actions: PropTypes.array,
   isRenaming: PropTypes.bool,
-  withSelectionCheckbox: PropTypes.bool.isRequired,
   withFilePath: PropTypes.bool,
   onContextMenu: PropTypes.func,
   /** Disables row actions */
@@ -215,8 +193,6 @@ GridFile.propTypes = {
   breakpoints: PropTypes.object.isRequired,
   refreshFolderContent: PropTypes.func,
   isInSyncFromSharing: PropTypes.bool,
-  /** Disables the ability to select a file */
-  disableSelection: PropTypes.bool,
   isOver: PropTypes.bool
 }
 

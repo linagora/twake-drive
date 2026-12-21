@@ -13,7 +13,6 @@ import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
 import {
-  SelectBox,
   FileName,
   LastUpdate,
   Size,
@@ -74,14 +73,12 @@ const File = ({
   attributes,
   actions,
   isRenaming,
-  withSelectionCheckbox,
   withFilePath,
   disabled,
   styleDisabled,
   refreshFolderContent,
   isInSyncFromSharing,
   breakpoints: { isMobile },
-  disableSelection = false,
   canInteractWith,
   onContextMenu,
   onToggleSelect
@@ -153,20 +150,15 @@ const File = ({
       }
       onContextMenu={onContextMenu}
     >
-      <SelectBox
-        viewType={viewType}
-        withSelectionCheckbox={
-          withSelectionCheckbox && !isMobile && contextMenuActions?.length > 0
-        }
-        selected={selected}
-        onClick={toggle}
-        disabled={
-          !canInteractWithFile ||
-          isRowDisabledOrInSyncFromSharing ||
-          disableSelection ||
-          isCut
-        }
-      />
+      {viewType === 'list' && (
+        <TableCell
+          component="div"
+          className={cx(
+            styles['fil-content-cell'],
+            styles['fil-content-file-select']
+          )}
+        />
+      )}
       <FileOpener
         file={attributes}
         disabled={
@@ -182,12 +174,9 @@ const File = ({
             styles['fil-content-cell'],
             styles['fil-file-thumbnail'],
             {
-              'u-pl-0': !isMobile,
               [styles['fil-content-grid-view']]: viewType === 'grid',
               'u-ml-half':
-                !canInteractWithFile ||
-                isRowDisabledOrInSyncFromSharing ||
-                disableSelection
+                !canInteractWithFile || isRowDisabledOrInSyncFromSharing
             }
           )}
         >
@@ -272,7 +261,6 @@ File.propTypes = {
   attributes: PropTypes.object.isRequired,
   actions: PropTypes.array,
   isRenaming: PropTypes.bool,
-  withSelectionCheckbox: PropTypes.bool.isRequired,
   withFilePath: PropTypes.bool,
   /** Disables row actions */
   disabled: PropTypes.bool,
@@ -281,8 +269,6 @@ File.propTypes = {
   breakpoints: PropTypes.object.isRequired,
   refreshFolderContent: PropTypes.func,
   isInSyncFromSharing: PropTypes.bool,
-  /** Disables the ability to select a file */
-  disableSelection: PropTypes.bool,
   onToggleSelect: PropTypes.func
 }
 
