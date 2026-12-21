@@ -100,10 +100,11 @@ const getExternalId = (file?: Partial<File> | null): string | null => {
 /** The app that owns a pointer file, from the mime type of the file. */
 export const pointerAppOf = (
   apps: PointerAppManifest[] | null | undefined,
-  file?: Partial<File> | null
+  file?: Partial<File> | null,
+  externalId: string | null = getExternalId(file)
 ): PointerApp | null => {
   const mime: unknown = file?.mime
-  if (!getExternalId(file) || typeof mime !== 'string') return null
+  if (!externalId || typeof mime !== 'string') return null
   for (const app of apps ?? []) {
     const route = routeOf(app, mime)
     if (route) return { app, route }
@@ -114,10 +115,10 @@ export const pointerAppOf = (
 /** Where a pointer file opens: the open path of its app, on the client URL of the app. */
 export const pointerOpenURLOf = (
   apps: PointerAppManifest[] | null | undefined,
-  file?: Partial<File> | null
+  file?: Partial<File> | null,
+  externalId: string | null = getExternalId(file)
 ): string | null => {
-  const pointer = pointerAppOf(apps, file)
-  const externalId = getExternalId(file)
+  const pointer = pointerAppOf(apps, file, externalId)
   if (!pointer || !externalId) return null
   for (const route of pointer.app.pointers ?? []) {
     if (route.mime !== pointer.route.mime || !route.open) continue
