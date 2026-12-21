@@ -92,7 +92,7 @@
     "@linagora/twake-embed": "^3.8.0",
     "@linagora/twake-icons": "^3.5.0",
     "@sentry/react": "7.120.4",
-    "classnames": "2.3.1",
+    "classnames": "2.5.1",
     "cozy-bar": "^38.2.0",
     "cozy-client": "^63.0.2",
     "cozy-dataproxy-lib": "^5.0.0",
