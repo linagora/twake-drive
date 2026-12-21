@@ -6767,10 +6767,10 @@ __metadata:
     cozy-pouch-link: "npm:^63.0.2"
     cozy-realtime: "npm:^6.0.0"
     cozy-search: "npm:^5.0.6"
-    cozy-sharing: "npm:^48.0.3"
+    cozy-sharing: "npm:^48.1.0"
     cozy-stack-client: "npm:^63.0.1"
     cozy-tsconfig: "npm:^1.8.1"
-    cozy-ui: "npm:^148.0.2"
+    cozy-ui: "npm:^148.1.0"
     cozy-ui-plus: "npm:^15.0.26"
     cozy-viewer: "npm:^33.0.19"
     css-mediaquery: "npm:0.1.2"
@@ -6920,9 +6920,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-sharing@npm:^48.0.3":
-  version: 48.0.3
-  resolution: "cozy-sharing@npm:48.0.3"
+"cozy-sharing@npm:^48.1.0":
+  version: 48.1.0
+  resolution: "cozy-sharing@npm:48.1.0"
   dependencies:
     "@cozy/minilog": "npm:^1.0.0"
     classnames: "npm:^2.5.1"
@@ -6943,7 +6943,7 @@ __metadata:
     react: ">=16.12.0"
     react-router: ">=5.0.1"
     twake-i18n: ">=0.3.0"
-  checksum: 10/a71a7da284cf8af3b611df17a52ddb7eaa2099b5f0be658aa923cc68a9d3bdb7ef2ba2f9a8b25333f9984655e2a163b129c2d1bf03ecfb16e87084bfde8ec5f2
+  checksum: 10/875b43299b3db7d979fe4391225e0297f760103f0585c4db36029f0fa76655dc14afb7240e3f8f26c20b10850ef5db0832708322f4c4ed3ed380a644a2b1be93
   languageName: node
   linkType: hard
 
@@ -7000,9 +7000,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-ui@npm:^148.0.2":
-  version: 148.0.2
-  resolution: "cozy-ui@npm:148.0.2"
+"cozy-ui@npm:^148.1.0":
+  version: 148.1.0
+  resolution: "cozy-ui@npm:148.1.0"
   dependencies:
     "@babel/runtime": "npm:^7.3.4"
     "@date-io/date-fns": "npm:1"
@@ -7038,7 +7038,7 @@ __metadata:
     twake-i18n: ">=0.3.0"
   bin:
     rsg-screenshots: scripts/screenshots.js
-  checksum: 10/fc21e661d237a0743ade4eb1803be20ef1013164199e5493e0e020ccaebde19f80cce60732937a46f45a8723b9511e20f602a5864a166fc92ea136eeb3e2a6d1
+  checksum: 10/7292dec94c01d4d24788a3a69e59c72bd6331d510c97486d9ff03bb853cc78e8879760436749271df5ed517d6e93581d31534c7c9fb4596b62ea4ecd08caed1c
   languageName: node
   linkType: hard
 
