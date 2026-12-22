@@ -150,9 +150,13 @@
     "create-cozy": "Create my Twake"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "This document opens in Twake Docs, with a Twake Workplace account."
+    },
     "share": {
       "cta": "Share",
       "title": "Share",
+      "unavailable": "Sharing is unavailable for the moment. Nothing has been changed.",
       "details": {
         "title": "Sharing details",
         "createdAt": "On %{date}",

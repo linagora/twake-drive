@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 
 import { hasQueryBeenLoaded, useQuery } from 'cozy-client'
+import flag from 'cozy-flags'
 import { ShareModal } from 'cozy-sharing'
 
 import { ShareFileView } from './ShareFileView'
@@ -38,6 +39,32 @@ jest.mock('@/components/LoaderModal', () => ({
   LoaderModal: () => <div>Loading</div>
 }))
 
+jest.mock('@/modules/views/Modal/PointerShareDialog', () => ({
+  PointerShareDialog: ({ unavailable, ownerSlug }) => (
+    <div>{unavailable ? 'Unavailable' : `Intent: ${ownerSlug}`}</div>
+  )
+}))
+
+const mockApps = [
+  {
+    slug: 'boards',
+    pointers: [
+      { mime: 'application/vnd.example.board', open: '/b/{externalId}' }
+    ]
+  }
+]
+const mockUsePointerApps = jest.fn()
+jest.mock('@/modules/externalApps/usePointerApps', () => ({
+  usePointerApps: () => mockUsePointerApps()
+}))
+
+const pointerFile = {
+  id: 'file-id',
+  name: 'Plan',
+  mime: 'application/vnd.example.board',
+  metadata: { externalId: 'b1' }
+}
+
 jest.mock('@/queries', () => ({
   buildFileOrFolderByIdQuery: jest.fn(() => ({
     definition: 'file-definition',
@@ -52,11 +79,17 @@ jest.mock('@/queries', () => ({
 describe('ShareFileView', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    flag.mockReturnValue(false)
     mockUseLocation.mockReturnValue({
       pathname: '/folder/folder-id',
       search: ''
     })
     hasQueryBeenLoaded.mockReturnValue(true)
+    mockUsePointerApps.mockReturnValue({
+      apps: mockApps,
+      loaded: true,
+      failed: false
+    })
     useQuery.mockReturnValue({
       data: {
         id: 'file-id',
@@ -97,6 +130,114 @@ describe('ShareFileView', () => {
     )
   })
 
+  it('shares a pointer through the app that declares its mime type', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    useQuery.mockReturnValue({
+      data: {
+        id: 'file-id',
+        name: 'Plan',
+        mime: 'application/vnd.example.board',
+        metadata: { externalId: 'b1' }
+      },
+      fetchStatus: 'loaded'
+    })
+
+    render(<ShareFileView />)
+
+    expect(screen.getByText('Intent: boards')).toBeInTheDocument()
+    expect(ShareModal).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [undefined, false],
+    [{ externalId: 'legacy-id' }, true]
+  ])(
+    'does not open a sharing flow for a protected file (%p)',
+    (metadata, loaded) => {
+      flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+      mockUseParams.mockReturnValue({ fileId: 'file-id' })
+      const mime = 'application/vnd.twake.docs'
+      mockUsePointerApps.mockReturnValue({
+        apps: loaded ? [{ slug: 'docsng', pointers: [{ mime }] }] : [],
+        loaded,
+        failed: false
+      })
+      useQuery.mockReturnValue({
+        data: {
+          ...pointerFile,
+          _type: 'io.cozy.files',
+          mime,
+          pointer: { externalId: '20288689-db7a-4f26-80ae-9362779a4d5f' },
+          metadata
+        },
+        fetchStatus: 'loaded'
+      })
+
+      render(<ShareFileView />)
+
+      expect(screen.getByText('Unavailable')).toBeInTheDocument()
+      expect(screen.queryByText('Revoke self')).toBe(null)
+      expect(screen.queryByText(/^Intent:/)).toBe(null)
+    }
+  )
+
+  it('shares a plain file without waiting for the apps', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: false
+    })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+    expect(screen.queryByText('Loading')).toBe(null)
+  })
+
+  it('waits for the apps before sharing a file that may be a pointer', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: false
+    })
+    useQuery.mockReturnValue({ data: pointerFile, fetchStatus: 'loaded' })
+
+    render(<ShareFileView />)
+
+    expect(screen.getByText('Loading')).toBeInTheDocument()
+    expect(ShareModal).not.toHaveBeenCalled()
+  })
+
+  it('says sharing is unavailable when the apps of a possible pointer cannot be loaded', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: true
+    })
+    useQuery.mockReturnValue({ data: pointerFile, fetchStatus: 'loaded' })
+
+    render(<ShareFileView />)
+
+    expect(screen.getByText('Unavailable')).toBeInTheDocument()
+    expect(ShareModal).not.toHaveBeenCalled()
+  })
+
+  it('shares a plain file when the apps cannot be loaded', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: true
+    })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+  })
+
   it('should preserve search params when closing the modal', () => {
     mockUseLocation.mockReturnValue({
       pathname: '/sharings/with-me/file/file-id/share',
@@ -115,5 +256,21 @@ describe('ShareFileView', () => {
       },
       { replace: true }
     )
+  })
+
+  it('shares a pointer as a file when Drive knows no pointer, as with drive.docs-v2.enabled off', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: true,
+      failed: false
+    })
+    useQuery.mockReturnValue({ data: pointerFile, fetchStatus: 'loaded' })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+    expect(screen.queryByText(/^Intent:/)).toBe(null)
+    expect(screen.queryByText('Loading')).toBe(null)
   })
 })

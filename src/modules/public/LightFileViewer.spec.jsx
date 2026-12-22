@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import React from 'react'
 
 import { createMockClient } from 'cozy-client'
+import flag from 'cozy-flags'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import I18n from 'twake-i18n'
 
@@ -25,14 +26,16 @@ jest.mock('cozy-client/dist/models/permission', () => ({
 
 const client = new createMockClient({})
 
-const setup = ({ isDesktop = false, isMobile = false } = {}) => {
+const setup = ({
+  isDesktop = false,
+  isMobile = false,
+  files = [{ id: '01', type: 'file', name: 'fileName.txt' }]
+} = {}) => {
   useBreakpoints.mockReturnValue({ isDesktop, isMobile })
   const root = render(
     <AppLike client={client}>
       <I18n lang="en" dictRequire={() => ''}>
-        <LightFileViewer
-          files={[{ id: '01', type: 'file', name: 'fileName.txt' }]}
-        />
+        <LightFileViewer files={files} />
       </I18n>
     </AppLike>
   )
@@ -68,5 +71,28 @@ describe('LightFileViewer', () => {
       expect(queryByTestId('public-toolbar')).toBeFalsy()
       expect(queryByTestId('viewer-toolbar')).toBeTruthy()
     })
+  })
+})
+
+describe('LightFileViewer on a Docs file', () => {
+  const docs = {
+    id: '02',
+    type: 'file',
+    name: 'Plan.docs-note',
+    mime: 'application/vnd.twake.docs',
+    metadata: { externalId: 'd1' }
+  }
+
+  afterEach(() => {
+    flag.mockImplementation(() => false)
+  })
+
+  it('says where it opens instead of offering an empty file', () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+
+    const { root } = setup({ isDesktop: true, files: [docs] })
+
+    expect(root.getByTestId('pointer-unavailable')).toBeInTheDocument()
+    expect(root.queryByTestId('viewer-toolbar')).toBeNull()
   })
 })

@@ -9,6 +9,8 @@ module.exports = {
       '<rootDir>/jestHelpers/mocks/folderEmptySpaceIllustrationMock.js',
     'illu-folder-empty\\.svg$':
       '<rootDir>/jestHelpers/mocks/folderEmptyIllustrationMock.js',
+    'icon-twake-docs\\.svg$':
+      '<rootDir>/jestHelpers/mocks/iconTwakeDocsMock.js',
     '.svg$': '<rootDir>/jestHelpers/mocks/iconMock.js',
     '^@excalidraw/excalidraw$': '<rootDir>/jestHelpers/mocks/excalidrawMock.js',
     '^lottie-react$': '<rootDir>/jestHelpers/mocks/lottieReactMock.js',

@@ -24,9 +24,12 @@ import { translate, useI18n } from 'twake-i18n'
 
 import OpenInNewTabButton from '@/components/EditorToolbar/OpenInNewTabButton'
 import { ensureFileHasPath } from '@/components/FilesRealTimeQueries'
+import { FilesViewerLoading } from '@/components/FilesViewerLoading'
+import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
 import IntentError from '@/modules/services/components/IntentError'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
+import { usePointerHandOver } from '@/modules/viewer/usePointerHandOver'
 import {
   isOfficeEnabled,
   makeOnlyOfficeFileRoute
@@ -105,6 +108,21 @@ const FileOpener = props => {
     if (!loading) onReadyToUse?.()
   }, [loading, onReadyToUse])
 
+  const isHandingOver = usePointerHandOver(file, {
+    enabled: !service && !loading && file?.id === requestedFileId
+  })
+  if (isHandingOver) return <FilesViewerLoading />
+
+  const protectedDocs = isProtectedDocsPointer(file)
+  if (
+    !isInIntent &&
+    !loading &&
+    file?.id === requestedFileId &&
+    protectedDocs
+  ) {
+    return <IntentError title={t('FileOpenerExternal.unavailable')} />
+  }
+
   // An Office document does not need the intermediate viewer with its
   // "Open with Only Office" button: go straight to the editor, like the
   // folder views and the public preview already do.
@@ -145,7 +163,7 @@ const FileOpener = props => {
           <DriveFileViewer
             footerActions={
               <>
-                <SharingButton />
+                {!protectedDocs && <SharingButton />}
                 <ForwardOrDownloadButton variant="buttonIcon" />
               </>
             }
@@ -156,6 +174,7 @@ const FileOpener = props => {
             onCloseRequest={service ? () => service.terminate() : null}
             renderFallbackExtraContent={file => <Fallback file={file} t={t} />}
             componentsProps={{
+              panel: protectedDocs ? { sharing: { disabled: true } } : null,
               OnlyOfficeViewer: {
                 isEnabled: officeEnabled,
                 opener: file =>
@@ -172,7 +191,7 @@ const FileOpener = props => {
                   className="u-primaryContrastTextColor"
                 />
               )}
-              <SharingButton variant="iconButton" />
+              {!protectedDocs && <SharingButton variant="iconButton" />}
             </ToolbarButtons>
           </DriveFileViewer>
         </RemoveScroll>

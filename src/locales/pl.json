@@ -122,6 +122,7 @@
   },
   "Files": {
     "share": {
+      "unavailable": "Udostępnianie jest chwilowo niedostępne. Nic nie zostało zmienione.",
       "cta": "Udostępnij",
       "title": "Udostępnij",
       "details": {

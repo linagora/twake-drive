@@ -37,6 +37,7 @@ describe('FileOpener component', () => {
   const setup = ({
     file,
     linkApp = 'drive',
+    unavailable = false,
     isDesktop = true,
     isSelectionBarVisible = false,
     toggle = jest.fn(),
@@ -52,7 +53,8 @@ describe('FileOpener component', () => {
       link: {
         app: linkApp,
         to: '/path/to/file',
-        href: 'http://cozy.tools:8080/files/123'
+        href: 'http://cozy.tools:8080/files/123',
+        unavailable
       },
       openLink
     })
@@ -108,6 +110,23 @@ describe('FileOpener component', () => {
 
     fireEvent.click(screen.getByText(trashedDriveFile.name))
 
+    expect(openLink).not.toHaveBeenCalled()
+  })
+
+  it('tells the user when the file app is unavailable instead of opening it', async () => {
+    const openLink = jest.fn()
+    setup({ file, unavailable: true, openLink })
+
+    // A double click opens a file on desktop
+    const row = await screen.findByText(file.name)
+    fireEvent.click(row)
+    fireEvent.click(row)
+
+    expect(
+      await screen.findByText(
+        'This document opens in Twake Docs, with a Twake Workplace account.'
+      )
+    ).toBeInTheDocument()
     expect(openLink).not.toHaveBeenCalled()
   })
 })

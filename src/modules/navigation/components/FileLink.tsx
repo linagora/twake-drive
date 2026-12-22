@@ -16,7 +16,21 @@ const FileLink = forwardRef<HTMLAnchorElement, FileLinkProps>(
 
     if (link.app === 'drive') {
       return (
-        <Link to={link.to} {...openInNewTab} {...props} ref={ref}>
+        <Link
+          to={link.to}
+          {...openInNewTab}
+          {...props}
+          ref={ref}
+          aria-disabled={link.unavailable || undefined}
+          onClick={
+            link.unavailable
+              ? evt => {
+                  evt.preventDefault()
+                  props.onClick?.(evt)
+                }
+              : props.onClick
+          }
+        >
           {children}
         </Link>
       )

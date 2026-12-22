@@ -151,6 +151,7 @@
   },
   "Files": {
     "share": {
+      "unavailable": "Hiện không thể chia sẻ. Không có thay đổi nào được thực hiện.",
       "cta": "Chia sẻ",
       "title": "Chia sẻ",
       "details": {

@@ -360,3 +360,82 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the requester of the Claude Code session of 2026-12-16, who asked for the type check in `yarn lint`; wording by the agent, pending Drive maintainer review.
 - Why: the type check was a separate script, outside `yarn lint`, and the project had 140 type errors that nothing reported. Once at zero, only a check that fails with the lint keeps it there. Measured on the same machine, `rs lint` takes about 1.8 s without the type check and 3.3 s with it.
 - Scope: Drive web, `package.json` scripts and every TypeScript file under `src`, `test`, `plugins` and `e2e`.
+
+## 2026-12-01, [Product] Put the pointer files behind drive.docs-v2.enabled
+
+- Decision: Drive reads the pointer files that apps declare in their manifest only with the flag `drive.docs-v2.enabled`. Without it, Drive reads no app catalog and treats a pointer as a plain file: no app link, no share through the app, no hand-over from the viewer, no creation entry.
+- Decided by: Crash-- (CTO), 2026-12-01.
+- Why: the Docs work ships in steps; with the flag off, Drive behaves as it did before.
+- Scope: desktop and mobile web, every entry point that reads the pointers of the apps.
+- Drive ignores malformed pointer declarations independently. A valid MIME still identifies the owning app for sharing when its open or create path is unusable. Navigation must stay under the configured HTTP(S) client URL, including its path prefix.
+- Pointer consumers observe the same app catalogue query. A mount during a catalogue load or refresh subscribes to its result instead of starting another load; a failure is reported through the shared query state.
+- Viewer arrows skip pointers even across page boundaries. Prefetch counts navigable files, while the folder query keeps its original pagination cursor.
+- Creating an app document targets the displayed folder, or the Drive root when mobile Recents or Sharings has no displayed folder.
+- Pointer sharing targets only the `SHARE` service of the app whose manifest declared the pointer. If that service is unavailable, Drive does not substitute another app handling the same MIME type.
+- Authenticated Drive links that open a pointer hand it over to its app, including `/file/:fileId`. A viewer displaying a nested action such as sharing stays in Drive, as does the embedded OPEN intent, which must be able to answer its caller.
+
+## 2026-12-08, [Architecture] Resolve pointer opening routes within the owning app
+
+- Decision: for a given MIME type, keep the sharing owner selected by the 2026-12-01 pointer decision. For opening, use the first usable route declared for that MIME by that owner. If none works, keep the Drive fallback.
+- Decided by: the project owner in the review of Drive #4676, 2026-12-08.
+- Why: a manifest can declare creation and opening separately. A declaration without a usable opening URL must not hide a later one or transfer the document to another app.
+- Scope: pointer opening from Drive links and viewers.
+
+## 2026-12-10, [UI] A Docs document shows the Twake Docs icon
+
+- Decision: with `drive.docs-v2.enabled`, a `.docs-note` file shows the Twake Docs icon (the icon of the `docsng` app, `public/twake-theme/docs-icon.svg` of linagora/twake-docs) instead of the La Suite Docs one, wherever Drive draws a file icon. Without the flag the icon stays the La Suite one.
+- Decided by: Crash-- (CTO), 2026-12-10.
+- Why: these files are documents of Twake Docs; `@linagora/twake-icons` has no Docs icon yet.
+- Scope: `getMimeTypeIcon`, so the file list and grid, the action menu, the folder picker and the sharing shortcuts. The create menu already shows the icon of the app from its manifest.
+
+## 2026-12-10, [Product] A Docs document Drive cannot open says where it opens
+
+- Decision: with `drive.docs-v2.enabled`, a `.docs-note` file that no installed app opens never links to the `docs` app of the instance. Its link stays on the page, and opening it shows "This document opens in Twake Docs, with a Twake Workplace account." A shared link to the file alone shows the same message instead of the viewer and its download. The viewer arrows skip it.
+- Decided by: agent, to be confirmed by Crash-- (CTO).
+- Why: a shared link cannot read the app catalog, so Drive does not know the route of the Docs app there, and the old fallback opened `<instance>-docs`, which serves nothing, or offered the empty pointer file. Building the Docs URL without the catalog would copy the flag name and the route of the `docsng` manifest into Drive.
+- Scope: `useFileLink`, `FileOpener`, `LightFileViewer`, `useBrowsableFiles`. The explicit download of a selected file is unchanged.
+
+## 2026-12-21, [Architecture] Open protected Docs pointers by their protected identity
+
+- Decision: with `drive.docs-v2.enabled`, an `io.cozy.files` entry with the Docs MIME type and a `pointer` field in a non-public `/folder/…` view uses the UUID in `pointer.externalId` to resolve the owning app's manifest route. If that ID is missing or invalid, or the manifest cannot supply a usable opening URL, Drive keeps the user on the current page and reports the document as unavailable. It never falls back to `metadata.externalId` or `/bridge/docs` for this entry.
+- Decided by: the project owner in the local follow-up to Drive #4676, 2026-12-21.
+- Why: the protected field is the source of identity for these Docs entries; reading the ordinary metadata instead could open a different document. The already-listed file and installed app catalog suffice, with no second read or copy of the value.
+- Scope: opening in the personal folder UI only; files with `driveId`, public and shared views, other MIME types and entries without a protected pointer retain their existing handling. These UI conditions do not grant access or replace authorization checks.
+
+## 2026-12-22, [Architecture] Keep protected Docs opening on the personal folder row
+
+- Decision: superseding the scope of 2026-12-21, with `drive.docs-v2.enabled` Drive resolves a protected Docs ID only from its personal folder row. Other links and viewers report the entry as unavailable rather than opening ordinary metadata or the old bridge. Viewer hand-over still leaves nested actions and embedded OPEN in Drive.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: a Drive route can be reached from search or a direct link as well as a folder. That route does not authorize using an ordinary ID that may identify a different document.
+- Scope: no additional query or projection. With the flag off, or for entries without the protected field, the historic logic is unchanged.
+
+## 2026-12-22, [Architecture] Disable sharing for protected Docs pointers
+
+- Decision: with `drive.docs-v2.enabled`, Drive hides the Share action for protected Docs pointers and the direct share dialog reports unavailability instead of sharing the file or sending a legacy document ID.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: neither the Drive file nor the ordinary metadata ID proves which Docs document can be shared or by whom.
+- Scope: this does not add a SHARE contract for protected Docs. Existing file and legacy pointer sharing remain unchanged.
+
+## 2026-12-22, [Product] Hide app document creation in shared drive folders
+
+- Decision: do not show manifest-based pointer creation entries in shared drive folders, even when the folder is writable. Personal folder creation and existing non-pointer menu entries are unchanged.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: the manifest creation URL does not establish that the new document and its pointer will be created on the authorized owner destination in a shared drive.
+
+## 2026-12-22, [Architecture] Check existing sharing state before opening protected Docs
+
+- Decision: the personal-folder row opens a protected Docs pointer only after sharing data has loaded and the existing folder cache confirms an unbroken path to the personal root. A received or unknown share in that path, a missing ancestor, or a file known as received prevents hand-over.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: the folder URL alone does not distinguish an owned folder from a locally stored received share. No additional read or decision about access to the Docs document is introduced.
+
+## 2026-12-22, [Architecture] Suppress the viewer sharing panel for protected Docs
+
+- Decision: hide the sharing block of the desktop viewer information panel for protected Docs without disabling nested actions or embedded OPEN. The mobile viewer sheet does not consume the panel settings; its sharing block is deferred rather than disabling the sheet or OPEN.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: the panel is a separate file-sharing entry point and must not bypass the protected Docs sharing decision.
+
+## 2026-12-22, [Architecture] Keep protected Docs out of PICK link actions
+
+- Decision: in PICK, reject public links and temporary download links for protected Docs pointers, including when a fresh selection is validated before saving link permissions or generating a link.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: neither action acts on the protected Docs identity. The PICK document action and its read behavior are unchanged.
