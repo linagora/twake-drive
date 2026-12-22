@@ -4,6 +4,7 @@ function normalizeSearchText(value: string | number): string {
     .toLocaleLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
 }
 
 export { normalizeSearchText }

@@ -1,4 +1,4 @@
-import { remove as removeDiacritics } from 'diacritics'
+import { normalizeSearchText } from '@/lib/normalizeSearchText'
 
 // Search for keywords inside a list of files and folders, while being permissive regardig the order of words
 class FuzzyPathSearch {
@@ -12,9 +12,9 @@ class FuzzyPathSearch {
   search(query) {
     if (!query) return []
 
-    const queryArray = removeDiacritics(
-      query.replace(/\//g, ' ').trim().toLowerCase()
-    ).split(' ')
+    const queryArray = normalizeSearchText(query.replace(/\//g, ' '))
+      .split(' ')
+      .filter(Boolean)
     const preparedQuery = queryArray.map(word => ({
       word,
       isAugmentedWord: false,
@@ -105,9 +105,7 @@ class FuzzyPathSearch {
 
     files.forEach(file => {
       let fileScore = 0
-      const pathArray = removeDiacritics(
-        (file.path + '/' + file.name).toLowerCase()
-      )
+      const pathArray = normalizeSearchText(file.path + '/' + file.name)
         .split('/')
         .filter(pathChunk => !!pathChunk)
 
