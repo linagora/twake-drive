@@ -1,4 +1,3 @@
-import localforage from 'localforage'
 import React, { Component } from 'react'
 
 import { Icon, Cross } from '@linagora/twake-icons'
@@ -11,6 +10,10 @@ import {
   isClientAlreadyInstalled,
   NOVIEWER_DESKTOP_CTA
 } from '@/components/pushClient'
+import {
+  isPromotionClosed,
+  savePromotionClosed
+} from '@/components/pushClient/closedPromotions'
 import Config from '@/config/config.json'
 
 class CallToAction extends Component {
@@ -20,7 +23,7 @@ class CallToAction extends Component {
 
   async componentDidMount() {
     if (Config.promoteApp.isActivated !== true) return
-    const seen = (await localforage.getItem(NOVIEWER_DESKTOP_CTA)) || false
+    const seen = isPromotionClosed(NOVIEWER_DESKTOP_CTA)
     if (!seen) {
       try {
         const mustSee = !(await isClientAlreadyInstalled(this.props.client))
@@ -34,8 +37,8 @@ class CallToAction extends Component {
   }
 
   markAsSeen = () => {
-    localforage.setItem(NOVIEWER_DESKTOP_CTA, true)
     this.setState({ mustShow: false })
+    savePromotionClosed(NOVIEWER_DESKTOP_CTA)
   }
 
   render() {

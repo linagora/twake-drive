@@ -1,4 +1,3 @@
-import localforage from 'localforage'
 import React, { useState, useEffect } from 'react'
 
 import { Icon, CrossSmall, Drive } from '@linagora/twake-icons'
@@ -17,6 +16,10 @@ import {
   DESKTOP_SMALL_BANNER,
   DESKTOP_BANNER
 } from '@/components/pushClient'
+import {
+  isPromotionClosed,
+  savePromotionClosed
+} from '@/components/pushClient/closedPromotions'
 import Config from '@/config/config.json'
 
 const ButtonClient = ({ client, t }) => {
@@ -26,16 +29,14 @@ const ButtonClient = ({ client, t }) => {
     const checkShouldShowButton = async () => {
       if (Config.promoteApp.isActivated !== true || isFlagshipApp()) return
 
-      const hasBannerBeenClosed =
-        (await localforage.getItem(DESKTOP_BANNER)) || false
+      const hasBannerBeenClosed = isPromotionClosed(DESKTOP_BANNER)
 
       // we want to show the button if the banner has been marked as seen *and*
       // the client hasn't been already installed
       if (hasBannerBeenClosed) {
         const hasClientBeenInstalled = await isClientAlreadyInstalled(client)
 
-        const hasSmallBannerBeenClosed =
-          (await localforage.getItem(DESKTOP_SMALL_BANNER)) || false
+        const hasSmallBannerBeenClosed = isPromotionClosed(DESKTOP_SMALL_BANNER)
 
         if (!hasClientBeenInstalled && !hasSmallBannerBeenClosed) {
           setMustShow(true)
@@ -49,7 +50,7 @@ const ButtonClient = ({ client, t }) => {
   const handleClick = ev => {
     ev.stopPropagation()
     setMustShow(false)
-    localforage.setItem(DESKTOP_SMALL_BANNER, true)
+    savePromotionClosed(DESKTOP_SMALL_BANNER)
   }
 
   if (Config.promoteApp.isActivated !== true || !mustShow || isFlagshipApp())
