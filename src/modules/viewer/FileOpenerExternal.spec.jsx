@@ -30,13 +30,14 @@ jest.mock('cozy-flags', () => {
   return { __esModule: true, default: flag }
 })
 
-const mockViewer = jest.fn(({ files, children }) => (
+const FakeViewer = ({ files, children }) => (
   <div>
     <span>Viewer</span>
     {files[0].name}
     {children}
   </div>
-))
+)
+const mockViewer = jest.fn(FakeViewer)
 
 jest.mock('cozy-viewer', () => ({
   ...jest.requireActual('cozy-viewer'),
@@ -74,6 +75,8 @@ const pointerFile = {
   path: '/Board',
   mime: 'application/vnd.example.board',
   class: 'unknown',
+  created_at: '2026-01-01T10:00:00Z',
+  updated_at: '2026-01-01T10:00:00Z',
   metadata: { externalId: 'team/one' }
 }
 
@@ -98,6 +101,7 @@ const boardsApp = {
 describe('FileOpenerExternal', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockViewer.mockImplementation(FakeViewer)
     flag('drive.office.enabled', true)
     flag('drive.office.touchScreen.enabled', true)
   })
@@ -106,6 +110,7 @@ describe('FileOpenerExternal', () => {
     flag('drive.office.enabled', null)
     flag('drive.office.touchScreen.enabled', null)
     flag('drive.onlyoffice.pdf-editing.enabled', null)
+    flag('drive.new-file-viewer-ui.enabled', null)
     flag('drive.docs-v2.enabled', null)
     flag('boards.client-url', null)
   })
@@ -115,7 +120,9 @@ describe('FileOpenerExternal', () => {
   const setup = ({ file, query, onReadyToUse, service, catalog }) => {
     const client = catalog
       ? new CozyClient({ uri: 'https://alice.cozy.example' })
-      : createMockClient({})
+      : createMockClient({
+          clientOptions: { uri: 'https://alice.cozy.example' }
+        })
     if (catalog) {
       client.requestQuery = jest.fn(async query => ({
         data: query.doctype === 'io.cozy.apps' ? [boardsApp] : file
@@ -154,8 +161,8 @@ describe('FileOpenerExternal', () => {
 
     expect(await screen.findByText('Viewer')).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Share file' })
-    ).toBeInTheDocument()
+      screen.getAllByRole('button', { name: 'Share file' }).length
+    ).toBeGreaterThan(0)
     expect(onReadyToUse).toHaveBeenCalledTimes(1)
   })
 
@@ -235,6 +242,29 @@ describe('FileOpenerExternal', () => {
     expect(screen.queryByRole('button', { name: 'Share file' })).toBe(null)
     expect(replaceLocation).not.toHaveBeenCalled()
   })
+
+  it.each([
+    [protectedDocsFile.name, protectedDocsFile, false],
+    [pointerFile.name, pointerFile, true]
+  ])(
+    'controls sharing in the desktop OPEN panel for %s',
+    async (_, file, canShare) => {
+      const Viewer = jest.requireActual('cozy-viewer').default
+      mockViewer.mockImplementation(props => <Viewer {...props} />)
+      flag('drive.docs-v2.enabled', true)
+      flag('drive.new-file-viewer-ui.enabled', true)
+      setup({ file, service: { terminate: jest.fn() } })
+
+      expect(
+        await screen.findByRole('heading', { name: 'Details' })
+      ).toBeInTheDocument()
+      const manageAccess = screen.queryByRole('button', {
+        name: 'Manage access'
+      })
+      if (canShare) expect(manageAccess).toBeInTheDocument()
+      else expect(manageAccess).toBe(null)
+    }
+  )
 
   it('redirects an Office file straight to the OnlyOffice editor', async () => {
     setup({ file: docxFile })

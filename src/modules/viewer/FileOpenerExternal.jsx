@@ -174,7 +174,7 @@ const FileOpener = props => {
             onCloseRequest={service ? () => service.terminate() : null}
             renderFallbackExtraContent={file => <Fallback file={file} t={t} />}
             componentsProps={{
-              sharingActions: { disabled: protectedDocs },
+              panel: protectedDocs ? { sharing: { disabled: true } } : null,
               OnlyOfficeViewer: {
                 isEnabled: officeEnabled,
                 opener: file =>
