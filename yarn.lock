@@ -6771,16 +6771,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-client@npm:^63.0.2":
-  version: 63.0.2
-  resolution: "cozy-client@npm:63.0.2"
+"cozy-client@npm:^65.0.0":
+  version: 65.0.0
+  resolution: "cozy-client@npm:65.0.0"
   dependencies:
     "@cozy/minilog": "npm:1.0.0"
     "@fastify/deepmerge": "npm:^2.0.2"
     "@types/jest": "npm:^26.0.20"
     "@types/lodash": "npm:^4.14.170"
     btoa: "npm:^1.2.1"
-    cozy-stack-client: "npm:^63.0.1"
+    cozy-stack-client: "npm:^65.0.0"
     date-fns: "npm:^2.30.0"
     fast-deep-equal: "npm:^3.1.3"
     json-stable-stringify: "npm:^1.0.1"
@@ -6815,7 +6815,7 @@ __metadata:
       optional: true
     react-native-ios11-devicecheck:
       optional: true
-  checksum: 10/fab71fcf10fe0174889b58b0bb3632879efd2cb16f24f33c56a3627964ccc7dddcb00fabc1ab0892141313101c9a60627f9ed3f2b7de2831bae64f66b15981d8
+  checksum: 10/b704c8b297080b6ad272360610dca5018b112614e6d301dfa345f90d4257654a7aeb4c558dfc8fe4a1f4cb3bf2bd32d933d94af1c277ce0719d3cb3206899d33
   languageName: node
   linkType: hard
 
@@ -6904,7 +6904,7 @@ __metadata:
     core-js: "npm:^3.50.0"
     cozy-app-publish: "npm:^0.44.3"
     cozy-bar: "npm:^38.2.0"
-    cozy-client: "npm:^63.0.2"
+    cozy-client: "npm:^65.0.0"
     cozy-dataproxy-lib: "npm:^5.0.0"
     cozy-device-helper: "npm:^4.0.3"
     cozy-devtools: "npm:^4.0.0"
@@ -6913,11 +6913,11 @@ __metadata:
     cozy-interapp: "npm:^0.24.1"
     cozy-logger: "npm:^1.18.1"
     cozy-minilog: "npm:^3.10.1"
-    cozy-pouch-link: "npm:^63.0.2"
+    cozy-pouch-link: "npm:^65.0.0"
     cozy-realtime: "npm:^6.0.0"
     cozy-search: "npm:^5.0.6"
     cozy-sharing: "npm:^48.1.0"
-    cozy-stack-client: "npm:^63.0.1"
+    cozy-stack-client: "npm:^65.0.0"
     cozy-tsconfig: "npm:^3.0.0"
     cozy-ui: "npm:^148.1.0"
     cozy-ui-plus: "npm:^15.0.26"
@@ -7023,17 +7023,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-pouch-link@npm:^63.0.2":
-  version: 63.0.2
-  resolution: "cozy-pouch-link@npm:63.0.2"
+"cozy-pouch-link@npm:^65.0.0":
+  version: 65.0.0
+  resolution: "cozy-pouch-link@npm:65.0.0"
   dependencies:
-    cozy-client: "npm:^63.0.2"
+    cozy-client: "npm:^65.0.0"
     pouchdb-browser: "npm:^7.3.1"
     pouchdb-find: "npm:^7.3.1"
   peerDependencies:
     "@cozy/minilog": 1.0.0
     cozy-device-helper: ">=2.1.0"
-  checksum: 10/575ece10b6c418eee08ba2545c3df28b3b9491c6f77c4ee21cf2a7c49a7335f03475d00f24bff9a9662a49b5323a356c487dfa4e898aa6637fd4a7a38bf16ce1
+  checksum: 10/e8d43ff3f58069a398e911351e25ad377b53d14f03a33381a7dfb61af0abfb08c7f40efecc47cdc858b9db267fdd304870b40df6ca747dee4888d16e412e5369
   languageName: node
   linkType: hard
 
@@ -7096,9 +7096,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cozy-stack-client@npm:^63.0.1":
-  version: 63.0.1
-  resolution: "cozy-stack-client@npm:63.0.1"
+"cozy-stack-client@npm:^65.0.0":
+  version: 65.0.0
+  resolution: "cozy-stack-client@npm:65.0.0"
   dependencies:
     detect-node: "npm:^2.0.4"
     lodash: "npm:^4.18.1"
@@ -7106,7 +7106,7 @@ __metadata:
     qs: "npm:^6.16.1"
   peerDependencies:
     cozy-flags: ">2.8.6"
-  checksum: 10/e14d0d11b79247abb8a219fda137b64afee43f8b8e56a7836a20b20c41745574b91005c132ef9f1c1d6381e6d7495467aaeaeca424b4b185bde25bf8596c3dc9
+  checksum: 10/8a4054dc249990a2bfb457a67d1b45ef30dca10fff12f6f95afb01b6351afb8736e215f4ef9dd665328eabd216fee81231803ddae9ffed158bc27849791bdd14
   languageName: node
   linkType: hard
 
