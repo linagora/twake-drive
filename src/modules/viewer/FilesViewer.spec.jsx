@@ -4,6 +4,7 @@ import { Outlet, Route, Routes, useNavigate } from 'react-router-dom'
 
 import CozyClient, { useQuery } from 'cozy-client'
 import flag from 'cozy-flags'
+import { getPanelBlocksSpecs } from 'cozy-viewer/dist/Panel/getPanelBlocks'
 
 import FilesViewer from './FilesViewer'
 import AppLike from 'test/components/AppLike'
@@ -223,6 +224,43 @@ describe('FilesViewer', () => {
 
       expect(screen.getByRole('dialog')).toBeInTheDocument()
       expect(replaceLocation).not.toHaveBeenCalled()
+    })
+
+    it('keeps a nested action available without exposing the protected pointer in the sharing panel', async () => {
+      flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+      const file = {
+        ...pointer,
+        mime: 'application/vnd.twake.docs',
+        pointer: { externalId: '20288689-db7a-4f26-80ae-9362779a4d5f' }
+      }
+      useCurrentFileId.mockReturnValue(file.id)
+      window.location.hash = `#/folder/root/file/${file.id}/v/info`
+
+      render(
+        <AppLike client={new CozyClient({})}>
+          <Routes>
+            <Route
+              path="/folder/:folderId/file/:fileId"
+              element={
+                <>
+                  <FilesViewer files={[file]} filesQuery={{ data: [file] }} />
+                  <Outlet />
+                </>
+              }
+            >
+              <Route path="v/info" element={<div>Nested action</div>} />
+            </Route>
+          </Routes>
+        </AppLike>
+      )
+
+      expect(await screen.findByText('Nested action')).toBeInTheDocument()
+      expect(await screen.findByText('Viewer')).toBeInTheDocument()
+      const { componentsProps } = mockViewer.mock.lastCall[0]
+      expect(
+        getPanelBlocksSpecs(false, componentsProps.panel).sharing.condition()
+      ).toBe(false)
+      expect(getPanelBlocksSpecs(false).sharing.condition()).toBe(true)
     })
 
     it('keeps the pointers out of the arrows of the viewer', async () => {

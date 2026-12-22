@@ -427,3 +427,9 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decision: the personal-folder row opens a protected Docs pointer only once existing sharing data has loaded and identifies neither the folder nor the file as received.
 - Decided by: the project owner in the local follow-up to Drive #4676.
 - Why: the folder URL alone does not distinguish an owned folder from a locally stored received share. No additional read or decision about access to the Docs document is introduced.
+
+## 2026-12-22, [Architecture] Suppress the viewer sharing panel for protected Docs
+
+- Decision: hide the sharing block of the viewer information panel for protected Docs without disabling nested actions or embedded OPEN.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: the panel is a separate file-sharing entry point and must not bypass the protected Docs sharing decision.

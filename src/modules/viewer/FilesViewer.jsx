@@ -222,6 +222,15 @@ const FilesViewer = ({
                 )
             },
             ...viewerComponentProps,
+            ...(protectedDocs && {
+              panel: {
+                ...viewerComponentProps.panel,
+                sharing: {
+                  ...viewerComponentProps.panel?.sharing,
+                  disabled: true
+                }
+              }
+            }),
             toolbarProps: {
               showFilePath: true,
               onPaywallRedirect: redirectToPaywall,
