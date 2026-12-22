@@ -401,3 +401,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the project owner in the local follow-up to Drive #4676, 2026-12-21.
 - Why: the protected field is the source of identity for these Docs entries; reading the ordinary metadata instead could open a different document. The already-listed file and installed app catalog suffice, with no second read or copy of the value.
 - Scope: opening in the personal folder UI only; files with `driveId`, public and shared views, other MIME types and entries without a protected pointer retain their existing handling. These UI conditions do not grant access or replace authorization checks.
+
+## 2026-12-22, [Architecture] Keep protected Docs opening on the personal folder row
+
+- Decision: superseding the scope of 2026-12-21, with `drive.docs-v2.enabled` Drive resolves a protected Docs ID only from its personal folder row. Other links and viewers report the entry as unavailable rather than opening ordinary metadata or the old bridge. Viewer hand-over still leaves nested actions and embedded OPEN in Drive.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: a Drive route can be reached from search or a direct link as well as a folder. That route does not authorize using an ordinary ID that may identify a different document.
+- Scope: no additional query or projection. With the flag off, or for entries without the protected field, the historic logic is unchanged.

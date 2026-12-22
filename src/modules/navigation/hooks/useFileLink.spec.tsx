@@ -298,13 +298,15 @@ describe('useFileLink on a protected Docs pointer', () => {
   const renderLink = ({
     file = pointerFile,
     pathname = folderPath,
-    isPublic = false
+    isPublic = false,
+    fromFolderRow = true
   }: {
     file?: typeof docs & { driveId?: string }
     pathname?: string
     isPublic?: boolean
+    fromFolderRow?: boolean
   } = {}): ReturnType<typeof useFileLink>['link'] =>
-    renderHook(() => useFileLink(file), {
+    renderHook(() => useFileLink(file, { fromFolderRow }), {
       wrapper: ({ children }: { children: React.ReactNode }) => (
         <MemoryRouter future={ROUTER_FUTURE_FLAGS} initialEntries={[pathname]}>
           <PublicProvider isPublic={isPublic}>
@@ -416,6 +418,8 @@ describe('useFileLink on a protected Docs pointer', () => {
 
   it.each<[string, NonNullable<Parameters<typeof renderLink>[0]>]>([
     ['a public folder', { isPublic: true }],
+    ['a non-row link from the personal folder', { fromFolderRow: false }],
+    ['a row outside its actual folder', { pathname: '/folder/other-id' }],
     [
       'a shared-drive file in a folder route',
       { file: { ...pointerFile, driveId: 'shared-drive' } }
@@ -424,10 +428,13 @@ describe('useFileLink on a protected Docs pointer', () => {
       'the shared-with-me route',
       { pathname: '/sharings/with-me/folder/folder-id' }
     ]
-  ])('does not use the protected UUID for %s', (_, options) => {
-    expect(renderLink(options).href).toBe(
-      `${clientUrl}/docs/${metadata.externalId}/`
-    )
+  ])('does not open either UUID for %s', (_, options) => {
+    const link = renderLink(options)
+
+    expect(link.app).toBe('drive')
+    expect(link.unavailable).toBe(true)
+    expect(link.to.pathname).toBe(options.pathname ?? folderPath)
+    expect(new URL(link.href).hash).not.toContain(metadata.externalId)
   })
 
   it('uses ordinary metadata for another pointer MIME in the personal folder', () => {

@@ -1,16 +1,22 @@
 import { useCallback } from 'react'
-import { useLocation, useResolvedPath, useNavigate } from 'react-router-dom'
+import {
+  useLocation,
+  useResolvedPath,
+  useNavigate,
+  matchPath
+} from 'react-router-dom'
 import type { Path } from 'react-router-dom'
 
 import { useClient, generateWebLink } from 'cozy-client'
-import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import type { File } from '@/components/FolderPicker/types'
+import { SHAREDWITHME_DIR_ID } from '@/constants/config'
 import { joinPath } from '@/lib/path'
 import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
 import {
+  isProtectedDocsPointer,
   pointerAppOf,
   pointerOpenURLOf
 } from '@/modules/externalApps/pointerApps'
@@ -98,7 +104,10 @@ const computeIsSharingsOwner = ({
  */
 const useFileLink = (
   file: File,
-  { forceFolderPath }: { forceFolderPath?: boolean } = {}
+  {
+    forceFolderPath,
+    fromFolderRow = false
+  }: { forceFolderPath?: boolean; fromFolderRow?: boolean } = {}
 ): UseFileLinkResult => {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
@@ -119,15 +128,16 @@ const useFileLink = (
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   const cozyUrl = client?.getStackClient().uri as string
 
-  const protectedPersonalDocs: boolean =
-    Boolean(flag('drive.docs-v2.enabled')) &&
+  const protectedDocs = isProtectedDocsPointer(file)
+  const folderId = matchPath('/folder/:folderId', pathname)?.params.folderId
+  const canOpenProtectedDocs =
+    fromFolderRow &&
     !isPublic &&
-    pathname.startsWith('/folder/') &&
-    file._type === 'io.cozy.files' &&
     !file.driveId &&
-    file.mime === 'application/vnd.twake.docs' &&
-    'pointer' in file
-  const type = protectedPersonalDocs
+    Boolean(folderId) &&
+    folderId === file.dir_id &&
+    folderId !== SHAREDWITHME_DIR_ID
+  const type = protectedDocs
     ? 'docs'
     : computeFileType(file, {
         isOfficeEnabled,
@@ -137,19 +147,21 @@ const useFileLink = (
       })
   // A pointer file is opened by the app that declares its mime type, at the
   // path of its manifest, on its client URL (ADR 052)
-  const { apps } = usePointerApps()
-  const protectedId: string | null =
-    protectedPersonalDocs && 'pointer' in file
+  const { apps } = usePointerApps({
+    enabled: !protectedDocs || canOpenProtectedDocs
+  })
+  const protectedId =
+    protectedDocs && canOpenProtectedDocs
       ? getProtectedDocsId(file.pointer)
       : null
-  const pointer = protectedPersonalDocs
+  const pointer = protectedDocs
     ? pointerAppOf(apps, file, protectedId)
     : pointerAppOf(apps, file)
-  const pointerHref: string | null = protectedPersonalDocs
+  const pointerHref: string | null = protectedDocs
     ? pointerOpenURLOf(apps, file, protectedId)
     : pointerOpenURLOf(apps, file)
   // Without its app, the document stays where it is: the click tells why
-  const unavailable: boolean = protectedPersonalDocs
+  const unavailable: boolean = protectedDocs
     ? pointerHref === null
     : isDocsWithoutApp(file, pointerHref)
   const app =
@@ -159,7 +171,7 @@ const useFileLink = (
         ? 'drive'
         : computeApp(type)
   const path =
-    unavailable || protectedPersonalDocs
+    unavailable || protectedDocs
       ? '.'
       : computePath(file, {
           type,

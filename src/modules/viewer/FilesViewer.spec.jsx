@@ -122,16 +122,16 @@ describe('FilesViewer', () => {
       flag.mockImplementation(() => false)
     })
 
-    const renderPointer = async () => {
-      useQuery.mockReturnValue({ data: [pointer], count: 1 })
-      useCurrentFileId.mockReturnValue(pointer.id)
+    const renderPointer = async (file = pointer) => {
+      useQuery.mockReturnValue({ data: [file], count: 1 })
+      useCurrentFileId.mockReturnValue(file.id)
       // Lets the viewer settle its fetches before the assertions
       await act(async () => {
         render(
           <AppLike client={new CozyClient({})}>
             <FilesViewer
-              files={[pointer]}
-              filesQuery={{ data: [pointer], count: 1 }}
+              files={[file]}
+              filesQuery={{ data: [file], count: 1 }}
             />
           </AppLike>
         )
@@ -152,6 +152,39 @@ describe('FilesViewer', () => {
       )
       expect(screen.queryByText('Viewer')).toBe(null)
     })
+
+    it.each([undefined, { externalId: 'ordinary-id' }])(
+      'reports a protected pointer as unavailable with ordinary metadata %p',
+      async metadata => {
+        const mime = 'application/vnd.twake.docs'
+        flag.mockImplementation(name =>
+          name === 'boards.client-url'
+            ? 'https://boards.example'
+            : name === 'drive.docs-v2.enabled'
+        )
+        mockUsePointerApps.mockReturnValue({
+          apps: [
+            { ...boards, pointers: [{ mime, open: '/docs/{externalId}/' }] }
+          ],
+          loaded: true,
+          failed: false
+        })
+
+        await renderPointer({
+          ...pointer,
+          _type: 'io.cozy.files',
+          mime,
+          pointer: { externalId: '20288689-db7a-4f26-80ae-9362779a4d5f' },
+          metadata
+        })
+
+        expect(screen.getByRole('dialog')).toHaveTextContent(
+          'This file is not available'
+        )
+        expect(screen.queryByText('Viewer')).toBe(null)
+        expect(replaceLocation).not.toHaveBeenCalled()
+      }
+    )
 
     it('keeps a nested share action open even when the pointer app is known', async () => {
       mockUsePointerApps.mockReturnValue({

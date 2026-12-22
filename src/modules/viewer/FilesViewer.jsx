@@ -11,6 +11,7 @@ import { Icon, Share } from '@linagora/twake-icons'
 import { useClient } from 'cozy-client'
 import flag from 'cozy-flags'
 import Button from 'cozy-ui/transpiled/react/Buttons'
+import { Dialog } from 'cozy-ui/transpiled/react/CozyDialogs'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import {
   ForwardOrDownloadButton,
@@ -26,6 +27,7 @@ import { useCurrentFileId } from '@/hooks'
 import { useMoreMenuActions } from '@/hooks/useMoreMenuActions'
 import logger from '@/lib/logger'
 import { navigateToModal } from '@/modules/actions/helpers'
+import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
 import MoreMenu from '@/modules/viewer/MoreMenu'
@@ -159,6 +161,7 @@ const FilesViewer = ({
   })
 
   const shownFile = viewerFiles[viewerIndex]
+  const protectedDocs = isProtectedDocsPointer(shownFile)
   const actionOutlet = useOutlet()
   const isHandingOver = usePointerHandOver(shownFile, {
     enabled: actionOutlet === null && shownFile?.id === fileId
@@ -174,6 +177,16 @@ const FilesViewer = ({
     isHandingOver
   ) {
     return <FilesViewerLoading />
+  }
+
+  if (protectedDocs && actionOutlet === null) {
+    return (
+      <Dialog
+        open
+        title={t('FileOpenerExternal.unavailable')}
+        onClose={handleOnClose}
+      />
+    )
   }
 
   const redirectToPaywall = () => {

@@ -7,6 +7,7 @@ import { useI18n } from 'twake-i18n'
 import styles from './fileopener.styl'
 
 import { useLongPress } from '@/hooks/useOnLongPress'
+import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
 import { isTrashedDriveItem } from '@/modules/filelist/helpers'
 import { FileLink } from '@/modules/navigation/components/FileLink'
 import { useFileLink } from '@/modules/navigation/hooks/useFileLink'
@@ -21,21 +22,26 @@ const FileOpener = ({
   children
 }) => {
   const rowRef = useRef()
-  const { link, openLink } = useFileLink(file)
+  const { link, openLink } = useFileLink(file, { fromFolderRow: true })
   const { showAlert } = useAlert()
   const { t } = useI18n()
+  const protectedDocs = isProtectedDocsPointer(file)
   const open = useCallback(
     evt => {
       if (link.unavailable) {
         showAlert({
-          message: t('Files.pointer.unavailable'),
+          message: t(
+            protectedDocs
+              ? 'FileOpenerExternal.unavailable'
+              : 'Files.pointer.unavailable'
+          ),
           severity: 'secondary'
         })
       } else {
         openLink(evt)
       }
     },
-    [link.unavailable, openLink, showAlert, t]
+    [link.unavailable, openLink, protectedDocs, showAlert, t]
   )
   const isTrashedInDrive = isTrashedDriveItem(file)
   const handlers = useLongPress({

@@ -77,12 +77,22 @@ const pointerFile = {
   metadata: { externalId: 'team/one' }
 }
 
+const protectedDocsFile = {
+  ...pointerFile,
+  mime: 'application/vnd.twake.docs',
+  name: 'Plan.docs-note',
+  pointer: { externalId: '20288689-db7a-4f26-80ae-9362779a4d5f' }
+}
+
 const boardsApp = {
   _id: 'boards',
   _type: 'io.cozy.apps',
   slug: 'boards',
   client_url_flag: 'boards.client-url',
-  pointers: [{ mime: pointerFile.mime, open: '/boards/{externalId}' }]
+  pointers: [
+    { mime: pointerFile.mime, open: '/boards/{externalId}' },
+    { mime: protectedDocsFile.mime, open: '/docs/{externalId}' }
+  ]
 }
 
 describe('FileOpenerExternal', () => {
@@ -201,6 +211,26 @@ describe('FileOpenerExternal', () => {
       ).not.toContain('io.cozy.apps')
     }
   )
+
+  it('reports the protected Docs link as unavailable instead of opening the ordinary ID', async () => {
+    flag('drive.docs-v2.enabled', true)
+    flag('boards.client-url', 'https://boards.example')
+    setup({ file: protectedDocsFile, catalog: true })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This file is not available'
+    )
+    expect(screen.queryByText('Viewer')).toBe(null)
+    expect(replaceLocation).not.toHaveBeenCalled()
+  })
+
+  it('keeps the embedded OPEN intent in Drive for a protected document', async () => {
+    flag('drive.docs-v2.enabled', true)
+    setup({ file: protectedDocsFile, service: { terminate: jest.fn() } })
+
+    expect(await screen.findByText('Plan.docs-note')).toBeInTheDocument()
+    expect(replaceLocation).not.toHaveBeenCalled()
+  })
 
   it('redirects an Office file straight to the OnlyOffice editor', async () => {
     setup({ file: docxFile })

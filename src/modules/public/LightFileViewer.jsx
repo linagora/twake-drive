@@ -19,6 +19,7 @@ import styles from '@/modules/viewer/barviewer.styl'
 
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
+import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
 import PublicToolbar from '@/modules/public/PublicToolbar'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import {
@@ -60,7 +61,11 @@ const LightFileViewer = ({ files, isPublic, canWritePdf }) => {
         className="u-flex u-flex-items-center u-flex-justify-center u-h-100 u-p-2"
       >
         <Typography variant="body1">
-          {t('Files.pointer.unavailable')}
+          {t(
+            isProtectedDocsPointer(files[0])
+              ? 'FileOpenerExternal.unavailable'
+              : 'Files.pointer.unavailable'
+          )}
         </Typography>
       </div>
     )

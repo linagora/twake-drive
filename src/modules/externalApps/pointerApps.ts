@@ -90,7 +90,16 @@ const routeOf = (
   mime: string
 ): PointerRoute | undefined => app.pointers?.find(p => p.mime === mime)
 
+export const isProtectedDocsPointer = (
+  file?: Partial<File> | null
+): file is Partial<File> & { pointer: unknown } =>
+  Boolean(flag('drive.docs-v2.enabled')) &&
+  file?._type === 'io.cozy.files' &&
+  file.mime === 'application/vnd.twake.docs' &&
+  'pointer' in file
+
 const getExternalId = (file?: Partial<File> | null): string | null => {
+  if (isProtectedDocsPointer(file)) return null
   const metadata: unknown = file?.metadata
   return isRecord(metadata) && isNonEmptyString(metadata.externalId)
     ? metadata.externalId
