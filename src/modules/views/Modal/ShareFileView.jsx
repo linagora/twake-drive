@@ -6,7 +6,10 @@ import flag from 'cozy-flags'
 import { ShareModal } from 'cozy-sharing'
 
 import { LoaderModal } from '@/components/LoaderModal'
-import { pointerAppOf } from '@/modules/externalApps/pointerApps'
+import {
+  isProtectedDocsPointer,
+  pointerAppOf
+} from '@/modules/externalApps/pointerApps'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import { PointerShareDialog } from '@/modules/views/Modal/PointerShareDialog'
 import { getSharingsRootRoute } from '@/modules/views/Sharings/routes'
@@ -32,6 +35,10 @@ const ShareFileView = () => {
 
   const handleRevokeSuccess = () => {
     navigate(getSharingsRootRoute(pathname), { replace: true })
+  }
+
+  if (isProtectedDocsPointer(fileResult.data)) {
+    return <PointerShareDialog key={fileId} onClose={handleExit} unavailable />
   }
 
   // The document of a pointer is shared by its app, never as a file

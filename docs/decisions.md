@@ -408,3 +408,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the project owner in the local follow-up to Drive #4676.
 - Why: a Drive route can be reached from search or a direct link as well as a folder. That route does not authorize using an ordinary ID that may identify a different document.
 - Scope: no additional query or projection. With the flag off, or for entries without the protected field, the historic logic is unchanged.
+
+## 2026-12-22, [Architecture] Disable sharing for protected Docs pointers
+
+- Decision: with `drive.docs-v2.enabled`, Drive hides the Share action for protected Docs pointers and the direct share dialog reports unavailability instead of sharing the file or sending a legacy document ID.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: neither the Drive file nor the ordinary metadata ID proves which Docs document can be shared or by whom.
+- Scope: this does not add a SHARE contract for protected Docs. Existing file and legacy pointer sharing remain unchanged.

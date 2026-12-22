@@ -42,7 +42,7 @@ jest.mock('cozy-viewer', () => ({
   ...jest.requireActual('cozy-viewer'),
   __esModule: true,
   default: props => mockViewer(props),
-  SharingButton: () => null,
+  SharingButton: () => <button>Share file</button>,
   ForwardOrDownloadButton: () => null
 }))
 
@@ -153,6 +153,9 @@ describe('FileOpenerExternal', () => {
     setup({ file: pdfFile, onReadyToUse })
 
     expect(await screen.findByText('Viewer')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Share file' })
+    ).toBeInTheDocument()
     expect(onReadyToUse).toHaveBeenCalledTimes(1)
   })
 
@@ -229,6 +232,7 @@ describe('FileOpenerExternal', () => {
     setup({ file: protectedDocsFile, service: { terminate: jest.fn() } })
 
     expect(await screen.findByText('Plan.docs-note')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Share file' })).toBe(null)
     expect(replaceLocation).not.toHaveBeenCalled()
   })
 

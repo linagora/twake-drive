@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 
 import { hasQueryBeenLoaded, useQuery } from 'cozy-client'
+import flag from 'cozy-flags'
 import { ShareModal } from 'cozy-sharing'
 
 import { ShareFileView } from './ShareFileView'
@@ -78,6 +79,7 @@ jest.mock('@/queries', () => ({
 describe('ShareFileView', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    flag.mockReturnValue(false)
     mockUseLocation.mockReturnValue({
       pathname: '/folder/folder-id',
       search: ''
@@ -145,6 +147,39 @@ describe('ShareFileView', () => {
     expect(screen.getByText('Intent: boards')).toBeInTheDocument()
     expect(ShareModal).not.toHaveBeenCalled()
   })
+
+  it.each([
+    [undefined, false],
+    [{ externalId: 'legacy-id' }, true]
+  ])(
+    'does not open a sharing flow for a protected file (%p)',
+    (metadata, loaded) => {
+      flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+      mockUseParams.mockReturnValue({ fileId: 'file-id' })
+      const mime = 'application/vnd.twake.docs'
+      mockUsePointerApps.mockReturnValue({
+        apps: loaded ? [{ slug: 'docsng', pointers: [{ mime }] }] : [],
+        loaded,
+        failed: false
+      })
+      useQuery.mockReturnValue({
+        data: {
+          ...pointerFile,
+          _type: 'io.cozy.files',
+          mime,
+          pointer: { externalId: '20288689-db7a-4f26-80ae-9362779a4d5f' },
+          metadata
+        },
+        fetchStatus: 'loaded'
+      })
+
+      render(<ShareFileView />)
+
+      expect(screen.getByText('Unavailable')).toBeInTheDocument()
+      expect(screen.queryByText('Revoke self')).toBe(null)
+      expect(screen.queryByText(/^Intent:/)).toBe(null)
+    }
+  )
 
   it('shares a plain file without waiting for the apps', () => {
     mockUseParams.mockReturnValue({ fileId: 'file-id' })

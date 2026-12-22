@@ -153,15 +153,15 @@ const FilesViewer = ({
     [hasCurrentIndex, currentIndex]
   )
 
+  const shownFile = viewerFiles[viewerIndex]
+  const protectedDocs = isProtectedDocsPointer(shownFile)
   const viewerComponentProps = viewerProps || {}
   const shouldHideSharingActions =
-    resolveShouldHideSharingActions(viewerComponentProps)
+    protectedDocs || resolveShouldHideSharingActions(viewerComponentProps)
   const actions = useMoreMenuActions(currentFile ?? {}, {
     shouldHideIfSharedDriveRecipient: shouldHideSharingActions
   })
 
-  const shownFile = viewerFiles[viewerIndex]
-  const protectedDocs = isProtectedDocsPointer(shownFile)
   const actionOutlet = useOutlet()
   const isHandingOver = usePointerHandOver(shownFile, {
     enabled: actionOutlet === null && shownFile?.id === fileId

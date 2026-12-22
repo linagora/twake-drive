@@ -163,7 +163,7 @@ const FileOpener = props => {
           <DriveFileViewer
             footerActions={
               <>
-                <SharingButton />
+                {!protectedDocs && <SharingButton />}
                 <ForwardOrDownloadButton variant="buttonIcon" />
               </>
             }
@@ -174,6 +174,7 @@ const FileOpener = props => {
             onCloseRequest={service ? () => service.terminate() : null}
             renderFallbackExtraContent={file => <Fallback file={file} t={t} />}
             componentsProps={{
+              sharingActions: { disabled: protectedDocs },
               OnlyOfficeViewer: {
                 isEnabled: officeEnabled,
                 opener: file =>
@@ -190,7 +191,7 @@ const FileOpener = props => {
                   className="u-primaryContrastTextColor"
                 />
               )}
-              <SharingButton variant="iconButton" />
+              {!protectedDocs && <SharingButton variant="iconButton" />}
             </ToolbarButtons>
           </DriveFileViewer>
         </RemoveScroll>
