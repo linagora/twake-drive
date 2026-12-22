@@ -134,9 +134,12 @@ const useFileLink = (
     fromFolderRow &&
     !isPublic &&
     !file.driveId &&
-    Boolean(folderId) &&
+    folderId != null &&
     folderId === file.dir_id &&
-    folderId !== SHAREDWITHME_DIR_ID
+    folderId !== SHAREDWITHME_DIR_ID &&
+    sharingContext?.allLoaded === true &&
+    sharingContext.isOwner?.(folderId) === true &&
+    sharingContext.isOwner?.(file._id) === true
   const type = protectedDocs
     ? 'docs'
     : computeFileType(file, {

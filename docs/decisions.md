@@ -421,3 +421,9 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decision: do not show manifest-based pointer creation entries in shared drive folders, even when the folder is writable. Personal folder creation and existing non-pointer menu entries are unchanged.
 - Decided by: the project owner in the local follow-up to Drive #4676.
 - Why: the manifest creation URL does not establish that the new document and its pointer will be created on the authorized owner destination in a shared drive.
+
+## 2026-12-22, [Architecture] Check existing sharing state before opening protected Docs
+
+- Decision: the personal-folder row opens a protected Docs pointer only once existing sharing data has loaded and identifies neither the folder nor the file as received.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: the folder URL alone does not distinguish an owned folder from a locally stored received share. No additional read or decision about access to the Docs document is introduced.

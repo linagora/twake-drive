@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 import type { IOCozyFile } from 'cozy-client/types/types'
 import flag from 'cozy-flags'
+import { useSharingContext } from 'cozy-sharing'
 
 import { computeIsSharingsOwner, useFileLink } from './useFileLink'
 
@@ -294,6 +295,7 @@ describe('useFileLink on a protected Docs pointer', () => {
   }
   const flagMock = jest.mocked(flag)
   const usePointerAppsMock = jest.mocked(usePointerApps)
+  const sharingContextMock = useSharingContext as jest.Mock
 
   const renderLink = ({
     file = pointerFile,
@@ -332,6 +334,7 @@ describe('useFileLink on a protected Docs pointer', () => {
   }
 
   beforeEach(() => {
+    sharingContextMock.mockReturnValue({ allLoaded: true, isOwner: () => true })
     flagMock.mockImplementation((name: string) =>
       name === app.client_url_flag
         ? clientUrl
@@ -345,6 +348,7 @@ describe('useFileLink on a protected Docs pointer', () => {
   })
 
   afterEach(() => {
+    sharingContextMock.mockReset()
     flagMock.mockImplementation(() => false)
     usePointerAppsMock.mockReturnValue({
       apps: [],
@@ -435,6 +439,25 @@ describe('useFileLink on a protected Docs pointer', () => {
     expect(link.unavailable).toBe(true)
     expect(link.to.pathname).toBe(options.pathname ?? folderPath)
     expect(new URL(link.href).hash).not.toContain(metadata.externalId)
+  })
+
+  it.each(['folder-id', 'drive-file'])(
+    'does not open a received share %s via a personal-looking route',
+    receivedId => {
+      sharingContextMock.mockReturnValue({
+        allLoaded: true,
+        isOwner: (id: string) => id !== receivedId
+      })
+      expectUnavailableInDrive(renderLink())
+    }
+  )
+
+  it('stays unavailable until ownership data is loaded', () => {
+    sharingContextMock.mockReturnValue({
+      allLoaded: false,
+      isOwner: () => true
+    })
+    expectUnavailableInDrive(renderLink())
   })
 
   it('uses ordinary metadata for another pointer MIME in the personal folder', () => {
