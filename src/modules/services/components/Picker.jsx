@@ -124,9 +124,7 @@ const Picker = ({
 
   const validateSharingSelection = async selectedItems => {
     const files = await fetchSelectedFiles(selectedItems)
-    if (
-      getLinkDisabledState(filePickerConfig.sharingLink, files).disabled
-    ) {
+    if (getLinkDisabledState(filePickerConfig.sharingLink, files).disabled) {
       throw new Error(filePickerErrorCodes.CONSTRAINT_VIOLATION)
     }
     return files
