@@ -1,4 +1,5 @@
 import React from 'react'
+import { useParams } from 'react-router-dom'
 
 import { useClient } from 'cozy-client'
 import ActionsMenuItem from 'cozy-ui/transpiled/react/ActionsMenu/ActionsMenuItem'
@@ -14,6 +15,7 @@ import {
   creatablePointerApps
 } from '@/modules/externalApps/pointerApps'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
+import { isSharedDriveDoc } from '@/modules/shareddrives/helpers'
 
 /**
  * One "create" entry per app whose manifest declares a pointer it creates: the
@@ -21,10 +23,14 @@ import { usePointerApps } from '@/modules/externalApps/usePointerApps'
  * the displayed folder.
  */
 const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
+  const { driveId } = useParams()
   const client = useClient()
   const { t } = useI18n()
   const { showAlert } = useAlert()
-  const { apps } = usePointerApps()
+  const isSharedDrive = Boolean(driveId) || isSharedDriveDoc(displayedFolder)
+  const { apps } = usePointerApps({ enabled: !isSharedDrive })
+
+  if (isSharedDrive) return null
 
   return creatablePointerApps(apps).map(({ app, route }) => {
     const folder = displayedFolderOrRootFolder(displayedFolder)

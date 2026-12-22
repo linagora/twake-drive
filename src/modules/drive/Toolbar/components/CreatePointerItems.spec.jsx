@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
+import { Route, Routes } from 'react-router-dom'
 
 import { createMockClient } from 'cozy-client'
 import flag from 'cozy-flags'
@@ -35,11 +36,18 @@ const setup = (apps, displayedFolder = null) => {
         clientOptions: { uri: window.location.origin }
       })}
     >
-      <CreatePointerItems
-        displayedFolder={displayedFolder}
-        isReadOnly={false}
-        onClick={jest.fn()}
-      />
+      <Routes>
+        <Route
+          path="/:space?/:driveId?"
+          element={
+            <CreatePointerItems
+              displayedFolder={displayedFolder}
+              isReadOnly={false}
+              onClick={jest.fn()}
+            />
+          }
+        />
+      </Routes>
     </AppLike>
   )
 }
@@ -81,6 +89,19 @@ describe('CreatePointerItems', () => {
 
     expect(screen.queryByText('Other')).toBe(null)
     expect(screen.getByText('Boards')).toBeInTheDocument()
+  })
+
+  it('does not offer document creation in a writable shared drive folder', () => {
+    setup([boards], { _id: 'folder-42', driveId: 'shared-drive' })
+
+    expect(screen.queryByText('Boards')).toBe(null)
+  })
+
+  it('does not offer document creation while the shared drive folder is loading', () => {
+    window.location.hash = '#/shareddrive/drive-42'
+    setup([boards])
+
+    expect(screen.queryByText('Boards')).toBe(null)
   })
 
   it('offers nothing when Drive knows no pointer, as with drive.docs-v2.enabled off', () => {
