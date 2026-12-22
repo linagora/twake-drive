@@ -91,7 +91,8 @@ const highlightQueryTerms = (searchResult, query) => {
 }
 
 const SuggestionItemTextHighlighted = ({ text, query }) => {
-  const textHighlighted = highlightQueryTerms(text, query)
+  // The offsets of the matches count an accented letter as one character
+  const textHighlighted = highlightQueryTerms(text.normalize('NFC'), query)
   if (Array.isArray(textHighlighted)) {
     return textHighlighted.map((item, idx) => ({
       ...item,
