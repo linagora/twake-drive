@@ -424,7 +424,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-12-22, [Architecture] Check existing sharing state before opening protected Docs
 
-- Decision: the personal-folder row opens a protected Docs pointer only once existing sharing data has loaded and identifies neither the folder nor the file as received.
+- Decision: the personal-folder row opens a protected Docs pointer only after sharing data has loaded and the existing folder cache confirms an unbroken path to the personal root. A received or unknown share in that path, a missing ancestor, or a file known as received prevents hand-over.
 - Decided by: the project owner in the local follow-up to Drive #4676.
 - Why: the folder URL alone does not distinguish an owned folder from a locally stored received share. No additional read or decision about access to the Docs document is introduced.
 

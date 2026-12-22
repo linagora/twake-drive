@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useContext } from 'react'
 import {
   useLocation,
   useResolvedPath,
@@ -11,8 +11,9 @@ import { useClient, generateWebLink } from 'cozy-client'
 import { useSharingContext } from 'cozy-sharing'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
+import { PersonalFolderContext } from './PersonalFolderContext'
+
 import type { File } from '@/components/FolderPicker/types'
-import { SHAREDWITHME_DIR_ID } from '@/constants/config'
 import { joinPath } from '@/lib/path'
 import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
 import {
@@ -130,13 +131,14 @@ const useFileLink = (
 
   const protectedDocs = isProtectedDocsPointer(file)
   const folderId = matchPath('/folder/:folderId', pathname)?.params.folderId
+  const personalFolderId = useContext(PersonalFolderContext)
   const canOpenProtectedDocs =
     fromFolderRow &&
     !isPublic &&
     !file.driveId &&
     folderId != null &&
     folderId === file.dir_id &&
-    folderId !== SHAREDWITHME_DIR_ID &&
+    folderId === personalFolderId &&
     sharingContext?.allLoaded === true &&
     sharingContext.isOwner?.(folderId) === true &&
     sharingContext.isOwner?.(file._id) === true

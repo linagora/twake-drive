@@ -6,6 +6,7 @@ import type { IOCozyFile } from 'cozy-client/types/types'
 import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 
+import { PersonalFolderContext } from './PersonalFolderContext'
 import { computeIsSharingsOwner, useFileLink } from './useFileLink'
 
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
@@ -301,24 +302,28 @@ describe('useFileLink on a protected Docs pointer', () => {
     file = pointerFile,
     pathname = folderPath,
     isPublic = false,
-    fromFolderRow = true
+    fromFolderRow = true,
+    personalFolderId = 'folder-id'
   }: {
     file?: typeof docs & { driveId?: string }
     pathname?: string
     isPublic?: boolean
     fromFolderRow?: boolean
+    personalFolderId?: string | null
   } = {}): ReturnType<typeof useFileLink>['link'] =>
     renderHook(() => useFileLink(file, { fromFolderRow }), {
       wrapper: ({ children }: { children: React.ReactNode }) => (
         <MemoryRouter future={ROUTER_FUTURE_FLAGS} initialEntries={[pathname]}>
           <PublicProvider isPublic={isPublic}>
-            <Routes>
-              <Route path="/folder/:folderId" element={children} />
-              <Route
-                path="/sharings/with-me/folder/:folderId"
-                element={children}
-              />
-            </Routes>
+            <PersonalFolderContext.Provider value={personalFolderId}>
+              <Routes>
+                <Route path="/folder/:folderId" element={children} />
+                <Route
+                  path="/sharings/with-me/folder/:folderId"
+                  element={children}
+                />
+              </Routes>
+            </PersonalFolderContext.Provider>
           </PublicProvider>
         </MemoryRouter>
       )
@@ -424,6 +429,11 @@ describe('useFileLink on a protected Docs pointer', () => {
     ['a public folder', { isPublic: true }],
     ['a non-row link from the personal folder', { fromFolderRow: false }],
     ['a row outside its actual folder', { pathname: '/folder/other-id' }],
+    [
+      'a folder with no confirmed personal ancestry',
+      { personalFolderId: null }
+    ],
+    ['a stale personal folder context', { personalFolderId: 'old-folder' }],
     [
       'a shared-drive file in a folder route',
       { file: { ...pointerFile, driveId: 'shared-drive' } }
