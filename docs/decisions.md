@@ -433,3 +433,9 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decision: hide the sharing block of the viewer information panel for protected Docs without disabling nested actions or embedded OPEN.
 - Decided by: the project owner in the local follow-up to Drive #4676.
 - Why: the panel is a separate file-sharing entry point and must not bypass the protected Docs sharing decision.
+
+## 2026-12-22, [Architecture] Keep protected Docs out of PICK link actions
+
+- Decision: in PICK, reject public links and temporary download links for protected Docs pointers, including when a fresh selection is validated before saving link permissions or generating a link.
+- Decided by: the project owner in the local follow-up to Drive #4676.
+- Why: neither action acts on the protected Docs identity. The PICK document action and its read behavior are unchanged.

@@ -12,7 +12,8 @@ import {
 } from './FilePicker/constants'
 import {
   getActionDisabledState,
-  getDownloadLinkDisabledState
+  getDownloadLinkDisabledState,
+  getLinkDisabledState
 } from './FilePicker/constraints'
 import {
   isWithinPickerRoot,
@@ -123,7 +124,9 @@ const Picker = ({
 
   const validateSharingSelection = async selectedItems => {
     const files = await fetchSelectedFiles(selectedItems)
-    if (getActionDisabledState(filePickerConfig.sharingLink, files).disabled) {
+    if (
+      getLinkDisabledState(filePickerConfig.sharingLink, files).disabled
+    ) {
       throw new Error(filePickerErrorCodes.CONSTRAINT_VIOLATION)
     }
     return files
@@ -163,7 +166,7 @@ const Picker = ({
     const linkState =
       linkMode === filePickerLinkModes.TEMPORARY_DOWNLOAD_LINK
         ? getDownloadLinkDisabledState(linkAction, files)
-        : getActionDisabledState(linkAction, files)
+        : getLinkDisabledState(linkAction, files)
     if (linkState.disabled) {
       return filePickerErrorCodes.CONSTRAINT_VIOLATION
     }
