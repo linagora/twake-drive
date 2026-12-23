@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { useQuery } from 'cozy-client'
 import { isSharingShortcut } from 'cozy-client/dist/models/file'
 import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
@@ -10,12 +9,12 @@ import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import useHead from '@/components/useHead'
 import { useCurrentFileId } from '@/hooks'
 import { usePersonalRecents } from '@/hooks/usePersonalRecents'
+import useRecentFiles from '@/hooks/useRecentFiles'
 import {
   isTrashedDriveItem,
   isUnreadableRecent
 } from '@/modules/filelist/helpers'
 import FilesViewer from '@/modules/viewer/FilesViewer'
-import { buildRecentQuery } from '@/queries'
 
 const isViewableRecent = item =>
   !isUnreadableRecent(item) &&
@@ -71,17 +70,11 @@ const PersonalFilesViewerRecent = () => {
 }
 
 const LocalFilesViewerRecent = () => {
-  const filesQuery = buildRecentQuery()
-  const results = useQuery(filesQuery.definition, filesQuery.options)
+  const recents = useRecentFiles()
 
-  const files = useMemo(
-    () => results.data?.filter(file => !isSharingShortcut(file)),
-    [results.data]
-  )
+  if (recents.fetchStatus === 'loading') return <FilesViewerLoading />
 
-  if (!files) return <FilesViewerLoading />
-
-  return <RecentFilesViewer files={files} filesQuery={results} />
+  return <RecentFilesViewer files={recents.data} filesQuery={recents} />
 }
 
 const FilesViewerRecent = () => {

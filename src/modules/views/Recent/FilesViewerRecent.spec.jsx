@@ -6,6 +6,8 @@ import flag from 'cozy-flags'
 
 import FilesViewerRecent from './FilesViewerRecent'
 
+import useRecentFiles from '@/hooks/useRecentFiles'
+
 const mockFilesViewer = jest.fn(() => <div>files-viewer</div>)
 const mockNavigate = jest.fn()
 const mockHasWriteAccess = jest.fn()
@@ -30,6 +32,11 @@ jest.mock('cozy-client', () => ({
 }))
 
 jest.mock('cozy-flags', () => ({ __esModule: true, default: jest.fn() }))
+
+jest.mock('@/hooks/useRecentFiles', () => ({
+  __esModule: true,
+  default: jest.fn()
+}))
 
 jest.mock('@/components/useHead', () => ({
   __esModule: true,
@@ -84,13 +91,12 @@ const mockQueries = ({
   fetchStatus = 'loaded',
   lastUpdate = 1,
   hasMore = false,
-  fetchMore = jest.fn(),
-  localRecents = []
+  fetchMore = jest.fn()
 } = {}) => {
   useQuery.mockImplementation((definition, { as }) =>
     as === 'io.cozy.files.recents'
       ? { data: recents, fetchStatus, lastUpdate, hasMore, fetchMore }
-      : { data: localRecents, fetchStatus: 'loaded' }
+      : { data: [], fetchStatus: 'pending' }
   )
   useClient.mockReturnValue({ getQueryFromState: () => null })
 }
@@ -237,8 +243,12 @@ describe('FilesViewerRecent', () => {
       flag.mockReturnValue(false)
     })
 
-    it('browses the local recent files', () => {
-      mockQueries({ recents: [recentOf(driveFile)], localRecents: [localFile] })
+    it('browses the files of the Recent view', () => {
+      mockQueries({ recents: [recentOf(driveFile)] })
+      useRecentFiles.mockReturnValue({
+        data: [localFile],
+        fetchStatus: 'loaded'
+      })
 
       render(<FilesViewerRecent />)
 
@@ -246,6 +256,15 @@ describe('FilesViewerRecent', () => {
       expect(
         useQuery.mock.calls.some(([, { as }]) => as === 'io.cozy.files.recents')
       ).toBe(false)
+    })
+
+    it('shows the loading viewer until the recent files are loaded', () => {
+      useRecentFiles.mockReturnValue({ data: [], fetchStatus: 'loading' })
+
+      render(<FilesViewerRecent />)
+
+      expect(screen.getByText('viewer-loading')).toBeInTheDocument()
+      expect(mockFilesViewer).not.toHaveBeenCalled()
     })
   })
 })
