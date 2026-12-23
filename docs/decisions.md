@@ -360,3 +360,17 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the requester of the Claude Code session of 2026-12-16, who asked for the type check in `yarn lint`; wording by the agent, pending Drive maintainer review.
 - Why: the type check was a separate script, outside `yarn lint`, and the project had 140 type errors that nothing reported. Once at zero, only a check that fails with the lint keeps it there. Measured on the same machine, `rs lint` takes about 1.8 s without the type check and 3.3 s with it.
 - Scope: Drive web, `package.json` scripts and every TypeScript file under `src`, `test`, `plugins` and `e2e`.
+
+## 2026-12-23, [Product] Recents leave out the files of /Settings when the Drive root hides it
+
+- Decision: with `home.wallpaper-personalization.enabled`, Recents leave out the files stored in `/Settings` and its subfolders (Home shortcuts and wallpapers), with the personal recents of the stack and with the dataproxy recents alike; until those folders are known, Recents stay loading.
+- Decided by: Zoé Bellot, in a session with an agent (Claude Code), 2026-12-23, [#4425](https://github.com/linagora/twake-drive/pull/4425).
+- Why: the user cannot reach that folder from Drive, so its files must not show elsewhere in Drive either.
+- Scope: desktop and mobile web, the Recent view, its viewer and the recents of the file picker.
+
+## 2026-12-23, [Tech] A file of /Settings is told apart by its folder, not by createdByApp
+
+- Decision: a file belongs to `/Settings` when its `dir_id` is one of the folders of the `/Settings` path range, all pages loaded; `cozyMetadata.createdByApp === 'home'` is not used.
+- Decided by: Zoé Bellot, in a session with an agent (Claude Code), 2026-12-23, after the review of JF-Cozy on [#4425](https://github.com/linagora/twake-drive/pull/4425#pullrequestreview-5683868250).
+- Why: on a real instance, 3 of the 7 Home shortcuts in `/Settings` had no `createdByApp`.
+- Scope: `useSettingsFolderIds`, `usePersonalRecents` and `useRecentFiles`.

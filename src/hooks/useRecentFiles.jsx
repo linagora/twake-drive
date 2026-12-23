@@ -3,9 +3,23 @@ import { useEffect, useState, useMemo } from 'react'
 import { useClient } from 'cozy-client'
 import { isSharingShortcut } from 'cozy-client/dist/models/file'
 import { useDataProxy } from 'cozy-dataproxy-lib'
+import flag from 'cozy-flags'
 
 import logger from '@/lib/logger'
-import { buildRecentQuery } from '@/queries'
+import {
+  isInFolders,
+  makeSettingsFolderIds,
+  SETTINGS_FOLDER_FLAG
+} from '@/lib/settingsFolder'
+import { buildRecentQuery, buildSettingsFoldersQuery } from '@/queries'
+
+const fetchSettingsFolderIds = async client =>
+  makeSettingsFolderIds(
+    await client.queryAll(buildSettingsFoldersQuery().definition())
+  )
+
+const withoutFilesIn = (folderIds, files) =>
+  folderIds ? files.filter(file => !isInFolders(folderIds, file)) : files
 
 const useDataProxyRecents = () => {
   const [recents, setRecents] = useState([])
@@ -13,6 +27,7 @@ const useDataProxyRecents = () => {
   const [error, setError] = useState(null)
   const dataProxy = useDataProxy()
   const client = useClient()
+  const isSettingsFolderHidden = Boolean(flag(SETTINGS_FOLDER_FLAG))
 
   const recentQuery = useMemo(() => buildRecentQuery(), [])
 
@@ -22,11 +37,25 @@ const useDataProxyRecents = () => {
       setFetchStatus('loading')
       setError(null)
 
+      let settingsFolderIds = null
+      if (isSettingsFolderHidden && client) {
+        try {
+          settingsFolderIds = await fetchSettingsFolderIds(client)
+        } catch (err) {
+          if (!isCurrent) return
+          logger.warn('Error fetching the Settings folders', err)
+          setError(err)
+          setFetchStatus('error')
+          return
+        }
+        if (!isCurrent) return
+      }
+
       if (dataProxy.dataProxyServicesAvailable) {
         try {
           const data = await dataProxy.recents()
           if (!isCurrent) return
-          setRecents(data || [])
+          setRecents(withoutFilesIn(settingsFolderIds, data || []))
           setFetchStatus('loaded')
           return
         } catch (err) {
@@ -42,7 +71,7 @@ const useDataProxyRecents = () => {
             options: recentQuery.options
           })
           if (!isCurrent) return
-          setRecents(result?.data || [])
+          setRecents(withoutFilesIn(settingsFolderIds, result?.data || []))
           setFetchStatus('loaded')
         } catch (err) {
           if (!isCurrent) return
@@ -60,7 +89,7 @@ const useDataProxyRecents = () => {
     return () => {
       isCurrent = false
     }
-  }, [dataProxy, client, recentQuery])
+  }, [dataProxy, client, recentQuery, isSettingsFolderHidden])
 
   const data = useMemo(
     () => recents.filter(file => !isSharingShortcut(file)),
