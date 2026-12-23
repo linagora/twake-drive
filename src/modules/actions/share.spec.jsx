@@ -4,7 +4,7 @@ import { share } from './share'
 
 describe('share action', () => {
   it.each([true, false])(
-    'only hides a protected pointer with Docs enabled (%p)',
+    'only hides a protected pointer with the feature flag enabled (%p)',
     enabled => {
       flag.mockImplementation(
         name => name === 'drive.docs-v2.enabled' && enabled
@@ -16,7 +16,7 @@ describe('share action', () => {
       })
       const file = {
         _type: 'io.cozy.files',
-        mime: 'application/vnd.twake.docs'
+        mime: 'application/vnd.twake.grist'
       }
 
       expect(action.displayCondition([{ ...file, pointer: {} }])).toBe(!enabled)

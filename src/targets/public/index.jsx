@@ -33,18 +33,24 @@ import { joinPath } from '@/lib/path'
 import { getQueryParameter } from '@/lib/react-cozy-helpers'
 import registerClientPlugins from '@/lib/registerClientPlugins'
 import { loadLocales } from '@/locales'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
+import PublicFileUnavailable from '@/modules/public/PublicFileUnavailable'
 import configureStore from '@/store/configureStore'
 import styles from '@/styles/main.styl'
 
 import { getPublicPageLocale } from './localeHelper'
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
 
-const renderError = (lang, dictRequire, root) =>
+const renderUnavailable = ({ lang, dictRequire, root, isProtected = false }) =>
   createRoot(root).render(
     <I18n lang={lang} dictRequire={dictRequire} overrides={getI18nOverrides()}>
       <CozyTheme ignoreCozySettings className="u-w-100">
         <main className={styles['center-layout']}>
-          <ErrorShare errorType="public_unshared" />
+          {isProtected ? (
+            <PublicFileUnavailable messageKey="FileOpenerExternal.unavailable" />
+          ) : (
+            <ErrorShare errorType="public_unshared" />
+          )}
         </main>
       </CozyTheme>
     </I18n>
@@ -88,9 +94,12 @@ const init = async () => {
       .collection('io.cozy.files')
       .get(sharedOfficeFileId || sharedDocumentId)
 
-    const isNote = models.file.isNote(data)
+    if (isProtectedPointer(data)) {
+      renderUnavailable({ lang, dictRequire, root, isProtected: true })
+      return
+    }
 
-    if (isNote) {
+    if (models.file.isNote(data)) {
       replaceLocation(
         await models.note.fetchURL(client, data, {
           pathname: joinPath(location.pathname, '')
@@ -119,7 +128,7 @@ const init = async () => {
     }
   } catch (e) {
     logger.warn(e)
-    renderError(lang, dictRequire, root)
+    renderUnavailable({ lang, dictRequire, root })
   }
 }
 
