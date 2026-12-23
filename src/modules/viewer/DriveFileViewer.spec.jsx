@@ -53,6 +53,7 @@ jest.mock('cozy-viewer', () => {
       useExtendI18n(locales)
       return (
         <>
+          <span>{files[currentIndex].name}</span>
           {onCloseRequest && <button onClick={onCloseRequest}>Close</button>}
           {componentsProps?.showContent && (
             <PdfContent file={files[currentIndex]} />
@@ -158,7 +159,24 @@ const setup = ({
   const page = currentMember => (
     <AppLike client={client} sharingContextValue={makeSharing(currentMember)}>
       <Routes>
-        <Route path="/folder" element={<FileRow file={file} />} />
+        <Route
+          path="/folder"
+          element={
+            driveId ? (
+              <Link
+                to={viewer}
+                state={{
+                  directPdfId: file.id,
+                  returnToList: '/folder?tab=mine'
+                }}
+              >
+                Open
+              </Link>
+            ) : (
+              <FileRow file={file} />
+            )
+          }
+        />
         <Route path="/onlyoffice/:fileId" element={<Editor />} />
         <Route
           path={
@@ -329,6 +347,38 @@ const scopedAccess = readOnly => ({
     }
   ]
 })
+
+it.each([true, false])(
+  'waits for shared PDF access before choosing the destination (readOnly=%s)',
+  async readOnly => {
+    const request = Promise.withResolvers()
+    const { viewer } = setup({
+      driveId: 'team',
+      office: true,
+      direct: true,
+      fromList: true,
+      canWrite: false,
+      member: {
+        status: 'ready',
+        instance: 'https://bob.example',
+        read_only: readOnly
+      },
+      fetchRecipients: () => request.promise
+    })
+    fireEvent.click(screen.getByText('Open'))
+    expect(screen.queryByText('report.pdf')).toBe(null)
+    expect(screen.queryByText('Editor')).toBe(null)
+    await act(async () => request.resolve(scopedAccess(readOnly)))
+    if (readOnly) {
+      expect(window.location.hash).toBe('#' + viewer)
+      expect(screen.queryByText('report.pdf')).toBeInTheDocument()
+    } else {
+      expect(window.location.hash.split('?')[0]).toBe(
+        '#/onlyoffice/team/report'
+      )
+    }
+  }
+)
 
 it('revalidates a promotion and a move without granting access from the old scope', async () => {
   const reader = {
