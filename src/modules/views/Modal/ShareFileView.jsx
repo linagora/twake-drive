@@ -7,7 +7,7 @@ import { ShareModal } from 'cozy-sharing'
 
 import { LoaderModal } from '@/components/LoaderModal'
 import {
-  isProtectedDocsPointer,
+  isProtectedPointer,
   pointerAppOf
 } from '@/modules/externalApps/pointerApps'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
@@ -37,7 +37,7 @@ const ShareFileView = () => {
     navigate(getSharingsRootRoute(pathname), { replace: true })
   }
 
-  if (isProtectedDocsPointer(fileResult.data)) {
+  if (isProtectedPointer(fileResult.data)) {
     return <PointerShareDialog key={fileId} onClose={handleExit} unavailable />
   }
 

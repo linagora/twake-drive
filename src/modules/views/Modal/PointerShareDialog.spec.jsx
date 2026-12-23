@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 
 import { CozyProvider } from 'cozy-client'
+import flag from 'cozy-flags'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import CozyTheme from 'cozy-ui-plus/dist/providers/CozyTheme'
 
@@ -61,7 +62,10 @@ describe('PointerShareDialog', () => {
     })
   })
 
-  afterEach(() => jest.restoreAllMocks())
+  afterEach(() => {
+    flag.mockImplementation(() => false)
+    jest.restoreAllMocks()
+  })
 
   it('opens the owning service, even when it is listed second, and keeps its frame on rotation', async () => {
     useBreakpoints.mockReturnValue({ isMobile: true })
@@ -81,6 +85,21 @@ describe('PointerShareDialog', () => {
     renderDialog([other])
 
     expect(await screen.findByText(unavailableText)).toBeInTheDocument()
+    expect(screen.getByRole('dialog').querySelector('iframe')).toBe(null)
+  })
+
+  it('does not open the owner frame with ordinary metadata on a protected pointer', () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    useBreakpoints.mockReturnValue({ isMobile: false })
+    renderDialog([boards], {
+      file: {
+        ...file,
+        _type: 'io.cozy.files',
+        pointer: { externalId: 'protected-id' }
+      }
+    })
+
+    expect(screen.getByText(unavailableText)).toBeInTheDocument()
     expect(screen.getByRole('dialog').querySelector('iframe')).toBe(null)
   })
 

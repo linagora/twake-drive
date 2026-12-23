@@ -1,9 +1,14 @@
 import flag from 'cozy-flags'
 
+import { docsng, gristng } from '../../../test/dummies/pointerAppManifests'
+
+import { ROOT_DIR_ID } from '@/constants/config'
 import {
+  buildPointerURL,
   clientURLOf,
   creatablePointerApps,
   fillRoute,
+  getProtectedPointerId,
   normalizePointerApps,
   pointerAppOf,
   pointerOpenURLOf
@@ -154,10 +159,67 @@ describe('pointerApps', () => {
     )
   })
 
+  it.each(['.', '..'])('rejects the protected ID %s', externalId => {
+    expect(
+      getProtectedPointerId({
+        mime: gristng.pointers[0].mime,
+        pointer: { externalId }
+      })
+    ).toBeNull()
+  })
+
   it('lists the apps that create documents', () => {
     expect(creatablePointerApps([viewer, boards]).map(p => p.app.slug)).toEqual(
       ['boards']
     )
+  })
+
+  it.each([
+    {
+      manifest: docsng,
+      clientURL: 'https://docs.example',
+      path: '/docs/new/',
+      dirId: ROOT_DIR_ID
+    },
+    {
+      manifest: gristng,
+      clientURL: 'https://grist.example',
+      path: '/twake-ui/new',
+      dirId: 'folder-42'
+    }
+  ])(
+    'builds the creation URL for $manifest.slug in its destination folder',
+    ({ manifest, clientURL, path, dirId }) => {
+      flagMock.mockImplementation((name: string) =>
+        name === manifest.client_url_flag ? clientURL : false
+      )
+      const entries = creatablePointerApps(
+        normalizePointerApps([docsng, gristng])
+      )
+      const entry = entries.find(({ app }) => app.slug === manifest.slug)
+      const href = entry?.route.create
+        ? buildPointerURL(entry.app, entry.route.create, {
+            instance: 'alice.example:8080',
+            dirId
+          })
+        : null
+
+      expect(href).toBe(
+        `${clientURL}${path}?instance=alice.example%3A8080&dir_id=${dirId}`
+      )
+    }
+  )
+
+  it('keeps Docs creation when only the Grist MIME claim is ambiguous', () => {
+    const competingApp = {
+      slug: 'other',
+      pointers: [{ mime: gristng.pointers[0].mime }]
+    }
+    const entries = creatablePointerApps(
+      normalizePointerApps([docsng, gristng, competingApp])
+    )
+
+    expect(entries.map(p => p.app.slug)).toEqual(['docsng'])
   })
 
   it('reads the client URL from the flag the manifest names', () => {

@@ -17,7 +17,8 @@ import type { File } from '@/components/FolderPicker/types'
 import { joinPath } from '@/lib/path'
 import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
 import {
-  isProtectedDocsPointer,
+  getProtectedPointerId,
+  isProtectedPointer,
   pointerAppOf,
   pointerOpenURLOf
 } from '@/modules/externalApps/pointerApps'
@@ -55,17 +56,6 @@ interface SharingContextForFileLink {
   isOwner?: (docId: string) => boolean
   allLoaded?: boolean
   byDocId?: Record<string, unknown>
-}
-
-const getProtectedDocsId = (pointer: unknown): string | null => {
-  if (!pointer || typeof pointer !== 'object' || !('externalId' in pointer)) {
-    return null
-  }
-  const id: unknown = pointer.externalId
-  return typeof id === 'string' &&
-    /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
-    ? id
-    : null
 }
 
 const computeIsSharingsOwner = ({
@@ -139,10 +129,10 @@ const useFileLink = (
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   const cozyUrl = client?.getStackClient().uri as string
 
-  const protectedDocs = isProtectedDocsPointer(file)
+  const protectedPointer = isProtectedPointer(file)
   const folderId = matchPath('/folder/:folderId', pathname)?.params.folderId
   const personalFolderId = useContext(PersonalFolderContext)
-  const canOpenProtectedDocs =
+  const canOpenProtectedPointer =
     fromFolderRow &&
     !isPublic &&
     !file.driveId &&
@@ -152,8 +142,8 @@ const useFileLink = (
     sharingContext?.allLoaded === true &&
     sharingContext.isOwner?.(folderId) === true &&
     sharingContext.isOwner?.(file._id) === true
-  const type = protectedDocs
-    ? 'docs'
+  const type = protectedPointer
+    ? null
     : computeFileType(file, {
         isOfficeEnabled,
         isExcalidrawEnabled,
@@ -163,32 +153,34 @@ const useFileLink = (
   // A pointer file is opened by the app that declares its mime type, at the
   // path of its manifest, on its client URL (ADR 052)
   const { apps } = usePointerApps({
-    enabled: !protectedDocs || canOpenProtectedDocs
+    enabled: !protectedPointer || canOpenProtectedPointer
   })
   const protectedId =
-    protectedDocs && canOpenProtectedDocs
-      ? getProtectedDocsId(file.pointer)
+    protectedPointer && canOpenProtectedPointer
+      ? getProtectedPointerId(file)
       : null
-  const pointer = protectedDocs
+  const pointer = protectedPointer
     ? pointerAppOf(apps, file, protectedId)
     : pointerAppOf(apps, file)
-  const pointerHref: string | null = protectedDocs
+  const pointerHref = protectedPointer
     ? pointerOpenURLOf(apps, file, protectedId)
     : pointerOpenURLOf(apps, file)
   const isPointerAmbiguous = pointer === 'ambiguous'
   // Without its app, the document stays where it is: the click tells why
   const unavailable =
     isPointerAmbiguous ||
-    (protectedDocs ? pointerHref === null : isDocsWithoutApp(file, pointerHref))
+    (protectedPointer
+      ? pointerHref === null
+      : isDocsWithoutApp(file, pointerHref))
   const app =
     pointerHref && pointer && pointer !== 'ambiguous'
       ? pointer.app.slug
-      : unavailable
+      : unavailable || type === null
         ? 'drive'
         : computeApp(type)
   const path = isPointerAmbiguous
     ? pathname
-    : unavailable || protectedDocs
+    : unavailable || type === null
       ? '.'
       : computePath(file, {
           type,

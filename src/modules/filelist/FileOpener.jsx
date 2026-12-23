@@ -7,7 +7,7 @@ import { useI18n } from 'twake-i18n'
 import styles from './fileopener.styl'
 
 import { useLongPress } from '@/hooks/useOnLongPress'
-import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import { isTrashedDriveItem } from '@/modules/filelist/helpers'
 import { FileLink } from '@/modules/navigation/components/FileLink'
 import { useFileLink } from '@/modules/navigation/hooks/useFileLink'
@@ -29,7 +29,7 @@ const FileOpener = ({
   const { showAlert } = useAlert()
   const { t } = useI18n()
   const showGenericUnavailability =
-    isProtectedDocsPointer(file) || link.isPointerAmbiguous
+    isProtectedPointer(file) || link.isPointerAmbiguous
   const open = useCallback(
     evt => {
       if (link.unavailable) {

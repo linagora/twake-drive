@@ -10,11 +10,8 @@ import { useI18n } from 'twake-i18n'
 
 import styles from './styles.styl'
 
-/**
- * Sharing a pointer file: the app of the document shares it, through the
- * SHARE intent on the type of the pointer. The intent names the document by
- * its id in the app, never by the file.
- */
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
+
 // cozy-interapp waits for the `ready` of the service forever: a service that
 // never loads would leave an empty dialog
 const READY_TIMEOUT = 20000
@@ -27,6 +24,7 @@ const StableTransition = forwardRef(
 )
 StableTransition.displayName = 'StableTransition'
 
+/** Shares a legacy pointer through its owning app, using the legacy document ID. */
 export const PointerShareDialog = ({
   file,
   ownerSlug,
@@ -43,12 +41,14 @@ export const PointerShareDialog = ({
   // The app does not answer: nothing is changed, the dialog says so (F1)
   const [unavailable, setUnavailable] = useState(isAppUnknown)
   const [ready, setReady] = useState(false)
+  const canShare =
+    !unavailable && !isProtectedPointer(file) && Boolean(ownerSlug)
 
   useEffect(() => {
-    if (ready || unavailable) return undefined
+    if (ready || !canShare) return undefined
     const timer = setTimeout(() => setUnavailable(true), READY_TIMEOUT)
     return () => clearTimeout(timer)
-  }, [ready, unavailable])
+  }, [ready, canShare])
 
   return (
     <Dialog
@@ -58,7 +58,7 @@ export const PointerShareDialog = ({
       onClose={onClose}
       TransitionComponent={StableTransition}
       content={
-        unavailable || !ownerSlug ? (
+        !canShare ? (
           <Typography variant="body1">
             {t(
               'Files.share.unavailable',

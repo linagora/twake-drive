@@ -95,4 +95,20 @@ describe('LightFileViewer on a Docs file', () => {
     expect(root.getByTestId('pointer-unavailable')).toBeInTheDocument()
     expect(root.queryByTestId('viewer-toolbar')).toBeNull()
   })
+
+  it('does not mount the public viewer for a protected Grist pointer', () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    const grist = {
+      ...docs,
+      _type: 'io.cozy.files',
+      name: 'Budget.grist',
+      mime: 'application/vnd.twake.grist',
+      pointer: { externalId: 'protected-id' }
+    }
+
+    const { root } = setup({ isDesktop: true, files: [grist] })
+
+    expect(root.getByTestId('pointer-unavailable')).toBeInTheDocument()
+    expect(root.queryByTestId('viewer-toolbar')).toBe(null)
+  })
 })

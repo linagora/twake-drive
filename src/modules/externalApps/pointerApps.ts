@@ -4,12 +4,14 @@ type PointerFile = {
   _type?: string
   mime?: unknown
   metadata?: unknown
+  pointer?: unknown
 }
 
 /**
- * A kind of pointer file an app declares in the `pointers` field of its
- * manifest: a file of this mime type whose `metadata.externalId` is the id of
- * a document of the app. The paths are relative to the client URL of the app.
+ * A kind of pointer file an app declares in its manifest. Its MIME identifies
+ * the owning app, and paths are relative to that app's client URL. Protected
+ * pointers carry their identity in `pointer.externalId`; only legacy pointers
+ * use `metadata.externalId`.
  */
 export interface PointerRoute {
   mime: string
@@ -94,16 +96,38 @@ const routeOf = (
   mime: string
 ): PointerRoute | undefined => app.pointers?.find(p => p.mime === mime)
 
-export const isProtectedDocsPointer = (
+export const isProtectedPointer = (
   file?: PointerFile | null
 ): file is PointerFile & { pointer: unknown } =>
   Boolean(flag('drive.docs-v2.enabled')) &&
   file?._type === 'io.cozy.files' &&
-  file.mime === 'application/vnd.twake.docs' &&
   'pointer' in file
 
-const getExternalId = (file?: PointerFile | null): string | null => {
-  if (isProtectedDocsPointer(file)) return null
+export const getProtectedPointerId = ({
+  mime,
+  pointer
+}: PointerFile & { pointer: unknown }): string | null => {
+  if (!isRecord(pointer)) return null
+  const { externalId } = pointer
+  // Stack trims Unicode whitespace before storing the opaque ID.
+  if (
+    typeof externalId !== 'string' ||
+    externalId === '' ||
+    /^\p{White_Space}|\p{White_Space}$/u.test(externalId)
+  )
+    return null
+  // URL parsing removes standalone dot segments instead of preserving the ID.
+  if (externalId === '.' || externalId === '..') return null
+  if (
+    mime === 'application/vnd.twake.docs' &&
+    !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(externalId)
+  )
+    return null
+  return externalId
+}
+
+const getLegacyExternalId = (file?: PointerFile | null): string | null => {
+  if (isProtectedPointer(file)) return null
   const metadata = file?.metadata
   return isRecord(metadata) && isNonEmptyString(metadata.externalId)
     ? metadata.externalId
@@ -129,7 +153,7 @@ const getMimeClaim = (apps: Catalogue, mime: string): PointerAppClaim => {
 export const pointerAppOf = (
   apps: Catalogue,
   file?: PointerFile | null,
-  externalId: string | null = getExternalId(file)
+  externalId: string | null = getLegacyExternalId(file)
 ): PointerAppClaim => {
   const mime = file?.mime
   return externalId && typeof mime === 'string'
@@ -141,7 +165,7 @@ export const pointerAppOf = (
 export const pointerOpenURLOf = (
   apps: Catalogue,
   file?: PointerFile | null,
-  externalId: string | null = getExternalId(file)
+  externalId: string | null = getLegacyExternalId(file)
 ): string | null => {
   const pointer = pointerAppOf(apps, file, externalId)
   if (!pointer || pointer === 'ambiguous' || !externalId) return null
