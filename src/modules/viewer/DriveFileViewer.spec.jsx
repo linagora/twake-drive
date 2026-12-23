@@ -10,6 +10,7 @@ import { DriveFileViewer } from './DriveFileViewer'
 import AppLike from 'test/components/AppLike'
 
 import { useRedirectLink } from '@/hooks/useRedirectLink'
+import { useFileLink } from '@/modules/navigation/hooks/useFileLink'
 import SharedRootViewer from '@/modules/views/SharedDrive/FilesViewerSharedDriveRootFile'
 
 jest.mock('@/modules/viewer/FilesViewer', () => ({
@@ -71,8 +72,22 @@ jest.mock('cozy-viewer', () => {
   }
 })
 
+const FileRow = ({ file }) => {
+  const { openLink } = useFileLink(file, { fromFileList: true })
+  return <button onClick={openLink}>Open</button>
+}
+
+const Editor = () => {
+  const { redirectBack } = useRedirectLink()
+  return <button onClick={redirectBack}>Return</button>
+}
+
 const setup = ({
   office,
+  direct,
+  fromList = false,
+  officeEnabled = true,
+  mime = 'application/pdf',
   pdf,
   write = true,
   driveId = null,
@@ -88,14 +103,17 @@ const setup = ({
 }) => {
   const file = {
     id: 'report',
+    _id: 'report',
+    type: 'file',
+    _type: 'io.cozy.files',
     name: 'report.pdf',
-    mime: 'application/pdf',
+    mime,
     path: filePath,
     dir_id: 'nested'
   }
   const parent = driveId ? `/shareddrive/${driveId}` : '/folder'
   const viewer = `${parent}/file/report?tab=mine`
-  window.location.hash = `#${viewer}`
+  window.location.hash = fromList ? '#/folder?tab=mine' : `#${viewer}`
   const makeSharing = currentMember => ({
     sharings: currentMember ? [{ id: 'child' }] : [],
     allLoaded: loaded,
@@ -120,8 +138,9 @@ const setup = ({
   flag.mockImplementation(
     key =>
       ({
-        'drive.office.enabled': true,
-        'drive.office.touchScreen.enabled': true,
+        'drive.onlyoffice.pdf-open-directly.enabled': direct,
+        'drive.office.enabled': officeEnabled,
+        'drive.office.touchScreen.enabled': officeEnabled,
         'drive.office.write': write,
         'drive.onlyoffice.pdf-editing.enabled': office,
         'drive.pdf-editor.enabled': pdf
@@ -139,6 +158,8 @@ const setup = ({
   const page = currentMember => (
     <AppLike client={client} sharingContextValue={makeSharing(currentMember)}>
       <Routes>
+        <Route path="/folder" element={<FileRow file={file} />} />
+        <Route path="/onlyoffice/:fileId" element={<Editor />} />
         <Route
           path={
             driveId
@@ -154,6 +175,49 @@ const setup = ({
   const { rerender } = render(page(member))
   return { viewer, updateMember: value => rerender(page(value)) }
 }
+
+it('opens an editable PDF directly and returns to the original list', () => {
+  setup({ office: true, direct: true, fromList: true })
+  fireEvent.click(screen.getByText('Open'))
+  const [path, search] = window.location.hash.slice(1).split('?')
+  expect(path).toBe('/onlyoffice/report')
+  expect(new URLSearchParams(search).get('fromEdit')).toBe('true')
+  fireEvent.click(screen.getByText('Return'))
+  expect(window.location.hash).toBe('#/folder?tab=mine')
+  expect(screen.queryByText('Open')).toBeInTheDocument()
+})
+
+it.each([null, false])(
+  'keeps manual Edit and returns to the preview with direct=%s',
+  direct => {
+    setup({ office: true, direct, fromList: true })
+    fireEvent.click(screen.getByText('Open'))
+    expect(window.location.hash).toBe('#/folder/file/report')
+    fireEvent.click(screen.getByTestId('pdf-edit-button'))
+    fireEvent.click(screen.getByText('Return'))
+    expect(window.location.hash).toBe('#/folder/file/report')
+    expect(screen.queryByTestId('pdf-edit-button')).toBeInTheDocument()
+  }
+)
+
+it.each([
+  { officeEnabled: false },
+  { canWrite: false },
+  { office: false },
+  { write: false },
+  { mime: 'image/png' }
+])('keeps the preview when OnlyOffice Edit is unavailable: %j', options => {
+  setup({ office: true, direct: true, fromList: true, ...options })
+  fireEvent.click(screen.getByText('Open'))
+  expect(window.location.hash).toBe('#/folder/file/report')
+  expect(screen.queryByTestId('pdf-edit-button')).toBe(null)
+})
+
+it('keeps a PDF preview link readable even with direct opening enabled', () => {
+  const { viewer } = setup({ office: true, direct: true })
+  expect(window.location.hash).toBe(`#${viewer}`)
+  expect(screen.queryByTestId('pdf-edit-button')).toBeInTheDocument()
+})
 
 it('keeps the displayed PDF and the Edit destination together when the old URL resolves last', async () => {
   const client = createMockClient({})
@@ -196,10 +260,6 @@ it('returns to the shared root viewer and closes it to the original entry', () =
   const file = { id: 'report', _id: 'report', name: 'report.pdf', class: 'pdf' }
   useQuery.mockReturnValue({ fetchStatus: 'loaded', lastFetch: 1, data: file })
   flag.mockImplementation(key => key === 'drive.pdf-editor.enabled')
-  const Editor = () => {
-    const { redirectBack } = useRedirectLink()
-    return <button onClick={redirectBack}>Return</button>
-  }
   window.location.hash = `#${origin}`
   render(
     <AppLike
