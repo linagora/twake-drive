@@ -51,7 +51,6 @@ import {
   makeParentFolderName
 } from '@/modules/filelist/helpers'
 import { useSelectionContext } from '@/modules/selection/SelectionProvider'
-import { useSharedDrives } from '@/modules/shareddrives/hooks/useSharedDrives'
 import { useFolderViewBase } from '@/modules/views/Folder/hooks/useFolderViewBase'
 
 const RecentViewContent = ({
@@ -187,19 +186,13 @@ const isVisibleRecent = item => !isSharingShortcut(item)
 const PersonalRecentView = () => {
   const { t } = useI18n()
   const recentsResult = usePersonalRecents({ isVisible: isVisibleRecent })
-  const { sharedDrives } = useSharedDrives()
 
   const getParentFolderPath = useCallback(
     file =>
       isTrashedDocument(file)
         ? t('Nav.item_trash')
-        : makeParentFolderName(
-            file,
-            driveId =>
-              sharedDrives.find(drive => drive._id === driveId)?.description ??
-              null
-          ),
-    [sharedDrives, t]
+        : makeParentFolderName(file),
+    [t]
   )
 
   return (
