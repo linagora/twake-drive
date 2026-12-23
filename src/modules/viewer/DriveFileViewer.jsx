@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { useParams } from 'react-router-dom'
+import { matchPath, Navigate, useLocation, useParams } from 'react-router-dom'
 
 import { useSharingContext } from 'cozy-sharing'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -8,7 +8,11 @@ import { DriveFileViewerPresentation } from './DriveFileViewerPresentation'
 import { useClassicPdfWriteAccess } from './useClassicPdfWriteAccess'
 
 import { useSharedPdfWriteAccess } from '@/modules/shareddrives/useSharedPdfWriteAccess'
-import { canEditPdfWithOnlyOffice } from '@/modules/views/OnlyOffice/helpers'
+import {
+  canEditPdfWithOnlyOffice,
+  isDirectPdfOpenEnabled,
+  makeOnlyOfficeFileRoute
+} from '@/modules/views/OnlyOffice/helpers'
 import { isPdf, isPdfEditorEnabled } from '@/modules/views/Pdf/helpers'
 
 // The viewer dispatches on class and uses the file's driveId to download it.
@@ -69,6 +73,7 @@ export const DriveFileViewer = ({
 }) => {
   const { isDesktop } = useBreakpoints()
   const { driveId } = useParams()
+  const { state, pathname } = useLocation()
   const sharing = useSharingContext()
   const viewerFiles = useMemo(
     () => normalizeViewerFiles({ files, currentIndex, driveId }),
@@ -100,6 +105,24 @@ export const DriveFileViewer = ({
       })
   })
   const enabled = Boolean(classicCanWrite)
+  if (
+    enabled &&
+    openWithOffice &&
+    !isPublic &&
+    state?.directPdfId === file.id &&
+    state?.returnToList &&
+    !matchPath('/embed/*', pathname) &&
+    !matchPath('/trash/*', pathname) &&
+    isDirectPdfOpenEnabled()
+  ) {
+    const officePath = makeOnlyOfficeFileRoute(file.id, {
+      driveId: file.driveId,
+      fromPathname: state.returnToList,
+      fromEdit: true
+    })
+    return <Navigate to={officePath} replace />
+  }
+
   return (
     <DriveFileViewerPresentation
       files={viewerFiles}

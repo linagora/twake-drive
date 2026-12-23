@@ -18,7 +18,7 @@ const FileOpener = ({
   children
 }) => {
   const rowRef = useRef()
-  const { link, openLink } = useFileLink(file)
+  const { link, openLink } = useFileLink(file, { fromFileList: true })
   const isTrashedInDrive = isTrashedDriveItem(file)
   const handlers = useLongPress({
     file,

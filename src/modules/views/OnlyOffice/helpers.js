@@ -74,6 +74,9 @@ export const isOfficeEditingEnabled = isDesktop => {
 export const canOpenPdfWithOnlyOffice = (officeEnabled = false) =>
   officeEnabled && flag('drive.onlyoffice.pdf-editing.enabled') === true
 
+export const isDirectPdfOpenEnabled = () =>
+  flag('drive.onlyoffice.pdf-open-directly.enabled') === true
+
 export const canEditPdfWithOnlyOffice = isDesktop =>
   canOpenPdfWithOnlyOffice(isOfficeEditingEnabled(isDesktop)) &&
   canWriteOfficeDocument()

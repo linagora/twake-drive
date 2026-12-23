@@ -17,7 +17,11 @@ import {
 import { usePublicContext } from '@/modules/public/PublicProvider'
 import { getFolderPath } from '@/modules/routeUtils'
 import { isExcalidrawEnabled as computeExcalidrawEnabled } from '@/modules/views/Excalidraw/helpers'
-import { isOfficeEnabled as computeOfficeEnabled } from '@/modules/views/OnlyOffice/helpers'
+import {
+  isOfficeEnabled as computeOfficeEnabled,
+  isDirectPdfOpenEnabled
+} from '@/modules/views/OnlyOffice/helpers'
+import { isPdf } from '@/modules/views/Pdf/helpers'
 
 export interface LinkResult {
   app: string
@@ -79,7 +83,10 @@ const computeIsSharingsOwner = ({
  */
 const useFileLink = (
   file: File,
-  { forceFolderPath }: { forceFolderPath?: boolean } = {}
+  {
+    forceFolderPath,
+    fromFileList
+  }: { forceFolderPath?: boolean; fromFileList?: boolean } = {}
 ): UseFileLinkResult => {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
@@ -172,6 +179,7 @@ const useFileLink = (
           hash: to.pathname
         })
 
+  const listPdfId = fromFileList && !isPublic && isPdf(file) ? file._id : null
   const openLink = useCallback(
     (evt: React.MouseEvent<HTMLElement>) => {
       if (
@@ -182,12 +190,27 @@ const useFileLink = (
       ) {
         window.open(href, '_blank', 'noopener,noreferrer')
       } else if (app === 'drive') {
-        navigate(to)
+        if (listPdfId && isDirectPdfOpenEnabled()) {
+          navigate(to, {
+            state: { directPdfId: listPdfId, returnToList: pathname + search }
+          })
+        } else {
+          navigate(to)
+        }
       } else {
         window.location.href = href
       }
     },
-    [app, href, navigate, to, shouldBeOpenedInNewTab]
+    [
+      app,
+      href,
+      navigate,
+      to,
+      shouldBeOpenedInNewTab,
+      listPdfId,
+      pathname,
+      search
+    ]
   )
 
   return {
