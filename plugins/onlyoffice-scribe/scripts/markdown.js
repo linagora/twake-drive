@@ -220,6 +220,35 @@ function nestLists(markdown) {
     .join('\n')
 }
 
+// Quote levels marked is given: every level is read as the same `quote` block,
+// and the cost of its blockquote tokenizer grows much faster than the text
+// when the depth drops several times in a row
+const MAX_QUOTE_DEPTH = 3
+const QUOTE_RUN = new RegExp(
+  `^((?: {0,3}>[ \\t]?){${MAX_QUOTE_DEPTH}})(?: {0,3}>[ \\t]?)+`
+)
+
+/**
+ * @param {string} markdown - an answer
+ * @returns {string} the answer with no more than MAX_QUOTE_DEPTH quote markers
+ * at the start of a line, out of the code fences
+ */
+function capQuoteDepth(markdown) {
+  let fence = null
+  return markdown
+    .split('\n')
+    .map(line => {
+      const fenceMark = line.match(FENCE)?.[1]
+      if (fence !== null || fenceMark) {
+        if (fence === null) fence = fenceMark
+        else if (fenceMark === fence) fence = null
+        return line
+      }
+      return line.replace(QUOTE_RUN, '$1')
+    })
+    .join('\n')
+}
+
 /**
  * @param {string} markdown - an answer
  * @returns {string} the answer without the fence or the quotes the LLM may
@@ -414,7 +443,7 @@ export function makeBlocks(markdown, { hasLineBreaks = false } = {}) {
   }
 
   const lexer = new Lexer(makeOptions())
-  addTokens(lexer.lex(nestLists(unwrapAnswer(markdown))))
+  addTokens(lexer.lex(nestLists(capQuoteDepth(unwrapAnswer(markdown)))))
   // A table left open still gives what it holds
   if (htmlTable) readHtmlTag('</table>')
 

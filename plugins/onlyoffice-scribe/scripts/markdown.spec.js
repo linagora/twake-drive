@@ -549,6 +549,25 @@ describe('makeBlocks', () => {
       paragraph({ text: 'Un bloc' })
     ])
   })
+
+  it('reads deeply nested quotes in a bounded time', () => {
+    const markdown = [80, 70, 60, 50, 40, 30, 20, 10]
+      .map((depth, index) => `${'>'.repeat(depth)} ${'abcdefgh'[index]}`)
+      .join('\n')
+
+    const start = performance.now()
+    const blocks = makeBlocks(markdown)
+
+    expect(performance.now() - start).toBeLessThan(500)
+    expect(blocks.length).toBeGreaterThan(0)
+    expect(blocks.every(block => block.type === 'quote')).toBe(true)
+  })
+
+  it('keeps the quote markers of a block of code', () => {
+    const markdown = 'Un exemple\n\n```\n>>>>>> a\n```'
+
+    expect(makeBlocks(markdown)[1]).toEqual(code('>>>>>> a'))
+  })
 })
 
 describe('makeLines', () => {
