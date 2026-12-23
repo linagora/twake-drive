@@ -351,7 +351,7 @@ const scopedAccess = readOnly => ({
 it.each([true, false])(
   'waits for shared PDF access before choosing the destination (readOnly=%s)',
   async readOnly => {
-    const request = Promise.withResolvers()
+    let request = Promise.withResolvers()
     const { viewer } = setup({
       driveId: 'team',
       office: true,
@@ -372,6 +372,15 @@ it.each([true, false])(
     if (readOnly) {
       expect(window.location.hash).toBe('#' + viewer)
       expect(screen.queryByText('report.pdf')).toBeInTheDocument()
+
+      request = Promise.withResolvers()
+      const socket = CozyRealtime.mock.results.at(-1).value
+      const [, reconnect] = socket.on.mock.calls.find(
+        ([event]) => event === 'ready'
+      )
+      act(() => reconnect())
+      expect(screen.queryByText('report.pdf')).toBeInTheDocument()
+      await act(async () => request.resolve(scopedAccess(true)))
     } else {
       expect(window.location.hash.split('?')[0]).toBe(
         '#/onlyoffice/team/report'
