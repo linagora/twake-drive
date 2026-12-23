@@ -74,7 +74,7 @@ export const DriveFileViewer = ({
 }) => {
   const { isDesktop } = useBreakpoints()
   const { driveId } = useParams()
-  const { state, pathname } = useLocation()
+  const { state, pathname, search } = useLocation()
   const sharing = useSharingContext()
   const viewerFiles = useMemo(
     () => normalizeViewerFiles({ files, currentIndex, driveId }),
@@ -115,6 +115,10 @@ export const DriveFileViewer = ({
     !matchPath('/trash/*', pathname) &&
     isDirectPdfOpenEnabled()
   if (directOpen && pending) return <FilesViewerLoading />
+  if (directOpen && file.driveId && !enabled) {
+    // Consume the request so a later permission refresh cannot interrupt reading.
+    return <Navigate to={pathname + search} replace />
+  }
   if (directOpen && enabled) {
     const officePath = makeOnlyOfficeFileRoute(file.id, {
       driveId: file.driveId,
