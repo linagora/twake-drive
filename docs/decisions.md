@@ -360,3 +360,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the requester of the Claude Code session of 2026-12-16, who asked for the type check in `yarn lint`; wording by the agent, pending Drive maintainer review.
 - Why: the type check was a separate script, outside `yarn lint`, and the project had 140 type errors that nothing reported. Once at zero, only a check that fails with the lint keeps it there. Measured on the same machine, `rs lint` takes about 1.8 s without the type check and 3.3 s with it.
 - Scope: Drive web, `package.json` scripts and every TypeScript file under `src`, `test`, `plugins` and `e2e`.
+
+## 2026-12-23, [Product] The local search ignores accents, but does not convert letters
+
+- Decision: the local search ignores case and accents through `normalizeSearchText`, and does not convert the letters that are not a base letter plus an accent (œ, æ, ß, ø, ł, đ, ð, þ, ı): "coeur" does not find "cœur".
+- Decided by: Théo Poizat, in a session with an agent (Claude Code), 2026-12-23, [#4755](https://github.com/linagora/twake-drive/pull/4755)
+- Why: the native normalization needs no package in the bundle, and the search, its highlighting and the contact filters treat letters the same way.
+- Scope: desktop and mobile web, the local search used when the search of the stack is disabled or unavailable.

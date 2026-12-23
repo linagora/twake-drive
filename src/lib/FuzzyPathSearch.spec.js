@@ -95,6 +95,43 @@ describe('malformed queries', () => {
     expect(result[0]).toBe(guitars[1])
   })
 
+  it('should find names whose accents are stored as separate characters', () => {
+    const file = { name: 'télécaster'.normalize('NFD'), path: '' }
+    const search = new FuzzyPathSearch([file])
+
+    expect(search.search('télécaster'.normalize('NFC'))).toEqual([file])
+    expect(search.search('telecaster')).toEqual([file])
+  })
+
+  it('should not convert letters that are not a base letter plus an accent', () => {
+    const file = { name: 'cœur.txt', path: '' }
+    const search = new FuzzyPathSearch([file])
+
+    expect(search.search('coeur')).toEqual([])
+    expect(search.search('cœur')).toEqual([file])
+  })
+
+  it('should not match a Korean syllable with another one', () => {
+    const file = { name: '각.txt', path: '' }
+    const search = new FuzzyPathSearch([file])
+
+    expect(search.search('가')).toEqual([])
+    expect(search.search('각'.normalize('NFD'))).toEqual([file])
+  })
+
+  it.each(['\u0301', '   ', '/'])(
+    'should return nothing when no word is left in %j',
+    query => {
+      expect(fps.search(query)).toEqual([])
+    }
+  )
+
+  it('should start a new search after a query with extra spaces', () => {
+    fps.search('fender  tele')
+
+    expect(fps.search('gibson')).toEqual([guitars[2]])
+  })
+
   it('should handle extra spaces', () => {
     const query = 'fender   telecaster'
     const result = fps.search(query)

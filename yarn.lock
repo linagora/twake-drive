@@ -4853,13 +4853,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/diacritics@npm:1.3.3":
-  version: 1.3.3
-  resolution: "@types/diacritics@npm:1.3.3"
-  checksum: 10/726aa4e1672b53176eb2394efefa198cb9bc1a5610aaf870f52caa2df048a96ff78d6c0d206c5863d05063d1562765d6fd00d5c4e6a4dcac6a69081212dafc1f
-  languageName: node
-  linkType: hard
-
 "@types/ejs@npm:^3.1.5":
   version: 3.1.5
   resolution: "@types/ejs@npm:3.1.5"
@@ -6894,7 +6887,6 @@ __metadata:
     "@swc/jest": "npm:^0.2.39"
     "@testing-library/jest-dom": "npm:5.17.0"
     "@testing-library/react": "npm:14.3.1"
-    "@types/diacritics": "npm:1.3.3"
     "@types/node-polyglot": "npm:2.4.2"
     "@types/react": "npm:18.3.33"
     "@types/react-autosuggest": "npm:10.1.11"
@@ -6924,7 +6916,6 @@ __metadata:
     cozy-viewer: "npm:^33.0.19"
     css-mediaquery: "npm:0.1.2"
     date-fns: "npm:2.30.0"
-    diacritics: "npm:1.3.0"
     fflate: "npm:^0.8.3"
     filesize: "npm:10.1.6"
     identity-obj-proxy: "npm:3.0.0"
@@ -8100,13 +8091,6 @@ __metadata:
   version: 2.0.4
   resolution: "detect-node@npm:2.0.4"
   checksum: 10/c06ae40fefbad8cb8cbb6ca819c93568b2a809e747bfc9c71f3524b027f5e988163b0ac0517fd65288b375360b30bc4822172eb05d211f99003d73cf8ec22911
-  languageName: node
-  linkType: hard
-
-"diacritics@npm:1.3.0":
-  version: 1.3.0
-  resolution: "diacritics@npm:1.3.0"
-  checksum: 10/c5a7d6843a3569f1c5aaf643d2e01aaaf695dd369d0f7868300a1c637b91157fe89cf78aa2e87224042d7f4fc87ab39d20aadb7e006c25e0a7c6a2ef92972e74
   languageName: node
   linkType: hard
 
