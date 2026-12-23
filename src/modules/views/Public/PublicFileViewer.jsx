@@ -8,7 +8,7 @@ import { useI18n } from 'twake-i18n'
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import useHead from '@/components/useHead'
 import { useCurrentFolderId } from '@/hooks'
-import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import usePublicFilesQuery from '@/modules/views/Public/usePublicFilesQuery'
@@ -87,7 +87,7 @@ const PublicFileViewer = () => {
     return <FilesViewerLoading />
   }
 
-  if (isProtectedDocsPointer(viewableFiles[viewerIndex])) {
+  if (isProtectedPointer(viewableFiles[viewerIndex])) {
     return (
       <Dialog
         open

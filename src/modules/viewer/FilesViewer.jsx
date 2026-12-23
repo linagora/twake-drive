@@ -27,7 +27,7 @@ import { useCurrentFileId } from '@/hooks'
 import { useMoreMenuActions } from '@/hooks/useMoreMenuActions'
 import logger from '@/lib/logger'
 import { navigateToModal } from '@/modules/actions/helpers'
-import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
 import MoreMenu from '@/modules/viewer/MoreMenu'
@@ -154,10 +154,10 @@ const FilesViewer = ({
   )
 
   const shownFile = viewerFiles[viewerIndex]
-  const protectedDocs = isProtectedDocsPointer(shownFile)
+  const protectedPointer = isProtectedPointer(shownFile)
   const viewerComponentProps = viewerProps || {}
   const shouldHideSharingActions =
-    protectedDocs || resolveShouldHideSharingActions(viewerComponentProps)
+    protectedPointer || resolveShouldHideSharingActions(viewerComponentProps)
   const actions = useMoreMenuActions(currentFile ?? {}, {
     shouldHideIfSharedDriveRecipient: shouldHideSharingActions
   })
@@ -185,7 +185,7 @@ const FilesViewer = ({
 
   if (actionOutlet !== null && (isAmbiguous || isAppPending)) return null
 
-  if ((protectedDocs || isAmbiguous) && actionOutlet === null) {
+  if ((protectedPointer || isAmbiguous) && actionOutlet === null) {
     return (
       <Dialog
         open
@@ -228,7 +228,7 @@ const FilesViewer = ({
                 )
             },
             ...viewerComponentProps,
-            ...(protectedDocs && {
+            ...(protectedPointer && {
               panel: {
                 ...viewerComponentProps.panel,
                 sharing: {

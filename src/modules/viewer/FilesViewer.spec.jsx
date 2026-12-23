@@ -160,9 +160,9 @@ describe('FilesViewer', () => {
     })
 
     it.each([undefined, { externalId: 'ordinary-id' }])(
-      'reports a protected pointer as unavailable with ordinary metadata %p',
+      'reports a protected Grist pointer as unavailable with ordinary metadata %p',
       async metadata => {
-        const mime = 'application/vnd.twake.docs'
+        const mime = 'application/vnd.twake.grist'
         flag.mockImplementation(name =>
           name === 'boards.client-url'
             ? 'https://boards.example'
@@ -170,7 +170,7 @@ describe('FilesViewer', () => {
         )
         mockUsePointerApps.mockReturnValue({
           apps: [
-            { ...boards, pointers: [{ mime, open: '/docs/{externalId}/' }] }
+            { ...boards, pointers: [{ mime, open: '/doc/{externalId}' }] }
           ],
           loaded: true,
           failed: false
@@ -180,7 +180,7 @@ describe('FilesViewer', () => {
           ...pointer,
           _type: 'io.cozy.files',
           mime,
-          pointer: { externalId: '20288689-db7a-4f26-80ae-9362779a4d5f' },
+          pointer: { externalId: 'protected-id' },
           metadata
         })
 

@@ -170,16 +170,15 @@ describe('ShareFileView', () => {
   )
 
   it.each([
-    [undefined, false],
-    [{ externalId: 'legacy-id' }, true]
+    ['application/vnd.twake.docs', undefined, false],
+    ['application/vnd.twake.grist', { externalId: 'legacy-id' }, true]
   ])(
-    'does not open a sharing flow for a protected file (%p)',
-    (metadata, loaded) => {
+    'does not open a sharing flow for a protected %s file',
+    (mime, metadata, loaded) => {
       flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
       mockUseParams.mockReturnValue({ fileId: 'file-id' })
-      const mime = 'application/vnd.twake.docs'
       mockUsePointerApps.mockReturnValue({
-        apps: loaded ? [{ slug: 'docsng', pointers: [{ mime }] }] : [],
+        apps: loaded ? [{ slug: 'gristng', pointers: [{ mime }] }] : [],
         loaded,
         failed: false
       })
@@ -188,7 +187,7 @@ describe('ShareFileView', () => {
           ...pointerFile,
           _type: 'io.cozy.files',
           mime,
-          pointer: { externalId: '20288689-db7a-4f26-80ae-9362779a4d5f' },
+          pointer: { externalId: 'protected-id' },
           metadata
         },
         fetchStatus: 'loaded'

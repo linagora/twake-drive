@@ -26,7 +26,7 @@ import { translate, useI18n } from 'twake-i18n'
 import OpenInNewTabButton from '@/components/EditorToolbar/OpenInNewTabButton'
 import { ensureFileHasPath } from '@/components/FilesRealTimeQueries'
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
-import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import IntentError from '@/modules/services/components/IntentError'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
@@ -109,10 +109,10 @@ const FileOpener = props => {
       enabled: !loading && file?.id === requestedFileId,
       handOver: !isInIntent
     })
-  const protectedDocs = isProtectedDocsPointer(file)
+  const protectedPointer = isProtectedPointer(file)
   const hasUnresolvedClaim =
     isAmbiguous || isAppPending || (isInIntent && isAppFailed)
-  const shouldHideSharing = protectedDocs || hasUnresolvedClaim
+  const shouldHideSharing = protectedPointer || hasUnresolvedClaim
   const canOpenWithOffice = officeEnabled && !hasUnresolvedClaim
   // The viewer's desktop toolbar owns a Share modal independently of its panel.
   const showCloseBar = isInIntent && isDesktop && hasUnresolvedClaim
@@ -149,7 +149,7 @@ const FileOpener = props => {
     !isInIntent &&
     !loading &&
     file?.id === requestedFileId &&
-    (protectedDocs || isAmbiguous)
+    (protectedPointer || isAmbiguous)
   ) {
     return <IntentError title={t('FileOpenerExternal.unavailable')} />
   }

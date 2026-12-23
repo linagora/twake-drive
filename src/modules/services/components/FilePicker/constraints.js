@@ -3,15 +3,12 @@ import mime from 'mime'
 import { models } from 'cozy-client'
 
 import { matchMimeType } from '@/components/FilePicker/helpers'
-import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 
 export { matchMimeType }
 
 export const getLinkDisabledState = (actionConfig, selectedItems) => {
-  if (
-    actionConfig &&
-    [].concat(selectedItems ?? []).some(isProtectedDocsPointer)
-  ) {
+  if (actionConfig && [].concat(selectedItems ?? []).some(isProtectedPointer)) {
     return { disabled: true, reasonKey: null }
   }
   return getActionDisabledState(actionConfig, selectedItems)

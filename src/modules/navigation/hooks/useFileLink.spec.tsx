@@ -2,19 +2,23 @@ import { renderHook } from '@testing-library/react'
 import React from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
+import CozyClient from 'cozy-client'
 import type { IOCozyFile, NextcloudFile } from 'cozy-client/types/types'
 import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 
+import { docsng, gristng } from '../../../../test/dummies/pointerAppManifests'
 import { PersonalFolderContext } from './PersonalFolderContext'
 import { computeIsSharingsOwner, useFileLink } from './useFileLink'
 
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import { PublicProvider } from '@/modules/public/PublicProvider'
+import { buildDriveQuery } from '@/queries'
 
 jest.mock('cozy-client', () => ({
   ...jest.requireActual('cozy-client'),
+  __esModule: true,
   useClient: jest.fn(() => ({
     getStackClient: (): { uri: string } => ({
       uri: 'http://cozy.localhost:8080'
@@ -336,12 +340,23 @@ describe('useFileLink on a Docs file whose app is not known', () => {
   })
 })
 
-describe('useFileLink on a protected Docs pointer', () => {
+describe('useFileLink on a protected pointer', () => {
   const externalId = '20288689-db7a-4f26-80ae-9362779a4d5f'
   const metadata = { externalId: 'a120f756-ba48-45d0-81d0-ad28d9bce3f6' }
-  const mime = 'application/vnd.twake.docs'
+  const mime = docsng.pointers[0].mime
   const folderPath = '/folder/folder-id'
   const clientUrl = 'https://docs.example'
+  const gristUrl = 'https://grist.example'
+  const gristId = '01Grist team plan'
+  const gristFile = {
+    ...cozyFile,
+    _id: 'grist-file',
+    name: 'Budget.grist',
+    mime: gristng.pointers[0].mime,
+    dir_id: 'folder-id',
+    metadata,
+    pointer: { externalId: gristId, asOf: '2026-01-01T00:00:00Z' }
+  }
   const docs: IOCozyFile = {
     ...cozyFile,
     _id: 'drive-file',
@@ -351,11 +366,6 @@ describe('useFileLink on a protected Docs pointer', () => {
   }
   const pointer = { externalId }
   const pointerFile = { ...docs, pointer, metadata }
-  const app = {
-    slug: 'docsng',
-    client_url_flag: 'docsng.client-url',
-    pointers: [{ mime, open: '/docs/{externalId}/' }]
-  }
   const flagMock = jest.mocked(flag)
   const usePointerAppsMock = jest.mocked(usePointerApps)
   const sharingContextMock = useSharingContext as jest.Mock
@@ -367,7 +377,7 @@ describe('useFileLink on a protected Docs pointer', () => {
     fromFolderRow = true,
     personalFolderId = 'folder-id'
   }: {
-    file?: IOCozyFile & { driveId?: string }
+    file?: IOCozyFile & { driveId?: string; pointer?: unknown }
     pathname?: string
     isPublic?: boolean
     fromFolderRow?: boolean
@@ -402,13 +412,13 @@ describe('useFileLink on a protected Docs pointer', () => {
 
   beforeEach(() => {
     sharingContextMock.mockReturnValue({ allLoaded: true, isOwner: () => true })
-    flagMock.mockImplementation((name: string) =>
-      name === app.client_url_flag
-        ? clientUrl
-        : name === 'drive.docs-v2.enabled'
-    )
+    flagMock.mockImplementation((name: string) => {
+      if (name === docsng.client_url_flag) return clientUrl
+      if (name === gristng.client_url_flag) return gristUrl
+      return name === 'drive.docs-v2.enabled'
+    })
     usePointerAppsMock.mockReturnValue({
-      apps: [app],
+      apps: [docsng, gristng],
       loaded: true,
       failed: false
     })
@@ -424,15 +434,22 @@ describe('useFileLink on a protected Docs pointer', () => {
     })
   })
 
-  it('refuses the protected UUID and ordinary metadata when the MIME is ambiguous', () => {
-    usePointerAppsMock.mockReturnValue({
-      apps: [app, { slug: 'other', pointers: [{ mime }] }],
-      loaded: true,
-      failed: false
-    })
+  it.each([pointerFile, gristFile])(
+    'refuses both IDs when the MIME for $name is ambiguous',
+    file => {
+      usePointerAppsMock.mockReturnValue({
+        apps: [
+          docsng,
+          gristng,
+          { slug: 'other', pointers: [{ mime: file.mime }] }
+        ],
+        loaded: true,
+        failed: false
+      })
 
-    expectUnavailableInDrive(renderLink())
-  })
+      expectUnavailableInDrive(renderLink({ file }))
+    }
+  )
 
   it.each(['absent', 'conflicting'])(
     'opens the protected UUID when ordinary metadata is %s',
@@ -460,7 +477,7 @@ describe('useFileLink on a protected Docs pointer', () => {
 
   it('stays in Drive when the manifest route is unusable, even with ordinary metadata', () => {
     usePointerAppsMock.mockReturnValue({
-      apps: [{ ...app, pointers: [{ mime, create: '/docs/new/' }] }],
+      apps: [{ ...docsng, pointers: [{ mime, create: '/docs/new/' }] }],
       loaded: true,
       failed: false
     })
@@ -470,7 +487,7 @@ describe('useFileLink on a protected Docs pointer', () => {
 
   it('stays in Drive when the manifest client URL is unusable, even with ordinary metadata', () => {
     flagMock.mockImplementation((name: string) =>
-      name === app.client_url_flag
+      name === docsng.client_url_flag
         ? 'not a URL'
         : name === 'drive.docs-v2.enabled'
     )
@@ -545,21 +562,141 @@ describe('useFileLink on a protected Docs pointer', () => {
     expectUnavailableInDrive(renderLink())
   })
 
-  it('uses ordinary metadata for another pointer MIME in the personal folder', () => {
-    const file = { ...pointerFile, mime: 'application/vnd.example.board' }
+  it('opens the opaque Grist ID from an eligible row, not a non-row link', () => {
+    const link = renderLink({ file: gristFile })
+
+    expect(link.href).toBe(`${gristUrl}/doc/01Grist%20team%20plan`)
+    expect(link.app).toBe('gristng')
+    expect(link.unavailable).toBe(false)
+    expectUnavailableInDrive(
+      renderLink({ file: gristFile, fromFolderRow: false })
+    )
+  })
+
+  it.each([
+    null,
+    undefined,
+    [],
+    {},
+    { externalId: 42 },
+    { externalId: '' },
+    { externalId: ' padded ID ' }
+  ])(
+    'does not fall back for a malformed protected Grist pointer %p',
+    pointer => {
+      expectUnavailableInDrive(renderLink({ file: { ...gristFile, pointer } }))
+    }
+  )
+
+  it('keeps an unknown protected MIME in Drive even with ordinary metadata', () => {
+    const file = { ...gristFile, mime: 'application/vnd.example.unknown' }
+
+    expectUnavailableInDrive(renderLink({ file }))
+  })
+
+  it('keeps a protected pointer in Drive with no catalogue', () => {
     usePointerAppsMock.mockReturnValue({
-      apps: [
-        {
-          ...app,
-          pointers: [{ mime: file.mime, open: '/boards/{externalId}/' }]
-        }
-      ],
+      apps: [],
+      loaded: false,
+      failed: true
+    })
+
+    expectUnavailableInDrive(renderLink({ file: gristFile }))
+  })
+
+  it('keeps the Drive preview for an ordinary file with the flag on', () => {
+    const link = renderLink({ file: { ...cozyFile, dir_id: 'folder-id' } })
+
+    expect(link.app).toBe('drive')
+    expect(link.to.pathname).toBe(`${folderPath}/file/${cozyFile._id}`)
+    expect(link.unavailable).toBe(false)
+  })
+
+  it('keeps the historical Grist bridge with the flag off', () => {
+    flagMock.mockImplementation(() => false)
+    usePointerAppsMock.mockReturnValue({
+      apps: [],
       loaded: true,
       failed: false
     })
 
-    expect(renderLink({ file }).href).toBe(
-      `${clientUrl}/boards/${metadata.externalId}/`
-    )
+    const link = renderLink({ file: gristFile })
+
+    expect(link.app).toBe('grist')
+    expect(link.to.pathname).toBe(`/bridge/grist/${metadata.externalId}`)
+    expect(link.unavailable).toBe(false)
+  })
+
+  it('opens the protected ID from a fresh SDK folder row and distinguishes a cached merge', async () => {
+    const { _id, _rev, _type, pointer, ...legacyAttributes } = gristFile
+    const { definition, options } = buildDriveQuery({
+      currentFolderId: legacyAttributes.dir_id,
+      type: 'file',
+      sortAttribute: 'name',
+      sortOrder: 'asc'
+    })
+    const { as: alias } = options
+    if (!alias) throw new Error('Expected a folder listing alias')
+    const uri = 'https://stack.example'
+    const client = new CozyClient({ uri })
+    let attributes: typeof legacyAttributes & { pointer?: typeof pointer } = {
+      ...legacyAttributes,
+      pointer
+    }
+    let rev = _rev
+    const originalFetch = global.fetch
+    global.fetch = (input, init): Promise<Response> => {
+      expect(input).toBe(`${uri}/files/_find`)
+      if (init?.method !== 'POST' || typeof init.body !== 'string')
+        throw new Error('Expected a folder listing request')
+      expect(JSON.parse(init.body)).not.toHaveProperty('fields')
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            data: [{ id: _id, type: _type, attributes, meta: { rev } }],
+            meta: { count: 1 }
+          }),
+          { headers: { 'Content-Type': 'application/vnd.api+json' } }
+        )
+      )
+    }
+
+    const load = async (client: CozyClient): Promise<IOCozyFile> => {
+      const { data } = (await client.query(definition(), {
+        ...options,
+        fetchPolicy: () => true
+      })) as { data: IOCozyFile[] }
+      return data[0]
+    }
+    const getRow = (client: CozyClient): IOCozyFile =>
+      (client.getQueryFromState(alias) as { data: IOCozyFile[] }).data[0]
+
+    try {
+      const fresh = await load(client)
+      expect(fresh).toMatchObject({ _id, _type, pointer, metadata })
+      expect(renderLink({ file: getRow(client) }).href).toBe(
+        `${gristUrl}/doc/01Grist%20team%20plan`
+      )
+
+      attributes = legacyAttributes
+      rev = '2-legacy'
+      const latest = await load(client)
+      expect(latest).toMatchObject({ _rev: rev, metadata })
+      expect(latest).not.toHaveProperty('pointer')
+      expect(getRow(client)).toMatchObject({ _rev: rev, pointer, metadata })
+      expect(renderLink({ file: getRow(client) }).href).toBe(
+        `${gristUrl}/doc/01Grist%20team%20plan`
+      )
+
+      const freshClient = new CozyClient({ uri })
+      expect(await load(freshClient)).not.toHaveProperty('pointer')
+      const legacyRow = getRow(freshClient)
+      expect(legacyRow).not.toHaveProperty('pointer')
+      expect(renderLink({ file: legacyRow, fromFolderRow: false }).href).toBe(
+        `${gristUrl}/doc/${metadata.externalId}`
+      )
+    } finally {
+      global.fetch = originalFetch
+    }
   })
 })

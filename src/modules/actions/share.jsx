@@ -8,7 +8,7 @@ import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import { navigateToModal } from '@/modules/actions/helpers'
-import { isProtectedDocsPointer } from '@/modules/externalApps/pointerApps'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import { isSharedDriveDoc } from '@/modules/shareddrives/helpers'
 
 const share = ({
@@ -30,7 +30,7 @@ const share = ({
     icon,
     allowInfectedFiles: false,
     displayCondition: files => {
-      if (files?.length === 1 && isProtectedDocsPointer(files[0])) return false
+      if (files?.length === 1 && isProtectedPointer(files[0])) return false
 
       // If shared drive recipient:
       // - in sharing view, we hide it because it works differently
