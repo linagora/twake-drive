@@ -15,8 +15,7 @@ test.describe('PDF in OnlyOffice', () => {
   test.beforeAll(() => {
     setFlags(ALICE.instance, {
       ...DEFAULT_FLAGS,
-      'drive.onlyoffice.pdf-editing.enabled': true,
-      'drive.onlyoffice.pdf-open-directly.enabled': false
+      'drive.onlyoffice.pdf-editing.enabled': true
     })
   })
   test.afterAll(() => {
