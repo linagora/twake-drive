@@ -1,7 +1,3 @@
-// eslint-disable-next-line no-redeclare,no-unused-vars
-/* global localStorage */
-
-import localforage from 'localforage'
 import flow from 'lodash/flow'
 import React, { Component } from 'react'
 
@@ -25,6 +21,10 @@ import {
   isIOS,
   DESKTOP_BANNER
 } from '@/components/pushClient'
+import {
+  isPromotionClosed,
+  savePromotionClosed
+} from '@/components/pushClient/closedPromotions'
 import Config from '@/config/config.json'
 
 class BannerClient extends Component {
@@ -38,7 +38,7 @@ class BannerClient extends Component {
 
   async componentDidMount() {
     this.willUnmount = false
-    const seen = (await localforage.getItem(DESKTOP_BANNER)) || false
+    const seen = isPromotionClosed(DESKTOP_BANNER)
     if (!seen) {
       const mustSee = !(await isClientAlreadyInstalled(this.props.client))
       if (mustSee && !this.willUnmount) {
@@ -51,8 +51,8 @@ class BannerClient extends Component {
   }
 
   markAsSeen() {
-    localforage.setItem(DESKTOP_BANNER, true)
     this.setState({ mustShow: false })
+    savePromotionClosed(DESKTOP_BANNER)
   }
 
   render() {
