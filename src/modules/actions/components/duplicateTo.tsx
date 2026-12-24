@@ -9,6 +9,8 @@ import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 import { navigateToModalWithMultipleFile } from '../helpers'
 import type { ActionWithPolicy } from '../types'
 
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
+
 interface duplicateToProps {
   t: (key: string, options?: Record<string, unknown>) => string
   navigate: (to: string) => void
@@ -37,7 +39,10 @@ const duplicateTo = ({
     icon,
     allowInfectedFiles: false,
     displayCondition: docs =>
-      docs.length === 1 && isFile(docs[0]) && canDuplicate,
+      docs.length === 1 &&
+      isFile(docs[0]) &&
+      canDuplicate &&
+      !isProtectedPointer(docs[0]),
     action: (files): void => {
       navigateToModalWithMultipleFile({
         files,

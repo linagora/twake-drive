@@ -8,6 +8,7 @@ import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
 
 import { downloadFiles } from '@/modules/actions/utils'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 
 export const DownloadFilesButton = ({
   files,
@@ -17,6 +18,8 @@ export const DownloadFilesButton = ({
   const { t } = useI18n()
   const client = useClient()
   const { showAlert } = useAlert()
+
+  if (files.some(isProtectedPointer)) return null
 
   const handleClick = () => {
     downloadFiles(client, files, { showAlert, t })

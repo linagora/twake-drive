@@ -8,6 +8,7 @@ import {
 import React from 'react'
 
 import { createMockClient } from 'cozy-client'
+import flag from 'cozy-flags'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import PublicToolbarByLink from './PublicToolbarByLink'
@@ -31,7 +32,7 @@ const files = [
   { id: 'b', _id: 'b', type: 'directory', name: 'b' }
 ]
 
-function setup(folder, isMobile = false) {
+const setup = ({ folder, isMobile = false, items = files }) => {
   const client = createMockClient({})
   client.stackClient.uri = 'http://cozy.tools'
   client.stackClient.fetchJSON = jest.fn().mockResolvedValue({
@@ -44,7 +45,7 @@ function setup(folder, isMobile = false) {
   useBreakpoints.mockReturnValue({ isMobile, isDesktop: !isMobile })
   render(
     <AppLike client={client}>
-      <PublicToolbarByLink files={files} hasWriteAccess={false} />
+      <PublicToolbarByLink files={items} hasWriteAccess={false} />
     </AppLike>
   )
   fireEvent.click(within(screen.getByTestId('more-menu')).getByRole('button'))
@@ -52,13 +53,39 @@ function setup(folder, isMobile = false) {
 }
 
 describe('PublicToolbarByLink', () => {
+  afterEach(() => flag.mockReset())
+
+  it.each([true, false])(
+    'offers the folder download with a direct pointer only when the feature is off (enabled=%s)',
+    enabled => {
+      flag.mockImplementation(
+        name => name === 'drive.docs-v2.enabled' && enabled
+      )
+      const pointer = { ...files[0], _type: 'io.cozy.files', pointer: {} }
+      setup({
+        folder: { id: 'root', type: 'directory' },
+        items: [pointer, files[1]]
+      })
+
+      expect(screen.getByText('Select items')).toBeInTheDocument()
+      if (enabled) {
+        expect(screen.queryByText('Download')).toBe(null)
+      } else {
+        expect(screen.getByText('Download')).toBeInTheDocument()
+      }
+    }
+  )
+
   it.each([
     ['root', false],
     ['subfolder', false],
     ['root', true]
   ])('downloads the displayed %s folder on mobile=%s', async (id, isMobile) => {
     if (isMobile) jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const { client, collection } = setup({ id, type: 'directory' }, isMobile)
+    const { client, collection } = setup({
+      folder: { id, type: 'directory' },
+      isMobile
+    })
     fireEvent.click(screen.getByText('Download'))
     await waitFor(() => {
       expect(client.stackClient.fetchJSON).toHaveBeenCalledWith(
@@ -79,7 +106,7 @@ describe('PublicToolbarByLink', () => {
   })
 
   it('keeps explicit selection downloads scoped to the selected documents', async () => {
-    const { client } = setup({ id: 'root', type: 'directory' })
+    const { client } = setup({ folder: { id: 'root', type: 'directory' } })
     const action = download({ client, t: key => key })
     await action.action(files)
     expect(client.stackClient.fetchJSON).toHaveBeenCalledWith(
@@ -97,7 +124,7 @@ describe('PublicToolbarByLink', () => {
   it.each([null, { type: 'directory' }])(
     'does not offer download before the displayed folder has an id',
     folder => {
-      const { client } = setup(folder)
+      const { client } = setup({ folder })
       expect(screen.queryByText('Download')).toBe(null)
       expect(screen.getByText('Select items')).toBeInTheDocument()
       expect(client.stackClient.fetchJSON).not.toHaveBeenCalled()
