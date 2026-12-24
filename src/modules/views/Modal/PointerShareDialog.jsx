@@ -24,10 +24,14 @@ const StableTransition = forwardRef(
 )
 StableTransition.displayName = 'StableTransition'
 
-/** Shares a legacy pointer through its owning app, using the legacy document ID. */
+/**
+ * Shares a pointer through the SHARE intent of its owning app: a protected pointer by its protected ID
+ * (`externalId`), never its ordinary metadata; a legacy pointer by its legacy document ID.
+ */
 export const PointerShareDialog = ({
   file,
   ownerSlug,
+  externalId: protectedId = null,
   unavailable: isAppUnknown = false,
   onClose
 }) => {
@@ -41,8 +45,10 @@ export const PointerShareDialog = ({
   // The app does not answer: nothing is changed, the dialog says so (F1)
   const [unavailable, setUnavailable] = useState(isAppUnknown)
   const [ready, setReady] = useState(false)
-  const canShare =
-    !unavailable && !isProtectedPointer(file) && Boolean(ownerSlug)
+  const externalId = isProtectedPointer(file)
+    ? protectedId
+    : file?.metadata?.externalId
+  const canShare = !unavailable && Boolean(externalId) && Boolean(ownerSlug)
 
   useEffect(() => {
     if (ready || !canShare) return undefined
@@ -71,7 +77,7 @@ export const PointerShareDialog = ({
               create={createOwnerIntent}
               action="SHARE"
               type={file.mime}
-              data={{ externalId: file.metadata.externalId }}
+              data={{ externalId }}
               onCancel={onClose}
               onTerminate={onClose}
               onReadyToUse={() => setReady(true)}
