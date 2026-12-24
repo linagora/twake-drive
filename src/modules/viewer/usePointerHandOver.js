@@ -19,10 +19,10 @@ export const useBrowsableFiles = (files, fileId) => {
   return useMemo(() => {
     const isPointer = f => {
       if (isProtectedPointer(f)) return true
-      const url = pointerOpenURLOf(apps, f)
+      const url = pointerOpenURLOf({ apps, file: f })
       return (
         Boolean(url) ||
-        pointerAppOf(apps, f) === 'ambiguous' ||
+        pointerAppOf({ apps, file: f }) === 'ambiguous' ||
         isDocsWithoutApp(f, url)
       )
     }
@@ -41,8 +41,10 @@ export const usePointerHandOver = (file, { enabled, handOver }) => {
   const shouldResolve =
     enabled && !isProtectedPointer(file) && Boolean(file?.metadata?.externalId)
   const { apps, loaded, failed } = usePointerApps({ enabled: shouldResolve })
-  const isAmbiguous = shouldResolve && pointerAppOf(apps, file) === 'ambiguous'
-  const url = shouldResolve && handOver ? pointerOpenURLOf(apps, file) : null
+  const isAmbiguous =
+    shouldResolve && pointerAppOf({ apps, file }) === 'ambiguous'
+  const url =
+    shouldResolve && handOver ? pointerOpenURLOf({ apps, file }) : null
   useEffect(() => {
     if (url) replaceLocation(url)
   }, [url])

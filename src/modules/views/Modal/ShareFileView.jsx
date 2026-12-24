@@ -38,15 +38,15 @@ const ShareFileView = () => {
   }
 
   if (isProtectedPointer(fileResult.data)) {
-    return <PointerShareDialog key={fileId} onClose={handleExit} unavailable />
+    return <PointerShareDialog key={fileId} unavailable onClose={handleExit} />
   }
 
   // The document of a pointer is shared by its app, never as a file
   const pointer = hasQueryBeenLoaded(fileResult)
-    ? pointerAppOf(apps, fileResult.data)
+    ? pointerAppOf({ apps, file: fileResult.data })
     : null
   if (pointer === 'ambiguous') {
-    return <PointerShareDialog key={fileId} onClose={handleExit} unavailable />
+    return <PointerShareDialog key={fileId} unavailable onClose={handleExit} />
   }
   if (pointer) {
     return (
@@ -62,12 +62,17 @@ const ShareFileView = () => {
   const mayBePointer = Boolean(fileResult.data?.metadata?.externalId)
   // Without the apps, a file that may be a pointer is not shared as a file:
   // its document would not open for the recipients
-  if (hasQueryBeenLoaded(fileResult) && mayBePointer && appsFailed) {
+  if (
+    hasQueryBeenLoaded(fileResult) &&
+    mayBePointer &&
+    appsFailed &&
+    !appsLoaded
+  ) {
     return (
       <PointerShareDialog
         file={fileResult.data}
-        onClose={handleExit}
         unavailable
+        onClose={handleExit}
       />
     )
   }

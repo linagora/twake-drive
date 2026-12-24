@@ -10,6 +10,7 @@ interface FileLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
 
 const FileLink = forwardRef<HTMLAnchorElement, FileLinkProps>(
   function FileLinkComponent({ link, children, ...props }, ref) {
+    const staysOnPage = link.unavailable || link.isPending
     const openInNewTab = link.openInNewTab
       ? { target: '_blank', rel: 'noopener noreferrer' }
       : {}
@@ -23,7 +24,7 @@ const FileLink = forwardRef<HTMLAnchorElement, FileLinkProps>(
           ref={ref}
           aria-disabled={link.unavailable || undefined}
           onClick={
-            link.unavailable
+            staysOnPage
               ? (evt): void => {
                   evt.preventDefault()
                   props.onClick?.(evt)

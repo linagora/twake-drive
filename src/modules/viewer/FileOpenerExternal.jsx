@@ -213,8 +213,8 @@ const FileOpener = props => {
                 currentIndex={0}
                 supportsDrivePdfEditor={!isInIntent}
                 disablePdfEditing={hasUnresolvedClaim}
-                onChangeRequest={() => {}}
                 disableModal={showCloseBar}
+                onChangeRequest={() => {}}
                 onCloseRequest={service ? handleClose : null}
                 renderFallbackExtraContent={file => (
                   <Fallback file={file} t={t} />
