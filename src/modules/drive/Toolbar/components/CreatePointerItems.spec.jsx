@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
-import { createMockClient } from 'cozy-client'
+import { Q, createMockClient } from 'cozy-client'
 import flag from 'cozy-flags'
 
 import CreatePointerItems from './CreatePointerItems'
@@ -28,12 +28,30 @@ const boards = {
   ]
 }
 
-const setup = (apps, displayedFolder = null) => {
+const sharing = {
+  _id: 'shared-drive',
+  _type: 'io.cozy.sharings',
+  members: [
+    { status: 'owner', instance: 'https://alice.example.com/' },
+    { status: 'ready', instance: 'https://bob.example.com/' }
+  ]
+}
+
+const setup = (apps, displayedFolder = null, sharings = []) => {
   usePointerApps.mockReturnValue({ apps, loaded: true, failed: false })
   render(
     <AppLike
       client={createMockClient({
-        clientOptions: { uri: window.location.origin }
+        clientOptions: { uri: window.location.origin },
+        queries: sharings.length
+          ? {
+              'io.cozy.sharings/driveId/shared-drive': {
+                doctype: 'io.cozy.sharings',
+                definition: Q('io.cozy.sharings').getById('shared-drive'),
+                data: sharings
+              }
+            }
+          : {}
       })}
     >
       <Routes>
@@ -109,15 +127,39 @@ describe('CreatePointerItems', () => {
     expect(screen.getByText('Lists')).toBeInTheDocument()
   })
 
-  it('does not offer document creation in a writable shared drive folder', () => {
-    setup([boards], { _id: 'folder-42', driveId: 'shared-drive' })
+  it('creates in a shared drive folder on the instance that owns the drive', () => {
+    setup(
+      [
+        {
+          ...boards,
+          pointers: [
+            {
+              ...boards.pointers[0],
+              create: '/#/b/new/?dir_id={dirId}&instance={instance}'
+            }
+          ]
+        }
+      ],
+      { _id: 'folder-42', driveId: 'shared-drive' },
+      [sharing]
+    )
 
-    expect(screen.queryByText('Boards')).toBe(null)
+    fireEvent.click(screen.getByText('Boards'))
+
+    expect(window.location.hash).toBe(
+      '#/b/new/?dir_id=folder-42&instance=alice.example.com'
+    )
   })
 
   it('does not offer document creation while the shared drive folder is loading', () => {
     window.location.hash = '#/shareddrive/drive-42'
     setup([boards])
+
+    expect(screen.queryByText('Boards')).toBe(null)
+  })
+
+  it('does not offer creation in a shared drive whose owner is not known yet', () => {
+    setup([boards], { _id: 'folder-42', driveId: 'shared-drive' })
 
     expect(screen.queryByText('Boards')).toBe(null)
   })
