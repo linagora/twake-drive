@@ -39,6 +39,9 @@ docs: `../docs/e2e.md`.
 - `helpers/i18n.ts`: `t(key, vars?)`, the English text the app renders for a
   key of `src/locales/en.json`; a prefix such as `cozy-sharing:` reads one of
   the library dictionaries listed in the file.
+- `helpers/rabbitmq.ts` — `publish(exchange, routingKey, message)`, to play
+  the organization directory or another app. `buildOrgInstance()` in
+  `helpers/config.ts` names the organization instance.
 
 Page objects live in `pages/` (DrivePage, FileRow, SidebarPage, ShareModal,
 FileViewer, FilePicker, …). Read the file for its methods.
@@ -52,5 +55,6 @@ FileViewer, FilePicker, …). Read the file for its methods.
 - Assert file absence with `drive.row(name).waitHidden()`, which scans every
   viewport and loads further pages. A filename cell count of zero only proves
   the row is currently unmounted, not that the file is absent.
-- Specs run on several workers, each with its own Alice/Bob/Charlie instances:
+- Specs run on several workers, each with its own Alice/Bob/Charlie/Dave/Emma
+  instances (Dave and Emma have no page, check them through the stack):
   never hardcode an instance name, email or URL, always go through `USERS`.
