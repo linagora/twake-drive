@@ -3,6 +3,7 @@ import React from 'react'
 import { useOnline } from 'rooks'
 
 import { createMockClient } from 'cozy-client'
+import flag from 'cozy-flags'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 
 import { RenameInput } from './RenameInput'
@@ -29,6 +30,7 @@ describe('RenameInput', () => {
 
   beforeEach(() => {
     jest.resetAllMocks()
+    flag.mockReturnValue(false)
     mockCollection = {
       update: jest.fn(async doc => ({ data: doc }))
     }
@@ -165,6 +167,65 @@ describe('RenameInput', () => {
         client.store.getState().cozy.documents['io.cozy.files']?.file123?.name
       ).toBe('renamed.pdf')
     )
+  })
+
+  it('warns before editing a shared pointer and persists only after confirmation', async () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    setup({ file: { ...file, id: 'file123', driveId: 'drive-1', pointer: {} } })
+
+    expect(
+      screen.getByText(/changes its name for everyone/)
+    ).toBeInTheDocument()
+    expect(screen.getByText(/title in its original app/)).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).toBe(null)
+    expect(mockCollection.update).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    const input = screen.getByRole('textbox')
+    fireEvent.change(input, { target: { value: 'renamed.pdf' } })
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 13 })
+
+    await waitFor(() =>
+      expect(
+        client.store.getState().cozy.documents['io.cozy.files']?.file123?.name
+      ).toBe('renamed.pdf')
+    )
+  })
+
+  it('cancels the shared pointer warning without entering rename mode', () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    const ClosingRename = () => {
+      const [open, setOpen] = React.useState(true)
+      return open ? (
+        <RenameInput
+          file={{ ...file, driveId: 'drive-1', pointer: {} }}
+          onAbort={() => setOpen(false)}
+        />
+      ) : (
+        <span>Original name: {file.name}</span>
+      )
+    }
+    render(
+      <AppLike client={client}>
+        <ClosingRename />
+      </AppLike>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByText(`Original name: ${file.name}`)).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).toBe(null)
+    expect(screen.queryByRole('dialog')).toBe(null)
+    expect(mockCollection.update).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['ordinary shared file', { driveId: 'drive-1' }, true],
+    ['personal pointer', { pointer: {} }, true],
+    ['flag disabled', { driveId: 'drive-1', pointer: {} }, false]
+  ])('does not warn for %s', (_, extra, enabled) => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled' && enabled)
+    setup({ file: { ...file, ...extra } })
+    expect(screen.getByRole('textbox')).toBeInTheDocument()
+    expect(screen.queryByText(/changes its name for everyone/)).toBe(null)
   })
 
   it('should alert error on illegal characters', async () => {

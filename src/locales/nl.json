@@ -324,5 +324,9 @@
     },
     "note": "Meldingen gelden voor openbare links en teamstations.",
     "done": "Klaar"
+  },
+  "sharedPointerWarning": {
+    "rename": "Als je deze verwijzing hernoemt, verandert de naam voor iedereen in deze gedeelde drive. De documenttitel in de oorspronkelijke app (bijvoorbeeld Docs) blijft mogelijk ongewijzigd.",
+    "trash": "Als je de beveiligde verwijzingen in deze selectie verwijdert, verdwijnen ze voor iedereen uit de gedeelde drive. De gekoppelde documenten in de oorspronkelijke app (bijvoorbeeld Docs) worden niet noodzakelijk verwijderd."
   }
 }

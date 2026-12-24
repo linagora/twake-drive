@@ -974,5 +974,9 @@
     },
     "note": "Thông báo áp dụng cho liên kết công khai và ổ đĩa nhóm.",
     "done": "Xong"
+  },
+  "sharedPointerWarning": {
+    "rename": "Đổi tên con trỏ này sẽ đổi tên hiển thị cho mọi thành viên của ổ đĩa dùng chung này. Tiêu đề tài liệu trong ứng dụng gốc (ví dụ: Docs) có thể không thay đổi.",
+    "trash": "Xóa các con trỏ được bảo vệ trong phần lựa chọn này sẽ xóa chúng khỏi ổ đĩa dùng chung đối với mọi thành viên. Các tài liệu được liên kết trong ứng dụng gốc (ví dụ: Docs) không nhất thiết bị xóa."
   }
 }
