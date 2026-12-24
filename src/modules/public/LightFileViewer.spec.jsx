@@ -88,7 +88,9 @@ describe('LightFileViewer on a Docs file', () => {
   })
 
   it('says where it opens instead of offering an empty file', () => {
-    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    flag.mockImplementation(name =>
+      ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
+    )
 
     const { root } = setup({ isDesktop: true, files: [docs] })
 
@@ -97,7 +99,9 @@ describe('LightFileViewer on a Docs file', () => {
   })
 
   it('does not mount the public viewer for a protected Grist pointer', () => {
-    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    flag.mockImplementation(name =>
+      ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
+    )
     const grist = {
       ...docs,
       _type: 'io.cozy.files',

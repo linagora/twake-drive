@@ -13,6 +13,19 @@ const boards = {
   pointers: [{ mime: 'application/vnd.example.board', open: '/b/{externalId}' }]
 }
 
+const docs = {
+  ...boards,
+  _id: 'docs',
+  slug: 'docsng',
+  pointers: [{ mime: 'application/vnd.twake.docs', open: '/d/{externalId}' }]
+}
+const grist = {
+  ...boards,
+  _id: 'grist',
+  slug: 'gristng',
+  pointers: [{ mime: 'application/vnd.twake.grist', open: '/g/{externalId}' }]
+}
+
 const CatalogStatus = () => {
   const { apps, loaded, failed } = usePointerApps()
   if (failed) return <span>Unavailable</span>
@@ -90,4 +103,22 @@ describe('usePointerApps', () => {
       (await settlements).filter(result => result.status === 'rejected')
     ).toEqual([])
   })
+
+  it.each([
+    ['drive.docs-v2.enabled', 'docsng, boards'],
+    ['drive.grist-v2.enabled', 'gristng']
+  ])(
+    'reads the pointers of a kind with its own flag, %s',
+    async (enabledFlag, expected) => {
+      flag.mockImplementation(key => key === enabledFlag)
+      const client = new CozyClient({})
+      jest
+        .spyOn(client, 'requestQuery')
+        .mockResolvedValue({ data: [docs, grist, boards] })
+
+      renderConsumers(client)
+
+      expect(await screen.findAllByText(expected)).toHaveLength(2)
+    }
+  )
 })
