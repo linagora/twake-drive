@@ -356,7 +356,7 @@ it('can keep a writable PDF in the viewer without offering the Office editor', (
 it('still opens the Office editor from a writable ordinary PDF', () => {
   setup({ office: true, pdf: false, write: true })
   fireEvent.click(screen.getByTestId('pdf-edit-button'))
-  expect(screen.getByText('Editor')).toBeInTheDocument()
+  expect(screen.getByText('Return')).toBeInTheDocument()
   expect(window.location.hash).toMatch(
     /^#\/onlyoffice\/report\?.*fromEdit=true/
   )
