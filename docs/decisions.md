@@ -489,6 +489,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: the selector engine of jsdom 26 dominated the CPU of the Testing Library queries, and jsdom 31 drops it.
 - Scope: test environment, devDependencies, and the specs that relied on jsdom 26 behaviours.
 
+## 2026-12-24, [Product] Offer Docs creation inside a shared drive
+
+- Decision: with `drive.docs-v2.enabled`, a writable folder of a shared drive offers the creation entry of an app. Drive opens the creation URL with the host of the instance that owns the drive as `instance` and the displayed folder as `dirId`. The entry waits for the owner of the drive to be known and for a displayed folder.
+- Decided by: Crash-- (CTO), in the step 5 scoping of the pointer files (linagora/cozy-stack#5750), including a drive owned by another instance than the person's.
+- Why: the app writes the pointer in that folder for the person's own instance, with a fallback to its own folder when the person cannot write there. Drive only says where the document is wanted.
+- Scope: flag off, Drive offers nothing in a shared drive, as before.
+
 ## 2026-12-30, [UX] Offer organization drives as move destinations
 
 - Decision: the Sharings tab of the MoveTo dialog and of the MOVE intent lists the organization drives the user is a member of, next to what is shared with them. A drive the user can only read stays listed and disabled, like a read-only received sharing. Drives the user owns stay out, as they are reachable from My Drive. The PICK picker is unchanged.
