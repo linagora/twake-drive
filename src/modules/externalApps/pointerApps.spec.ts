@@ -9,6 +9,7 @@ import {
   creatablePointerApps,
   fillRoute,
   getProtectedPointerId,
+  isProtectedPointer,
   normalizePointerApps,
   pointerAppOf,
   pointerOpenURLOf
@@ -246,4 +247,20 @@ describe('pointerApps', () => {
     expect(pointerOpenURLOf([boards], file)).toBeNull()
     expect(pointerOpenURLOf([boards], { ...file, metadata: {} })).toBeNull()
   })
+
+  it.each([
+    ['drive.docs-v2.enabled', 'application/vnd.twake.docs', true],
+    ['drive.docs-v2.enabled', 'application/vnd.twake.grist', false],
+    ['drive.grist-v2.enabled', 'application/vnd.twake.grist', true],
+    ['drive.grist-v2.enabled', 'application/vnd.twake.docs', false]
+  ])(
+    'protects a pointer with only %s on: %s is %s',
+    (enabled, mime, expected) => {
+      flagMock.mockImplementation(name => name === enabled)
+
+      expect(
+        isProtectedPointer({ _type: 'io.cozy.files', mime, pointer: {} })
+      ).toBe(expected)
+    }
+  )
 })

@@ -2,10 +2,10 @@ import React, { createContext } from 'react'
 import { useSelector } from 'react-redux'
 
 import { getDocumentFromState } from 'cozy-client/dist/store'
-import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 
 import { ROOT_DIR_ID, SHAREDWITHME_DIR_ID } from '@/constants/config'
+import { arePointersEnabled } from '@/modules/externalApps/pointerApps'
 
 /** @type {import('react').Context<string | null>} */
 export const PersonalFolderContext = createContext(null)
@@ -50,7 +50,7 @@ export const PersonalFolderProvider = ({ folderId, children }) => {
   // The folder view and breadcrumb already load these documents into Drive's cache.
   const isPersonal = useSelector(
     state =>
-      Boolean(flag('drive.docs-v2.enabled')) &&
+      arePointersEnabled() &&
       hasPersonalFolderAncestry({
         folderId,
         getFolder: id => getDocumentFromState(state, 'io.cozy.files', id),
