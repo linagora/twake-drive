@@ -974,5 +974,9 @@
     },
     "note": "Las notificaciones se aplican a los enlaces públicos y a las unidades de equipo.",
     "done": "Listo"
+  },
+  "sharedPointerWarning": {
+    "rename": "Al cambiar el nombre de este enlace, cambia para todos los miembros de esta unidad compartida. El título del documento en su aplicación de origen (por ejemplo, Docs) puede permanecer igual.",
+    "trash": "Al eliminar los enlaces protegidos de esta selección, se retiran de la unidad compartida para todos sus miembros. Los documentos vinculados en su aplicación de origen (por ejemplo, Docs) no se eliminan necesariamente."
   }
 }

@@ -467,3 +467,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the project owner in the follow-up to Drive #4752 (E7–E9).
 - Why: these actions describe an ordinary Drive file, not the external document; Duplicate to… would produce an empty copy, not a duplicate document.
 - Scope: UI action eligibility only. The existing select-all folder archive checks known direct entries, not unloaded pages or descendants. Ordinary file actions, existing permission checks, API behavior and viewer pagination are unchanged.
+
+## 2026-12-24, [UX] Warn before changing shared-drive pointers
+
+- Decision: with `drive.docs-v2.enabled`, entering rename for a protected pointer in a shared drive requires confirmation that the displayed name changes for everyone, without promising that the original application's document title changes. The existing trash confirmation warns that removing shared-drive pointers removes them for everyone, without promising deletion of the linked documents. This warning also applies to mixed selections containing a shared-drive pointer.
+- Decided by: the project owner in the follow-up to Drive #4752 (E11).
+- Why: a Drive pointer and its source document are distinct; changing the pointer does not establish a source-document operation or its result.
+- Scope: the common rename input, including keyboard entry, and the existing trash dialog. Cancellation sends no mutation. Existing permissions, personal pointers, ordinary files and flag-off behavior are unchanged. No source-app request or permission is added.

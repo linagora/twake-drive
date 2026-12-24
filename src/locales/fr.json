@@ -977,5 +977,9 @@
     },
     "note": "Les notifications concernent les liens publics et les Drives d'équipe.",
     "done": "Terminé"
+  },
+  "sharedPointerWarning": {
+    "rename": "Renommer ce pointeur change son nom pour tous les membres de ce drive partagé. Le titre du document dans son application d’origine (par exemple Docs) peut rester inchangé.",
+    "trash": "Mettre à la corbeille les pointeurs protégés de cette sélection les retire du drive partagé pour tous ses membres. Les documents liés dans leur application d’origine (par exemple Docs) ne sont pas nécessairement supprimés."
   }
 }
