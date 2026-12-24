@@ -489,6 +489,20 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: the selector engine of jsdom 26 dominated the CPU of the Testing Library queries, and jsdom 31 drops it.
 - Scope: test environment, devDependencies, and the specs that relied on jsdom 26 behaviours.
 
+## 2026-12-24, [Architecture] Share protected pointers through the SHARE intent of their owning app
+
+- Decision: superseding the scope of 2026-12-22 ("Disable sharing for protected Docs pointers") and the SHARE restriction that 2026-12-23 applies to every protected pointer, with `drive.docs-v2.enabled` the Share action shows on a protected pointer, and the share route starts the SHARE intent of its one owning app with `pointer.externalId` as `externalId`. Without a usable protected ID, without an owning app, or with two apps claiming its MIME, the dialog reports unavailability. The ordinary metadata is never sent. The other restrictions of 2026-12-23 are unchanged.
+- Decided by: Crash-- (CTO), 2026-12-24, so that a Grist document is shared in the share dialog of Grist
+- Why: the app is the only source of the rights on its document and decides who may share it; the protected ID is the identity Drive already trusts to open it, and the intent sends it to that app alone.
+- Scope: the Share action and the direct share route. The viewer sharing panel, PICK links and public views keep their restrictions. Docs gets its SHARE intent back for protected pointers the same way.
+
+## 2026-12-28, [UX] The viewer offers no Share on a protected pointer
+
+- Decision: with `drive.docs-v2.enabled`, the menus of the viewer offer no Share on a protected pointer, as the viewer has no Share button for it. Rows and the share route are unchanged.
+- Decided by: an agent session (Claude Code), 2026-12-28, to be confirmed by Crash-- (CTO)
+- Why: the entry of 2026-12-24 keeps the restrictions of the viewer, and its menus must not disagree with its buttons.
+- Scope: the "..." menu and the right click menu of the viewer.
+
 ## 2026-12-30, [UX] Offer organization drives as move destinations
 
 - Decision: the Sharings tab of the MoveTo dialog and of the MOVE intent lists the organization drives the user is a member of, next to what is shared with them. A drive the user can only read stays listed and disabled, like a read-only received sharing. Drives the user owns stay out, as they are reachable from My Drive. The PICK picker is unchanged.

@@ -19,7 +19,8 @@ const share = ({
   pathname,
   search,
   allLoaded,
-  withDriveIdInModalPath
+  withDriveIdInModalPath,
+  isViewer
 }) => {
   const label = t('Files.share.cta')
   const icon = Share
@@ -30,14 +31,16 @@ const share = ({
     icon,
     allowInfectedFiles: false,
     displayCondition: files => {
-      if (files?.length === 1 && isProtectedPointer(files[0])) return false
-
       // If shared drive recipient:
       // - in sharing view, we hide it because it works differently
       // - in shared drive view, we show it
       if (files?.length === 1 && isSharedDriveDoc(files[0])) {
         return !shouldHideIfSharedDriveRecipient
       }
+
+      // The app of a protected pointer shares it, and says who may: Drive only opens its SHARE intent
+      // The viewer has no Share for it, neither as a button nor in its menus
+      if (files?.length === 1 && isProtectedPointer(files[0])) return !isViewer
 
       return (
         allLoaded && // We need to wait for the sharing context to be completely loaded to avoid race conditions

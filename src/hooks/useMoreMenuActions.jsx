@@ -83,6 +83,7 @@ export const useMoreMenuActions = (
       navigate,
       hasWriteAccess: canWriteToCurrentFolder,
       shouldHideIfSharedDriveRecipient,
+      isViewer: true,
       canMove: canWriteToCurrentFolder,
       canDuplicate: canWriteToCurrentFolder,
       isPublic: false,
