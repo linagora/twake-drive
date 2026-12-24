@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import { useOnline } from 'rooks'
 
@@ -42,6 +42,7 @@ export const RenameInput = ({
   const { showAlert } = useAlert()
   const { t } = useI18n()
   const [confirmedFileId, setConfirmedFileId] = useState(null)
+  const opener = useRef(document.activeElement)
   const fileId = file._id || file.id
 
   const { filename, extension } = splitFilename(file)
@@ -53,10 +54,18 @@ export const RenameInput = ({
     confirmedFileId !== fileId
 
   if (needsConfirmation) {
+    // The dialog would give focus back to its opener when Continue unmounts it,
+    // blurring the new input and submitting the unchanged name. Only a
+    // cancellation gives focus back, by hand.
+    const cancel = () => {
+      onAbort()
+      opener.current?.focus?.()
+    }
     return (
       <ConfirmDialog
         open
-        onClose={onAbort}
+        disableRestoreFocus
+        onClose={cancel}
         title={t('SelectionBar.rename')}
         content={t('sharedPointerWarning.rename')}
         actions={
@@ -64,7 +73,7 @@ export const RenameInput = ({
             <Button
               variant="secondary"
               label={t('RenameModal.cancel')}
-              onClick={onAbort}
+              onClick={cancel}
             />
             <Button
               variant="primary"
