@@ -7,6 +7,7 @@ import ListItemIcon from 'cozy-ui/transpiled/react/ListItemIcon'
 import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 
 import { navigateToModal } from '@/modules/actions/helpers'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 
 const makeComponent = (label, icon) => {
   const Component = forwardRef((props, ref) => {
@@ -34,7 +35,11 @@ export const versions = ({ t, navigate, pathname, withDriveIdInModalPath }) => {
     icon,
     allowInfectedFiles: false,
     displayCondition: selection => {
-      return selection.length === 1 && isFile(selection[0])
+      return (
+        selection.length === 1 &&
+        isFile(selection[0]) &&
+        !isProtectedPointer(selection[0])
+      )
     },
     action: files => {
       return navigateToModal({

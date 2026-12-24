@@ -7,6 +7,7 @@ import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 
 import { downloadFiles } from './utils'
 
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import { isSharedDriveDoc } from '@/modules/shareddrives/helpers'
 
 const makeComponent = (label, icon) => {
@@ -31,10 +32,12 @@ export const download = ({
   showAlert,
   shouldHideIfSharedDriveRecipient,
   isSelectAll,
-  displayedFolder
+  displayedFolder,
+  folderItems
 }) => {
   const label = t('SelectionBar.download')
   const icon = Download
+  const archiveFolder = isSelectAll ? displayedFolder : null
 
   return {
     name: 'download',
@@ -42,6 +45,14 @@ export const download = ({
     icon,
     allowInfectedFiles: false,
     displayCondition: files => {
+      if (
+        files.some(isProtectedPointer) ||
+        (archiveFolder &&
+          (isProtectedPointer(archiveFolder) ||
+            folderItems?.some(isProtectedPointer)))
+      ) {
+        return false
+      }
       // For sharing tab where we can see multiple shared folders as
       // recipient, disable download because we cannot download different
       // shared folders at the same time.
@@ -59,11 +70,10 @@ export const download = ({
       return files.length > 0 && isFromOneDrive
     },
     action: files => {
-      let selectedFiles = files
-      if (isSelectAll && displayedFolder) {
-        selectedFiles = [displayedFolder]
-      }
-      return downloadFiles(client, selectedFiles, { showAlert, t })
+      return downloadFiles(client, archiveFolder ? [archiveFolder] : files, {
+        showAlert,
+        t
+      })
     },
     Component: makeComponent(label, icon)
   }
