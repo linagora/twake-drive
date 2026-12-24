@@ -8,6 +8,7 @@ import {
 import type { Path } from 'react-router-dom'
 
 import { useClient, generateWebLink } from 'cozy-client'
+import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -16,6 +17,7 @@ import { useI18n } from 'twake-i18n'
 import { PersonalFolderContext } from './PersonalFolderContext'
 
 import type { File } from '@/components/FolderPicker/types'
+import { useFetchLoadedSharingContext } from '@/lib/LoadedSharingContext'
 import { joinPath } from '@/lib/path'
 import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
 import {
@@ -46,7 +48,7 @@ export interface LinkResult {
   to: Path
   openInNewTab: boolean
   unavailable: boolean
-  /** The app catalogue is not loaded yet: `openLink` opens once it is */
+  /** What decides the link is not loaded yet: `openLink` opens once it is */
   isPending: boolean
   isPointerAmbiguous: boolean
 }
@@ -136,12 +138,14 @@ const useFileLink = (
   const protectedPointer = isProtectedPointer(file)
   const folderId = matchPath('/folder/:folderId', pathname)?.params.folderId
   const personalFolderId = useContext(PersonalFolderContext)
-  const canOpenProtectedPointer =
+  const isOwnFolderRow =
     fromFolderRow &&
     !isPublic &&
     !file.driveId &&
     folderId != null &&
-    folderId === file.dir_id &&
+    folderId === file.dir_id
+  const canOpenProtectedPointer =
+    isOwnFolderRow &&
     folderId === personalFolderId &&
     sharingContext?.allLoaded === true &&
     sharingContext.isOwner?.(folderId) === true &&
@@ -174,11 +178,20 @@ const useFileLink = (
     ? pointerOpenURLOf({ apps, file, externalId: protectedId })
     : pointerOpenURLOf({ apps, file })
   const isPointerAmbiguous = pointer === 'ambiguous'
+  // Until the sharing data is there, nothing says whether the folder is owned
+  const isAwaitingSharing =
+    protectedPointer &&
+    isOwnFolderRow &&
+    Boolean(flag('drive.docs-v2.enabled')) &&
+    sharingContext?.allLoaded === false
+  const fetchLoadedSharingContext = useFetchLoadedSharingContext() as
+    (() => Promise<unknown>) | undefined
   // Before the catalogue answers, "no app" cannot be told from "not known yet"
   const needsApp = protectedPointer
     ? canOpenProtectedPointer
     : isDocsWithoutApp(file, null)
-  const isPending = needsApp && !areAppsLoaded && !hasAppsFailed
+  const isPending =
+    isAwaitingSharing || (needsApp && !areAppsLoaded && !hasAppsFailed)
   // Without its app, the document stays where it is: the click tells why
   const unavailable =
     !isPending &&
@@ -331,11 +344,29 @@ const useFileLink = (
       const isNewTabRequested = evt.ctrlKey || evt.metaKey || evt.shiftKey
       if (isPending) {
         setPendingClick({ isNewTabRequested, pathname })
+        if (isAwaitingSharing) {
+          // Sharing data that fails to load would leave the click unanswered
+          void fetchLoadedSharingContext?.().catch(() => {
+            setPendingClick(null)
+            showAlert({
+              message: t('FileOpenerExternal.unavailable'),
+              severity: 'secondary'
+            })
+          })
+        }
       } else {
         open({ isNewTabRequested })
       }
     },
-    [isPending, pathname, open]
+    [
+      isPending,
+      isAwaitingSharing,
+      fetchLoadedSharingContext,
+      pathname,
+      open,
+      showAlert,
+      t
+    ]
   )
 
   return {

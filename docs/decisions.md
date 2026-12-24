@@ -479,4 +479,4 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 - Decision: with `drive.docs-v2.enabled`, a Docs file or protected pointer clicked while the installed apps are still loading is neither opened nor reported as unavailable. It opens, or tells why it cannot, once the catalogue answers. The click is dropped if the user has moved elsewhere. Every link that goes through `openLink`, favourites included, then shows the same unavailability message as a row of the file list.
 - Why: before the catalogue answers, "no app opens this document" cannot be told from "not known yet", and reporting it as unavailable was wrong.
-- Scope: `useFileLink`, `FileOpener`, `FileLink`, `FavoriteListItem`. A catalogue that failed to load is treated as before.
+- Scope: `useFileLink`, `FileOpener`, `FileLink`, `FavoriteListItem`. A catalogue that failed to load is treated as before. A protected pointer clicked on a folder row before the sharing data has loaded waits the same way, and nothing is handed over before that data is there; if it fails to load, the click reports the entry as unavailable.

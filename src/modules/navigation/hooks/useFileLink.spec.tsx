@@ -12,6 +12,7 @@ import { PersonalFolderContext } from './PersonalFolderContext'
 import { computeIsSharingsOwner, useFileLink } from './useFileLink'
 
 import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
+import { useFetchLoadedSharingContext } from '@/lib/LoadedSharingContext'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import { PublicProvider } from '@/modules/public/PublicProvider'
 import { buildDriveQuery } from '@/queries'
@@ -27,8 +28,12 @@ jest.mock('cozy-client', () => ({
   }))
 }))
 jest.mock('cozy-sharing', () => ({ useSharingContext: jest.fn() }))
+jest.mock('@/lib/LoadedSharingContext', () => ({
+  useFetchLoadedSharingContext: jest.fn()
+}))
+const showAlert = jest.fn()
 jest.mock('cozy-ui/transpiled/react/providers/Alert', () => ({
-  useAlert: (): { showAlert: jest.Mock } => ({ showAlert: jest.fn() })
+  useAlert: (): { showAlert: jest.Mock } => ({ showAlert })
 }))
 jest.mock('twake-i18n', () => ({
   useI18n: (): { t: (key: string) => string } => ({
@@ -561,12 +566,18 @@ describe('useFileLink on a protected pointer', () => {
     }
   )
 
-  it('stays unavailable until ownership data is loaded', () => {
+  // Decision of 2026-12-22: nothing opens before the sharing data is loaded
+  it('hands nothing over until ownership data is loaded', () => {
     sharingContextMock.mockReturnValue({
       allLoaded: false,
       isOwner: () => true
     })
-    expectUnavailableInDrive(renderLink())
+
+    const link = renderLink()
+
+    expect(link.isPending).toBe(true)
+    expect(link.app).toBe('drive')
+    expect(new URL(link.href).hash).toBe(`#${folderPath}`)
   })
 
   it('opens the opaque Grist ID from an eligible row, not a non-row link', () => {
@@ -728,6 +739,8 @@ describe('useFileLink while the app catalogue loads', () => {
   const flagMock = jest.mocked(flag)
   const openWindow = jest.spyOn(window, 'open')
   let goTo: ReturnType<typeof useNavigate>
+  // PersonalFolderProvider names no folder until the sharing data is there
+  let personalFolderId: string | null
 
   const renderLink = (
     file: IOCozyFile
@@ -743,7 +756,7 @@ describe('useFileLink while the app catalogue loads', () => {
             future={ROUTER_FUTURE_FLAGS}
             initialEntries={['/folder/folder-id']}
           >
-            <PersonalFolderContext.Provider value="folder-id">
+            <PersonalFolderContext.Provider value={personalFolderId}>
               <Routes>
                 <Route path="/folder/:folderId" element={children} />
               </Routes>
@@ -754,6 +767,7 @@ describe('useFileLink while the app catalogue loads', () => {
     )
 
   beforeEach(() => {
+    personalFolderId = 'folder-id'
     openWindow.mockImplementation(() => null)
     ;(useSharingContext as jest.Mock).mockReturnValue({
       allLoaded: true,
@@ -798,6 +812,57 @@ describe('useFileLink while the app catalogue loads', () => {
       '_blank',
       'noopener,noreferrer'
     )
+  })
+
+  // Review of #4752: a click that comes too early must not report a document
+  // that opens a moment later as unavailable
+  it('opens a protected pointer clicked before the sharing data is there', () => {
+    personalFolderId = null
+    jest.mocked(useSharingContext as jest.Mock).mockReturnValue({
+      allLoaded: false,
+      isOwner: () => false
+    })
+    const { result, rerender } = renderLink(protectedDocs)
+
+    expect(result.current.link.unavailable).toBe(false)
+    act(() => result.current.openLink(ctrlClick))
+
+    personalFolderId = 'folder-id'
+    ;(useSharingContext as jest.Mock).mockReturnValue({
+      allLoaded: true,
+      isOwner: () => true
+    })
+    rerender()
+    usePointerAppsMock.mockReturnValue(loaded)
+    rerender()
+
+    expect(openWindow).toHaveBeenCalledWith(
+      `https://docs.example/docs/${externalId}/`,
+      '_blank',
+      'noopener,noreferrer'
+    )
+  })
+
+  it('says a protected pointer is unavailable when the sharing data fails to load', async () => {
+    personalFolderId = null
+    ;(useSharingContext as jest.Mock).mockReturnValue({
+      allLoaded: false,
+      isOwner: () => false
+    })
+    jest
+      .mocked(useFetchLoadedSharingContext)
+      .mockReturnValue(() => Promise.reject(new Error('No sharings')))
+    const { result } = renderLink(protectedDocs)
+
+    await act(() => {
+      result.current.openLink(ctrlClick)
+      return Promise.resolve()
+    })
+
+    expect(showAlert).toHaveBeenCalledWith({
+      message: 'FileOpenerExternal.unavailable',
+      severity: 'secondary'
+    })
   })
 
   it('drops the early click of a user who moved elsewhere', () => {
