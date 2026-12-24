@@ -135,6 +135,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
     byDocId,
     selectAll: () => base.toggleSelectAllItems(filesResult.data),
     displayedFolder,
+    folderItems: files,
     onClose: () => {
       refreshAfterChange()
     }

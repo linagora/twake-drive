@@ -460,3 +460,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the project owner in the local adaptation of Drive #4752 to Stack #5747.
 - Why: Stack selects the pointer writer by manifest MIME, including Grist, and serializes the protected identity separately from writable metadata. The unprojected folder listing and locked SDK already carry it; a cached row can retain a field omitted from a later response, so a cache hit is not proof of what that response serialized. No additional read or authorization is introduced.
 - Scope: Drive's existing SHARE, PICK link, viewer and public restrictions now apply to all protected pointers. A public entry for a protected file shows unavailability before legacy Notes or OnlyOffice routing. Creation, nested actions, embedded OPEN and cozy-viewer's built-in desktop Share are unchanged, and the mobile viewer sheet remains deferred. With the flag off, or for entries without the protected property, the historic routes still apply; ordinary metadata is not a trusted identity.
+
+## 2026-12-24, [UX] Hide inapplicable file actions for protected pointers
+
+- Decision: with `drive.docs-v2.enabled`, hide Download, History, Details, Categorize and Duplicate to… from Drive action menus for protected pointers. A mixed selection is not downloadable, and the public folder download controls also account for protected pointers among their loaded entries.
+- Decided by: the project owner in the follow-up to Drive #4752 (E7–E9).
+- Why: these actions describe an ordinary Drive file, not the external document; Duplicate to… would produce an empty copy, not a duplicate document.
+- Scope: UI action eligibility only. The existing select-all folder archive checks known direct entries, not unloaded pages or descendants. Ordinary file actions, existing permission checks, API behavior and viewer pagination are unchanged.

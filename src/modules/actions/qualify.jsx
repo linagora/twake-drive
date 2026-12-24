@@ -9,6 +9,7 @@ import ListItemIcon from 'cozy-ui/transpiled/react/ListItemIcon'
 import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 
 import { navigateToModal } from '@/modules/actions/helpers'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 
 const makeComponent = ({ label, scannerT, t }) => {
   const Component = forwardRef((props, ref) => {
@@ -45,7 +46,11 @@ export const qualify = ({ t, lang, navigate, pathname }) => {
     label,
     icon: Qualify,
     displayCondition: selection => {
-      return selection.length === 1 && isFile(selection[0])
+      return (
+        selection.length === 1 &&
+        isFile(selection[0]) &&
+        !isProtectedPointer(selection[0])
+      )
     },
     action: files => {
       return navigateToModal({ navigate, pathname, files, path: 'qualify' })

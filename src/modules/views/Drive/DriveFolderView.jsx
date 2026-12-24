@@ -113,7 +113,8 @@ const DriveFolderView = () => {
     byDocId,
     selectAll: () =>
       base.toggleSelectAllItems(allResults.flatMap(query => query.data || [])),
-    displayedFolder
+    displayedFolder,
+    folderItems: rawResults[1].data
   }
   const actions = makeActions(
     [
