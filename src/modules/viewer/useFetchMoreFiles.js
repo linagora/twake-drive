@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 
 import logger from '@/lib/logger'
 
+const isNearEnd = ({ currentIndex, browsableCount }) =>
+  currentIndex === -1 || browsableCount - currentIndex <= 5
+
 /**
  * Loads the next page of the files query as the viewer gets near the end of the
  * loaded files, or does not find the file shown among them.
@@ -13,8 +16,7 @@ export const useFetchMoreFiles = ({
   browsableCount
 }) => {
   const { hasMore, fetchMore, bookmark, data } = filesQuery
-  const shouldFetchMore =
-    hasMore && (currentIndex === -1 || browsableCount - currentIndex <= 5)
+  const shouldFetchMore = hasMore && isNearEnd({ currentIndex, browsableCount })
   // A page of pointers advances the query cursor without adding a viewer neighbour.
   const pageCursor = bookmark ?? data?.length
   const fetchingCursor = useRef(null)
