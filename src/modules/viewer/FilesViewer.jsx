@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useMemo, useRef } from 'react'
+import React, { useCallback, useEffect, useState, useMemo } from 'react'
 import { RemoveScroll } from 'react-remove-scroll'
 import {
   useLocation,
@@ -32,6 +32,7 @@ import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
 import MoreMenu from '@/modules/viewer/MoreMenu'
 import { resolveShouldHideSharingActions } from '@/modules/viewer/shouldHideSharingActions'
+import { useFetchMoreFiles } from '@/modules/viewer/useFetchMoreFiles'
 import {
   useBrowsableFiles,
   usePointerHandOver
@@ -130,32 +131,12 @@ const FilesViewer = ({
     }
   }, [fileId, driveId, hasCurrentIndex, client, handleOnClose])
 
-  const { hasMore, fetchMore, bookmark, data } = filesQuery
-  const shouldFetchMore =
-    hasMore &&
-    (currentIndex === -1 || browsableFiles.length - currentIndex <= 5)
-  // A page of pointers advances the query cursor without adding a viewer neighbour.
-  const pageCursor = bookmark ?? data?.length
-  const fetchingCursor = useRef(null)
-  // The file shown when a page failed to load: moving to another one retries
-  const [failedFileId, setFailedFileId] = useState(null)
-  useEffect(() => {
-    if (!shouldFetchMore || failedFileId === fileId) return
-    if (fetchingCursor.current === pageCursor) return
-    const fetchNextPage = async () => {
-      fetchingCursor.current = pageCursor
-      setFailedFileId(null)
-      try {
-        await fetchMore()
-      } catch (error) {
-        logger.warn('Failed to load more files in the viewer', error)
-        setFailedFileId(fileId)
-      } finally {
-        if (fetchingCursor.current === pageCursor) fetchingCursor.current = null
-      }
-    }
-    fetchNextPage()
-  }, [shouldFetchMore, pageCursor, fetchMore, fileId, failedFileId])
+  useFetchMoreFiles({
+    filesQuery,
+    fileId,
+    currentIndex,
+    browsableCount: browsableFiles.length
+  })
 
   const viewerIndex = useMemo(
     () => (hasCurrentIndex ? currentIndex : 0),
