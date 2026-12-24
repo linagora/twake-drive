@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 
-import { createMockClient } from 'cozy-client'
+import CozyClient, { createMockClient } from 'cozy-client'
+import flag from 'cozy-flags'
 import { useBreakpoints } from 'cozy-ui/transpiled/react/providers/Breakpoints'
 
 import FileOpener from './FileOpener'
@@ -22,7 +23,13 @@ jest.mock('modules/navigation/hooks/useFileLink', () => ({
 
 jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => ({
   ...jest.requireActual('cozy-ui/transpiled/react/providers/Breakpoints'),
+  __esModule: true,
+  default: () => ({ isDesktop: true }),
   useBreakpoints: jest.fn()
+}))
+
+jest.mock('@/modules/externalApps/usePointerApps', () => ({
+  usePointerApps: () => ({ apps: [], loaded: true, failed: false })
 }))
 
 jest.mock('@/modules/selection/SelectionProvider', () => ({
@@ -114,11 +121,35 @@ describe('FileOpener component', () => {
   })
 
   it('tells the user when the file app is unavailable instead of opening it', async () => {
-    const openLink = jest.fn()
-    setup({ file, unavailable: true, openLink })
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    // AppLike reaches for the stack settings, which jsdom cannot fetch
+    jest.spyOn(console, 'log').mockImplementation(() => {})
+    useBreakpoints.mockReturnValue({ isDesktop: true })
+    useSelectionContext.mockReturnValue({
+      isSelectionBarVisible: false,
+      setSelectedItems: jest.fn(),
+      clearSelection: jest.fn()
+    })
+    useFileLink.mockImplementation(
+      jest.requireActual('@/modules/navigation/hooks/useFileLink').useFileLink
+    )
+    const docs = {
+      ...file,
+      name: 'Plan.docs-note',
+      mime: 'application/vnd.twake.docs',
+      metadata: { externalId: '20288689-db7a-4f26-80ae-9362779a4d5f' }
+    }
+    render(
+      <AppLike client={new CozyClient({ uri: 'http://cozy.localhost:8080' })}>
+        <FileOpener file={docs} toggle={jest.fn()}>
+          {docs.name}
+        </FileOpener>
+      </AppLike>
+    )
+    const hashBefore = window.location.hash
 
     // A double click opens a file on desktop
-    const row = await screen.findByText(file.name)
+    const row = await screen.findByText(docs.name)
     fireEvent.click(row)
     fireEvent.click(row)
 
@@ -127,6 +158,7 @@ describe('FileOpener component', () => {
         'This document opens in Twake Docs, with a Twake Workplace account.'
       )
     ).toBeInTheDocument()
-    expect(openLink).not.toHaveBeenCalled()
+    expect(window.location.hash).toBe(hashBefore)
+    flag.mockImplementation(() => false)
   })
 })

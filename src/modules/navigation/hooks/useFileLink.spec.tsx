@@ -1,6 +1,6 @@
-import { renderHook } from '@testing-library/react'
+import { act, renderHook, type RenderHookResult } from '@testing-library/react'
 import React from 'react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 
 import CozyClient from 'cozy-client'
 import type { IOCozyFile, NextcloudFile } from 'cozy-client/types/types'
@@ -27,6 +27,14 @@ jest.mock('cozy-client', () => ({
   }))
 }))
 jest.mock('cozy-sharing', () => ({ useSharingContext: jest.fn() }))
+jest.mock('cozy-ui/transpiled/react/providers/Alert', () => ({
+  useAlert: (): { showAlert: jest.Mock } => ({ showAlert: jest.fn() })
+}))
+jest.mock('twake-i18n', () => ({
+  useI18n: (): { t: (key: string) => string } => ({
+    t: (key: string): string => key
+  })
+}))
 jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => ({
   __esModule: true,
   default: jest.fn(() => ({ isDesktop: true }))
@@ -316,7 +324,6 @@ describe('useFileLink on a Docs file whose app is not known', () => {
       'its catalog failed, as on a public page',
       { apps: [], loaded: false, failed: true }
     ],
-    ['its catalog is loading', { apps: [], loaded: false, failed: false }],
     ['no installed app opens it', { apps: [], loaded: true, failed: false }]
   ])('never links to the docs app when %s', (_, pointerApps) => {
     flagMock.mockImplementation(
@@ -698,5 +705,109 @@ describe('useFileLink on a protected pointer', () => {
     } finally {
       global.fetch = originalFetch
     }
+  })
+})
+
+// Review of linagora/twake-drive#4752: a click made before the app catalogue
+// has loaded waits for it instead of reporting the document as unavailable
+describe('useFileLink while the app catalogue loads', () => {
+  const externalId = '20288689-db7a-4f26-80ae-9362779a4d5f'
+  const docs: IOCozyFile = {
+    ...cozyFile,
+    _id: 'docs',
+    name: 'Plan.docs-note',
+    mime: docsng.pointers[0].mime,
+    dir_id: 'folder-id',
+    metadata: { externalId }
+  }
+  const protectedDocs = { ...docs, metadata: {}, pointer: { externalId } }
+  const loading = { apps: [], loaded: false, failed: false }
+  const loaded = { apps: [docsng], loaded: true, failed: false }
+  const ctrlClick = { ctrlKey: true } as React.MouseEvent<HTMLElement>
+  const usePointerAppsMock = jest.mocked(usePointerApps)
+  const flagMock = jest.mocked(flag)
+  const openWindow = jest.spyOn(window, 'open')
+  let goTo: ReturnType<typeof useNavigate>
+
+  const renderLink = (
+    file: IOCozyFile
+  ): RenderHookResult<ReturnType<typeof useFileLink>, unknown> =>
+    renderHook(
+      () => {
+        goTo = useNavigate()
+        return useFileLink(file, { fromFolderRow: true })
+      },
+      {
+        wrapper: ({ children }: { children: React.ReactNode }) => (
+          <MemoryRouter
+            future={ROUTER_FUTURE_FLAGS}
+            initialEntries={['/folder/folder-id']}
+          >
+            <PersonalFolderContext.Provider value="folder-id">
+              <Routes>
+                <Route path="/folder/:folderId" element={children} />
+              </Routes>
+            </PersonalFolderContext.Provider>
+          </MemoryRouter>
+        )
+      }
+    )
+
+  beforeEach(() => {
+    openWindow.mockImplementation(() => null)
+    ;(useSharingContext as jest.Mock).mockReturnValue({
+      allLoaded: true,
+      isOwner: () => true
+    })
+    flagMock.mockImplementation((name: string) =>
+      name === docsng.client_url_flag
+        ? 'https://docs.example'
+        : name === 'drive.docs-v2.enabled'
+    )
+    usePointerAppsMock.mockReturnValue(loading)
+  })
+
+  afterEach(() => {
+    openWindow.mockReset()
+    flagMock.mockImplementation(() => false)
+    usePointerAppsMock.mockReturnValue({
+      apps: [],
+      loaded: true,
+      failed: false
+    })
+  })
+
+  it.each([
+    ['Docs file', docs],
+    ['protected pointer', protectedDocs]
+  ])('opens a %s clicked early once the catalogue is there', (_, file) => {
+    const { result, rerender } = renderLink(file)
+
+    expect(result.current.link.isPending).toBe(true)
+    expect(result.current.link.unavailable).toBe(false)
+    expect(result.current.link.href).not.toContain('/bridge/docs')
+    act(() => result.current.openLink(ctrlClick))
+    expect(openWindow).not.toHaveBeenCalled()
+
+    usePointerAppsMock.mockReturnValue(loaded)
+    rerender()
+
+    expect(openWindow).toHaveBeenCalledTimes(1)
+    expect(openWindow).toHaveBeenCalledWith(
+      `https://docs.example/docs/${externalId}/`,
+      '_blank',
+      'noopener,noreferrer'
+    )
+  })
+
+  it('drops the early click of a user who moved elsewhere', () => {
+    const { result, rerender } = renderLink(docs)
+    act(() => result.current.openLink(ctrlClick))
+    act(() => goTo('/folder/other-folder'))
+
+    usePointerAppsMock.mockReturnValue(loaded)
+    rerender()
+
+    expect(openWindow).not.toHaveBeenCalled()
   })
 })

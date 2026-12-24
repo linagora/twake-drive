@@ -150,11 +150,15 @@ const getMimeClaim = (apps: Catalogue, mime: string): PointerAppClaim => {
 }
 
 /** Resolve a pointer's MIME claim without treating ambiguity as an unclaimed file. */
-export const pointerAppOf = (
-  apps: Catalogue,
-  file?: PointerFile | null,
-  externalId: string | null = getLegacyExternalId(file)
-): PointerAppClaim => {
+export const pointerAppOf = ({
+  apps,
+  file,
+  externalId = getLegacyExternalId(file)
+}: {
+  apps: Catalogue
+  file?: PointerFile | null
+  externalId?: string | null
+}): PointerAppClaim => {
   const mime = file?.mime
   return externalId && typeof mime === 'string'
     ? getMimeClaim(apps, mime)
@@ -162,16 +166,24 @@ export const pointerAppOf = (
 }
 
 /** Where a pointer file opens: the open path of its app, on the client URL of the app. */
-export const pointerOpenURLOf = (
-  apps: Catalogue,
-  file?: PointerFile | null,
-  externalId: string | null = getLegacyExternalId(file)
-): string | null => {
-  const pointer = pointerAppOf(apps, file, externalId)
+export const pointerOpenURLOf = ({
+  apps,
+  file,
+  externalId = getLegacyExternalId(file)
+}: {
+  apps: Catalogue
+  file?: PointerFile | null
+  externalId?: string | null
+}): string | null => {
+  const pointer = pointerAppOf({ apps, file, externalId })
   if (!pointer || pointer === 'ambiguous' || !externalId) return null
   for (const route of pointer.app.pointers ?? []) {
     if (route.mime !== pointer.route.mime || !route.open) continue
-    const url = buildPointerURL(pointer.app, route.open, { externalId })
+    const url = buildPointerURL({
+      app: pointer.app,
+      path: route.open,
+      values: { externalId }
+    })
     if (url !== null) return url
   }
   return null
@@ -208,11 +220,15 @@ export const clientURLOf = (app: PointerAppManifest): string | null => {
   }
 }
 
-export const buildPointerURL = (
-  app: PointerAppManifest,
-  path: string,
+export const buildPointerURL = ({
+  app,
+  path,
+  values
+}: {
+  app: PointerAppManifest
+  path: string
   values: Record<string, string>
-): string | null => {
+}): string | null => {
   const base = clientURLOf(app)
   if (!base || !isPointerPath(path)) return null
   try {

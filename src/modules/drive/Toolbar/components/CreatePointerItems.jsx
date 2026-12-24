@@ -34,9 +34,13 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
 
   return creatablePointerApps(apps).map(({ app, route }) => {
     const folder = displayedFolderOrRootFolder(displayedFolder)
-    const href = buildPointerURL(app, route.create, {
-      instance: new URL(client.getStackClient().uri).host,
-      dirId: folder._id ?? folder.id
+    const href = buildPointerURL({
+      app,
+      path: route.create,
+      values: {
+        instance: new URL(client.getStackClient().uri).host,
+        dirId: folder._id ?? folder.id
+      }
     })
     if (!href) return null
     const handleClick = () => {

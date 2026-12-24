@@ -41,14 +41,19 @@ describe('pointerApps', () => {
       mime: 'application/vnd.example.board',
       metadata: { externalId: 'b1' }
     }
-    expect(pointerAppOf([viewer, boards], file)).toMatchObject({
+    expect(pointerAppOf({ apps: [viewer, boards], file })).toMatchObject({
       app: { slug: 'boards' }
     })
-    expect(pointerAppOf([viewer, boards], { ...file, metadata: {} })).toBeNull()
     expect(
-      pointerAppOf([viewer, boards], { ...file, mime: 'text/plain' })
+      pointerAppOf({ apps: [viewer, boards], file: { ...file, metadata: {} } })
     ).toBeNull()
-    expect(pointerAppOf(null, file)).toBeNull()
+    expect(
+      pointerAppOf({
+        apps: [viewer, boards],
+        file: { ...file, mime: 'text/plain' }
+      })
+    ).toBeNull()
+    expect(pointerAppOf({ apps: null, file })).toBeNull()
   })
 
   it('keeps valid routes when other declarations are malformed', () => {
@@ -60,14 +65,14 @@ describe('pointerApps', () => {
       { ...boards, pointers: [null, { mime: 23 }, route] }
     ])
     const file = { mime: route.mime, metadata: { externalId: 'b 1' } }
-    expect(pointerOpenURLOf(apps, file)).toBe(
+    expect(pointerOpenURLOf({ apps, file })).toBe(
       'https://boards.example/workspace/b/b%201/'
     )
     expect(creatablePointerApps(apps).map(p => p.route.create)).toEqual([
       route.create
     ])
     expect(
-      pointerAppOf(apps, { ...file, metadata: { externalId: 42 } })
+      pointerAppOf({ apps, file: { ...file, metadata: { externalId: 42 } } })
     ).toBeNull()
   })
 
@@ -83,7 +88,7 @@ describe('pointerApps', () => {
         ...viewer.pointers
       ]
     }
-    expect(pointerOpenURLOf([owner], file)).toBeNull()
+    expect(pointerOpenURLOf({ apps: [owner], file })).toBeNull()
 
     const withOpenRoutes = {
       ...owner,
@@ -93,7 +98,7 @@ describe('pointerApps', () => {
         { mime, open: '/archive/{externalId}' }
       ]
     }
-    expect(pointerOpenURLOf([withOpenRoutes], file)).toBe(
+    expect(pointerOpenURLOf({ apps: [withOpenRoutes], file })).toBe(
       'https://boards.example/workspace/documents/b%201'
     )
     expect(
@@ -115,10 +120,10 @@ describe('pointerApps', () => {
       )
       const file = { mime, metadata: { externalId: 'b1' } }
 
-      expect(pointerAppOf(apps, file)).toBe('ambiguous')
-      expect(pointerOpenURLOf(apps, file)).toBeNull()
+      expect(pointerAppOf({ apps, file })).toBe('ambiguous')
+      expect(pointerOpenURLOf({ apps, file })).toBeNull()
       expect(creatablePointerApps(apps)).toEqual([])
-      expect(pointerAppOf(apps, { mime })).toBeNull()
+      expect(pointerAppOf({ apps, file: { mime } })).toBeNull()
     }
   )
 
@@ -128,8 +133,10 @@ describe('pointerApps', () => {
       { ...boards, pointers: [{ mime, open: 42, create: 'not/a/path' }] }
     ])
     const file = { mime, metadata: { externalId: 'b1' } }
-    expect(pointerAppOf(apps, file)).toMatchObject({ app: { slug: 'boards' } })
-    expect(pointerOpenURLOf(apps, file)).toBeNull()
+    expect(pointerAppOf({ apps, file })).toMatchObject({
+      app: { slug: 'boards' }
+    })
+    expect(pointerOpenURLOf({ apps, file })).toBeNull()
     expect(creatablePointerApps(apps)).toEqual([])
   })
 
@@ -140,9 +147,12 @@ describe('pointerApps', () => {
   ])('does not open a document with an invalid client base %s', value => {
     flagMock.mockReturnValue(value)
     expect(
-      pointerOpenURLOf([boards], {
-        mime: boards.pointers[0].mime,
-        metadata: { externalId: 'b1' }
+      pointerOpenURLOf({
+        apps: [boards],
+        file: {
+          mime: boards.pointers[0].mime,
+          metadata: { externalId: 'b1' }
+        }
       })
     ).toBeNull()
   })
@@ -198,9 +208,13 @@ describe('pointerApps', () => {
       )
       const entry = entries.find(({ app }) => app.slug === manifest.slug)
       const href = entry?.route.create
-        ? buildPointerURL(entry.app, entry.route.create, {
-            instance: 'alice.example:8080',
-            dirId
+        ? buildPointerURL({
+            app: entry.app,
+            path: entry.route.create,
+            values: {
+              instance: 'alice.example:8080',
+              dirId
+            }
           })
         : null
 
@@ -238,12 +252,14 @@ describe('pointerApps', () => {
       metadata: { externalId: 'b 1' }
     }
     flagMock.mockReturnValue('https://boards.example/')
-    expect(pointerOpenURLOf([boards], file)).toBe(
+    expect(pointerOpenURLOf({ apps: [boards], file })).toBe(
       'https://boards.example/b/b%201/'
     )
 
     flagMock.mockReturnValue(null)
-    expect(pointerOpenURLOf([boards], file)).toBeNull()
-    expect(pointerOpenURLOf([boards], { ...file, metadata: {} })).toBeNull()
+    expect(pointerOpenURLOf({ apps: [boards], file })).toBeNull()
+    expect(
+      pointerOpenURLOf({ apps: [boards], file: { ...file, metadata: {} } })
+    ).toBeNull()
   })
 })
