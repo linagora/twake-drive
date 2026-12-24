@@ -367,3 +367,17 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the requester of the 2026-12-23 Drive session, pending maintainer review.
 - Why: skip the manual Edit step without changing the existing editor or granting access.
 - Scope: Drive web file lists, excluding public, embedded and trash views. Preview links and manual Edit are unchanged.
+
+## 2026-12-23, [Product] Recents leave out the files of /Settings when the Drive root hides it
+
+- Decision: with `home.wallpaper-personalization.enabled`, Recents leave out the files stored in `/Settings` and its subfolders (Home shortcuts and wallpapers), with the personal recents of the stack and with the dataproxy recents alike; until those folders are known, Recents stay loading.
+- Decided by: Zoé Bellot, in a session with an agent (Claude Code), 2026-12-23, [#4425](https://github.com/linagora/twake-drive/pull/4425).
+- Why: the user cannot reach that folder from Drive, so its files must not show elsewhere in Drive either.
+- Scope: desktop and mobile web, the Recent view, its viewer and the recents of the file picker.
+
+## 2026-12-23, [Tech] A file of /Settings is told apart by its folder, not by createdByApp
+
+- Decision: a file belongs to `/Settings` when its `dir_id` is one of the folders of the `/Settings` path range, all pages loaded; `cozyMetadata.createdByApp === 'home'` is not used.
+- Decided by: Zoé Bellot, in a session with an agent (Claude Code), 2026-12-23, after the review of JF-Cozy on [#4425](https://github.com/linagora/twake-drive/pull/4425#pullrequestreview-5683868250).
+- Why: on a real instance, 3 of the 7 Home shortcuts in `/Settings` had no `createdByApp`.
+- Scope: `useSettingsFolderIds`, `usePersonalRecents` and `useRecentFiles`.

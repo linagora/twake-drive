@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { useQuery } from 'cozy-client'
 import { isSharingShortcut } from 'cozy-client/dist/models/file'
 import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
@@ -10,12 +9,12 @@ import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import useHead from '@/components/useHead'
 import { useCurrentFileId } from '@/hooks'
 import { usePersonalRecents } from '@/hooks/usePersonalRecents'
+import useRecentFiles from '@/hooks/useRecentFiles'
 import {
   isTrashedDriveItem,
   isUnreadableRecent
 } from '@/modules/filelist/helpers'
 import FilesViewer from '@/modules/viewer/FilesViewer'
-import { buildRecentQuery } from '@/queries'
 
 const isViewableRecent = item =>
   !isUnreadableRecent(item) &&
@@ -23,37 +22,11 @@ const isViewableRecent = item =>
   !isTrashedDriveItem(item) &&
   !isSharingShortcut(item)
 
-const RecentFilesViewer = ({ files, filesQuery, viewerProps }) => {
+const RecentFilesViewer = ({ files, filesQuery }) => {
   const navigate = useNavigate()
-
-  return (
-    <FilesViewer
-      files={files}
-      filesQuery={filesQuery}
-      onClose={() => navigate('/recent')}
-      onChange={fileId => navigate(`/recent/file/${fileId}`)}
-      viewerProps={viewerProps}
-    />
-  )
-}
-
-const PersonalFilesViewerRecent = () => {
   const fileId = useCurrentFileId()
   const { hasWriteAccess } = useSharingContext()
-  const recents = usePersonalRecents({ isVisible: isViewableRecent })
-  const { data, hasMore, fetchStatus, fetchMore, lastUpdate } = recents
-  const currentFile = data.find(file => file._id === fileId)
-
-  // FilesViewer looks a missing file up once, with the drive of the route,
-  // which /recent has not: find the file in the next pages first.
-  const isLookingForFile = !currentFile && hasMore
-
-  useEffect(() => {
-    if (isLookingForFile && fetchStatus === 'loaded') fetchMore()
-  }, [isLookingForFile, fetchStatus, fetchMore])
-
-  // A fetchMore puts the query back in loading: keep the viewer meanwhile.
-  if (!lastUpdate || isLookingForFile) return <FilesViewerLoading />
+  const currentFile = files.find(file => file._id === fileId)
 
   // As in the shared drive viewer, a member who cannot write does not share.
   const isSharingDisabled = Boolean(
@@ -62,26 +35,49 @@ const PersonalFilesViewerRecent = () => {
   )
 
   return (
-    <RecentFilesViewer
-      files={data}
-      filesQuery={recents}
+    <FilesViewer
+      files={files}
+      filesQuery={filesQuery}
+      onClose={() => navigate('/recent')}
+      onChange={id => navigate(`/recent/file/${id}`)}
       viewerProps={{ panel: { sharing: { disabled: isSharingDisabled } } }}
     />
   )
 }
 
+const PersonalFilesViewerRecent = () => {
+  const navigate = useNavigate()
+  const fileId = useCurrentFileId()
+  const recents = usePersonalRecents({ isVisible: isViewableRecent })
+  const { data, hasMore, fetchStatus, fetchMore, lastUpdate } = recents
+  const hasFailed = fetchStatus === 'failed' && !lastUpdate
+  const currentFile = data.find(file => file._id === fileId)
+
+  // FilesViewer looks a missing file up once, with the drive of the route,
+  // which /recent has not: find the file in the next pages first.
+  const isLookingForFile = !currentFile && hasMore && !hasFailed
+
+  useEffect(() => {
+    if (isLookingForFile && fetchStatus === 'loaded') fetchMore()
+  }, [isLookingForFile, fetchStatus, fetchMore])
+
+  // With no recent to browse, the Recent view shows the failure.
+  useEffect(() => {
+    if (hasFailed) navigate('/recent', { replace: true })
+  }, [hasFailed, navigate])
+
+  // A fetchMore puts the query back in loading: keep the viewer meanwhile.
+  if (!lastUpdate || isLookingForFile) return <FilesViewerLoading />
+
+  return <RecentFilesViewer files={data} filesQuery={recents} />
+}
+
 const LocalFilesViewerRecent = () => {
-  const filesQuery = buildRecentQuery()
-  const results = useQuery(filesQuery.definition, filesQuery.options)
+  const recents = useRecentFiles()
 
-  const files = useMemo(
-    () => results.data?.filter(file => !isSharingShortcut(file)),
-    [results.data]
-  )
+  if (recents.fetchStatus === 'loading') return <FilesViewerLoading />
 
-  if (!files) return <FilesViewerLoading />
-
-  return <RecentFilesViewer files={files} filesQuery={results} />
+  return <RecentFilesViewer files={recents.data} filesQuery={recents} />
 }
 
 const FilesViewerRecent = () => {
