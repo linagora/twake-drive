@@ -34,6 +34,7 @@ const IndexedIcon = lazy(async () => {
 })
 
 export const CustomizedIcon = ({
+  appIcon,
   selectedColor = '#46a2ff',
   selectedIcon,
   selectedIconColor,
@@ -60,7 +61,8 @@ export const CustomizedIcon = ({
           </div>
         }
         foregroundIcon={
-          APP_FOLDER_ICONS[selectedIcon] ? (
+          appIcon ??
+          (APP_FOLDER_ICONS[selectedIcon] ? (
             <Icon icon={APP_FOLDER_ICONS[selectedIcon]} {...iconProps} />
           ) : (
             typeof selectedIcon === 'string' && (
@@ -68,7 +70,7 @@ export const CustomizedIcon = ({
                 <IndexedIcon name={selectedIcon} {...iconProps} />
               </Suspense>
             )
-          )
+          ))
         }
       />
     </div>

@@ -1,6 +1,7 @@
 import type { IOCozyFile } from 'cozy-client/types/types'
 
-import { findAppFolderIcon } from './magicFolders'
+import { gristng } from '../../test/dummies/pointerAppManifests'
+import { findAppFolderIcon, findManifestAppFolder } from './magicFolders'
 
 const mailReference = { type: 'io.cozy.apps', id: 'io.cozy.apps/mail' }
 
@@ -34,5 +35,24 @@ describe('findAppFolderIcon', () => {
     })
 
     expect(findAppFolderIcon(folder)).toBe(null)
+  })
+})
+
+describe('findManifestAppFolder', () => {
+  const grist = { ...gristng, magic_folder: 'Grist' }
+  const gristReference = { type: 'io.cozy.apps', id: 'io.cozy.apps/gristng' }
+
+  it('should return the installed app whose magic folder the folder is', () => {
+    const folder = makeFolder({ referenced_by: [gristReference] })
+
+    expect(findManifestAppFolder(folder, [grist])).toBe(grist)
+  })
+
+  it('should return nothing without a magic folder in the manifest or an installed app', () => {
+    const folder = makeFolder({ referenced_by: [gristReference] })
+
+    expect(findManifestAppFolder(folder, [gristng])).toBe(null)
+    expect(findManifestAppFolder(folder, [])).toBe(null)
+    expect(findManifestAppFolder(makeFolder({}), [grist])).toBe(null)
   })
 })
