@@ -1,7 +1,7 @@
 import React from 'react'
 import { useParams } from 'react-router-dom'
 
-import { useClient } from 'cozy-client'
+import { useClient, useQuery } from 'cozy-client'
 import ActionsMenuItem from 'cozy-ui/transpiled/react/ActionsMenu/ActionsMenuItem'
 import ListItemIcon from 'cozy-ui/transpiled/react/ListItemIcon'
 import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
@@ -16,6 +16,7 @@ import {
 } from '@/modules/externalApps/pointerApps'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import { isSharedDriveDoc } from '@/modules/shareddrives/helpers'
+import { buildSharedDriveIdQuery } from '@/queries'
 
 /**
  * One "create" entry per app whose manifest declares a pointer it creates: the
@@ -27,15 +28,30 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
   const client = useClient()
   const { t } = useI18n()
   const { showAlert } = useAlert()
-  const isSharedDrive = Boolean(driveId) || isSharedDriveDoc(displayedFolder)
-  const { apps } = usePointerApps({ enabled: !isSharedDrive })
+  const sharedDriveId = driveId ?? displayedFolder?.driveId
+  const isSharedDrive =
+    Boolean(sharedDriveId) || isSharedDriveDoc(displayedFolder)
+  const { apps } = usePointerApps()
+  const sharingQuery = buildSharedDriveIdQuery({ driveId: sharedDriveId })
+  const { data: sharing } = useQuery(sharingQuery.definition, {
+    ...sharingQuery.options,
+    enabled: sharingQuery.options.enabled && apps.length > 0
+  })
 
-  if (isSharedDrive) return null
+  // The document and its pointer go to the instance that owns the drive, in
+  // the folder shown: not known yet, nothing to offer
+  const sharedDriveOwner = sharing?.members?.find(
+    member => member.status === 'owner'
+  )?.instance
+  const sharedDirId = displayedFolder?._id ?? displayedFolder?.id
+  if (isSharedDrive && !(sharedDriveOwner && sharedDirId)) return null
 
   return creatablePointerApps(apps).map(({ app, route }) => {
     const folder = displayedFolderOrRootFolder(displayedFolder)
     const href = buildPointerURL(app, route.create, {
-      instance: new URL(client.getStackClient().uri).host,
+      instance: new URL(
+        isSharedDrive ? sharedDriveOwner : client.getStackClient().uri
+      ).host,
       dirId: folder._id ?? folder.id
     })
     if (!href) return null

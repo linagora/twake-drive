@@ -474,3 +474,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the project owner in the follow-up to Drive #4752 (E11).
 - Why: a Drive pointer and its source document are distinct; changing the pointer does not establish a source-document operation or its result.
 - Scope: the common rename input, including keyboard entry, and the existing trash dialog. Cancellation sends no mutation. Existing permissions, personal pointers, ordinary files and flag-off behavior are unchanged. No source-app request or permission is added.
+
+## 2026-12-24, [Product] Offer Docs creation inside a shared drive
+
+- Decision: with `drive.docs-v2.enabled`, a writable folder of a shared drive offers the creation entry of an app. Drive opens the creation URL with the host of the instance that owns the drive as `instance` and the displayed folder as `dirId`. The entry waits for the owner of the drive to be known and for a displayed folder.
+- Decided by: Crash-- (CTO), in the step 5 scoping of the pointer files (linagora/cozy-stack#5750), including a drive owned by another instance than the person's.
+- Why: the app writes the pointer in that folder for the person's own instance, with a fallback to its own folder when the person cannot write there. Drive only says where the document is wanted.
+- Scope: flag off, Drive offers nothing in a shared drive, as before.
