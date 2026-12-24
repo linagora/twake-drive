@@ -496,6 +496,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: the app writes the pointer in that folder for the person's own instance, with a fallback to its own folder when the person cannot write there. Drive only says where the document is wanted.
 - Scope: flag off, Drive offers no pointer creation entries in shared drives. The other Add actions are unchanged.
 
+## 2026-12-24, [Product] Grist pointers get their own icon, flag and app folder, and one creation entry
+
+- Decision: Grist pointers behave as the pointers of Docs, with four changes. (1) With `drive.grist-v2.enabled`, a `.grist` file shows the Grist icon (the icon of the `gristng` manifest, already in Drive as `icon-grist.svg`; `@linagora/twake-icons` 3.5.0 has none). (2) Drive no longer offers the creation entry `CreateGristItem` behind `drive.grist.enabled`: the entry of the manifest (`CreatePointerItems`) is the only one, so `drive.grist.enabled` alone offers no creation entry. (3) Drive recognizes a folder referenced by `io.cozy.apps/<slug>` as the folder of an installed app whose manifest declares `magic_folder`, and draws it with the icon of that app; the four folders written in `magicFolders.ts` stay. (4) The pointers of the Grist MIME type are read only with `drive.grist-v2.enabled`, and every other kind of pointer stays on `drive.docs-v2.enabled`.
+- Decided by: Crash-- (CTO), 2026-12-24.
+- Why: the creation entry of the manifest made the legacy one a duplicate. `drive.docs-v2.enabled` covered every app, so Docs could not ship without Grist. `drive.grist-v2.enabled` follows `drive.docs-v2.enabled`. The legacy creation entry is removed, not kept behind its flag.
+- Scope: with only `drive.docs-v2.enabled`, a Grist pointer with the protected `pointer` field stays unavailable and Drive reads no Grist route (no open, no creation, no icon); it never falls back to the legacy Grist opening. With both flags off, the rest of Drive behaves as before. The folder recognition needs the stack to reference the folder: linagora/cozy-stack#5747 binds it in `io.cozy.pointers.folders` without a public reference, so no folder is recognized until the stack writes `io.cozy.apps/<slug>`.
+
 ## 2026-12-30, [UX] Offer organization drives as move destinations
 
 - Decision: the Sharings tab of the MoveTo dialog and of the MOVE intent lists the organization drives the user is a member of, next to what is shared with them. A drive the user can only read stays listed and disabled, like a read-only received sharing. Drives the user owns stay out, as they are reachable from My Drive. The PICK picker is unchanged.
