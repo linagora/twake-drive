@@ -1,15 +1,18 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { connect } from 'react-redux'
 import { useOnline } from 'rooks'
 
 import { useClient } from 'cozy-client'
 import { splitFilename } from 'cozy-client/dist/models/file'
 import { receiveQueryResult } from 'cozy-client/dist/store'
+import Button from 'cozy-ui/transpiled/react/Buttons'
+import { ConfirmDialog } from 'cozy-ui/transpiled/react/CozyDialogs'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
 
 import { abortRenaming } from './rename'
 
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import FilenameInput from '@/modules/filelist/FilenameInput'
 
 // If we set the _rev then CozyClient tries to update. Else
@@ -38,10 +41,41 @@ export const RenameInput = ({
   const client = useClient()
   const { showAlert } = useAlert()
   const { t } = useI18n()
+  const [confirmedFileId, setConfirmedFileId] = useState(null)
+  const fileId = file._id || file.id
 
   const { filename, extension } = splitFilename(file)
   const name = withoutExtension ? filename : file.name
   const isOffline = useOnline() === false
+  const needsConfirmation =
+    isProtectedPointer(file) &&
+    Boolean(file.driveId) &&
+    confirmedFileId !== fileId
+
+  if (needsConfirmation) {
+    return (
+      <ConfirmDialog
+        open
+        onClose={onAbort}
+        title={t('SelectionBar.rename')}
+        content={t('sharedPointerWarning.rename')}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              label={t('RenameModal.cancel')}
+              onClick={onAbort}
+            />
+            <Button
+              variant="primary"
+              label={t('RenameModal.continue')}
+              onClick={() => setConfirmedFileId(fileId)}
+            />
+          </>
+        }
+      />
+    )
+  }
 
   return (
     <FilenameInput

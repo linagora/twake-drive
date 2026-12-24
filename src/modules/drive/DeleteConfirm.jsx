@@ -17,6 +17,7 @@ import { DOCTYPE_ALBUMS } from '@/lib/doctypes'
 import { getEntriesTypeTranslated } from '@/lib/entries'
 import { getTwakeIcon } from '@/lib/getTwakeIcon'
 import { trashFiles } from '@/modules/actions/utils'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import { buildAlbumByIdQuery } from '@/queries'
 
 const Message = ({ type, fileCount }) => {
@@ -116,6 +117,9 @@ export const DeleteConfirm = ({
   ])
 
   const entriesType = getEntriesTypeTranslated(t, files)
+  const hasSharedPointer = files.some(
+    file => isProtectedPointer(file) && Boolean(file.driveId || driveId)
+  )
 
   return (
     <ConfirmDialog
@@ -132,6 +136,9 @@ export const DeleteConfirm = ({
       }
       content={
         <Stack>
+          {hasSharedPointer && (
+            <Typography>{t('sharedPointerWarning.trash')}</Typography>
+          )}
           <Message type="trash" fileCount={fileCount} />
           <Message type="restore" fileCount={fileCount} />
           {isReferencedByManualAlbum && (
