@@ -8,6 +8,7 @@ import flag from 'cozy-flags'
 import getMimeTypeIcon from './getMimeTypeIcon'
 
 import IconDocs from '@/assets/icons/icon-docs.svg'
+import IconGrist from '@/assets/icons/icon-grist.svg'
 
 jest.mock('cozy-flags', () => {
   const flags = {}
@@ -54,6 +55,20 @@ describe('getMimeTypeIcon', () => {
       flag('drive.docs-v2.enabled', enabled)
       expect(
         getMimeTypeIcon(false, 'Plan.docs-note', 'application/vnd.twake.docs')
+      ).toBe(icon)
+    }
+  )
+
+  it.each([
+    [true, IconGrist],
+    [null, FileTypeFiles]
+  ])(
+    'shows a Grist document with drive.grist-v2.enabled %s as its own icon or the generic one',
+    (enabled, icon) => {
+      flag('drive.docs-v2.enabled', true)
+      flag('drive.grist-v2.enabled', enabled)
+      expect(
+        getMimeTypeIcon(false, 'Budget.grist', 'application/vnd.twake.grist')
       ).toBe(icon)
     }
   )
