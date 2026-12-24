@@ -192,6 +192,41 @@ describe('RenameInput', () => {
     )
   })
 
+  it('keeps the rename input open when the warning dialog restores focus to its opener', async () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    const Harness = () => {
+      const [renaming, setRenaming] = React.useState(false)
+      return (
+        <>
+          <button onClick={() => setRenaming(true)}>Row menu</button>
+          {renaming && (
+            <RenameInput
+              file={{ ...file, driveId: 'drive-1', pointer: {} }}
+              onAbort={() => setRenaming(false)}
+            />
+          )}
+        </>
+      )
+    }
+    render(
+      <AppLike client={client}>
+        <Harness />
+      </AppLike>
+    )
+    const toggle = screen.getByRole('button', { name: 'Row menu' })
+    toggle.focus()
+    fireEvent.click(toggle)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBe(null))
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 50))
+    })
+
+    expect(screen.getByRole('textbox')).toHaveFocus()
+    expect(mockCollection.update).not.toHaveBeenCalled()
+  })
+
   it('cancels the shared pointer warning without entering rename mode', () => {
     flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
     const ClosingRename = () => {
