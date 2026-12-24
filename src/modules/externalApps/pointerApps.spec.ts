@@ -263,4 +263,14 @@ describe('pointerApps', () => {
       ).toBe(expected)
     }
   )
+
+  it('keeps the magic folder of a manifest and drops a malformed one', () => {
+    const [kept, dropped] = normalizePointerApps([
+      { ...gristng, magic_folder: 'Grist' },
+      { ...docsng, magic_folder: 12 }
+    ])
+
+    expect(kept.magic_folder).toBe('Grist')
+    expect(dropped).not.toHaveProperty('magic_folder')
+  })
 })

@@ -24,6 +24,7 @@ export interface PointerRoute {
 export interface PointerAppManifest {
   slug: string
   name?: string
+  magic_folder?: string
   client_url_flag?: string
   pointers?: PointerRoute[]
 }
@@ -67,12 +68,13 @@ export const normalizePointerApps = (
       ]
     })
     if (!pointers.length) return []
-    const { client_url_flag, ...manifest } = app
+    const { client_url_flag, magic_folder, ...manifest } = app
     return [
       {
         ...manifest,
         slug: app.slug,
         name: typeof app.name === 'string' ? app.name : app.slug,
+        ...(isNonEmptyString(magic_folder) && { magic_folder }),
         ...(isNonEmptyString(client_url_flag) && { client_url_flag }),
         pointers
       }
