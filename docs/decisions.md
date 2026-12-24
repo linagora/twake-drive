@@ -361,6 +361,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: the type check was a separate script, outside `yarn lint`, and the project had 140 type errors that nothing reported. Once at zero, only a check that fails with the lint keeps it there. Measured on the same machine, `rs lint` takes about 1.8 s without the type check and 3.3 s with it.
 - Scope: Drive web, `package.json` scripts and every TypeScript file under `src`, `test`, `plugins` and `e2e`.
 
+## 2026-12-23, [UX] Open editable PDFs directly from a Drive list on opt-in
+
+- Decision: with `drive.onlyoffice.pdf-open-directly.enabled` explicitly true, opening a PDF from a Drive list in the same tab takes the existing OnlyOffice Edit route when available. Back returns to the list. Otherwise the viewer-first rule of 2026-11-27 still applies.
+- Decided by: the requester of the 2026-12-23 Drive session, pending maintainer review.
+- Why: skip the manual Edit step without changing the existing editor or granting access.
+- Scope: Drive web file lists, excluding public, embedded and trash views. Preview links and manual Edit are unchanged.
+
 ## 2026-12-23, [Product] Recents leave out the files of /Settings when the Drive root hides it
 
 - Decision: with `home.wallpaper-personalization.enabled`, Recents leave out the files stored in `/Settings` and its subfolders (Home shortcuts and wallpapers), with the personal recents of the stack and with the dataproxy recents alike; until those folders are known, Recents stay loading.
