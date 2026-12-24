@@ -238,6 +238,21 @@ describe('FilesViewerRecent', () => {
     })
   })
 
+  describe('with the personal recents, a failed load', () => {
+    beforeEach(() => {
+      flag.mockImplementation(name => name === 'drive.recents.enabled')
+    })
+
+    it('goes back to the Recent view, which shows the failure', () => {
+      mockQueries({ fetchStatus: 'failed', lastUpdate: null, hasMore: true })
+
+      render(<FilesViewerRecent />)
+
+      expect(mockNavigate).toHaveBeenCalledWith('/recent', { replace: true })
+      expect(mockFilesViewer).not.toHaveBeenCalled()
+    })
+  })
+
   describe('without the personal recents', () => {
     beforeEach(() => {
       flag.mockReturnValue(false)
@@ -256,6 +271,20 @@ describe('FilesViewerRecent', () => {
       expect(
         useQuery.mock.calls.some(([, { as }]) => as === 'io.cozy.files.recents')
       ).toBe(false)
+    })
+
+    it('hides sharing on a shared drive file the user cannot write', () => {
+      mockFileId = 'drive'
+      mockHasWriteAccess.mockReturnValue(false)
+      useRecentFiles.mockReturnValue({
+        data: [driveFile],
+        fetchStatus: 'loaded'
+      })
+
+      render(<FilesViewerRecent />)
+
+      expect(mockHasWriteAccess).toHaveBeenCalledWith('dir-1', 'drive-1')
+      expect(viewerProps().viewerProps.panel.sharing.disabled).toBe(true)
     })
 
     it('shows the loading viewer until the recent files are loaded', () => {
