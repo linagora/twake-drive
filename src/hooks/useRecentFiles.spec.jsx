@@ -286,6 +286,26 @@ describe('useDataProxyRecents', () => {
       expect(result.current.data).toEqual([document])
     })
 
+    it('drops the files loaded before the flag when the Settings folders then fail', async () => {
+      flag.mockReturnValue(false)
+      mockClient.queryAll.mockRejectedValue(new Error('boom'))
+      mockUseDataProxy.mockReturnValue({
+        dataProxyServicesAvailable: true,
+        recents: jest.fn().mockResolvedValue([shortcut, document])
+      })
+
+      const { result, rerender } = renderHook(() => useDataProxyRecents())
+      await waitFor(() =>
+        expect(result.current.data).toEqual([shortcut, document])
+      )
+
+      flag.mockReturnValue(true)
+      rerender()
+
+      await waitFor(() => expect(result.current.fetchStatus).toBe('error'))
+      expect(result.current.data).toEqual([])
+    })
+
     it('fails, with no file, when the Settings folders cannot be loaded', async () => {
       const error = new Error('boom')
       mockClient.queryAll.mockRejectedValue(error)

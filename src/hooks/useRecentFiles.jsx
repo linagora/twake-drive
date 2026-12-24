@@ -39,6 +39,8 @@ const useDataProxyRecents = () => {
 
       let settingsFolderIds = null
       if (isSettingsFolderHidden && client) {
+        // Rows loaded before the flag may hold files of /Settings.
+        setRecents([])
         try {
           settingsFolderIds = await fetchSettingsFolderIds(client)
         } catch (err) {
