@@ -19,8 +19,13 @@ import flag from 'cozy-flags'
 
 import IconDocs from '@/assets/icons/icon-docs.svg'
 import IconExcalidraw from '@/assets/icons/icon-excalidraw.svg'
+import IconGrist from '@/assets/icons/icon-grist.svg'
 import IconTwakeDocs from '@/assets/icons/icon-twake-docs.svg'
 import { getFileMimetype } from '@/lib/getFileMimetype'
+import {
+  GRIST_MIME,
+  isPointerMimeEnabled
+} from '@/modules/externalApps/pointerApps'
 
 export const MIME_TYPE_ICONS = {
   audio: FileTypeAudio,
@@ -50,6 +55,8 @@ const getMimeTypeIcon = (isDirectory, name, mime) => {
     return FileTypeNote
   } else if (/\.docs-note$/.test(name)) {
     return flag('drive.docs-v2.enabled') ? IconTwakeDocs : IconDocs
+  } else if (/\.grist$/.test(name) && isPointerMimeEnabled(GRIST_MIME)) {
+    return IconGrist
   } else if (/\.excalidraw$/.test(name)) {
     return IconExcalidraw
   } else if (/\.(vcf|ics)$/i.test(name)) {
