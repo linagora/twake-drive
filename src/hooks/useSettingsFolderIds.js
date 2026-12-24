@@ -22,6 +22,26 @@ const fetchMoreAndForget = async fetchMore => {
   }
 }
 
+const findLookupError = ({ fetchStatus, lastError }) =>
+  fetchStatus === 'failed'
+    ? (lastError ?? new Error('Failed to load the Settings folders'))
+    : null
+
+const useAllSettingsFolders = isHidden => {
+  const result = useQuery(settingsFoldersQuery.definition, {
+    ...settingsFoldersQuery.options,
+    enabled: isHidden
+  })
+  const { fetchStatus, hasMore, fetchMore } = result
+  const isLoaded = isHidden && fetchStatus === 'loaded'
+
+  useEffect(() => {
+    if (isLoaded && hasMore) fetchMoreAndForget(fetchMore)
+  }, [isLoaded, hasMore, fetchMore])
+
+  return { ...result, isComplete: isLoaded && !hasMore }
+}
+
 /**
  * Ids of /Settings and its subfolders, when the Drive root hides them.
  *
@@ -30,27 +50,13 @@ const fetchMoreAndForget = async fetchMore => {
  */
 export const useSettingsFolderIds = () => {
   const isHidden = Boolean(flag(SETTINGS_FOLDER_FLAG))
-  const { data, fetchStatus, hasMore, fetchMore, lastError } = useQuery(
-    settingsFoldersQuery.definition,
-    { ...settingsFoldersQuery.options, enabled: isHidden }
-  )
-  const isComplete = fetchStatus === 'loaded' && !hasMore
-
-  useEffect(() => {
-    if (isHidden && fetchStatus === 'loaded' && hasMore) {
-      fetchMoreAndForget(fetchMore)
-    }
-  }, [isHidden, fetchStatus, hasMore, fetchMore])
+  const folders = useAllSettingsFolders(isHidden)
+  const { data, isComplete } = folders
 
   const folderIds = useMemo(() => {
     if (!isHidden) return NO_FOLDER_IDS
     return isComplete ? makeSettingsFolderIds(data ?? []) : null
   }, [isHidden, isComplete, data])
 
-  const error =
-    isHidden && fetchStatus === 'failed'
-      ? (lastError ?? new Error('Failed to load the Settings folders'))
-      : null
-
-  return { folderIds, error }
+  return { folderIds, error: isHidden ? findLookupError(folders) : null }
 }
