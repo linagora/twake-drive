@@ -972,6 +972,8 @@
       }
     },
     "note": "Notifications cover public links and team drives.",
-    "done": "Done"
+    "done": "Done",
+    "loadError": "Your notification preferences could not be loaded.",
+    "saveError": "Your notification preferences could not be saved. Please try again."
   }
 }

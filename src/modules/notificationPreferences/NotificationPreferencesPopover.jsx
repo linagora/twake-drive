@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 
 import Button from 'cozy-ui/transpiled/react/Buttons'
 import {
@@ -15,6 +15,7 @@ import { useI18n } from 'twake-i18n'
 
 const NotificationPreferencesPopover = ({ anchorEl, children, onClose }) => {
   const { t } = useI18n()
+  const popoverActionsRef = useRef(null)
   const { dialogTitleProps, dialogContentProps, dialogActionsProps } =
     useCozyDialog({
       open: true,
@@ -26,9 +27,15 @@ const NotificationPreferencesPopover = ({ anchorEl, children, onClose }) => {
       onClose
     })
 
+  // The popover is positioned once, when it opens, before its content is loaded
+  useEffect(() => {
+    popoverActionsRef.current?.updatePosition()
+  }, [children])
+
   return (
     <Popover
       open
+      action={popoverActionsRef}
       anchorEl={anchorEl}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       transformOrigin={{ vertical: 'top', horizontal: 'right' }}

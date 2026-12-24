@@ -1,6 +1,9 @@
 import React, { Fragment } from 'react'
 
 import { Check, Icon, InfoOutlined } from '@linagora/twake-icons'
+import Alert from 'cozy-ui/transpiled/react/Alert'
+import Button from 'cozy-ui/transpiled/react/Buttons'
+import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
 import Divider from 'cozy-ui/transpiled/react/Divider'
 import FormControlLabel from 'cozy-ui/transpiled/react/FormControlLabel'
 import List from 'cozy-ui/transpiled/react/List'
@@ -24,13 +27,41 @@ const ACTIVITIES = [
 ]
 
 const NotificationPreferencesContent = ({
+  isLoaded,
+  hasLoadingFailed,
   frequency,
   events,
+  onRetry,
   onFrequencyChange,
   onEventChange
 }) => {
   const { t } = useI18n()
   const { isMobile } = useBreakpoints()
+
+  if (hasLoadingFailed) {
+    return (
+      <Alert
+        severity="error"
+        action={
+          <Button
+            variant="text"
+            label={t('Viewer.loading.retry')}
+            onClick={onRetry}
+          />
+        }
+      >
+        {t('NotificationPreferences.loadError')}
+      </Alert>
+    )
+  }
+
+  if (!isLoaded) {
+    return (
+      <div className="u-flex u-flex-justify-center">
+        <CircularProgress />
+      </div>
+    )
+  }
 
   return (
     <>

@@ -8,8 +8,11 @@ import NotificationPreferencesPopover from '@/modules/notificationPreferences/No
 
 const NotificationPreferencesDialog = ({
   anchorEl = null,
+  isLoaded,
+  hasLoadingFailed,
   frequency,
   events,
+  onRetry,
   onFrequencyChange,
   onEventChange,
   onClose
@@ -24,8 +27,11 @@ const NotificationPreferencesDialog = ({
         title={t('NotificationPreferences.title')}
         content={
           <NotificationPreferencesContent
+            isLoaded={isLoaded}
+            hasLoadingFailed={hasLoadingFailed}
             frequency={frequency}
             events={events}
+            onRetry={onRetry}
             onFrequencyChange={onFrequencyChange}
             onEventChange={onEventChange}
           />
@@ -38,8 +44,11 @@ const NotificationPreferencesDialog = ({
   return (
     <NotificationPreferencesPopover anchorEl={anchorEl} onClose={onClose}>
       <NotificationPreferencesContent
+        isLoaded={isLoaded}
+        hasLoadingFailed={hasLoadingFailed}
         frequency={frequency}
         events={events}
+        onRetry={onRetry}
         onFrequencyChange={onFrequencyChange}
         onEventChange={onEventChange}
       />

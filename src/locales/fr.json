@@ -972,6 +972,8 @@
       }
     },
     "note": "Les notifications concernent les liens publics et les Drives d'équipe.",
-    "done": "Terminé"
+    "done": "Terminé",
+    "loadError": "Vos préférences de notification n'ont pas pu être chargées.",
+    "saveError": "Vos préférences de notification n'ont pas pu être enregistrées. Veuillez réessayer."
   }
 }

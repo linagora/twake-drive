@@ -5,7 +5,11 @@ import flag from 'cozy-flags'
 import { getFolderContentPartialFilter } from './getFolderContentPartialFilter'
 
 import { DEFAULT_SORT } from '@/config/sort'
-import { ROOT_DIR_ID, TRASH_DIR_ID } from '@/constants/config'
+import {
+  NOTIFICATION_PREFERENCES_ID,
+  ROOT_DIR_ID,
+  TRASH_DIR_ID
+} from '@/constants/config'
 import {
   DOCTYPE_AI_CHAT_ASSISTANTS,
   DOCTYPE_ALBUMS,
@@ -358,6 +362,16 @@ export const buildSettingsByIdQuery: QueryBuilder<string> = id => ({
   options: {
     as: `io.cozy.settings/${id}`,
     fetchPolicy: defaultFetchPolicy,
+    singleDocData: true
+  }
+})
+
+export const buildNotificationPreferencesQuery: QueryBuilder = () => ({
+  definition: () => Q('io.cozy.settings').getById(NOTIFICATION_PREFERENCES_ID),
+  options: {
+    as: `io.cozy.settings/${NOTIFICATION_PREFERENCES_ID}`,
+    fetchPolicy: () => true,
+    forceLink: 'stack',
     singleDocData: true
   }
 })
