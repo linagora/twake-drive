@@ -258,6 +258,25 @@ describe('ShareFileView', () => {
     expect(ShareModal).toHaveBeenCalled()
   })
 
+  // Review of linagora/twake-drive#4752
+  it('keeps sharing a file that is no pointer when only a refresh of the apps fails', () => {
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: mockApps,
+      loaded: true,
+      failed: true
+    })
+    useQuery.mockReturnValue({
+      data: { ...pointerFile, mime: 'text/plain' },
+      fetchStatus: 'loaded'
+    })
+
+    render(<ShareFileView />)
+
+    expect(ShareModal).toHaveBeenCalled()
+    expect(screen.queryByText('Unavailable')).toBe(null)
+  })
+
   it('should preserve search params when closing the modal', () => {
     mockUseLocation.mockReturnValue({
       pathname: '/sharings/with-me/file/file-id/share',

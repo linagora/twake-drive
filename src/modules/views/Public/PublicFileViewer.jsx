@@ -2,14 +2,17 @@ import React, { useMemo, useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 
 import { Dialog } from 'cozy-ui/transpiled/react/CozyDialogs'
+import Typography from 'cozy-ui/transpiled/react/Typography'
 import { ForwardOrDownloadButton } from 'cozy-viewer'
 import { useI18n } from 'twake-i18n'
 
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import useHead from '@/components/useHead'
 import { useCurrentFolderId } from '@/hooks'
+import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
 import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
+import { useBrowsableFiles } from '@/modules/viewer/usePointerHandOver'
 import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import usePublicFilesQuery from '@/modules/views/Public/usePublicFilesQuery'
 
@@ -26,11 +29,12 @@ const PublicFileViewer = () => {
   const filesResult = usePublicFilesQuery(currentFolderId)
   const viewableFiles = filesResult.data.filter(f => f.type !== 'directory')
 
-  const currentIndex = useMemo(() => {
-    return viewableFiles.findIndex(f => f.id === fileId)
-  }, [viewableFiles, fileId])
+  const { browsableFiles, currentIndex } = useBrowsableFiles(
+    viewableFiles,
+    fileId
+  )
   const { canWrite: canWritePdf } = usePublicPdfWriteAccess(
-    viewableFiles[currentIndex]
+    browsableFiles[currentIndex]
   )
   const hasCurrentIndex = useMemo(() => currentIndex != -1, [currentIndex])
   const viewerIndex = useMemo(
@@ -49,11 +53,8 @@ const PublicFileViewer = () => {
 
       setFetchingMore(true)
       try {
-        const currentIndex = viewableFiles.findIndex(f => f.id === fileId)
-
         if (
-          (currentIndex === -1 ||
-            currentIndex === filesResult.data.length - 1) &&
+          (currentIndex === -1 || currentIndex === browsableFiles.length - 1) &&
           filesResult.hasMore &&
           isMounted
         ) {
@@ -69,7 +70,7 @@ const PublicFileViewer = () => {
     return () => {
       isMounted = false
     }
-  }, [fetchingMore, filesResult, fileId, viewableFiles])
+  }, [fetchingMore, filesResult, currentIndex, browsableFiles])
 
   const handleChange = ({ _id }) => {
     navigate(`../${_id}`, {
@@ -87,11 +88,20 @@ const PublicFileViewer = () => {
     return <FilesViewerLoading />
   }
 
-  if (isProtectedPointer(viewableFiles[viewerIndex])) {
+  // Only reached by URL: the arrows skip the pointers
+  const protectedPointer = isProtectedPointer(browsableFiles[viewerIndex])
+  if (protectedPointer || isDocsWithoutApp(browsableFiles[viewerIndex], null)) {
     return (
       <Dialog
         open
         title={t('FileOpenerExternal.unavailable')}
+        content={
+          !protectedPointer && (
+            <Typography variant="body1">
+              {t('Files.pointer.unavailable')}
+            </Typography>
+          )
+        }
         onClose={handleClose}
       />
     )
@@ -100,7 +110,7 @@ const PublicFileViewer = () => {
   return (
     <DriveFileViewer
       footerActions={<ForwardOrDownloadButton />}
-      files={viewableFiles}
+      files={browsableFiles}
       currentIndex={viewerIndex}
       isPublic={true}
       canWritePdf={canWritePdf}

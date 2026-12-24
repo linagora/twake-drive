@@ -28,8 +28,8 @@ StableTransition.displayName = 'StableTransition'
 export const PointerShareDialog = ({
   file,
   ownerSlug,
-  onClose,
-  unavailable: isAppUnknown = false
+  unavailable: isAppUnknown = false,
+  onClose
 }) => {
   const client = useClient()
   const { t } = useI18n()

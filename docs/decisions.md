@@ -475,6 +475,12 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: a Drive pointer and its source document are distinct; changing the pointer does not establish a source-document operation or its result.
 - Scope: the common rename input, including keyboard entry, and the existing trash dialog. Cancellation sends no mutation. Existing permissions, personal pointers, ordinary files and flag-off behavior are unchanged. No source-app request or permission is added.
 
+## 2026-12-24, [UX] A click made before the app catalogue loads waits for it
+
+- Decision: with `drive.docs-v2.enabled`, a Docs file or protected pointer clicked while the installed apps are still loading is neither opened nor reported as unavailable. It opens, or tells why it cannot, once the catalogue answers. The click is dropped if the user has moved elsewhere. Every link that goes through `openLink`, favourites included, then shows the same unavailability message as a row of the file list.
+- Why: before the catalogue answers, "no app opens this document" cannot be told from "not known yet", and reporting it as unavailable was wrong.
+- Scope: `useFileLink`, `FileOpener`, `FileLink`, `FavoriteListItem`. A catalogue that failed to load is treated as before.
+
 ## 2026-12-11, [Tech] The tests run on jsdom 31
 
 - Decision: the tests run on jsdom 31 through the project environment `jestHelpers/jsdomEnvironment.js`, built on `@jest/environment-jsdom-abstract`, instead of `jest-environment-jsdom`, which carries jsdom 26. The `jsdom` devDependency follows the 31 line.

@@ -15,7 +15,8 @@ import { replaceLocation } from '@/hooks/helpers'
 
 jest.mock('cozy-client/dist/hooks/useQuery', () => jest.fn())
 jest.mock('lib/logger', () => ({
-  error: jest.fn()
+  error: jest.fn(),
+  warn: jest.fn()
 }))
 
 jest.mock('hooks')
@@ -97,6 +98,46 @@ describe('FilesViewer', () => {
 
     const viewer = await screen.findByText('Viewer')
     expect(viewer).toBeInTheDocument()
+  })
+
+  // Review of linagora/twake-drive#4752: one failed page must not leave the
+  // next files out of reach of the arrows
+  it('retries a failed page when the user moves to another file', async () => {
+    const files = [0, 1, 2].map(i => generateFile({ i, type: 'file' }))
+    const fetchMore = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('Failed to fetch'))
+      .mockResolvedValue()
+    const filesQuery = { data: files, count: 6, hasMore: true, fetchMore }
+    useQuery.mockReturnValue(filesQuery)
+    const client = new CozyClient({})
+    const viewer = () => (
+      <AppLike client={client}>
+        <FilesViewer files={files} filesQuery={filesQuery} />
+      </AppLike>
+    )
+    useCurrentFileId.mockReturnValue(files[2].id)
+    let rerender
+    await act(async () => {
+      rerender = render(viewer()).rerender
+    })
+    // The failure alone does not start a loop of requests
+    expect(fetchMore).toHaveBeenCalledTimes(1)
+
+    useCurrentFileId.mockReturnValue(files[1].id)
+    await act(async () => {
+      rerender(
+        <AppLike client={client}>
+          <FilesViewer
+            files={files}
+            filesQuery={filesQuery}
+            onChange={jest.fn()}
+          />
+        </AppLike>
+      )
+    })
+
+    expect(fetchMore).toHaveBeenCalledTimes(2)
   })
 
   describe('on a pointer file', () => {

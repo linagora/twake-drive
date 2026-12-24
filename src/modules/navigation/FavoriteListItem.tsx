@@ -40,7 +40,9 @@ const FavoriteListItem: FC<FavoriteListItemProps> = ({
     isNote(file) ||
     shouldBeOpenedByOnlyOffice(file) ||
     (isExcalidrawEnabled() && isExcalidraw(file))
-  const { link } = useFileLink(file, { forceFolderPath: !opensInOwnRoute })
+  const { link, openLink } = useFileLink(file, {
+    forceFolderPath: !opensInOwnRoute
+  })
   const { filename } = splitFilename(file)
 
   const ItemIcon = makeIcon(file)
@@ -50,7 +52,11 @@ const FavoriteListItem: FC<FavoriteListItemProps> = ({
       <FileLink
         link={link}
         className={NavLink.className}
-        onClick={(): void => setLastClicked(undefined)}
+        onClick={(evt: React.MouseEvent<HTMLAnchorElement>): void => {
+          setLastClicked(undefined)
+          // The link itself goes nowhere then: openLink tells why, or waits
+          if (link.unavailable || link.isPending) openLink(evt)
+        }}
       >
         <NavIcon icon={ItemIcon} />
         <Typography
