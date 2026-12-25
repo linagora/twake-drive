@@ -95,6 +95,9 @@
     "create-cozy": "Maak mijn Twake"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "Dit document wordt geopend in Twake Docs, met een Twake Workplace-account."
+    },
     "share": {
       "unavailable": "Delen is momenteel niet mogelijk. Er is niets gewijzigd.",
       "cta": "Delen",
