@@ -42,6 +42,14 @@ import {
 } from '@/modules/views/OnlyOffice/helpers'
 import { isPdf } from '@/modules/views/Pdf/helpers'
 
+// The routes of AppRoute that list a shared drive folder, anchored at the root so
+// that a modal route nested under another view (/recent/shareddrive/…/move) is not one
+const SHARED_DRIVE_FOLDER_ROUTES = [
+  '/shareddrive/:driveId/:folderId',
+  '/sharings/:tab/shareddrive/:driveId/:folderId',
+  '/embed/sharings/:driveId/:folderId'
+]
+
 export interface LinkResult {
   app: string
   href: string
@@ -144,12 +152,24 @@ const useFileLink = (
     !file.driveId &&
     folderId != null &&
     folderId === file.dir_id
+  // A row of the shared drive folder being browsed: its members open it, the
+  // app of the document decides what they may do
+  const driveRoute = SHARED_DRIVE_FOLDER_ROUTES.map(
+    path => matchPath({ path, end: false }, pathname)?.params
+  ).find(Boolean)
+  const isDriveFolderRow =
+    fromFolderRow &&
+    !isPublic &&
+    Boolean(file.driveId) &&
+    driveRoute?.driveId === file.driveId &&
+    driveRoute?.folderId === file.dir_id
   const canOpenProtectedPointer =
-    isOwnFolderRow &&
-    folderId === personalFolderId &&
-    sharingContext?.allLoaded === true &&
-    sharingContext.isOwner?.(folderId) === true &&
-    sharingContext.isOwner?.(file._id) === true
+    isDriveFolderRow ||
+    (isOwnFolderRow &&
+      folderId === personalFolderId &&
+      sharingContext?.allLoaded === true &&
+      sharingContext.isOwner?.(folderId) === true &&
+      sharingContext.isOwner?.(file._id) === true)
   const type = protectedPointer
     ? null
     : computeFileType(file, {
