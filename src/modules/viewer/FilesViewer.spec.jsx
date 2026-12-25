@@ -166,7 +166,7 @@ describe('FilesViewer', () => {
         flag.mockImplementation(name =>
           name === 'boards.client-url'
             ? 'https://boards.example'
-            : name === 'drive.docs-v2.enabled'
+            : ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
         )
         mockUsePointerApps.mockReturnValue({
           apps: [
@@ -238,7 +238,9 @@ describe('FilesViewer', () => {
     )
 
     it('keeps a nested action available without exposing the protected pointer in the sharing panel', async () => {
-      flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+      flag.mockImplementation(name =>
+        ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
+      )
       const file = {
         ...pointer,
         mime: 'application/vnd.twake.docs',

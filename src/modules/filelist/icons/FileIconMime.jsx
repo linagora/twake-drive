@@ -3,10 +3,26 @@ import React from 'react'
 
 import { Icon } from '@linagora/twake-icons'
 import { isDirectory } from 'cozy-client/dist/models/file'
+import AppIcon from 'cozy-ui-plus/dist/AppIcon'
 
 import getMimeTypeIcon from '@/lib/getMimeTypeIcon'
-import { findAppFolderIcon } from '@/lib/magicFolders'
+import { findAppFolderIcon, findManifestAppFolder } from '@/lib/magicFolders'
+import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import { CustomizedIcon } from '@/modules/views/Folder/CustomizedIcon'
+
+// Reads the catalogue only for a folder an app references
+const FolderIcon = ({ file, size }) => {
+  const { apps } = usePointerApps()
+  const app = findManifestAppFolder(file, apps)
+  return app ? (
+    <CustomizedIcon
+      appIcon={<AppIcon app={app} className="u-w-1 u-h-1" />}
+      size={size}
+    />
+  ) : (
+    <Icon icon={getMimeTypeIcon(true, file.name, file.mime)} size={size} />
+  )
+}
 
 const FileIconMime = ({ file, size = 32 }) => {
   const isDir = isDirectory(file)
@@ -33,6 +49,11 @@ const FileIconMime = ({ file, size = 32 }) => {
         size={size}
       />
     )
+  } else if (
+    isDir &&
+    file.referenced_by?.some(reference => reference.type === 'io.cozy.apps')
+  ) {
+    return <FolderIcon file={file} size={size} />
   } else {
     return (
       <Icon icon={getMimeTypeIcon(isDir, file.name, file.mime)} size={size} />

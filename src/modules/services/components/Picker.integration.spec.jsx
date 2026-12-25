@@ -826,7 +826,9 @@ describe('PICK intent integration', () => {
   }
 
   it('disables both link actions but still permits document selection for a protected pointer', async () => {
-    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    flag.mockImplementation(name =>
+      ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
+    )
     const { permissions } = setup(
       { defaultDirId: 'projects', documents: {} },
       { files: [root, projects, protectedPointer], simulatePermissions: true }
@@ -839,7 +841,9 @@ describe('PICK intent integration', () => {
   })
 
   it('cannot generate a temporary link for a selection refreshed as a protected pointer', async () => {
-    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    flag.mockImplementation(name =>
+      ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
+    )
     const { documents, service } = setup({ defaultDirId: 'projects' })
     fireEvent.click(await waitForRow('invoice'))
     documents.set('invoice', protectedPointer)
@@ -875,7 +879,9 @@ describe('PICK intent integration', () => {
       const confirm = await screen.findByRole('button', { name: 'Add links' })
       if (change === 'deleted') documents.delete('second')
       else if (change === 'protected pointer') {
-        flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+        flag.mockImplementation(name =>
+          ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
+        )
         documents.set('second', {
           ...protectedPointer,
           _id: 'second',

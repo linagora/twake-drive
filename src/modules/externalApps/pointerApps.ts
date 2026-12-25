@@ -24,6 +24,7 @@ export interface PointerRoute {
 export interface PointerAppManifest {
   slug: string
   name?: string
+  magic_folder?: string
   client_url_flag?: string
   pointers?: PointerRoute[]
 }
@@ -67,12 +68,13 @@ export const normalizePointerApps = (
       ]
     })
     if (!pointers.length) return []
-    const { client_url_flag, ...manifest } = app
+    const { client_url_flag, magic_folder, ...manifest } = app
     return [
       {
         ...manifest,
         slug: app.slug,
         name: typeof app.name === 'string' ? app.name : app.slug,
+        ...(isNonEmptyString(magic_folder) && { magic_folder }),
         ...(isNonEmptyString(client_url_flag) && { client_url_flag }),
         pointers
       }
@@ -96,10 +98,21 @@ const routeOf = (
   mime: string
 ): PointerRoute | undefined => app.pointers?.find(p => p.mime === mime)
 
+const DOCS_POINTERS_FLAG = 'drive.docs-v2.enabled'
+const GRIST_POINTERS_FLAG = 'drive.grist-v2.enabled'
+export const GRIST_MIME = 'application/vnd.twake.grist'
+
+/** Grist pointers have their own flag; every other kind stays on the Docs one. */
+export const isPointerMimeEnabled = (mime: unknown): boolean =>
+  Boolean(flag(mime === GRIST_MIME ? GRIST_POINTERS_FLAG : DOCS_POINTERS_FLAG))
+
+export const arePointersEnabled = (): boolean =>
+  isPointerMimeEnabled(GRIST_MIME) || isPointerMimeEnabled(null)
+
 export const isProtectedPointer = (
   file?: PointerFile | null
 ): file is PointerFile & { pointer: unknown } =>
-  Boolean(flag('drive.docs-v2.enabled')) &&
+  isPointerMimeEnabled(file?.mime) &&
   file?._type === 'io.cozy.files' &&
   'pointer' in file
 

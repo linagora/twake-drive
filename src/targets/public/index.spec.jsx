@@ -58,7 +58,8 @@ jest.mock('react-pdf', () => ({}))
 const openPublicFile = async (file, { protectionEnabled = true } = {}) => {
   flag.mockImplementation(
     name =>
-      (protectionEnabled && name === 'drive.docs-v2.enabled') ||
+      (protectionEnabled &&
+        ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)) ||
       name === 'drive.office.enabled' ||
       name === 'drive.office.touchScreen.enabled'
   )
