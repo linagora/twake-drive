@@ -406,6 +406,22 @@ describe('useFileLink on a protected pointer', () => {
                   path="/sharings/with-me/folder/:folderId"
                   element={children}
                 />
+                <Route
+                  path="/shareddrive/:driveId/:folderId"
+                  element={children}
+                />
+                <Route
+                  path="/sharings/:tab/shareddrive/:driveId/:folderId"
+                  element={children}
+                />
+                <Route
+                  path="/embed/sharings/:driveId/:folderId"
+                  element={children}
+                />
+                <Route
+                  path="/recent/shareddrive/:driveId/:folderId/move"
+                  element={children}
+                />
               </Routes>
             </PersonalFolderContext.Provider>
           </PublicProvider>
@@ -553,6 +569,68 @@ describe('useFileLink on a protected pointer', () => {
     expect(link.unavailable).toBe(true)
     expect(link.to.pathname).toBe(options.pathname ?? folderPath)
     expect(new URL(link.href).hash).not.toContain(metadata.externalId)
+  })
+
+  describe('in a shared drive', () => {
+    const drivePath = '/shareddrive/shared-drive/folder-id'
+    const inDrive = <T extends IOCozyFile>(
+      file: T
+    ): T & { driveId: string } => ({ ...file, driveId: 'shared-drive' })
+
+    beforeEach(() => {
+      sharingContextMock.mockReturnValue({
+        allLoaded: true,
+        isOwner: () => false
+      })
+    })
+
+    it.each([
+      ['Docs', pointerFile, `${clientUrl}/docs/${externalId}/`],
+      ['Grist', gristFile, `${gristUrl}/doc/01Grist%20team%20plan`]
+    ])(
+      'opens a %s pointer for a member from a row of the browsed drive folder',
+      (_, file, href) => {
+        const link = renderLink({
+          file: inDrive(file),
+          pathname: drivePath,
+          personalFolderId: null
+        })
+
+        expect(link.href).toBe(href)
+        expect(link.unavailable).toBe(false)
+      }
+    )
+
+    it.each([
+      '/sharings/drives/shareddrive/shared-drive/folder-id',
+      '/embed/sharings/shared-drive/folder-id'
+    ])('opens the protected ID from the drive folder route %s', pathname => {
+      const link = renderLink({ file: inDrive(pointerFile), pathname })
+
+      expect(link.href).toBe(`${clientUrl}/docs/${externalId}/`)
+      expect(link.unavailable).toBe(false)
+    })
+
+    it.each<[string, NonNullable<Parameters<typeof renderLink>[0]>]>([
+      ['a row of another drive', { pathname: '/shareddrive/other/folder-id' }],
+      [
+        'a row outside the browsed folder',
+        { pathname: '/shareddrive/shared-drive/other' }
+      ],
+      ['a non-row link', { pathname: drivePath, fromFolderRow: false }],
+      ['a public view', { pathname: drivePath, isPublic: true }],
+      ['a file outside any drive', { pathname: drivePath, file: pointerFile }],
+      [
+        'a Recents row behind the move modal of that folder',
+        { pathname: '/recent/shareddrive/shared-drive/folder-id/move' }
+      ]
+    ])('does not open the protected ID for %s', (_, options) => {
+      const link = renderLink({ file: inDrive(pointerFile), ...options })
+
+      expect(link.app).toBe('drive')
+      expect(link.unavailable).toBe(true)
+      expect(new URL(link.href).hash).not.toContain(externalId)
+    })
   })
 
   it.each(['folder-id', 'drive-file'])(
