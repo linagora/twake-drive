@@ -131,6 +131,9 @@
     "create-cozy": "自分の Twake を作成する"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "このドキュメントは、Twake Workplace アカウントを使って Twake Docs で開きます。"
+    },
     "share": {
       "unavailable": "現在、共有できません。変更は行われていません。",
       "cta": "共有",

@@ -119,6 +119,9 @@
     "sharings_tab_drives": "محركات الأقراص"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "يُفتح هذا المستند في Twake Docs، باستخدام حساب Twake Workplace."
+    },
     "share": {
       "unavailable": "المشاركة غير متاحة حاليًا. لم يتم تغيير أي شيء.",
       "cta": "شارك",

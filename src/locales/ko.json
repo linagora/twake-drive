@@ -59,6 +59,9 @@
     "sharings_tab_drives": "드라이브"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "이 문서는 Twake Workplace 계정으로 Twake Docs에서 열립니다."
+    },
     "share": {
       "unavailable": "현재 공유할 수 없습니다. 변경된 사항은 없습니다.",
       "shareByLink": {

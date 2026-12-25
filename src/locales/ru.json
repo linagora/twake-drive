@@ -150,6 +150,9 @@
     "create-cozy": "Создать Twake Drive"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "Этот документ открывается в Twake Docs с учётной записью Twake Workplace."
+    },
     "share": {
       "unavailable": "Сейчас поделиться не удаётся. Ничего не изменилось.",
       "cta": "Поделиться",

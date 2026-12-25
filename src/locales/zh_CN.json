@@ -1,5 +1,8 @@
 {
   "Files": {
+    "pointer": {
+      "unavailable": "此文档需使用 Twake Workplace 帐户在 Twake Docs 中打开。"
+    },
     "share": {
       "unavailable": "暂时无法共享。未进行任何更改。"
     }
