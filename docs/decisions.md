@@ -480,3 +480,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decision: with `drive.docs-v2.enabled`, a Docs file or protected pointer clicked while the installed apps are still loading is neither opened nor reported as unavailable. It opens, or tells why it cannot, once the catalogue answers. The click is dropped if the user has moved elsewhere. Every link that goes through `openLink`, favourites included, then shows the same unavailability message as a row of the file list.
 - Why: before the catalogue answers, "no app opens this document" cannot be told from "not known yet", and reporting it as unavailable was wrong.
 - Scope: `useFileLink`, `FileOpener`, `FileLink`, `FavoriteListItem`. A catalogue that failed to load is treated as before. A protected pointer clicked on a folder row before the sharing data has loaded waits the same way, and nothing is handed over before that data is there; if it fails to load, the click reports the entry as unavailable.
+
+## 2026-12-24, [Architecture] Share protected pointers through the SHARE intent of their owning app
+
+- Decision: superseding the scope of 2026-12-22 ("Disable sharing for protected Docs pointers"), with `drive.docs-v2.enabled` the Share action shows on a protected pointer, and the share route starts the SHARE intent of its one owning app with `pointer.externalId` as `externalId`. Without a usable protected ID, without an owning app, or with two apps claiming its MIME, the dialog reports unavailability. The ordinary metadata is never sent.
+- Decided by: Crash-- (CTO), 2026-12-24, so that a Grist document is shared in the share dialog of Grist
+- Why: the app is the only source of the rights on its document and decides who may share it; the protected ID is the identity Drive already trusts to open it, and the intent sends it to that app alone.
+- Scope: the Share action and the direct share route. The viewer sharing panel, PICK links and public views keep their restrictions. Docs gets its SHARE intent back for protected pointers the same way.
