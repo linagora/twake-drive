@@ -97,6 +97,7 @@ const setup = ({
   rootId,
   filePath = '/share/nested/report.pdf',
   rootCanWrite = canWrite,
+  disablePdfEditing = false,
   fileCanWrite = true,
   loaded = true,
   fetchRecipients = async () => ({ data: [] }),
@@ -184,7 +185,13 @@ const setup = ({
               ? '/shareddrive/:driveId/file/:fileId'
               : '/folder/file/:fileId'
           }
-          element={<DriveFileViewer files={[file]} currentIndex={0} />}
+          element={
+            <DriveFileViewer
+              files={[file]}
+              currentIndex={0}
+              disablePdfEditing={disablePdfEditing}
+            />
+          }
         />
         <Route path="*" element={<span>Editor</span>} />
       </Routes>
@@ -334,6 +341,26 @@ it.each([
     expect(params.get('fromEdit')).toBe(editor === 'onlyoffice' ? 'true' : null)
   }
 )
+
+it('can keep a writable PDF in the viewer without offering the Office editor', () => {
+  const { viewer } = setup({
+    office: true,
+    pdf: false,
+    write: true,
+    disablePdfEditing: true
+  })
+  expect(screen.queryByTestId('pdf-edit-button')).toBe(null)
+  expect(window.location.hash).toBe(`#${viewer}`)
+})
+
+it('still opens the Office editor from a writable ordinary PDF', () => {
+  setup({ office: true, pdf: false, write: true })
+  fireEvent.click(screen.getByTestId('pdf-edit-button'))
+  expect(screen.getByText('Return')).toBeInTheDocument()
+  expect(window.location.hash).toMatch(
+    /^#\/onlyoffice\/report\?.*fromEdit=true/
+  )
+})
 
 const scopedAccess = readOnly => ({
   data: [

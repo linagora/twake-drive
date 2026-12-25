@@ -466,6 +466,7 @@ describe('PICK intent integration', () => {
 
   afterEach(() => {
     window.localStorage.removeItem(FILE_PICKER_VIEW_TYPE_STORAGE_KEY)
+    flag.mockImplementation(() => false)
     jest.clearAllMocks()
   })
 
@@ -816,7 +817,40 @@ describe('PICK intent integration', () => {
     expect(service.terminate).not.toHaveBeenCalled()
   })
 
-  it.each(['moved', 'deleted', 'mime-changed'])(
+  const protectedPointer = {
+    ...invoice,
+    name: 'Budget.grist',
+    mime: 'application/vnd.twake.grist',
+    pointer: { externalId: 'protected-id' },
+    metadata: { externalId: 'legacy-id' }
+  }
+
+  it('disables both link actions but still permits document selection for a protected pointer', async () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    const { permissions } = setup(
+      { defaultDirId: 'projects', documents: {} },
+      { files: [root, projects, protectedPointer], simulatePermissions: true }
+    )
+    fireEvent.click(await waitForRow('invoice'))
+    expect(screen.getByTestId('public-link-btn')).toBeDisabled()
+    expect(screen.getByTestId('temporary-download-link-btn')).toBeDisabled()
+    expect(screen.getByTestId('documents-btn')).toBeEnabled()
+    expect(permissions.size).toBe(0)
+  })
+
+  it('cannot generate a temporary link for a selection refreshed as a protected pointer', async () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    const { documents, service } = setup({ defaultDirId: 'projects' })
+    fireEvent.click(await waitForRow('invoice'))
+    documents.set('invoice', protectedPointer)
+    fireEvent.click(screen.getByTestId('temporary-download-link-btn'))
+    expect(await screen.findByTestId('file-picker-error')).toHaveTextContent(
+      'The selected items do not meet the requirements for this action.'
+    )
+    expect(service.terminate).not.toHaveBeenCalled()
+  })
+
+  it.each(['moved', 'deleted', 'mime-changed', 'protected pointer'])(
     'does not persist any public permission when a selected batch contains a %s file',
     async change => {
       const secondFile = { ...invoice, _id: 'second', id: 'second' }
@@ -824,7 +858,10 @@ describe('PICK intent integration', () => {
         {
           defaultDirId: 'projects',
           restrictToDefaultDir: true,
-          sharingLink: { accept: ['application/pdf'] },
+          sharingLink: {
+            accept:
+              change === 'protected pointer' ? ['file'] : ['application/pdf']
+          },
           downloadLink: null
         },
         {
@@ -837,7 +874,14 @@ describe('PICK intent integration', () => {
       fireEvent.click(screen.getByTestId('public-link-btn'))
       const confirm = await screen.findByRole('button', { name: 'Add links' })
       if (change === 'deleted') documents.delete('second')
-      else {
+      else if (change === 'protected pointer') {
+        flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+        documents.set('second', {
+          ...protectedPointer,
+          _id: 'second',
+          id: 'second'
+        })
+      } else {
         documents.set('second', {
           ...secondFile,
           ...(change === 'moved'

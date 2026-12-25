@@ -150,9 +150,13 @@
     "create-cozy": "Create my Twake"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "This document opens in Twake Docs, with a Twake Workplace account."
+    },
     "share": {
       "cta": "Share",
       "title": "Share",
+      "unavailable": "Sharing is unavailable for the moment. Nothing has been changed.",
       "details": {
         "title": "Sharing details",
         "createdAt": "On %{date}",
@@ -973,5 +977,9 @@
     },
     "note": "Notifications cover public links and team drives.",
     "done": "Done"
+  },
+  "sharedPointerWarning": {
+    "rename": "Renaming this pointer changes its name for everyone in this shared drive. The document title in its original app (for example, Docs) may remain unchanged.",
+    "trash": "Removing protected pointers in this selection removes them from the shared drive for everyone. The linked documents in their original app (for example, Docs) are not necessarily deleted."
   }
 }

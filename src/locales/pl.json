@@ -121,7 +121,11 @@
     "sharings_tab_drives": "Dyski"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "Ten dokument otwiera się w Twake Docs, przy użyciu konta Twake Workplace."
+    },
     "share": {
+      "unavailable": "Udostępnianie jest chwilowo niedostępne. Nic nie zostało zmienione.",
       "cta": "Udostępnij",
       "title": "Udostępnij",
       "details": {
@@ -300,5 +304,9 @@
     },
     "note": "Powiadomienia dotyczą linków publicznych i dysków zespołu.",
     "done": "Gotowe"
+  },
+  "sharedPointerWarning": {
+    "rename": "Zmiana nazwy tego odnośnika zmienia ją dla wszystkich osób na tym dysku współdzielonym. Tytuł dokumentu w aplikacji źródłowej (np. Docs) może pozostać bez zmian.",
+    "trash": "Usunięcie chronionych odnośników z tego zaznaczenia usuwa je z dysku współdzielonego dla wszystkich osób. Powiązane dokumenty w aplikacji źródłowej (np. Docs) niekoniecznie zostaną usunięte."
   }
 }

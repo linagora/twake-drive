@@ -3,8 +3,16 @@ import mime from 'mime'
 import { models } from 'cozy-client'
 
 import { matchMimeType } from '@/components/FilePicker/helpers'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 
 export { matchMimeType }
+
+export const getLinkDisabledState = (actionConfig, selectedItems) => {
+  if (actionConfig && [].concat(selectedItems ?? []).some(isProtectedPointer)) {
+    return { disabled: true, reasonKey: null }
+  }
+  return getActionDisabledState(actionConfig, selectedItems)
+}
 
 export function getDownloadLinkDisabledState(actionConfig, selectedItems) {
   const items = [].concat(selectedItems ?? [])
@@ -15,7 +23,7 @@ export function getDownloadLinkDisabledState(actionConfig, selectedItems) {
       reasonKey: 'FilePicker.constraints.disabledReasons.folderNotAllowed'
     }
   }
-  return getActionDisabledState(actionConfig, selectedItems)
+  return getLinkDisabledState(actionConfig, items)
 }
 
 const { file: fileModel } = models

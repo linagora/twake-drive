@@ -127,7 +127,11 @@
     "create-cozy": "建立我的 Twake"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "此文件需使用 Twake Workplace 帳戶在 Twake Docs 中開啟。"
+    },
     "share": {
+      "unavailable": "目前無法分享。未進行任何變更。",
       "cta": "分享",
       "title": "分享",
       "details": {
@@ -388,5 +392,9 @@
     },
     "note": "通知適用於公開連結和團隊磁碟機。",
     "done": "完成"
+  },
+  "sharedPointerWarning": {
+    "rename": "重新命名此指標會變更此共用雲端硬碟中所有成員看到的名稱。原始應用程式（例如 Docs）中的文件標題可能保持不變。",
+    "trash": "移除所選的受保護指標會讓共用雲端硬碟中的所有成員都不再看到這些指標。原始應用程式（例如 Docs）中的連結文件不一定會被刪除。"
   }
 }

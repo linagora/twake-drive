@@ -37,6 +37,7 @@ import { removeFromFavorites } from '@/modules/actions/components/removeFromFavo
 import AddMenuProvider from '@/modules/drive/AddMenu/AddMenuProvider'
 import FabWithAddMenuContext from '@/modules/drive/FabWithAddMenuContext'
 import Toolbar from '@/modules/drive/Toolbar'
+import { PersonalFolderProvider } from '@/modules/navigation/hooks/PersonalFolderContext'
 import Dropzone from '@/modules/upload/Dropzone'
 import DropzoneDnD from '@/modules/upload/DropzoneDnD'
 import { AssistantLayout } from '@/modules/views/Drive/Assistant/AssistantLayout'
@@ -112,7 +113,8 @@ const DriveFolderView = () => {
     byDocId,
     selectAll: () =>
       base.toggleSelectAllItems(allResults.flatMap(query => query.data || [])),
-    displayedFolder
+    displayedFolder,
+    folderItems: rawResults[1].data
   }
   const actions = makeActions(
     [
@@ -179,27 +181,29 @@ const DriveFolderView = () => {
                 toggleThumbnailSize={toggleThumbnailSize}
               />
             </FolderViewHeader>
-            {!base.isMobile ? (
-              <FolderViewBodyVz
-                actions={actions}
-                queryResults={allResults}
-                currentFolderId={currentFolderId}
-                displayedFolder={displayedFolder}
-                canDrag={canWriteToCurrentFolder}
-                canUpload={canWriteToCurrentFolder}
-                orderProps={orderProps}
-              />
-            ) : (
-              <FolderViewBody
-                actions={actions}
-                queryResults={allResults}
-                canSort
-                currentFolderId={currentFolderId}
-                displayedFolder={displayedFolder}
-                canUpload={canWriteToCurrentFolder}
-                orderProps={orderProps}
-              />
-            )}
+            <PersonalFolderProvider folderId={currentFolderId}>
+              {!base.isMobile ? (
+                <FolderViewBodyVz
+                  actions={actions}
+                  queryResults={allResults}
+                  currentFolderId={currentFolderId}
+                  displayedFolder={displayedFolder}
+                  canDrag={canWriteToCurrentFolder}
+                  canUpload={canWriteToCurrentFolder}
+                  orderProps={orderProps}
+                />
+              ) : (
+                <FolderViewBody
+                  actions={actions}
+                  queryResults={allResults}
+                  canSort
+                  currentFolderId={currentFolderId}
+                  displayedFolder={displayedFolder}
+                  canUpload={canWriteToCurrentFolder}
+                  orderProps={orderProps}
+                />
+              )}
+            </PersonalFolderProvider>
             {isFabDisplayed && (
               <AddMenuProvider
                 componentsProps={{

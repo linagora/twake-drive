@@ -5,13 +5,14 @@
  *  - via cozydrive://
  */
 
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { RemoveScroll } from 'react-remove-scroll'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 
 import { useClient } from 'cozy-client'
 import { shouldBeOpenedByOnlyOffice } from 'cozy-client/dist/models/file'
 import Box from 'cozy-ui/transpiled/react/Box'
+import Button from 'cozy-ui/transpiled/react/Buttons'
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -24,9 +25,12 @@ import { translate, useI18n } from 'twake-i18n'
 
 import OpenInNewTabButton from '@/components/EditorToolbar/OpenInNewTabButton'
 import { ensureFileHasPath } from '@/components/FilesRealTimeQueries'
+import { FilesViewerLoading } from '@/components/FilesViewerLoading'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import IntentError from '@/modules/services/components/IntentError'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import Fallback from '@/modules/viewer/Fallback'
+import { usePointerHandOver } from '@/modules/viewer/usePointerHandOver'
 import {
   isOfficeEnabled,
   makeOnlyOfficeFileRoute
@@ -100,10 +104,55 @@ const FileOpener = props => {
     }
   }, [client, isInIntent, requestedFileId, showAlert, t])
 
-  // The caller of an intent shows its loading state until the file shows
+  const { isAmbiguous, isAppPending, isAppFailed, isHandingOver } =
+    usePointerHandOver(file, {
+      enabled: !loading && file?.id === requestedFileId,
+      handOver: !isInIntent
+    })
+  const protectedPointer = isProtectedPointer(file)
+  const hasUnresolvedClaim =
+    isAmbiguous || isAppPending || (isInIntent && isAppFailed)
+  const shouldHideSharing = protectedPointer || hasUnresolvedClaim
+  const canOpenWithOffice = officeEnabled && !hasUnresolvedClaim
+  // The viewer's desktop toolbar owns a Share modal independently of its panel.
+  const showCloseBar = isInIntent && isDesktop && hasUnresolvedClaim
+  const shouldWaitForCatalogue = showCloseBar && isAppPending
+  const closedService = useRef(null)
+  const readyService = useRef(null)
+  const handleClose = useCallback(() => {
+    if (!service || closedService.current === service) return
+    closedService.current = service
+    service.terminate()
+  }, [service])
+
   useEffect(() => {
-    if (!loading) onReadyToUse?.()
-  }, [loading, onReadyToUse])
+    if (loading || shouldWaitForCatalogue || !onReadyToUse) return
+    if (service) {
+      if (closedService.current === service || readyService.current === service)
+        return
+      readyService.current = service
+    }
+    onReadyToUse()
+  }, [loading, onReadyToUse, service, shouldWaitForCatalogue])
+
+  useEffect(() => {
+    if (!shouldWaitForCatalogue) return
+    const handleKeyDown = event => {
+      if (event.key === 'Escape' && !event.defaultPrevented) handleClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [handleClose, shouldWaitForCatalogue])
+
+  if (isHandingOver) return <FilesViewerLoading />
+  if (
+    !isInIntent &&
+    !loading &&
+    file?.id === requestedFileId &&
+    (protectedPointer || isAmbiguous)
+  ) {
+    return <IntentError title={t('FileOpenerExternal.unavailable')} />
+  }
 
   // An Office document does not need the intermediate viewer with its
   // "Open with Only Office" button: go straight to the editor, like the
@@ -113,7 +162,7 @@ const FileOpener = props => {
     !fileNotFound &&
     file &&
     file.id === requestedFileId &&
-    officeEnabled &&
+    canOpenWithOffice &&
     shouldBeOpenedByOnlyOffice(file)
   ) {
     return (
@@ -141,40 +190,63 @@ const FileOpener = props => {
       {fileNotFound && isInIntent && <IntentFileError status={error.status} />}
       {fileNotFound && !isInIntent && <FileNotFoundError />}
       {!loading && !fileNotFound && file?.id === requestedFileId && (
-        <RemoveScroll>
-          <DriveFileViewer
-            footerActions={
-              <>
-                <SharingButton />
-                <ForwardOrDownloadButton variant="buttonIcon" />
-              </>
-            }
-            files={[file]}
-            currentIndex={0}
-            supportsDrivePdfEditor={!isInIntent}
-            onChangeRequest={() => {}}
-            onCloseRequest={service ? () => service.terminate() : null}
-            renderFallbackExtraContent={file => <Fallback file={file} t={t} />}
-            componentsProps={{
-              OnlyOfficeViewer: {
-                isEnabled: officeEnabled,
-                opener: file =>
-                  navigate(
-                    makeOnlyOfficeFileRoute(file.id, { driveId: file.driveId })
-                  )
-              }
-            }}
-          >
-            <ToolbarButtons>
-              {isInIntent && (
-                <OpenInNewTabButton
-                  fileId={file.id}
-                  className="u-primaryContrastTextColor"
-                />
-              )}
-              <SharingButton variant="iconButton" />
-            </ToolbarButtons>
-          </DriveFileViewer>
+        <RemoveScroll className="u-h-100 u-flex u-flex-column">
+          {showCloseBar && (
+            <Box className="u-p-1">
+              <Button label={t('Viewer.close')} onClick={handleClose} />
+            </Box>
+          )}
+          <Box className="u-pos-relative u-flex-grow-1">
+            {shouldWaitForCatalogue ? (
+              <div className="u-h-100 u-flex u-flex-items-center u-flex-justify-center">
+                <CircularProgress color="inherit" />
+              </div>
+            ) : (
+              <DriveFileViewer
+                footerActions={
+                  <>
+                    {!shouldHideSharing && <SharingButton />}
+                    <ForwardOrDownloadButton variant="buttonIcon" />
+                  </>
+                }
+                files={[file]}
+                currentIndex={0}
+                supportsDrivePdfEditor={!isInIntent}
+                disablePdfEditing={hasUnresolvedClaim}
+                disableModal={showCloseBar}
+                onChangeRequest={() => {}}
+                onCloseRequest={service ? handleClose : null}
+                renderFallbackExtraContent={file => (
+                  <Fallback file={file} t={t} />
+                )}
+                componentsProps={{
+                  toolbarProps: { showToolbar: !showCloseBar },
+                  panel: shouldHideSharing
+                    ? { sharing: { disabled: true } }
+                    : null,
+                  OnlyOfficeViewer: {
+                    isEnabled: canOpenWithOffice,
+                    opener: file =>
+                      navigate(
+                        makeOnlyOfficeFileRoute(file.id, {
+                          driveId: file.driveId
+                        })
+                      )
+                  }
+                }}
+              >
+                <ToolbarButtons>
+                  {isInIntent && (
+                    <OpenInNewTabButton
+                      fileId={file.id}
+                      className="u-primaryContrastTextColor"
+                    />
+                  )}
+                  {!shouldHideSharing && <SharingButton variant="iconButton" />}
+                </ToolbarButtons>
+              </DriveFileViewer>
+            )}
+          </Box>
         </RemoveScroll>
       )}
     </Box>

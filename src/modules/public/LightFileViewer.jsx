@@ -17,6 +17,9 @@ import { ForwardOrDownloadButton } from 'cozy-viewer'
 import styles from '@/modules/viewer/barviewer.styl'
 
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
+import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
+import PublicFileUnavailable from '@/modules/public/PublicFileUnavailable'
 import PublicToolbar from '@/modules/public/PublicToolbar'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
 import {
@@ -48,6 +51,19 @@ const LightFileViewer = ({ files, isPublic, canWritePdf }) => {
   const isAddToMyCozyDisplayed = isShareNotAdded && isCozySharing
 
   if (loading) return <FilesViewerLoading />
+
+  const protectedPointer = isProtectedPointer(files[0])
+  if (protectedPointer || isDocsWithoutApp(files[0], null)) {
+    return (
+      <PublicFileUnavailable
+        messageKey={
+          protectedPointer
+            ? 'FileOpenerExternal.unavailable'
+            : 'Files.pointer.unavailable'
+        }
+      />
+    )
+  }
 
   return (
     <div className={styles['viewer-wrapper-with-bar']}>

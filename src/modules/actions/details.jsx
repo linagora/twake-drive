@@ -6,6 +6,8 @@ import ActionsMenuItem from 'cozy-ui/transpiled/react/ActionsMenu/ActionsMenuIte
 import ListItemIcon from 'cozy-ui/transpiled/react/ListItemIcon'
 import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
+
 const makeComponent = (label, icon) => {
   const Component = forwardRef((props, ref) => {
     return (
@@ -32,7 +34,9 @@ export const details = ({ t, navigate, location }) => {
     icon,
     label,
     allowInfectedFiles: false,
-    displayCondition: () => flag('drive.new-file-viewer-ui.enabled'),
+    displayCondition: docs =>
+      flag('drive.new-file-viewer-ui.enabled') &&
+      !docs.some(isProtectedPointer),
     Component: makeComponent(label, icon),
     action: () => {
       navigate(location.pathname, {

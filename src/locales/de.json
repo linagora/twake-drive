@@ -150,7 +150,11 @@
     "create-cozy": "Meinen Twake erstellen"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "Dieses Dokument wird in Twake Docs geöffnet, mit einem Twake-Workplace-Konto."
+    },
     "share": {
+      "unavailable": "Die Freigabe ist derzeit nicht möglich. Es wurde nichts geändert.",
       "cta": "Freigeben",
       "title": "Freigeben",
       "details": {
@@ -973,5 +977,9 @@
     },
     "note": "Benachrichtigungen gelten für öffentliche Links und Team-Drives.",
     "done": "Fertig"
+  },
+  "sharedPointerWarning": {
+    "rename": "Wenn Sie diesen Verweis umbenennen, ändert sich sein Name für alle in diesem geteilten Drive. Der Dokumenttitel in der ursprünglichen App (zum Beispiel Docs) bleibt möglicherweise unverändert.",
+    "trash": "Wenn Sie geschützte Verweise in dieser Auswahl entfernen, werden sie für alle aus dem geteilten Drive entfernt. Die verknüpften Dokumente in ihrer ursprünglichen App (zum Beispiel Docs) werden dabei nicht unbedingt gelöscht."
   }
 }

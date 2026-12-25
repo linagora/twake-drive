@@ -1,13 +1,32 @@
-import { useCallback } from 'react'
-import { useLocation, useResolvedPath, useNavigate } from 'react-router-dom'
+import { useCallback, useContext, useEffect, useState } from 'react'
+import {
+  useLocation,
+  useResolvedPath,
+  useNavigate,
+  matchPath
+} from 'react-router-dom'
 import type { Path } from 'react-router-dom'
 
 import { useClient, generateWebLink } from 'cozy-client'
+import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
+import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
+import { useI18n } from 'twake-i18n'
+
+import { PersonalFolderContext } from './PersonalFolderContext'
 
 import type { File } from '@/components/FolderPicker/types'
+import { useFetchLoadedSharingContext } from '@/lib/LoadedSharingContext'
 import { joinPath } from '@/lib/path'
+import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
+import {
+  getProtectedPointerId,
+  isProtectedPointer,
+  pointerAppOf,
+  pointerOpenURLOf
+} from '@/modules/externalApps/pointerApps'
+import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import {
   computeFileType,
   computeApp,
@@ -28,6 +47,10 @@ export interface LinkResult {
   href: string
   to: Path
   openInNewTab: boolean
+  unavailable: boolean
+  /** What decides the link is not loaded yet: `openLink` opens once it is */
+  isPending: boolean
+  isPointerAmbiguous: boolean
 }
 
 interface UseFileLinkResult {
@@ -85,8 +108,13 @@ const useFileLink = (
   file: File,
   {
     forceFolderPath,
-    fromFileList
-  }: { forceFolderPath?: boolean; fromFileList?: boolean } = {}
+    fromFileList,
+    fromFolderRow = false
+  }: {
+    forceFolderPath?: boolean
+    fromFileList?: boolean
+    fromFolderRow?: boolean
+  } = {}
 ): UseFileLinkResult => {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
@@ -107,23 +135,93 @@ const useFileLink = (
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   const cozyUrl = client?.getStackClient().uri as string
 
-  const type = computeFileType(file, {
-    isOfficeEnabled,
-    isExcalidrawEnabled,
-    isPublic,
-    cozyUrl
+  const protectedPointer = isProtectedPointer(file)
+  const folderId = matchPath('/folder/:folderId', pathname)?.params.folderId
+  const personalFolderId = useContext(PersonalFolderContext)
+  const isOwnFolderRow =
+    fromFolderRow &&
+    !isPublic &&
+    !file.driveId &&
+    folderId != null &&
+    folderId === file.dir_id
+  const canOpenProtectedPointer =
+    isOwnFolderRow &&
+    folderId === personalFolderId &&
+    sharingContext?.allLoaded === true &&
+    sharingContext.isOwner?.(folderId) === true &&
+    sharingContext.isOwner?.(file._id) === true
+  const type = protectedPointer
+    ? null
+    : computeFileType(file, {
+        isOfficeEnabled,
+        isExcalidrawEnabled,
+        isPublic,
+        cozyUrl
+      })
+  // A pointer file is opened by the app that declares its mime type, at the
+  // path of its manifest, on its client URL (ADR 052)
+  const {
+    apps,
+    loaded: areAppsLoaded,
+    failed: hasAppsFailed
+  } = usePointerApps({
+    enabled: !protectedPointer || canOpenProtectedPointer
   })
-  const app = computeApp(type)
-  const path = computePath(file, {
-    type,
-    pathname,
-    isPublic,
-    client,
-    isOwner: isSharingsOwner
-  })
+  const protectedId =
+    protectedPointer && canOpenProtectedPointer
+      ? getProtectedPointerId(file)
+      : null
+  const pointer = protectedPointer
+    ? pointerAppOf({ apps, file, externalId: protectedId })
+    : pointerAppOf({ apps, file })
+  const pointerHref = protectedPointer
+    ? pointerOpenURLOf({ apps, file, externalId: protectedId })
+    : pointerOpenURLOf({ apps, file })
+  const isPointerAmbiguous = pointer === 'ambiguous'
+  // Until the sharing data is there, nothing says whether the folder is owned
+  const isAwaitingSharing =
+    protectedPointer &&
+    isOwnFolderRow &&
+    Boolean(flag('drive.docs-v2.enabled')) &&
+    sharingContext?.allLoaded === false
+  const fetchLoadedSharingContext = useFetchLoadedSharingContext() as
+    (() => Promise<unknown>) | undefined
+  // Before the catalogue answers, "no app" cannot be told from "not known yet"
+  const needsApp = protectedPointer
+    ? canOpenProtectedPointer
+    : isDocsWithoutApp(file, null)
+  const isPending =
+    isAwaitingSharing || (needsApp && !areAppsLoaded && !hasAppsFailed)
+  // Without its app, the document stays where it is: the click tells why
+  const unavailable =
+    !isPending &&
+    (isPointerAmbiguous ||
+      (protectedPointer
+        ? pointerHref === null
+        : isDocsWithoutApp(file, pointerHref)))
+  const staysOnPage = isPending || unavailable
+  const app =
+    pointerHref && pointer && pointer !== 'ambiguous'
+      ? pointer.app.slug
+      : staysOnPage || type === null
+        ? 'drive'
+        : computeApp(type)
+  const path = isPointerAmbiguous
+    ? pathname
+    : staysOnPage || type === null
+      ? '.'
+      : computePath(file, {
+          type,
+          pathname,
+          isPublic,
+          client,
+          isOwner: isSharingsOwner
+        })
 
   const shouldBeOpenedInNewTab =
-    type === 'shortcut' || type === 'nextcloud-file'
+    !isPointerAmbiguous &&
+    !isPending &&
+    (type === 'shortcut' || type === 'nextcloud-file')
 
   const currentURL = new URL(window.location.href)
   const currentPathname = currentURL.pathname
@@ -139,7 +237,12 @@ const useFileLink = (
   // that already resolve to an absolute route (e.g. shared-drive-file ->
   // /shareddrive/...) must be left untouched, otherwise the prefix produces a
   // malformed /folder/<dir_id>/shareddrive/... link.
-  if (forceFolderPath && !shouldBeOpenedInNewTab && !path.startsWith('/')) {
+  if (
+    forceFolderPath &&
+    !staysOnPage &&
+    !shouldBeOpenedInNewTab &&
+    !path.startsWith('/')
+  ) {
     to = {
       ...to,
       pathname:
@@ -161,8 +264,9 @@ const useFileLink = (
 
   // nextcloud-file is a special case because Nextcloud are not in cozy ecosystem
   // so we open their link directly
-  const href =
-    type === 'nextcloud-file'
+  const href = pointerHref
+    ? pointerHref
+    : type === 'nextcloud-file'
       ? path
       : generateWebLink({
           slug: app,
@@ -180,14 +284,21 @@ const useFileLink = (
         })
 
   const listPdfId = fromFileList && !isPublic && isPdf(file) ? file._id : null
-  const openLink = useCallback(
-    (evt: React.MouseEvent<HTMLElement>) => {
-      if (
-        evt.ctrlKey ||
-        evt.metaKey ||
-        evt.shiftKey ||
-        shouldBeOpenedInNewTab
-      ) {
+  const { showAlert } = useAlert()
+  const { t } = useI18n()
+  const hasGenericUnavailability = protectedPointer || isPointerAmbiguous
+  const open = useCallback(
+    ({ isNewTabRequested }: { isNewTabRequested: boolean }) => {
+      if (unavailable) {
+        showAlert({
+          message: t(
+            hasGenericUnavailability
+              ? 'FileOpenerExternal.unavailable'
+              : 'Files.pointer.unavailable'
+          ),
+          severity: 'secondary'
+        })
+      } else if (isNewTabRequested || shouldBeOpenedInNewTab) {
         window.open(href, '_blank', 'noopener,noreferrer')
       } else if (app === 'drive') {
         if (listPdfId && isDirectPdfOpenEnabled()) {
@@ -209,7 +320,52 @@ const useFileLink = (
       shouldBeOpenedInNewTab,
       listPdfId,
       pathname,
-      search
+      search,
+      unavailable,
+      hasGenericUnavailability,
+      showAlert,
+      t
+    ]
+  )
+
+  // A click made while the catalogue loads, dropped if the user moves meanwhile
+  const [pendingClick, setPendingClick] = useState<{
+    isNewTabRequested: boolean
+    pathname: string
+  } | null>(null)
+  useEffect(() => {
+    if (!pendingClick || isPending) return
+    setPendingClick(null)
+    if (pendingClick.pathname === pathname) open(pendingClick)
+  }, [pendingClick, isPending, pathname, open])
+
+  const openLink = useCallback(
+    (evt: React.MouseEvent<HTMLElement>) => {
+      const isNewTabRequested = evt.ctrlKey || evt.metaKey || evt.shiftKey
+      if (!isPending) {
+        open({ isNewTabRequested })
+        return
+      }
+      setPendingClick({ isNewTabRequested, pathname })
+      if (isAwaitingSharing) {
+        // Sharing data that fails to load would leave the click unanswered
+        void fetchLoadedSharingContext?.().catch(() => {
+          setPendingClick(null)
+          showAlert({
+            message: t('FileOpenerExternal.unavailable'),
+            severity: 'secondary'
+          })
+        })
+      }
+    },
+    [
+      isPending,
+      isAwaitingSharing,
+      fetchLoadedSharingContext,
+      pathname,
+      open,
+      showAlert,
+      t
     ]
   )
 
@@ -218,7 +374,10 @@ const useFileLink = (
       app,
       href,
       to,
-      openInNewTab: shouldBeOpenedInNewTab
+      openInNewTab: shouldBeOpenedInNewTab,
+      unavailable,
+      isPending,
+      isPointerAmbiguous
     },
     openLink
   }

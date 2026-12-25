@@ -6,6 +6,7 @@ import ActionsMenuItem from 'cozy-ui/transpiled/react/ActionsMenu/ActionsMenuIte
 import ListItemIcon from 'cozy-ui/transpiled/react/ListItemIcon'
 import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 
+import { isProtectedPointer } from '@/modules/externalApps/pointerApps'
 import {
   isFileRootSharedDrive,
   navigateToFileRootViewer
@@ -36,7 +37,8 @@ export const infos = ({ t, isMobile, navigate, pathname = '' }) => {
     name: 'infos',
     icon,
     label,
-    displayCondition: docs => docs.length <= 1 && isFile(docs[0]),
+    displayCondition: docs =>
+      docs.length <= 1 && isFile(docs[0]) && !isProtectedPointer(docs[0]),
     Component: makeComponent(label, icon),
     action: docs => {
       if (isFileRootSharedDrive(docs[0])) {

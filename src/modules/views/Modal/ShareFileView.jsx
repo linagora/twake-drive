@@ -6,6 +6,12 @@ import flag from 'cozy-flags'
 import { ShareModal } from 'cozy-sharing'
 
 import { LoaderModal } from '@/components/LoaderModal'
+import {
+  isProtectedPointer,
+  pointerAppOf
+} from '@/modules/externalApps/pointerApps'
+import { usePointerApps } from '@/modules/externalApps/usePointerApps'
+import { PointerShareDialog } from '@/modules/views/Modal/PointerShareDialog'
 import { getSharingsRootRoute } from '@/modules/views/Sharings/routes'
 import {
   buildFileOrFolderByIdQuery,
@@ -21,6 +27,7 @@ const ShareFileView = () => {
     ? buildSharedDriveFileOrFolderByIdQuery({ fileId, driveId })
     : buildFileOrFolderByIdQuery(fileId)
   const fileResult = useQuery(fileQuery.definition, fileQuery.options)
+  const { apps, loaded: appsLoaded, failed: appsFailed } = usePointerApps()
 
   const handleExit = () => {
     navigate({ pathname: '..', search }, { replace: true })
@@ -30,7 +37,52 @@ const ShareFileView = () => {
     navigate(getSharingsRootRoute(pathname), { replace: true })
   }
 
-  if (hasQueryBeenLoaded(fileResult) && fileResult.data) {
+  if (isProtectedPointer(fileResult.data)) {
+    return <PointerShareDialog key={fileId} unavailable onClose={handleExit} />
+  }
+
+  // The document of a pointer is shared by its app, never as a file
+  const pointer = hasQueryBeenLoaded(fileResult)
+    ? pointerAppOf({ apps, file: fileResult.data })
+    : null
+  if (pointer === 'ambiguous') {
+    return <PointerShareDialog key={fileId} unavailable onClose={handleExit} />
+  }
+  if (pointer) {
+    return (
+      <PointerShareDialog
+        key={`${pointer.app.slug}:${fileId}`}
+        ownerSlug={pointer.app.slug}
+        file={fileResult.data}
+        onClose={handleExit}
+      />
+    )
+  }
+
+  const mayBePointer = Boolean(fileResult.data?.metadata?.externalId)
+  // Without the apps, a file that may be a pointer is not shared as a file:
+  // its document would not open for the recipients
+  if (
+    hasQueryBeenLoaded(fileResult) &&
+    mayBePointer &&
+    appsFailed &&
+    !appsLoaded
+  ) {
+    return (
+      <PointerShareDialog
+        file={fileResult.data}
+        unavailable
+        onClose={handleExit}
+      />
+    )
+  }
+
+  // Until the apps are known, a pointer could be taken for a plain file
+  if (
+    hasQueryBeenLoaded(fileResult) &&
+    fileResult.data &&
+    (!mayBePointer || appsLoaded)
+  ) {
     return (
       <ShareModal
         enableActivityReport={flag('drive.public_link_events.enabled') === true}

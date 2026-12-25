@@ -1,4 +1,12 @@
 {
+  "Files": {
+    "pointer": {
+      "unavailable": "Dit document wordt geopend in Twake Docs, met een Twake Workplace-account."
+    },
+    "share": {
+      "unavailable": "Delen is momenteel niet mogelijk. Er is niets gewijzigd."
+    }
+  },
   "FilePickerDemo": {
     "title": "File Picker-intentdemo"
   },
@@ -319,5 +327,9 @@
     },
     "note": "Meldingen gelden voor openbare links en teamstations.",
     "done": "Klaar"
+  },
+  "sharedPointerWarning": {
+    "rename": "Als je deze verwijzing hernoemt, verandert de naam voor iedereen in deze gedeelde drive. De documenttitel in de oorspronkelijke app (bijvoorbeeld Docs) blijft mogelijk ongewijzigd.",
+    "trash": "Als je de beveiligde verwijzingen in deze selectie verwijdert, verdwijnen ze voor iedereen uit de gedeelde drive. De gekoppelde documenten in de oorspronkelijke app (bijvoorbeeld Docs) worden niet noodzakelijk verwijderd."
   }
 }

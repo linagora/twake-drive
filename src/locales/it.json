@@ -150,7 +150,11 @@
     "create-cozy": "Crea il mio Twake"
   },
   "Files": {
+    "pointer": {
+      "unavailable": "Questo documento si apre in Twake Docs, con un account Twake Workplace."
+    },
     "share": {
+      "unavailable": "Al momento non è possibile condividere. Non è stato modificato nulla.",
       "cta": "Condividi",
       "title": "Condividi",
       "details": {
@@ -973,5 +977,9 @@
     },
     "note": "Le notifiche riguardano i link pubblici e i drive del team.",
     "done": "Fine"
+  },
+  "sharedPointerWarning": {
+    "rename": "Rinominare questo collegamento ne cambia il nome per tutti i membri di questo drive condiviso. Il titolo del documento nell’app di origine (ad esempio Docs) potrebbe restare invariato.",
+    "trash": "Rimuovere i collegamenti protetti in questa selezione li elimina dal drive condiviso per tutti i membri. I documenti collegati nell’app di origine (ad esempio Docs) non vengono necessariamente eliminati."
   }
 }
