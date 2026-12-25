@@ -37,23 +37,32 @@ const sharing = {
   ]
 }
 
-const setup = (apps, displayedFolder = null, sharings = []) => {
+const setup = (
+  apps,
+  displayedFolder = null,
+  sharings = [],
+  { sharingContextValue, folderByPath } = {}
+) => {
   usePointerApps.mockReturnValue({ apps, loaded: true, failed: false })
-  render(
-    <AppLike
-      client={createMockClient({
-        clientOptions: { uri: window.location.origin },
-        queries: sharings.length
-          ? {
-              'io.cozy.sharings/driveId/shared-drive': {
-                doctype: 'io.cozy.sharings',
-                definition: Q('io.cozy.sharings').getById('shared-drive'),
-                data: sharings
-              }
-            }
-          : {}
-      })}
-    >
+  const client = createMockClient({
+    clientOptions: { uri: window.location.origin },
+    queries: sharings.length
+      ? {
+          'io.cozy.sharings/driveId/shared-drive': {
+            doctype: 'io.cozy.sharings',
+            definition: Q('io.cozy.sharings').getById('shared-drive'),
+            data: sharings
+          }
+        }
+      : {}
+  })
+  if (folderByPath) {
+    jest
+      .spyOn(client, 'fetchQueryAndGetFromState')
+      .mockResolvedValue({ data: [folderByPath] })
+  }
+  const tree = context => (
+    <AppLike client={client} sharingContextValue={context}>
       <Routes>
         <Route
           path="/:space?/:driveId?"
@@ -68,6 +77,8 @@ const setup = (apps, displayedFolder = null, sharings = []) => {
       </Routes>
     </AppLike>
   )
+  const { rerender } = render(tree(sharingContextValue))
+  return { rerenderWith: context => rerender(tree(context)) }
 }
 
 describe('CreatePointerItems', () => {
@@ -135,7 +146,8 @@ describe('CreatePointerItems', () => {
           pointers: [
             {
               ...boards.pointers[0],
-              create: '/#/b/new/?dir_id={dirId}&instance={instance}'
+              create:
+                '/#/b/new/?dir_id={dirId}&instance={instance}&drive_id={driveId}'
             }
           ]
         }
@@ -147,7 +159,110 @@ describe('CreatePointerItems', () => {
     fireEvent.click(screen.getByText('Boards'))
 
     expect(window.location.hash).toBe(
-      '#/b/new/?dir_id=folder-42&instance=alice.example.com'
+      '#/b/new/?dir_id=folder-42&instance=alice.example.com&drive_id=shared-drive'
+    )
+  })
+
+  describe('in My Drive, where the folders of an owned drive carry no driveId', () => {
+    const withDrive = {
+      ...boards,
+      pointers: [
+        {
+          ...boards.pointers[0],
+          create:
+            '/#/b/new/?dir_id={dirId}&instance={instance}&drive_id={driveId}'
+        }
+      ]
+    }
+    const sharingContextValue = {
+      sharedPaths: ['/Drive', '/Notes'],
+      getSharingForSelf: id =>
+        ({
+          'drive-root': {
+            id: 'drive-sharing',
+            attributes: { drive: true, owner: true }
+          },
+          notes: { id: 'notes-sharing', attributes: { owner: true } }
+        })[id] ?? null
+    }
+    const host = encodeURIComponent(window.location.host)
+
+    it.each([
+      [
+        'the root of a drive the user owns',
+        { _id: 'drive-root', path: '/Drive' }
+      ],
+      [
+        'a subfolder of a drive the user owns',
+        { _id: 'folder-42', path: '/Drive/Plans' }
+      ]
+    ])('names the drive when creating in %s', async (_, displayedFolder) => {
+      setup([withDrive], displayedFolder, [], {
+        sharingContextValue,
+        folderByPath: { _id: 'drive-root', path: '/Drive' }
+      })
+
+      fireEvent.click(await screen.findByText('Boards'))
+
+      expect(window.location.hash).toBe(
+        `#/b/new/?dir_id=${displayedFolder._id}&instance=${host}&drive_id=drive-sharing`
+      )
+    })
+
+    it.each([
+      ['a personal folder', { _id: 'folder-7', path: '/Photos' }],
+      [
+        'a folder shared without being a drive',
+        { _id: 'notes', path: '/Notes' }
+      ]
+    ])('leaves the drive empty in %s', async (_, displayedFolder) => {
+      setup([withDrive], displayedFolder, [], { sharingContextValue })
+
+      fireEvent.click(await screen.findByText('Boards'))
+
+      expect(window.location.hash).toBe(
+        `#/b/new/?dir_id=${displayedFolder._id}&instance=${host}&drive_id=`
+      )
+    })
+
+    it('looks for the drive again once the sharings are loaded', async () => {
+      const { rerenderWith } = setup(
+        [withDrive],
+        { _id: 'folder-42', path: '/Drive/Plans' },
+        [],
+        {
+          sharingContextValue: { ...sharingContextValue, sharedPaths: [] },
+          folderByPath: { _id: 'drive-root', path: '/Drive' }
+        }
+      )
+      await screen.findByText('Boards')
+
+      rerenderWith(sharingContextValue)
+      fireEvent.click(await screen.findByText('Boards'))
+
+      expect(window.location.hash).toBe(
+        `#/b/new/?dir_id=folder-42&instance=${host}&drive_id=drive-sharing`
+      )
+    })
+  })
+
+  it('leaves the drive of a creation empty outside a shared drive', () => {
+    setup([
+      {
+        ...boards,
+        pointers: [
+          {
+            ...boards.pointers[0],
+            create: '/#/b/new/?dir_id={dirId}&drive_id={driveId}'
+          }
+        ]
+      }
+    ])
+
+    fireEvent.click(screen.getByText('Boards'))
+
+    expect(window.location.hash).toBe(
+      `#/b/new/?dir_id=${ROOT_DIR_ID}&drive_id=`
     )
   })
 

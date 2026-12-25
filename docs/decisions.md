@@ -488,3 +488,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-24.
 - Why: the creation entry of the manifest made the legacy one a duplicate. `drive.docs-v2.enabled` covered every app, so Docs could not ship without Grist. `drive.grist-v2.enabled` follows `drive.docs-v2.enabled`, and `drive.grist.enabled` keeps its meaning for instances that already set it.
 - Scope: with only `drive.docs-v2.enabled`, a Grist pointer with the protected `pointer` field stays unavailable and Drive reads no Grist route (no open, no creation, no icon); it never falls back to the legacy Grist opening. With both flags off, Drive behaves as before. The folder recognition needs the stack to reference the folder: linagora/cozy-stack#5747 binds it in `io.cozy.pointers.folders` without a public reference, so no folder is recognized until the stack writes `io.cozy.apps/<slug>`.
+
+## 2026-12-25, [Product] A creation URL names the shared drive it is made in
+
+- Decision: the creation URL of an app also gets `driveId`, the id of the shared drive of the displayed folder, and an empty value outside a shared drive.
+- Decided by: Crash-- (CTO), 2026-12-25.
+- Why: Grist creates a document made from a folder of a shared drive directly in the workspace of that drive, from a subfolder too; without the drive, it creates it in the person's site and its address changes when the document is moved.
+- Scope: a manifest that does not use `{driveId}` sees no change.

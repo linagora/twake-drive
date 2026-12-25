@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 import { useClient, useQuery } from 'cozy-client'
+import { useSharingContext } from 'cozy-sharing'
 import ActionsMenuItem from 'cozy-ui/transpiled/react/ActionsMenu/ActionsMenuItem'
 import ListItemIcon from 'cozy-ui/transpiled/react/ListItemIcon'
 import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
@@ -15,8 +16,50 @@ import {
   creatablePointerApps
 } from '@/modules/externalApps/pointerApps'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
+import { makeOwnedDriveLookup } from '@/modules/paste'
 import { isSharedDriveDoc } from '@/modules/shareddrives/helpers'
 import { buildSharedDriveIdQuery } from '@/queries'
+
+/**
+ * The drive the user owns around the folder, which My Drive shows without its
+ * driveId: undefined while unknown, null outside an owned drive.
+ */
+const useOwnedDriveId = (folder, enabled) => {
+  const client = useClient()
+  const { sharedPaths, getSharingForSelf } = useSharingContext()
+  const [found, setFound] = useState(null)
+  const path = folder?.path
+
+  useEffect(() => {
+    if (!enabled || !path) return
+    let cancelled = false
+    const find = async () => {
+      const findOwnedDrive = makeOwnedDriveLookup(client, {
+        sharedPaths,
+        getSharingForSelf
+      })
+      try {
+        // The document goes inside the folder, so the folder itself can be the root
+        const item = await findOwnedDrive(folder, `${path}/`)
+        if (!cancelled) {
+          setFound({ path, sharedPaths, driveId: item.driveId ?? null })
+        }
+      } catch {
+        // Left unknown: a document created outside its drive is lost to it
+      }
+    }
+    find()
+    return () => {
+      cancelled = true
+    }
+  }, [client, sharedPaths, getSharingForSelf, folder, path, enabled])
+
+  if (!enabled || !path) return null
+  // An answer found before the sharings changed may miss a drive
+  return found?.path === path && found.sharedPaths === sharedPaths
+    ? found.driveId
+    : undefined
+}
 
 /**
  * One "create" entry per app whose manifest declares a pointer it creates: the
@@ -37,6 +80,11 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
     ...sharingQuery.options,
     enabled: sharingQuery.options.enabled && apps.length > 0
   })
+  const ownedDriveId = useOwnedDriveId(
+    displayedFolder,
+    !isSharedDrive && apps.length > 0
+  )
+  if (ownedDriveId === undefined) return null
 
   // The document and its pointer go to the instance that owns the drive, in
   // the folder shown: not known yet, nothing to offer
@@ -52,7 +100,8 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
       instance: new URL(
         isSharedDrive ? sharedDriveOwner : client.getStackClient().uri
       ).host,
-      dirId: folder._id ?? folder.id
+      dirId: folder._id ?? folder.id,
+      driveId: (isSharedDrive ? sharedDriveId : ownedDriveId) ?? ''
     })
     if (!href) return null
     const handleClick = () => {
