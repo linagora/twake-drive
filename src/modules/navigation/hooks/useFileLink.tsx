@@ -342,20 +342,20 @@ const useFileLink = (
   const openLink = useCallback(
     (evt: React.MouseEvent<HTMLElement>) => {
       const isNewTabRequested = evt.ctrlKey || evt.metaKey || evt.shiftKey
-      if (isPending) {
-        setPendingClick({ isNewTabRequested, pathname })
-        if (isAwaitingSharing) {
-          // Sharing data that fails to load would leave the click unanswered
-          void fetchLoadedSharingContext?.().catch(() => {
-            setPendingClick(null)
-            showAlert({
-              message: t('FileOpenerExternal.unavailable'),
-              severity: 'secondary'
-            })
-          })
-        }
-      } else {
+      if (!isPending) {
         open({ isNewTabRequested })
+        return
+      }
+      setPendingClick({ isNewTabRequested, pathname })
+      if (isAwaitingSharing) {
+        // Sharing data that fails to load would leave the click unanswered
+        void fetchLoadedSharingContext?.().catch(() => {
+          setPendingClick(null)
+          showAlert({
+            message: t('FileOpenerExternal.unavailable'),
+            severity: 'secondary'
+          })
+        })
       }
     },
     [
