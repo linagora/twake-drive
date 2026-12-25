@@ -503,6 +503,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: the creation entry of the manifest made the legacy one a duplicate. `drive.docs-v2.enabled` covered every app, so Docs could not ship without Grist. `drive.grist-v2.enabled` follows `drive.docs-v2.enabled`. The legacy creation entry is removed, not kept behind its flag.
 - Scope: with only `drive.docs-v2.enabled`, a Grist pointer with the protected `pointer` field stays unavailable and Drive reads no Grist route (no open, no creation, no icon); it never falls back to the legacy Grist opening. With both flags off, the rest of Drive behaves as before. The folder recognition needs the stack to reference the folder: linagora/cozy-stack#5747 binds it in `io.cozy.pointers.folders` without a public reference, so no folder is recognized until the stack writes `io.cozy.apps/<slug>`.
 
+## 2026-12-25, [Product] A creation URL names the shared drive it is made in
+
+- Decision: the creation URL of an app also gets `driveId`, the id of the shared drive of the displayed folder, and an empty value outside a shared drive.
+- Decided by: Crash-- (CTO), 2026-12-25.
+- Why: Grist creates a document made from a folder of a shared drive directly in the workspace of that drive, from a subfolder too; without the drive, it creates it in the person's site and its address changes when the document is moved.
+- Scope: a manifest that does not use `{driveId}` sees no change.
+
 ## 2026-12-30, [UX] Offer organization drives as move destinations
 
 - Decision: the Sharings tab of the MoveTo dialog and of the MOVE intent lists the organization drives the user is a member of, next to what is shared with them. A drive the user can only read stays listed and disabled, like a read-only received sharing. Drives the user owns stay out, as they are reachable from My Drive. The PICK picker is unchanged.
