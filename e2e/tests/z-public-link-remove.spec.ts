@@ -35,6 +35,15 @@ test('a visitor removes a file through an editable public link', async ({
 
   const visitor = new PublicLinkPage(publicPage)
   await visitor.open(url)
+
+  // https://github.com/linagora/twake-drive/issues/4604: a visitor has no
+  // Bin, so the confirmation must not promise them a restore
+  const confirm = await visitor.openRemoveConfirm(name)
+  await expect(visitor.trashNotice).toBeVisible()
+  await expect(visitor.restorePromise).toBeHidden()
+  await publicPage.keyboard.press('Escape')
+  await expect(confirm).toBeHidden()
+
   await visitor.row(name).sendToTrash()
 
   await expect

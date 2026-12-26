@@ -17,6 +17,7 @@ import { DOCTYPE_ALBUMS } from '@/lib/doctypes'
 import { getEntriesTypeTranslated } from '@/lib/entries'
 import { getTwakeIcon } from '@/lib/getTwakeIcon'
 import { trashFiles } from '@/modules/actions/utils'
+import { usePublicContext } from '@/modules/public/PublicProvider'
 import { buildAlbumByIdQuery } from '@/queries'
 
 const Message = ({ type, fileCount }) => {
@@ -54,6 +55,7 @@ export const DeleteConfirm = ({
   const [isReferencedByManualAlbum, setIsReferencedByManualAlbum] =
     useState(false)
   const { setSelectedItems } = useSelectionContext()
+  const { isPublic } = usePublicContext()
 
   useEffect(() => {
     const fetchAlbums = async () => {
@@ -133,7 +135,8 @@ export const DeleteConfirm = ({
       content={
         <Stack>
           <Message type="trash" fileCount={fileCount} />
-          <Message type="restore" fileCount={fileCount} />
+          {/* A public page has no Trash to restore from */}
+          {!isPublic && <Message type="restore" fileCount={fileCount} />}
           {isReferencedByManualAlbum && (
             <Message type="referenced" fileCount={fileCount} />
           )}
