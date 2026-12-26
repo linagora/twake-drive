@@ -34,7 +34,7 @@ import {
   type InstanceOptionsClient
 } from '@/modules/navigation/hooks/helpers'
 import { usePublicContext } from '@/modules/public/PublicProvider'
-import { getFolderPath } from '@/modules/routeUtils'
+import { getFolderPath, isSpacePath } from '@/modules/routeUtils'
 import { isExcalidrawEnabled as computeExcalidrawEnabled } from '@/modules/views/Excalidraw/helpers'
 import {
   isOfficeEnabled as computeOfficeEnabled,
@@ -238,10 +238,13 @@ const useFileLink = (
           isOwner: isSharingsOwner
         })
 
+  // In the Space frame, twake-embed opens a link to another origin in a new tab
+  // before the row handler runs, unless the link already targets one
+  const isLeavingSpace = pointerHref !== null && Boolean(isSpacePath(pathname))
   const shouldBeOpenedInNewTab =
     !isPointerAmbiguous &&
     !isPending &&
-    (type === 'shortcut' || type === 'nextcloud-file')
+    (type === 'shortcut' || type === 'nextcloud-file' || isLeavingSpace)
 
   const currentURL = new URL(window.location.href)
   const currentPathname = currentURL.pathname
