@@ -7,6 +7,8 @@ import { useI18n } from 'twake-i18n'
 
 import styles from '@/styles/filelist.styl'
 
+import { isPendingPointerCopy } from '@/modules/externalApps/pointerApps'
+import CopyingLabel from '@/modules/filelist/cells/CopyingLabel'
 import {
   getFileNameAndExtension,
   makeFileMetadata
@@ -25,6 +27,8 @@ const FileNamePath = ({
   const { t } = useI18n()
   const { pathname } = useLocation()
   const { filename, extension } = getFileNameAndExtension(attributes, t)
+
+  if (isPendingPointerCopy(attributes)) return <CopyingLabel />
 
   if (!withFilePath) {
     return (

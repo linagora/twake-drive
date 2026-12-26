@@ -13,7 +13,9 @@ import styles from '@/styles/filelist.styl'
 
 import { useViewSwitcherContext } from '@/lib/ViewSwitcherContext'
 import RenameInput from '@/modules/drive/RenameInput'
+import { isPendingPointerCopy } from '@/modules/externalApps/pointerApps'
 import { useParentFolderPath } from '@/modules/filelist/FileParentFolderContext'
+import CopyingLabel from '@/modules/filelist/cells/CopyingLabel'
 import {
   getFileNameAndExtension,
   makeFileMetadata
@@ -45,6 +47,7 @@ const FileName = ({
   const { title, filename, extension } = getFileNameAndExtension(attributes, t)
   const getParentFolderPath = useParentFolderPath()
   const parentFolderPath = getParentFolderPath(attributes)
+  const isCopying = isPendingPointerCopy(attributes)
 
   return (
     <TableCell component="div" className={classes}>
@@ -60,7 +63,9 @@ const FileName = ({
             filename={filename}
             extension={extension}
           />
-          {withFilePath &&
+          {isCopying && <CopyingLabel />}
+          {!isCopying &&
+            withFilePath &&
             parentFolderPath &&
             (isMobile ? (
               <div
@@ -85,7 +90,8 @@ const FileName = ({
                 <MidEllipsis text={parentFolderPath} />
               </Link>
             ))}
-          {!withFilePath &&
+          {!isCopying &&
+            !withFilePath &&
             (isDirectory(attributes) || (
               <div className={styles['fil-file-infos']}>
                 {makeFileMetadata(formattedUpdatedAt, formattedSize)}

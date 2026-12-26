@@ -499,6 +499,20 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: a document of Docs or Grist put in a shared drive is meant for its members, and the app of the document already decides what each of them may do with it. The identity still comes only from the protected field of a row the stack listed for that folder.
 - Scope: `useFileLink` on folder rows of shared drives, Space embed included. The viewer of a shared drive and the other restrictions of 2026-12-22 are unchanged.
 
+## 2026-12-26, [UX] A copy waiting for its document does not open
+
+- Decision: with `drive.docs-v2.enabled`, a protected pointer whose `pointer.copyOf` is its `externalId` opens from no row. Its row says "Copy in progress", and a click only shows that message.
+- Decided by: an agent session (Claude Code), 2026-12-26, to be confirmed by Crash-- (CTO)
+- Why: until Docs or Grist creates the new document, the copy still carries the identity of the document copied ([cozy-stack#5763](https://github.com/linagora/cozy-stack/pull/5763)), so opening it opens the original. A copy the app never takes in would do so for good.
+- Scope: `useFileLink` and the file name of list rows and grid cards. It adds to 2026-12-22 and 2026-12-25: once the copy has its own document, it opens under those rules.
+
+## 2026-12-28, [UX] A copy in the Bin does not say it is in progress
+
+- Decision: with `drive.docs-v2.enabled`, a waiting copy in the Bin has no "Copy in progress" label, and a click says "This file is not available". It still opens nothing. Outside the Bin, the entry of 2026-12-26 applies unchanged.
+- Decided by: an agent session (Claude Code), 2026-12-28, to be confirmed by Crash-- (CTO)
+- Why: a copy that Docs refuses is put in the Bin and stays a copy ([cozy-stack#5763](https://github.com/linagora/cozy-stack/pull/5763)), so the label would announce a copy that is not coming.
+- Scope: `isPendingPointerCopy`, so the file name of rows and cards and the message of `useFileLink`.
+
 ## 2026-12-30, [UX] Offer organization drives as move destinations
 
 - Decision: the Sharings tab of the MoveTo dialog and of the MOVE intent lists the organization drives the user is a member of, next to what is shared with them. A drive the user can only read stays listed and disabled, like a read-only received sharing. Drives the user owns stay out, as they are reachable from My Drive. The PICK picker is unchanged.

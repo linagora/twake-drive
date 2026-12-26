@@ -5,6 +5,7 @@ type PointerFile = {
   mime?: unknown
   metadata?: unknown
   pointer?: unknown
+  trashed?: unknown
 }
 
 /**
@@ -121,12 +122,25 @@ const isMalformedDocsId = (mime: unknown, id: string): boolean =>
   mime === 'application/vnd.twake.docs' &&
   !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
 
+// Until its app makes the new document, a copy still carries the ID of the one
+// it was copied from: opening it would open the original. The store keeps a
+// field missing from an update, so a copy taken in still has copyOf: only equal
+// IDs tell that it is waiting.
+// In the Bin it says nothing: a copy its app refused stays a copy there.
+export const isPendingPointerCopy = (file?: PointerFile | null): boolean =>
+  isProtectedPointer(file) &&
+  !file.trashed &&
+  isRecord(file.pointer) &&
+  Boolean(file.pointer.copyOf) &&
+  file.pointer.copyOf === file.pointer.externalId
+
 export const getProtectedPointerId = ({
   mime,
   pointer
 }: PointerFile & { pointer: unknown }): string | null => {
   if (!isRecord(pointer)) return null
-  const { externalId } = pointer
+  const { externalId, copyOf } = pointer
+  if (copyOf === externalId) return null
   if (!isOpaqueId(externalId) || isMalformedDocsId(mime, externalId))
     return null
   return externalId

@@ -132,6 +132,7 @@
   },
   "Files": {
     "pointer": {
+      "copying": "コピー中",
       "unavailable": "このドキュメントは、Twake Workplace アカウントを使って Twake Docs で開きます。"
     },
     "share": {
