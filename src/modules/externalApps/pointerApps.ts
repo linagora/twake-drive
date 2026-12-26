@@ -103,11 +103,18 @@ export const isProtectedPointer = (
   file?._type === 'io.cozy.files' &&
   'pointer' in file
 
+// Until its app makes the new document, a copy still carries the ID of the one
+// it was copied from: opening it would open the original.
+export const isPendingPointerCopy = (file?: PointerFile | null): boolean =>
+  isProtectedPointer(file) &&
+  isRecord(file.pointer) &&
+  Boolean(file.pointer.copyOf)
+
 export const getProtectedPointerId = ({
   mime,
   pointer
 }: PointerFile & { pointer: unknown }): string | null => {
-  if (!isRecord(pointer)) return null
+  if (!isRecord(pointer) || pointer.copyOf) return null
   const { externalId } = pointer
   // Stack trims Unicode whitespace before storing the opaque ID.
   if (

@@ -1,5 +1,8 @@
 {
   "Files": {
+    "pointer": {
+      "copying": "正在复制"
+    },
     "share": {
       "unavailable": "暂时无法共享。未进行任何更改。"
     }
