@@ -367,3 +367,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the requester of the 2026-12-23 Drive session, pending maintainer review.
 - Why: skip the manual Edit step without changing the existing editor or granting access.
 - Scope: Drive web file lists, excluding public, embedded and trash views. Preview links and manual Edit are unchanged.
+
+## 2026-12-26, [UX] Promise no restore in the remove confirmation of a public page
+
+- Decision: on public pages the confirmation of Remove says the file moves to the Trash and leaves out the line about restoring it. The signed-in app keeps that line.
+- Decided by: the requester of the Claude Code session of 2026-12-26, pending maintainer review.
+- Why: a public page has no Bin and no restore action ([#4604](https://github.com/linagora/twake-drive/issues/4604)). Leaving the line out needs no new text to translate.
+- Scope: Drive web public pages, every way of opening the confirmation.
