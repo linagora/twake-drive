@@ -8,6 +8,7 @@ import AppLike from 'test/components/AppLike'
 import { generateFile } from 'test/generate'
 
 import { trashFiles } from '@/modules/actions/utils'
+import { PublicProvider } from '@/modules/public/PublicProvider'
 
 const setSelectedItems = jest.fn()
 
@@ -23,77 +24,83 @@ jest.mock('modules/actions/utils', () => ({
 }))
 
 describe('DeleteConfirm', () => {
-  const setup = files => {
+  beforeEach(() => jest.clearAllMocks())
+
+  const setup = (files, { isPublic = false } = {}) => {
     const client = createMockClient({})
     const afterConfirmation = jest.fn()
     const onClose = jest.fn()
 
     const renderResult = render(
-      <AppLike client={client}>
-        <DeleteConfirm
-          files={files}
-          afterConfirmation={afterConfirmation}
-          onClose={onClose}
-        />
-      </AppLike>
+      <PublicProvider isPublic={isPublic}>
+        <AppLike client={client}>
+          <DeleteConfirm
+            files={files}
+            afterConfirmation={afterConfirmation}
+            onClose={onClose}
+          />
+        </AppLike>
+      </PublicProvider>
     )
 
     return { client, afterConfirmation, onClose, ...renderResult }
   }
 
-  it('tests the component', async () => {
+  // Intent: confirming Remove sends the listed files to the Trash
+  it('sends the files to the Trash on confirmation', async () => {
     const files = [generateFile({ i: '10', type: 'file' })]
     const { client, afterConfirmation, onClose, getByText } = setup(files)
 
-    expect(getByText('Delete foobar10?')).toBeTruthy()
+    expect(getByText('Delete foobar10?')).toBeInTheDocument()
+    fireEvent.click(getByText('Remove'))
 
-    const confirmButton = getByText('Remove')
-    fireEvent.click(confirmButton)
-
+    expect(onClose).toHaveBeenCalled()
     expect(trashFiles).toHaveBeenCalledWith(
       client,
       files,
       expect.objectContaining({})
     )
-
-    waitFor(() => {
-      expect(afterConfirmation).toHaveBeenCalled()
-      expect(setSelectedItems).toHaveLength(0)
-      expect(onClose).toHaveBeenCalled()
-    })
+    await waitFor(() => expect(afterConfirmation).toHaveBeenCalled())
   })
 
-  it('removes only the deletes file from selection', async () => {
-    const files = Array.from({ length: 10 }, (_, i) =>
+  // Intent: a removed file leaves the selection, the others stay selected
+  it('removes only the deleted file from selection', async () => {
+    const files = Array.from({ length: 3 }, (_, i) =>
       generateFile({ i: i + 1, type: 'file' })
     )
-    const selectedItems = {
-      [files[0].id]: files[0],
-      [files[1].id]: files[1],
-      [files[2].id]: files[2]
-    }
-    const fileToDelete = [files[4]]
-    const { client, afterConfirmation, onClose, getByText } =
-      setup(fileToDelete)
+    const { getByText } = setup([files[1]])
 
-    expect(getByText('Delete foobar5?')).toBeTruthy()
     fireEvent.click(getByText('Remove'))
 
-    expect(trashFiles).toHaveBeenCalledWith(
-      client,
-      fileToDelete,
-      expect.objectContaining({})
-    )
+    await waitFor(() => expect(setSelectedItems).toHaveBeenCalled())
+    const update = setSelectedItems.mock.calls[0][0]
+    expect(
+      update({
+        [files[0].id]: files[0],
+        [files[1].id]: files[1],
+        [files[2].id]: files[2]
+      })
+    ).toEqual({ [files[0].id]: files[0], [files[2].id]: files[2] })
+  })
 
-    waitFor(() => {
-      expect(afterConfirmation).toHaveBeenCalled()
-      expect(onClose).toHaveBeenCalled()
-      expect(setSelectedItems).toHaveBeenCalledWith(expect.any(Function))
+  // Intent: https://github.com/linagora/twake-drive/issues/4604
+  it('promises a restore to a signed-in user', () => {
+    const { queryByText } = setup([generateFile({ i: '1', type: 'file' })])
 
-      const updateFn = setSelectedItems.mock.calls[0][0]
-      const result = updateFn(selectedItems)
+    expect(
+      queryByText('You can still restore it whenever you want.')
+    ).toBeInTheDocument()
+  })
 
-      expect(result).toEqual(selectedItems)
+  // Intent: https://github.com/linagora/twake-drive/issues/4604
+  it('promises no restore to the visitor of a public link', () => {
+    const { queryByText } = setup([generateFile({ i: '1', type: 'file' })], {
+      isPublic: true
     })
+
+    expect(queryByText('It will be moved to the Trash.')).toBeInTheDocument()
+    expect(queryByText('You can still restore it whenever you want.')).toBe(
+      null
+    )
   })
 })
