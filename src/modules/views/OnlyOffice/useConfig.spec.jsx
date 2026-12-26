@@ -291,7 +291,7 @@ describe('useConfig', () => {
           ...officeDoc,
           attributes: {
             ...officeDoc.attributes,
-            instance: 'not a host',
+            instance: '[not-an-address',
             onlyoffice: undefined
           }
         }

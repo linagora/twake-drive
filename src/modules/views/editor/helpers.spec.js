@@ -126,7 +126,7 @@ describe('shouldBeOpenedOnOtherInstance with a host written in another form', ()
     }
   )
 
-  it.each([undefined, 'not a host'])(
+  it.each([undefined, '[not-an-address'])(
     'opens locally when the instance is %p',
     instance => {
       expect(
