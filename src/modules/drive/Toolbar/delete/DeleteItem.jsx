@@ -10,9 +10,16 @@ import { translate } from 'twake-i18n'
 
 import deleteContainer from './delete'
 
-const DeleteItem = ({ t, isSharedWithMe, trashFolder, displayedFolder }) => {
+const DeleteItem = ({
+  t,
+  isSharedWithMe,
+  trashFolder,
+  displayedFolder,
+  onClick
+}) => {
   const handleClick = () => {
     trashFolder(displayedFolder)
+    onClick?.()
   }
 
   const label = isSharedWithMe ? t('toolbar.leave') : t('toolbar.trash')
@@ -31,7 +38,8 @@ DeleteItem.propTypes = {
   t: PropTypes.func.isRequired,
   isSharedWithMe: PropTypes.bool.isRequired,
   trashFolder: PropTypes.func.isRequired,
-  displayedFolder: PropTypes.object.isRequired
+  displayedFolder: PropTypes.object.isRequired,
+  onClick: PropTypes.func
 }
 
 export default compose(translate(), deleteContainer)(DeleteItem)

@@ -163,7 +163,10 @@ export class DrivePage {
     }
   }
 
-  /** The toolbar menu stays open after the click, so it is closed here. */
+  get toolbarMenu(): Locator {
+    return this.page.getByRole('menu')
+  }
+
   async downloadCurrentFolder(): Promise<Download> {
     const menu = await this.openToolbarMenu()
     const download = this.page.waitForEvent('download')
@@ -175,9 +178,19 @@ export class DrivePage {
         )
       })
       .click()
-    const result = await download
-    await this.page.keyboard.press('Escape')
-    return result
+    return await download
+  }
+
+  async addCurrentFolderToFavorites(): Promise<void> {
+    const menu = await this.openToolbarMenu()
+    await menu
+      .getByRole('menuitem', {
+        name: new RegExp(
+          `^${escapeRegExp(t('favorites.label.add'))}$`,
+          'i'
+        )
+      })
+      .click()
   }
 
   /** Sends the folder on display to the Bin from the menu of the toolbar. */
@@ -211,7 +224,7 @@ export class DrivePage {
       .getByTestId('fil-toolbar-files')
       .getByRole('button', { name: t('Toolbar.more') })
       .click()
-    return this.page.getByRole('menu')
+    return this.toolbarMenu
   }
 
   private async confirmTrash(): Promise<void> {

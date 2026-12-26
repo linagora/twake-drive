@@ -88,22 +88,30 @@ const MoreMenu = ({
                 displayedFolder={displayedFolder}
                 folderId={folderId}
               >
-                <ShareItem displayedFolder={displayedFolder} />
+                <ShareItem
+                  displayedFolder={displayedFolder}
+                  onClick={handleClose}
+                />
               </InsideRegularFolder>
             )}
             <InsideRegularFolder
               displayedFolder={displayedFolder}
               folderId={folderId}
             >
-              <DownloadButtonItem files={[displayedFolder]} />
+              <DownloadButtonItem
+                files={[displayedFolder]}
+                onClick={handleClose}
+              />
               <MoveItem
                 displayedFolder={displayedFolder}
                 hasWriteAccess={hasWriteAccess}
+                onClick={handleClose}
               />
               {!isSharedDriveRecipient && (
                 <PersonalizeFolderItem
                   displayedFolder={displayedFolder}
                   hasWriteAccess={hasWriteAccess}
+                  onClick={handleClose}
                 />
               )}
             </InsideRegularFolder>
@@ -114,7 +122,10 @@ const MoreMenu = ({
                 displayedFolder={displayedFolder}
                 folderId={folderId}
               >
-                <FavoritesItem displayedFolder={displayedFolder} />
+                <FavoritesItem
+                  displayedFolder={displayedFolder}
+                  onClick={handleClose}
+                />
               </InsideRegularFolder>
             )}
             {isMobile && flag('drive.sharing-activity.enabled') && (
@@ -129,6 +140,7 @@ const MoreMenu = ({
                 <DeleteItem
                   displayedFolder={displayedFolder}
                   isSharedWithMe={isSharedWithMe}
+                  onClick={handleClose}
                 />
               </InsideRegularFolder>
             )}

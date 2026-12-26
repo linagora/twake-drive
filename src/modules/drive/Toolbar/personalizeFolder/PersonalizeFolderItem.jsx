@@ -12,7 +12,8 @@ import { FolderCustomizerModal } from '@/modules/views/Folder/FolderCustomizer'
 const PersonalizeFolderItem = ({
   displayedFolder,
   hasWriteAccess,
-  onClose
+  onClose,
+  onClick
 }) => {
   const { t } = useI18n()
   const { pushModal, popModal } = useModalContext()
@@ -36,6 +37,7 @@ const PersonalizeFolderItem = ({
         }}
       />
     )
+    onClick?.()
   }
 
   return (
