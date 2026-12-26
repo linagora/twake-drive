@@ -46,6 +46,7 @@ const replaceSelectedItems = (selection, items) => {
  * @property {Function} selectAll Select all items
  * @property {Function} clearSelection Clear all the selected items
  * @property {Function} refreshSelectedItems Replace the selected items with their refreshed version among the given items
+ * @property {Function} dropUnlistedSelectedItems Deselect the items that are not among the given ones
  */
 
 /** @type {import('react').Context<TSelectionContext>} */
@@ -163,6 +164,21 @@ const SelectionProvider = ({
     setSelectionBarOpen(false)
   }, [clearSelection])
 
+  const dropUnlistedSelectedItems = useCallback(
+    items => {
+      const listedIds = new Set(items.map(item => item._id))
+      const selectedEntries = Object.entries(selectedItemsRef.current)
+      const listedEntries = selectedEntries.filter(([id]) => listedIds.has(id))
+      // Writing an unchanged selection would render again on every new list
+      if (listedEntries.length === selectedEntries.length) return
+
+      // Clearing alone leaves a bar opened by a row menu, reading "0 items"
+      if (listedEntries.length === 0) hideSelectionBar()
+      else setSelectedItems(Object.fromEntries(listedEntries))
+    },
+    [hideSelectionBar, setSelectedItems]
+  )
+
   const isSelectionBarVisible = useMemo(() => {
     return Object.keys(selectedItems).length !== 0 || isSelectionBarOpen
   }, [isSelectionBarOpen, selectedItems])
@@ -182,7 +198,8 @@ const SelectionProvider = ({
         toggleSelectAllItems,
         setSelectedItems,
         setIsSelectAll,
-        refreshSelectedItems
+        refreshSelectedItems,
+        dropUnlistedSelectedItems
       }}
     >
       {clearOnLocationChange && (
