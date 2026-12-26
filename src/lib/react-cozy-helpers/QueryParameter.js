@@ -1,13 +1,13 @@
-const arrToObj = (obj = {}, [key, val = true]) => {
-  obj[key] = decodeURIComponent(val)
-  return obj
-}
-
 const getQueryParameter = () =>
-  window.location.search
-    .substring(1)
-    .split('&')
-    .map(varval => varval.split('='))
-    .reduce(arrToObj, {})
+  Object.fromEntries(
+    new URLSearchParams(
+      window.location.search
+        .substring(1)
+        .split('&')
+        // URLSearchParams reads a parameter without "=" as an empty string
+        .map(pair => (pair && !pair.includes('=') ? `${pair}=true` : pair))
+        .join('&')
+    )
+  )
 
 export default getQueryParameter
