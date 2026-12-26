@@ -4,14 +4,14 @@ import { Lexer, getDefaults } from 'marked'
 const MAX_LIST_DEPTH = 8
 const LINK_PROTOCOL = /^(https?:|mailto:)/i
 // The <u> tags of a text are read with it, as its underline
-const HTML_TAG = /(<(?!\/?u>)[^>]*>)/i
+const UNDERLINE_TAG = /^<\/?u>/i
 const SPAN_ATTRIBUTE = /\b(colspan|rowspan)\s*=\s*"?(\d+)/gi
 const LINE_BREAK_TAG = /^<br\s*\/?>$/i
 // A whole answer fenced as text or quoted: the LLM wraps the text it was
 // told to give alone, HTML tables most of all. Code in another language
 // stays code.
-const WRAPPED =
-  /^\s*(```|~~~|""")[ \t]*(?:markdown|md|html|text)?[ \t]*\n([\s\S]*?)\s*\1\s*$/i
+const WRAPPER_START =
+  /^(```|~~~|""")[ \t]*(?:(?:markdown|md|html|text)[ \t]*)?\n/i
 const ENTITIES = {
   amp: '&',
   lt: '<',
@@ -225,8 +225,39 @@ function nestLists(markdown) {
  * @returns {string} the answer without the fence or the quotes the LLM may
  * wrap it in
  */
-export function unwrapAnswer(markdown) {
-  return markdown.match(WRAPPED)?.[2] ?? markdown
+export const unwrapAnswer = markdown => {
+  const answer = markdown.trimStart()
+  const opening = answer.match(WRAPPER_START)
+  if (!opening) return markdown
+
+  const trimmed = answer.trimEnd()
+  const fence = opening[1]
+  if (
+    trimmed.length < opening[0].length + fence.length ||
+    !trimmed.endsWith(fence)
+  ) {
+    return markdown
+  }
+  return trimmed.slice(opening[0].length, -fence.length).trimEnd()
+}
+
+const makeHtmlParts = html => {
+  const parts = []
+  let start = 0
+  let tagStart = html.indexOf('<')
+  while (tagStart !== -1) {
+    if (UNDERLINE_TAG.test(html.slice(tagStart, tagStart + 4))) {
+      tagStart = html.indexOf('<', tagStart + 1)
+      continue
+    }
+    const tagEnd = html.indexOf('>', tagStart + 1)
+    if (tagEnd === -1) break
+    parts.push(html.slice(start, tagStart), html.slice(tagStart, tagEnd + 1))
+    start = tagEnd + 1
+    tagStart = html.indexOf('<', start)
+  }
+  parts.push(html.slice(start))
+  return parts
 }
 
 /**
@@ -343,8 +374,8 @@ export function makeBlocks(markdown, { hasLineBreaks = false } = {}) {
   }
 
   const addHtml = html => {
-    html.split(HTML_TAG).forEach(part => {
-      if (HTML_TAG.test(part)) {
+    makeHtmlParts(html).forEach((part, index) => {
+      if (index % 2 === 1) {
         readHtmlTag(part)
         return
       }

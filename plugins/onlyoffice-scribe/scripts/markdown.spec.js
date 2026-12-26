@@ -1,7 +1,72 @@
-import { makeBlocks, makeLineSpans, makeLines } from './markdown'
+import { Lexer } from 'marked'
+
+import { makeBlocks, makeLineSpans, makeLines, unwrapAnswer } from './markdown'
 
 const paragraph = (...spans) => ({ type: 'paragraph', spans })
 const code = (...lines) => ({ type: 'code', lines })
+
+const expectLinearRuntime = run => {
+  run(4096)
+  const start = performance.now()
+  run(4096)
+  const small = performance.now() - start
+  const largeStart = performance.now()
+  run(32768)
+  const large = performance.now() - largeStart
+
+  // Eight times the input gets twice the linear budget, with room for timer noise.
+  expect(large).toBeLessThan(Math.max(50, small * 16))
+}
+
+describe('unwrapAnswer', () => {
+  it.each(['```', '~~~', '"""'])(
+    'unwraps %s with each supported language',
+    fence => {
+      for (const language of ['', 'markdown', 'md', 'html', 'text', 'MARKDOWN']) {
+        expect(
+          unwrapAnswer(` \n${fence}\t ${language}\t\n  **text**\n \t${fence}\n `)
+        ).toBe('  **text**')
+      }
+    }
+  )
+
+  it.each([
+    ['', ''],
+    [' \nplain text\n ', ' \nplain text\n '],
+    ['```js\ntext\n```', '```js\ntext\n```'],
+    ['```\ntext\n~~~', '```\ntext\n~~~'],
+    ['```\r\ntext\r\n```', '```\r\ntext\r\n```'],
+    ['```\ntext\n``` trailing', '```\ntext\n``` trailing'],
+    ['```\n', '```\n'],
+    ['```\n```', ''],
+    ['```\n \t\n```', ''],
+    ['```\n\ntext\n```', '\ntext'],
+    ['```\ntext```', 'text'],
+    ['```\ntext````', 'text`'],
+    ['```\n```\ntext\n```', '```\ntext'],
+    ['"""\ntext\u00a0\ufeff"""\u2028', 'text']
+  ])('preserves the wrapper semantics of %j', (input, expected) => {
+    expect(unwrapAnswer(input)).toBe(expected)
+  })
+
+  it.each([
+    size => `\`\`\`\ntext${' '.repeat(size)}`,
+    size => `\`\`\`\ntext${' '.repeat(size)}\`\`\`x`,
+    size => `\`\`\`${' '.repeat(size)}x\ntext\n\`\`\``,
+    size => `\`\`\`\n${'`'.repeat(size)}x`
+  ])('leaves a long invalid wrapper unchanged in linear time (%#)', makeInput => {
+    expectLinearRuntime(size => {
+      const input = makeInput(size)
+      expect(unwrapAnswer(input)).toBe(input)
+    })
+  })
+
+  it('unwraps long trailing whitespace in linear time', () => {
+    expectLinearRuntime(size => {
+      expect(unwrapAnswer(`\`\`\`\ntext${' '.repeat(size)}\`\`\``)).toBe('text')
+    })
+  })
+})
 
 describe('makeBlocks', () => {
   it('gives no block for an empty answer', () => {
@@ -548,6 +613,34 @@ describe('makeBlocks', () => {
       ),
       paragraph({ text: 'Un bloc' })
     ])
+  })
+
+  it('keeps underline tags and consumes nested opening brackets up to the next closing bracket', () => {
+    expect(makeBlocks('<div>a <U>b</U><u class="x">c</u> <<span>d</div>')).toEqual([
+      paragraph({ text: 'a ' }, { text: 'b', isUnderline: true }),
+      paragraph({ text: 'c' }, { text: ' ' }),
+      paragraph({ text: 'd' })
+    ])
+  })
+
+  it('keeps unclosed HTML brackets as text', () => {
+    const text = '<'.repeat(64)
+    expect(makeBlocks(`<div>${text}`)).toEqual([paragraph({ text })])
+  })
+
+  it('splits long runs of unclosed HTML brackets in linear time', () => {
+    // Measure the converter's splitting separately from marked's inline tokenizer.
+    const lexInline = jest
+      .spyOn(Lexer, 'lexInline')
+      .mockImplementation(text => [{ type: 'text', text }])
+    try {
+      expectLinearRuntime(size => {
+        const text = '<'.repeat(size)
+        expect(makeBlocks(`<div>${text}`)).toEqual([paragraph({ text })])
+      })
+    } finally {
+      lexInline.mockRestore()
+    }
   })
 })
 
