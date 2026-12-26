@@ -415,6 +415,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the project owner in the local follow-up to Drive #4676.
 - Why: a Drive route can be reached from search or a direct link as well as a folder. That route does not authorize using an ordinary ID that may identify a different document.
 - Scope: no additional query or projection. With the flag off, or for entries without the protected field, the historic logic is unchanged.
+- Superseded for shared drives by 2026-12-25 ("Members of a shared drive open its protected pointers").
 
 ## 2026-12-22, [Architecture] Disable sharing for protected Docs pointers
 
@@ -434,6 +435,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decision: the personal-folder row opens a protected Docs pointer only after sharing data has loaded and the existing folder cache confirms an unbroken path to the personal root. A received or unknown share in that path, a missing ancestor, or a file known as received prevents hand-over.
 - Decided by: the project owner in the local follow-up to Drive #4676.
 - Why: the folder URL alone does not distinguish an owned folder from a locally stored received share. No additional read or decision about access to the Docs document is introduced.
+- Superseded for shared drives by 2026-12-25 ("Members of a shared drive open its protected pointers"): a row of the browsed shared drive folder opens without this ownership check.
 
 ## 2026-12-22, [Architecture] Suppress the viewer sharing panel for protected Docs
 
@@ -460,6 +462,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: the project owner in the local adaptation of Drive #4752 to Stack #5747.
 - Why: Stack selects the pointer writer by manifest MIME, including Grist, and serializes the protected identity separately from writable metadata. The unprojected folder listing and locked SDK already carry it; a cached row can retain a field omitted from a later response, so a cache hit is not proof of what that response serialized. No additional read or authorization is introduced.
 - Scope: Drive's existing SHARE, PICK link, viewer and public restrictions now apply to all protected pointers. A public entry for a protected file shows unavailability before legacy Notes or OnlyOffice routing. Creation, nested actions, embedded OPEN and cozy-viewer's built-in desktop Share are unchanged, and the mobile viewer sheet remains deferred. With the flag off, or for entries without the protected property, the historic routes still apply; ordinary metadata is not a trusted identity.
+- Superseded for shared drives by 2026-12-25 ("Members of a shared drive open its protected pointers"): a row of the browsed shared drive folder opens as well as a verified personal folder row.
 
 ## 2026-12-24, [UX] Hide inapplicable file actions for protected pointers
 
@@ -479,4 +482,11 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 - Decision: with `drive.docs-v2.enabled`, a Docs file or protected pointer clicked while the installed apps are still loading is neither opened nor reported as unavailable. It opens, or tells why it cannot, once the catalogue answers. The click is dropped if the user has moved elsewhere. Every link that goes through `openLink`, favourites included, then shows the same unavailability message as a row of the file list.
 - Why: before the catalogue answers, "no app opens this document" cannot be told from "not known yet", and reporting it as unavailable was wrong.
-- Scope: `useFileLink`, `FileOpener`, `FileLink`, `FavoriteListItem`. A catalogue that failed to load is treated as before. A protected pointer clicked on a folder row before the sharing data has loaded waits the same way, and nothing is handed over before that data is there; if it fails to load, the click reports the entry as unavailable.
+- Scope: `useFileLink`, `FileOpener`, `FileLink`, `FavoriteListItem`. A catalogue that failed to load is treated as before. A protected pointer clicked on a row of the user's own folder before the sharing data has loaded waits the same way, and nothing is handed over before that data is there; if it fails to load, the click reports the entry as unavailable. A row of a shared drive folder does not wait for that data.
+
+## 2026-12-25, [Product] Members of a shared drive open its protected pointers
+
+- Decision: superseding the scope of 2026-12-22 ("Keep protected Docs opening on the personal folder row") for shared drives, with `drive.docs-v2.enabled` a protected pointer opens from a row of the shared drive folder being browsed, for every member of the drive: the row's `driveId` and `dir_id` are the drive and folder of the route. Ownership is not checked there. Search hits, direct links, public views and ordinary metadata stay refused, as in the personal folder.
+- Decided by: Crash-- (CTO), 2026-12-25
+- Why: a document of Docs or Grist put in a shared drive is meant for its members, and the app of the document already decides what each of them may do with it. The identity still comes only from the protected field of a row the stack listed for that folder.
+- Scope: `useFileLink` on folder rows of shared drives, Space embed included. The viewer of a shared drive and the other restrictions of 2026-12-22 are unchanged.
