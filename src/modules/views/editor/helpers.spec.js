@@ -90,6 +90,55 @@ describe('shouldBeOpenedOnOtherInstance', () => {
   })
 })
 
+describe('shouldBeOpenedOnOtherInstance with a host written in another form', () => {
+  const openAnswer = instance => ({ data: { attributes: { instance } } })
+
+  it.each([
+    ['[2001:db8::1]', 'http://[2001:db8::1]'],
+    ['[::1]:8080', 'http://[::1]:8080'],
+    ['Alice.Cozy.Localhost:8080', 'http://alice.cozy.localhost:8080'],
+    ['aliçe.cozy.example', 'https://xn--alie-2oa.cozy.example']
+  ])('keeps %s on its own instance %s', (instance, instanceUri) => {
+    expect(
+      shouldBeOpenedOnOtherInstance(openAnswer(instance), instanceUri)
+    ).toBe(false)
+  })
+
+  it.each([
+    ['[2001:db8::2]', 'http://[2001:db8::1]'],
+    ['Bob.Cozy.Localhost:8080', 'http://alice.cozy.localhost:8080'],
+    ['alice.cozy.example', 'https://xn--alie-2oa.cozy.example']
+  ])('sends %s away from another instance %s', (instance, instanceUri) => {
+    expect(
+      shouldBeOpenedOnOtherInstance(openAnswer(instance), instanceUri)
+    ).toBe(true)
+  })
+
+  it.each([{ data: {} }, { data: null }])(
+    'opens locally when the answer is %j',
+    answer => {
+      expect(
+        shouldBeOpenedOnOtherInstance(
+          answer,
+          'http://alice.cozy.localhost:8080'
+        )
+      ).toBe(false)
+    }
+  )
+
+  it.each([undefined, '[not-an-address'])(
+    'opens locally when the instance is %p',
+    instance => {
+      expect(
+        shouldBeOpenedOnOtherInstance(
+          openAnswer(instance),
+          'http://alice.cozy.localhost:8080'
+        )
+      ).toBe(false)
+    }
+  )
+})
+
 describe('makePublicEditorUrl', () => {
   const attributes = {
     protocol: 'https',
