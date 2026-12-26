@@ -601,15 +601,21 @@ describe('useFileLink on a protected pointer', () => {
       }
     )
 
+    // In the Space frame, only a link targeting a new tab keeps Drive in place
     it.each([
-      '/sharings/drives/shareddrive/shared-drive/folder-id',
-      '/embed/sharings/shared-drive/folder-id'
-    ])('opens the protected ID from the drive folder route %s', pathname => {
-      const link = renderLink({ file: inDrive(pointerFile), pathname })
+      [drivePath, false],
+      ['/sharings/drives/shareddrive/shared-drive/folder-id', false],
+      ['/embed/sharings/shared-drive/folder-id', true]
+    ])(
+      'opens the protected ID from the drive folder route %s',
+      (pathname, openInNewTab) => {
+        const link = renderLink({ file: inDrive(pointerFile), pathname })
 
-      expect(link.href).toBe(`${clientUrl}/docs/${externalId}/`)
-      expect(link.unavailable).toBe(false)
-    })
+        expect(link.href).toBe(`${clientUrl}/docs/${externalId}/`)
+        expect(link.unavailable).toBe(false)
+        expect(link.openInNewTab).toBe(openInNewTab)
+      }
+    )
 
     it.each<[string, NonNullable<Parameters<typeof renderLink>[0]>]>([
       ['a row of another drive', { pathname: '/shareddrive/other/folder-id' }],
