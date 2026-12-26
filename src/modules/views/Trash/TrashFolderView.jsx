@@ -1,7 +1,7 @@
 import React from 'react'
 import { useNavigate, Navigate, Outlet, useLocation } from 'react-router-dom'
 
-import { useQuery, useClient } from 'cozy-client'
+import { useQuery, useClient, hasQueryBeenLoaded } from 'cozy-client'
 import { useSharingContext } from 'cozy-sharing'
 import { makeActions } from 'cozy-ui/transpiled/react/ActionsMenu/Actions'
 import { Content } from 'cozy-ui/transpiled/react/Layout'
@@ -16,6 +16,7 @@ import FolderViewBodyVz from '../Folder/virtualized/FolderViewBody'
 import Oops from '@/components/Error/Oops'
 import useHead from '@/components/useHead'
 import { SORT_BY_UPDATE_DATE } from '@/config/sort'
+import { TRASH_DIR_ID } from '@/constants/config'
 import { useCurrentFolderId, useDisplayedFolder, useFolderSort } from '@/hooks'
 import { restore, selectAllItems } from '@/modules/actions'
 import AddMenuProvider from '@/modules/drive/AddMenu/AddMenuProvider'
@@ -76,6 +77,13 @@ export const TrashFolderView = () => {
     enabled: isTrashFolder
   })
 
+  // Only the Bin root: emptying from one of its folders empties the whole Bin
+  const isTrashEmpty =
+    currentFolderId === TRASH_DIR_ID &&
+    [foldersResult, filesResult].every(
+      query => hasQueryBeenLoaded(query) && query.data.length === 0
+    )
+
   const actions = makeActions([selectAllItems, restore, destroy], {
     client,
     t,
@@ -115,7 +123,7 @@ export const TrashFolderView = () => {
       <Content className={isMobile ? '' : 'u-pt-1'}>
         <FolderViewHeader>
           <TrashBreadcrumb currentFolderId={currentFolderId} />
-          <TrashToolbar />
+          <TrashToolbar isTrashEmpty={isTrashEmpty} />
         </FolderViewHeader>
         {!isMobile ? (
           <FolderViewBodyVz
