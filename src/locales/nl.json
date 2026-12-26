@@ -85,8 +85,7 @@
     "title_drive": "Schijf",
     "title_recent": "Recent",
     "title_shared": "Gedeeld door mij",
-    "title_activity": "Activiteit",
-    "title_trash": "Prullenbak"
+    "title_activity": "Activiteit"
   },
   "toolbar": {
     "menu_create_excalidraw": "Excalidraw",
@@ -254,6 +253,7 @@
     "item_drive": "Mijn Drive",
     "item_downloads": "Downloads",
     "item_sharings": "Gedeeld",
+    "item_trash": "Prullenbak",
     "item_file_picker": "Bestand kiezen"
   },
   "Viewer": {
