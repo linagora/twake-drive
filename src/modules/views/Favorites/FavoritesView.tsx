@@ -15,6 +15,7 @@ import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
+import useHead from '@/components/useHead'
 import { ROOT_DIR_ID } from '@/constants/config'
 import { useFolderSort } from '@/hooks'
 import { useModalContext } from '@/lib/ModalContext'
@@ -57,6 +58,7 @@ const FavoritesView: FC = () => {
   const dispatch = useDispatch()
   const { showAlert } = useAlert()
   const [sortOrder, setSortOrder, isSettingsLoaded] = useFolderSort('favorites')
+  useHead({ title: t('breadcrumb.title_favorites') })
 
   const favoritesQuery = buildFavoritesQuery({
     sortAttribute: sortOrder.attribute,
