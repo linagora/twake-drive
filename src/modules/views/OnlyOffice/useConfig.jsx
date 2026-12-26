@@ -97,11 +97,18 @@ const useConfig = () => {
       return
     }
 
-    const { onlyoffice } = data.data.attributes
+    // A redirect answer has no editor config, and we stay here when its
+    // address is unreadable.
+    const onlyoffice = data?.data?.attributes?.onlyoffice
+    if (!onlyoffice?.document) {
+      setStatus('viewer')
+      return
+    }
+
     const isPdfDoc =
       isPdf(data.data) ||
-      onlyoffice?.documentType === 'pdf' ||
-      onlyoffice?.document?.fileType === 'pdf'
+      onlyoffice.documentType === 'pdf' ||
+      onlyoffice.document.fileType === 'pdf'
     if (
       !isOfficeEnabled(isDesktop) ||
       (isPdfDoc && !canOpenPdfWithOnlyOffice(isOfficeEnabled(isDesktop)))

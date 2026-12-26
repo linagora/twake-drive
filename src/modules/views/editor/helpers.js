@@ -89,7 +89,7 @@ export const updateFileBinary = (client, file, content, contentType) =>
  */
 export const shouldBeOpenedOnOtherInstance = ({ data }, instanceUri) => {
   if (!instanceUri) return false
-  const { instance } = data.attributes
+  const instance = data?.attributes?.instance
   // new URL('http://undefined') is valid and would send the user there.
   if (typeof instance !== 'string') return false
   // Parse both sides alike: case, punycode and IPv6 brackets then compare equal.

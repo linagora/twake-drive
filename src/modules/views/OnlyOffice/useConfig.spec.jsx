@@ -93,7 +93,7 @@ const setup = ({
   driveId = null,
   sharing = null,
   isInIntent = false,
-  serverUrl = data.data.attributes.onlyoffice?.url,
+  serverUrl = data.data.attributes?.onlyoffice?.url,
   lang = 'fr'
 } = {}) => {
   useI18n.mockReturnValue({ lang })
@@ -107,7 +107,9 @@ const setup = ({
         ...data.data,
         attributes: {
           ...data.data.attributes,
-          onlyoffice: { ...data.data.attributes.onlyoffice, url: serverUrl }
+          ...(data.data.attributes.onlyoffice && {
+            onlyoffice: { ...data.data.attributes.onlyoffice, url: serverUrl }
+          })
         }
       }
     },
@@ -279,6 +281,42 @@ describe('useConfig', () => {
         })
       })
     )
+  })
+
+  // A shared document held elsewhere: the stack sends no editor config
+  it('selects the viewer when the other instance has an unreadable address', async () => {
+    const { result } = setup({
+      data: {
+        data: {
+          ...officeDoc,
+          attributes: {
+            ...officeDoc.attributes,
+            instance: 'not a host',
+            onlyoffice: undefined
+          }
+        }
+      }
+    })
+
+    await waitFor(() => expect(result.current.status).toBe('viewer'))
+
+    expect(replaceLocation).not.toHaveBeenCalled()
+  })
+
+  it('selects the viewer when the answer has no attributes', async () => {
+    useFetchJSON.mockReturnValue({ data: { data: {} }, fetchStatus: 'loaded' })
+    useI18n.mockReturnValue({ lang: 'fr' })
+    useClient.mockReturnValue({
+      getStackClient: () => ({ uri: 'https://bob.cozy.example' })
+    })
+    useBreakpoints.mockReturnValue({ isDesktop: true })
+    useSharingContext.mockReturnValue({ getSharingById: () => null })
+    useEditorAuthor.mockReturnValue({ author: 'Bob', isLoading: false })
+    useOnlyOfficeContext.mockReturnValue({ fileId: '123' })
+
+    const { result } = renderHook(() => useConfig())
+
+    await waitFor(() => expect(result.current.status).toBe('viewer'))
   })
 
   it('selects the viewer when PDF editing via OnlyOffice is disabled', async () => {

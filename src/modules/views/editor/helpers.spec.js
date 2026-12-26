@@ -90,7 +90,6 @@ describe('shouldBeOpenedOnOtherInstance', () => {
   })
 })
 
-// https://github.com/linagora/twake-drive/issues/4491
 describe('shouldBeOpenedOnOtherInstance with a host written in another form', () => {
   const openAnswer = instance => ({ data: { attributes: { instance } } })
 
@@ -114,6 +113,18 @@ describe('shouldBeOpenedOnOtherInstance with a host written in another form', ()
       shouldBeOpenedOnOtherInstance(openAnswer(instance), instanceUri)
     ).toBe(true)
   })
+
+  it.each([{ data: {} }, { data: null }])(
+    'opens locally when the answer is %j',
+    answer => {
+      expect(
+        shouldBeOpenedOnOtherInstance(
+          answer,
+          'http://alice.cozy.localhost:8080'
+        )
+      ).toBe(false)
+    }
+  )
 
   it.each([undefined, 'not a host'])(
     'opens locally when the instance is %p',
