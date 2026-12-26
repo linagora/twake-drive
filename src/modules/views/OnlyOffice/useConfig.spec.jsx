@@ -475,9 +475,14 @@ describe('useConfig', () => {
     expect(result.current.config).toBeUndefined()
   })
 
-  it.each([null, 'received-drive'])(
+  // The stack sends no editor config for a classic share held elsewhere
+  it.each([
+    [null, officeDoc.attributes.onlyoffice],
+    ['received-drive', officeDoc.attributes.onlyoffice],
+    [null, undefined]
+  ])(
     'sends a document resolved elsewhere to its owner before loading sharing %s',
-    async driveId => {
+    async (driveId, onlyoffice) => {
       setup({
         driveId,
         data: {
@@ -485,6 +490,7 @@ describe('useConfig', () => {
             ...officeDoc,
             attributes: {
               ...officeDoc.attributes,
+              onlyoffice,
               protocol: 'https',
               instance: 'alice.cozy.example',
               subdomain: 'flat',
