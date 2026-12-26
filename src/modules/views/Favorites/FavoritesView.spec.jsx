@@ -15,11 +15,11 @@ jest.mock('cozy-sharing', () => ({
 // The list, the toolbar and the add button play no part in the tab title
 jest.mock('@/modules/views/Folder/virtualized/FolderViewBody', () => ({
   __esModule: true,
-  default: (): null => null
+  default: () => null
 }))
 jest.mock('@/modules/drive/Toolbar', () => ({
   __esModule: true,
-  default: (): null => null
+  default: () => null
 }))
 
 describe('FavoritesView', () => {
