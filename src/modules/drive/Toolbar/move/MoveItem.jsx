@@ -10,7 +10,7 @@ import { useI18n } from 'twake-i18n'
 
 import { navigateToModalWithMultipleFile } from '@/modules/actions/helpers'
 
-const MoveItem = ({ displayedFolder, hasWriteAccess }) => {
+const MoveItem = ({ displayedFolder, hasWriteAccess, onClick }) => {
   const { t } = useI18n()
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
@@ -28,6 +28,7 @@ const MoveItem = ({ displayedFolder, hasWriteAccess }) => {
       path: 'move',
       search
     })
+    onClick?.()
   }
 
   const label = isMobile
