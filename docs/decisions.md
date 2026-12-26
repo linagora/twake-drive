@@ -490,3 +490,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-25
 - Why: a document of Docs or Grist put in a shared drive is meant for its members, and the app of the document already decides what each of them may do with it. The identity still comes only from the protected field of a row the stack listed for that folder.
 - Scope: `useFileLink` on folder rows of shared drives, Space embed included. The viewer of a shared drive and the other restrictions of 2026-12-22 are unchanged.
+
+## 2026-12-26, [UX] A copy waiting for its document does not open
+
+- Decision: with `drive.docs-v2.enabled`, a protected pointer that carries `pointer.copyOf` opens from no row. Its row says "Copy in progress", and a click only shows that message.
+- Decided by: Crash-- (CTO), 2026-12-26
+- Why: until Docs or Grist creates the new document, the copy still carries the identity of the document copied ([cozy-stack#5763](https://github.com/linagora/cozy-stack/pull/5763)), so opening it opens the original. A copy the app never takes in would do so for good.
+- Scope: `useFileLink` and the file name of list rows and grid cards. It adds to 2026-12-22 and 2026-12-25: once the copy has its own document, it opens under those rules.

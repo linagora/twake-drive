@@ -150,6 +150,9 @@
     "create-cozy": "Tạo Twake của tôi"
   },
   "Files": {
+    "pointer": {
+      "copying": "Đang sao chép"
+    },
     "share": {
       "unavailable": "Hiện không thể chia sẻ. Không có thay đổi nào được thực hiện.",
       "cta": "Chia sẻ",

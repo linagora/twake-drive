@@ -9,6 +9,7 @@ import styles from '@/styles/filelist.styl'
 
 import { useThumbnailSizeContext } from '@/lib/ThumbnailSizeContext'
 import RenameInput from '@/modules/drive/RenameInput'
+import { isPendingPointerCopy } from '@/modules/externalApps/pointerApps'
 import { useParentFolderPath } from '@/modules/filelist/FileParentFolderContext'
 import { getFileNameAndExtension, isInfected } from '@/modules/filelist/helpers'
 import FileThumbnail from '@/modules/filelist/icons/FileThumbnail'
@@ -49,9 +50,9 @@ const FileName = ({
 
   const getParentFolderPath = useParentFolderPath()
   const parentFolderPath = getParentFolderPath(attributes)
-  const hidePath = withFilePath
-    ? !parentFolderPath
-    : isDirectory(attributes) || !isMobile
+  const hidePath =
+    !isPendingPointerCopy(attributes) &&
+    (withFilePath ? !parentFolderPath : isDirectory(attributes) || !isMobile)
 
   const infected = isInfected(attributes)
 

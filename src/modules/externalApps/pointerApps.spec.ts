@@ -9,6 +9,7 @@ import {
   creatablePointerApps,
   fillRoute,
   getProtectedPointerId,
+  isPendingPointerCopy,
   normalizePointerApps,
   pointerAppOf,
   pointerOpenURLOf
@@ -174,6 +175,41 @@ describe('pointerApps', () => {
       getProtectedPointerId({
         mime: gristng.pointers[0].mime,
         pointer: { externalId }
+      })
+    ).toBeNull()
+  })
+
+  it.each([
+    ['a document ID', 'source', true],
+    ['a malformed value', 42, true],
+    ['an empty string', '', false],
+    ['no value', undefined, false]
+  ])('tells a pending copy by %s in copyOf', (_, copyOf, expected) => {
+    flagMock.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    const file = {
+      _type: 'io.cozy.files',
+      pointer: { externalId: 'source', copyOf }
+    }
+
+    expect(isPendingPointerCopy(file)).toBe(expected)
+  })
+
+  it('knows no pending copy with drive.docs-v2.enabled off', () => {
+    flagMock.mockImplementation(() => false)
+
+    expect(
+      isPendingPointerCopy({
+        _type: 'io.cozy.files',
+        pointer: { externalId: 'source', copyOf: 'source' }
+      })
+    ).toBe(false)
+  })
+
+  it('hands out no ID for a pending copy', () => {
+    expect(
+      getProtectedPointerId({
+        mime: gristng.pointers[0].mime,
+        pointer: { externalId: 'source', copyOf: 'source' }
       })
     ).toBeNull()
   })

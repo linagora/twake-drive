@@ -150,6 +150,9 @@
     "create-cozy": "Crea il mio Twake"
   },
   "Files": {
+    "pointer": {
+      "copying": "Copia in corso"
+    },
     "share": {
       "unavailable": "Al momento non è possibile condividere. Non è stato modificato nulla.",
       "cta": "Condividi",

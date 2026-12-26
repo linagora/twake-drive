@@ -121,6 +121,9 @@
     "sharings_tab_drives": "Dyski"
   },
   "Files": {
+    "pointer": {
+      "copying": "Trwa kopiowanie"
+    },
     "share": {
       "unavailable": "Udostępnianie jest chwilowo niedostępne. Nic nie zostało zmienione.",
       "cta": "Udostępnij",

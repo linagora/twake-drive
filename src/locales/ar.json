@@ -119,6 +119,9 @@
     "sharings_tab_drives": "محركات الأقراص"
   },
   "Files": {
+    "pointer": {
+      "copying": "جارٍ النسخ"
+    },
     "share": {
       "unavailable": "المشاركة غير متاحة حاليًا. لم يتم تغيير أي شيء.",
       "cta": "شارك",

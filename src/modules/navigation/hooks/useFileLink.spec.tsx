@@ -395,6 +395,27 @@ describe('useFileLink on a protected pointer', () => {
     fromFolderRow?: boolean
     personalFolderId?: string | null
   } = {}): ReturnType<typeof useFileLink>['link'] =>
+    renderFileLink({
+      file,
+      pathname,
+      isPublic,
+      fromFolderRow,
+      personalFolderId
+    }).result.current.link
+
+  const renderFileLink = ({
+    file = pointerFile,
+    pathname = folderPath,
+    isPublic = false,
+    fromFolderRow = true,
+    personalFolderId = 'folder-id'
+  }: {
+    file?: IOCozyFile & { driveId?: string; pointer?: unknown }
+    pathname?: string
+    isPublic?: boolean
+    fromFolderRow?: boolean
+    personalFolderId?: string | null
+  } = {}): RenderHookResult<ReturnType<typeof useFileLink>, unknown> =>
     renderHook(() => useFileLink(file, { fromFolderRow }), {
       wrapper: ({ children }: { children: React.ReactNode }) => (
         <MemoryRouter future={ROUTER_FUTURE_FLAGS} initialEntries={[pathname]}>
@@ -427,7 +448,7 @@ describe('useFileLink on a protected pointer', () => {
           </PublicProvider>
         </MemoryRouter>
       )
-    }).result.current.link
+    })
 
   const expectUnavailableInDrive = (
     link: ReturnType<typeof useFileLink>['link']
@@ -439,7 +460,10 @@ describe('useFileLink on a protected pointer', () => {
   }
 
   beforeEach(() => {
-    sharingContextMock.mockReturnValue({ allLoaded: true, isOwner: () => true })
+    sharingContextMock.mockReturnValue({
+      allLoaded: true,
+      isOwner: () => true
+    })
     flagMock.mockImplementation((name: string) => {
       if (name === docsng.client_url_flag) return clientUrl
       if (name === gristng.client_url_flag) return gristUrl
@@ -727,6 +751,79 @@ describe('useFileLink on a protected pointer', () => {
     expect(link.app).toBe('grist')
     expect(link.to.pathname).toBe(`/bridge/grist/${metadata.externalId}`)
     expect(link.unavailable).toBe(false)
+  })
+
+  describe('on a copy waiting for its document', () => {
+    const copy = {
+      ...pointerFile,
+      pointer: { externalId, copyOf: externalId }
+    }
+    const drivePath = '/shareddrive/shared-drive/folder-id'
+
+    it.each<[string, string, string | undefined]>([
+      ['the own personal folder', folderPath, undefined],
+      ['a shared drive', drivePath, 'shared-drive'],
+      ['a Space', '/embed/sharings/shared-drive/folder-id', 'shared-drive']
+    ])('says so and opens nothing from a row of %s', (_, pathname, driveId) => {
+      const openWindow = jest.spyOn(window, 'open').mockReturnValue(null)
+      openWindow.mockClear()
+      showAlert.mockClear()
+      const { href: location } = window.location
+      const { result } = renderFileLink({
+        file: { ...copy, driveId },
+        pathname
+      })
+
+      expect(result.current.link.unavailable).toBe(true)
+      expect(result.current.link.openInNewTab).toBe(false)
+      expect(result.current.link.href).not.toContain(externalId)
+      for (const ctrlKey of [false, true]) {
+        act(() => {
+          result.current.openLink({ ctrlKey } as React.MouseEvent<HTMLElement>)
+        })
+      }
+
+      expect(showAlert.mock.calls).toEqual(
+        Array(2).fill([
+          { message: 'Files.pointer.copying', severity: 'secondary' }
+        ])
+      )
+      expect(openWindow).not.toHaveBeenCalled()
+      expect(window.location.href).toBe(location)
+    })
+
+    it('answers at once on a shared drive row while the catalogue loads', () => {
+      usePointerAppsMock.mockReturnValue({
+        apps: [],
+        loaded: false,
+        failed: false
+      })
+
+      const link = renderLink({
+        file: { ...copy, driveId: 'shared-drive' },
+        pathname: drivePath
+      })
+
+      expect(link.isPending).toBe(false)
+      expect(link.unavailable).toBe(true)
+    })
+
+    it('answers at once while the catalogue and the sharing data load', () => {
+      sharingContextMock.mockReturnValue({
+        allLoaded: false,
+        isOwner: () => true
+      })
+      usePointerAppsMock.mockReturnValue({
+        apps: [],
+        loaded: false,
+        failed: false
+      })
+
+      const link = renderLink({ file: copy })
+
+      expect(link.isPending).toBe(false)
+      expect(link.unavailable).toBe(true)
+    })
   })
 
   it('opens the protected ID from a fresh SDK folder row and distinguishes a cached merge', async () => {

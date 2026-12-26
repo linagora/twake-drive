@@ -127,6 +127,9 @@
     "create-cozy": "建立我的 Twake"
   },
   "Files": {
+    "pointer": {
+      "copying": "正在複製"
+    },
     "share": {
       "unavailable": "目前無法分享。未進行任何變更。",
       "cta": "分享",
