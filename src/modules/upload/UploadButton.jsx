@@ -62,7 +62,7 @@ const UploadButtonBase = ({
       variant={buttonVariant}
       disabled={disabled}
       style={
-        buttonVariant === 'primary'
+        buttonVariant === 'primary' && !disabled
           ? {
               color: 'var(--primaryTextColor)',
               backgroundColor: 'var(--paperBackgroundColor)'
