@@ -45,40 +45,42 @@ const isPointerPath = (value: unknown): value is string =>
   !value.startsWith('//') &&
   !value.includes('\\')
 
+const normalizeRoute = (route: unknown): PointerRoute[] => {
+  if (!isRecord(route) || !isNonEmptyString(route.mime)) return []
+  return [
+    {
+      mime: route.mime,
+      ...(isPointerPath(route.open) && { open: route.open }),
+      ...(isPointerPath(route.create) && { create: route.create })
+    }
+  ]
+}
+
+const normalizeApp = (app: unknown): PointerAppManifest[] => {
+  if (
+    !isRecord(app) ||
+    !isNonEmptyString(app.slug) ||
+    !Array.isArray(app.pointers)
+  )
+    return []
+  const pointers = app.pointers.flatMap(normalizeRoute)
+  if (!pointers.length) return []
+  const { client_url_flag, ...manifest } = app
+  return [
+    {
+      ...manifest,
+      slug: app.slug,
+      name: typeof app.name === 'string' ? app.name : app.slug,
+      ...(isNonEmptyString(client_url_flag) && { client_url_flag }),
+      pointers
+    }
+  ]
+}
+
 export const normalizePointerApps = (
   catalogue: unknown
-): PointerAppManifest[] => {
-  if (!Array.isArray(catalogue)) return []
-  return catalogue.flatMap((app: unknown) => {
-    if (
-      !isRecord(app) ||
-      !isNonEmptyString(app.slug) ||
-      !Array.isArray(app.pointers)
-    )
-      return []
-    const pointers = app.pointers.flatMap((route: unknown): PointerRoute[] => {
-      if (!isRecord(route) || !isNonEmptyString(route.mime)) return []
-      return [
-        {
-          mime: route.mime,
-          ...(isPointerPath(route.open) && { open: route.open }),
-          ...(isPointerPath(route.create) && { create: route.create })
-        }
-      ]
-    })
-    if (!pointers.length) return []
-    const { client_url_flag, ...manifest } = app
-    return [
-      {
-        ...manifest,
-        slug: app.slug,
-        name: typeof app.name === 'string' ? app.name : app.slug,
-        ...(isNonEmptyString(client_url_flag) && { client_url_flag }),
-        pointers
-      }
-    ]
-  })
-}
+): PointerAppManifest[] =>
+  Array.isArray(catalogue) ? catalogue.flatMap(normalizeApp) : []
 
 /** A path of the manifest with its placeholders replaced, each value URL-encoded. */
 export const fillRoute = (
@@ -103,25 +105,29 @@ export const isProtectedPointer = (
   file?._type === 'io.cozy.files' &&
   'pointer' in file
 
+const isOpaqueId = (value: unknown): value is string => {
+  // Stack trims Unicode whitespace before storing the opaque ID.
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    /^\p{White_Space}|\p{White_Space}$/u.test(value)
+  )
+    return false
+  // URL parsing removes standalone dot segments instead of preserving the ID.
+  return value !== '.' && value !== '..'
+}
+
+const isMalformedDocsId = (mime: unknown, id: string): boolean =>
+  mime === 'application/vnd.twake.docs' &&
+  !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
+
 export const getProtectedPointerId = ({
   mime,
   pointer
 }: PointerFile & { pointer: unknown }): string | null => {
   if (!isRecord(pointer)) return null
   const { externalId } = pointer
-  // Stack trims Unicode whitespace before storing the opaque ID.
-  if (
-    typeof externalId !== 'string' ||
-    externalId === '' ||
-    /^\p{White_Space}|\p{White_Space}$/u.test(externalId)
-  )
-    return null
-  // URL parsing removes standalone dot segments instead of preserving the ID.
-  if (externalId === '.' || externalId === '..') return null
-  if (
-    mime === 'application/vnd.twake.docs' &&
-    !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(externalId)
-  )
+  if (!isOpaqueId(externalId) || isMalformedDocsId(mime, externalId))
     return null
   return externalId
 }

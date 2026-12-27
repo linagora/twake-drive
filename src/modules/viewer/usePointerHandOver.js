@@ -32,14 +32,24 @@ export const useBrowsableFiles = (files, fileId) => {
   }, [files, fileId, apps])
 }
 
+const hasLegacyClaim = file =>
+  !isProtectedPointer(file) && Boolean(file?.metadata?.externalId)
+
+const getCatalogueState = ({ shouldResolve, loaded, failed }) => {
+  const isUnsettled = shouldResolve && !loaded
+  return {
+    isAppPending: isUnsettled && !failed,
+    isAppFailed: isUnsettled && failed
+  }
+}
+
 /**
  * Hands a pointer over to its app, as a click in a list does, whatever led to
  * the viewer. Embedded OPEN and nested actions can inspect the MIME claim
  * without redirecting the viewer.
  */
 export const usePointerHandOver = (file, { enabled, handOver }) => {
-  const shouldResolve =
-    enabled && !isProtectedPointer(file) && Boolean(file?.metadata?.externalId)
+  const shouldResolve = enabled && hasLegacyClaim(file)
   const { apps, loaded, failed } = usePointerApps({ enabled: shouldResolve })
   const isAmbiguous =
     shouldResolve && pointerAppOf({ apps, file }) === 'ambiguous'
@@ -48,11 +58,15 @@ export const usePointerHandOver = (file, { enabled, handOver }) => {
   useEffect(() => {
     if (url) replaceLocation(url)
   }, [url])
-  const isAppPending = shouldResolve && !loaded && !failed
+  const { isAppPending, isAppFailed } = getCatalogueState({
+    shouldResolve,
+    loaded,
+    failed
+  })
   return {
     isAmbiguous,
     isAppPending,
-    isAppFailed: shouldResolve && !loaded && failed,
+    isAppFailed,
     isHandingOver: handOver && (Boolean(url) || isAppPending)
   }
 }
