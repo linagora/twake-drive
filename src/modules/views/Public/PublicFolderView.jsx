@@ -49,6 +49,11 @@ import PublicToolbar from '@/modules/public/PublicToolbar'
 import Dropzone from '@/modules/upload/Dropzone'
 import DropzoneDnD from '@/modules/upload/DropzoneDnD'
 
+const rootBreadcrumbPath = {
+  id: ROOT_DIR_ID,
+  name: 'Public'
+}
+
 const fetchParentFolder = async ({ client, folderId }) => {
   try {
     return await fetchFolder({ client, folderId })
@@ -158,11 +163,6 @@ const PublicFolderView = ({ sharedDocumentId }) => {
     ],
     actionOptions
   )
-
-  const rootBreadcrumbPath = {
-    id: ROOT_DIR_ID,
-    name: 'Public'
-  }
 
   const isFabDisplayed = useFabOnMobile(hasWritePermissions)
 

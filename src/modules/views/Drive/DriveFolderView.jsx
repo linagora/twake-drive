@@ -53,6 +53,40 @@ import { filterOutReceivedShares } from '@/modules/views/Folder/syncHelpers'
 import FolderViewBodyVz from '@/modules/views/Folder/virtualized/FolderViewBody'
 import { useResumeUploadFromFlagship } from '@/modules/views/Upload/useResumeFromFlagship'
 
+const DriveFolderViewBody = ({
+  isMobile,
+  actions,
+  queryResults,
+  currentFolderId,
+  displayedFolder,
+  canWrite,
+  orderProps
+}) => (
+  <PersonalFolderProvider folderId={currentFolderId}>
+    {!isMobile ? (
+      <FolderViewBodyVz
+        actions={actions}
+        queryResults={queryResults}
+        currentFolderId={currentFolderId}
+        displayedFolder={displayedFolder}
+        canDrag={canWrite}
+        canUpload={canWrite}
+        orderProps={orderProps}
+      />
+    ) : (
+      <FolderViewBody
+        actions={actions}
+        queryResults={queryResults}
+        canSort
+        currentFolderId={currentFolderId}
+        displayedFolder={displayedFolder}
+        canUpload={canWrite}
+        orderProps={orderProps}
+      />
+    )}
+  </PersonalFolderProvider>
+)
+
 const DriveFolderView = () => {
   const base = useFolderViewBase()
   const { t } = base
@@ -181,29 +215,15 @@ const DriveFolderView = () => {
                 toggleThumbnailSize={toggleThumbnailSize}
               />
             </FolderViewHeader>
-            <PersonalFolderProvider folderId={currentFolderId}>
-              {!base.isMobile ? (
-                <FolderViewBodyVz
-                  actions={actions}
-                  queryResults={allResults}
-                  currentFolderId={currentFolderId}
-                  displayedFolder={displayedFolder}
-                  canDrag={canWriteToCurrentFolder}
-                  canUpload={canWriteToCurrentFolder}
-                  orderProps={orderProps}
-                />
-              ) : (
-                <FolderViewBody
-                  actions={actions}
-                  queryResults={allResults}
-                  canSort
-                  currentFolderId={currentFolderId}
-                  displayedFolder={displayedFolder}
-                  canUpload={canWriteToCurrentFolder}
-                  orderProps={orderProps}
-                />
-              )}
-            </PersonalFolderProvider>
+            <DriveFolderViewBody
+              isMobile={base.isMobile}
+              actions={actions}
+              queryResults={allResults}
+              currentFolderId={currentFolderId}
+              displayedFolder={displayedFolder}
+              canWrite={canWriteToCurrentFolder}
+              orderProps={orderProps}
+            />
             {isFabDisplayed && (
               <AddMenuProvider
                 componentsProps={{

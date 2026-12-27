@@ -10,35 +10,43 @@ import { ROOT_DIR_ID, SHAREDWITHME_DIR_ID } from '@/constants/config'
 /** @type {import('react').Context<string | null>} */
 export const PersonalFolderContext = createContext(null)
 
+const isSharingLoaded = sharing =>
+  Boolean(sharing?.allLoaded && sharing.byDocId)
+
+const getShareIds = (sharing, id) => sharing.byDocId[id]?.sharings ?? []
+
+const isOwnShare = (sharing, shareId) =>
+  sharing.getSharingById?.(shareId)?.attributes?.owner === true
+
+const areOwnShares = (sharing, shareIds) =>
+  shareIds.every(shareId => isOwnShare(sharing, shareId))
+
+const isLocalFolder = folder => {
+  if (folder?.type !== 'directory') return false
+  return !folder.driveId && !folder.trashed
+}
+
+const hasUnknownSharingReference = (folder, shareIds) => {
+  const references = folder.relationships?.referenced_by?.data ?? []
+  return references.some(
+    ref => ref.type === 'io.cozy.sharings' && !shareIds.includes(ref.id)
+  )
+}
+
 export const hasPersonalFolderAncestry = ({ folderId, getFolder, sharing }) => {
-  if (!sharing?.allLoaded || !sharing.byDocId) return false
+  if (!isSharingLoaded(sharing)) return false
 
   const visited = new Set()
   let id = folderId
   while (id) {
     if (id === SHAREDWITHME_DIR_ID || visited.has(id)) return false
-    const shareIds = sharing.byDocId[id]?.sharings ?? []
-    if (
-      !shareIds.every(
-        shareId => sharing.getSharingById?.(shareId)?.attributes?.owner === true
-      )
-    ) {
-      return false
-    }
+    const shareIds = getShareIds(sharing, id)
+    if (!areOwnShares(sharing, shareIds)) return false
     if (id === ROOT_DIR_ID) return true
 
     const folder = getFolder(id)
-    if (folder?.type !== 'directory' || folder.driveId || folder.trashed) {
-      return false
-    }
-    const references = folder.relationships?.referenced_by?.data ?? []
-    if (
-      references.some(
-        ref => ref.type === 'io.cozy.sharings' && !shareIds.includes(ref.id)
-      )
-    ) {
-      return false
-    }
+    if (!isLocalFolder(folder)) return false
+    if (hasUnknownSharingReference(folder, shareIds)) return false
     visited.add(id)
     id = folder.dir_id
   }

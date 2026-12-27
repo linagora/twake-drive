@@ -47,6 +47,28 @@ import {
   buildSharedDriveFileOrFolderByIdQuery
 } from '@/queries'
 
+const isCurrentFileMissing = ({ currentIndex, currentFile, fileId, driveId }) =>
+  currentIndex === -1 &&
+  (!currentFile ||
+    currentFile.id !== fileId ||
+    (driveId && currentFile.driveId !== driveId))
+
+// What replaces the viewer for a pointer it must not show: a nested action
+// waits behind nothing, the viewer itself reports the file as unavailable.
+const getPointerFallback = ({
+  hasActionOutlet,
+  protectedPointer,
+  isAmbiguous,
+  isAppPending
+}) => {
+  if (hasActionOutlet) return isAmbiguous || isAppPending ? 'hidden' : null
+  return protectedPointer || isAmbiguous ? 'unavailable' : null
+}
+
+const disableSharingPanel = ({ panel }) => ({
+  panel: { ...panel, sharing: { ...panel?.sharing, disabled: true } }
+})
+
 /**
  * Shows a set of files through cozy-ui's Viewer
  *
@@ -164,18 +186,20 @@ const FilesViewer = ({
   // If we can't find the file, we fallback to the (potentially loading)
   // direct stat made by the viewer
   if (
-    (currentIndex === -1 &&
-      (!currentFile ||
-        currentFile.id !== fileId ||
-        (driveId && currentFile.driveId !== driveId))) ||
+    isCurrentFileMissing({ currentIndex, currentFile, fileId, driveId }) ||
     isHandingOver
   ) {
     return <FilesViewerLoading />
   }
 
-  if (actionOutlet !== null && (isAmbiguous || isAppPending)) return null
-
-  if ((protectedPointer || isAmbiguous) && actionOutlet === null) {
+  const pointerFallback = getPointerFallback({
+    hasActionOutlet: actionOutlet !== null,
+    protectedPointer,
+    isAmbiguous,
+    isAppPending
+  })
+  if (pointerFallback === 'hidden') return null
+  if (pointerFallback === 'unavailable') {
     return (
       <Dialog
         open
@@ -218,15 +242,7 @@ const FilesViewer = ({
                 )
             },
             ...viewerComponentProps,
-            ...(protectedPointer && {
-              panel: {
-                ...viewerComponentProps.panel,
-                sharing: {
-                  ...viewerComponentProps.panel?.sharing,
-                  disabled: true
-                }
-              }
-            }),
+            ...(protectedPointer && disableSharingPanel(viewerComponentProps)),
             toolbarProps: {
               showFilePath: true,
               onPaywallRedirect: redirectToPaywall,
