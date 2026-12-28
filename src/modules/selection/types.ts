@@ -23,6 +23,9 @@ export interface SelectionContextType {
   /** Select an item if it is not selected, otherwise deselect it */
   toggleSelectedItem: (item: IOCozyFile) => void
 
+  /** Deselect the given items, and hide the SelectionBar when none is left selected */
+  deselectItems: (items: IOCozyFile[]) => void
+
   /** Select all items */
   selectAll: (items: IOCozyFile[]) => void
 

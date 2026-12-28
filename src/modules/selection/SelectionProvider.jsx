@@ -40,6 +40,7 @@ const replaceSelectedItems = (selection, items) => {
  * @property {boolean} isSelectionBarVisible Whether the SelectionBar is visible or not
  * @property {Array} selectedItems List of selected items
  * @property {Function} toggleSelectedItem Select an item if it is already selected, otherwise deselect it
+ * @property {Function} deselectItems Deselect the given items, and hide the SelectionBar when none is left selected
  * @property {Function} isItemSelected Find out if an item is selected by its id
  * @property {boolean} isSelectAll Whether all the items are selected or not
  * @property {Function} toggleSelectAllItems Toggle selects all items
@@ -167,6 +168,22 @@ const SelectionProvider = ({
     return Object.keys(selectedItems).length !== 0 || isSelectionBarOpen
   }, [isSelectionBarOpen, selectedItems])
 
+  const deselectItems = useCallback(
+    items => {
+      const deselectedIds = new Set(items.map(item => item._id))
+      const selectedEntries = Object.entries(selectedItemsRef.current)
+      const remainingEntries = selectedEntries.filter(
+        ([id]) => !deselectedIds.has(id)
+      )
+      if (remainingEntries.length === selectedEntries.length) return
+
+      // An open bar outlives its selection and would read "0 items"
+      if (remainingEntries.length === 0) hideSelectionBar()
+      else setSelectedItems(Object.fromEntries(remainingEntries))
+    },
+    [hideSelectionBar, setSelectedItems]
+  )
+
   return (
     <SelectionContext.Provider
       value={{
@@ -176,6 +193,7 @@ const SelectionProvider = ({
         isSelectionBarVisible,
         selectedItems: Object.values(selectedItems),
         toggleSelectedItem,
+        deselectItems,
         selectAll,
         isItemSelected,
         isSelectAll,
