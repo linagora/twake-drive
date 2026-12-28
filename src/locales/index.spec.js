@@ -36,6 +36,23 @@ describe('loadLocales', () => {
     }
   )
 
+  it.each(supportedLocales.filter(locale => locale !== 'en'))(
+    'translates the Favorites nav item and tab title in the %s locale',
+    async locale => {
+      const loadLocale = localeCode =>
+        Promise.resolve(require(`@/locales/${localeCode}.json`))
+      const requireLocale = await loadLocales(locale, loadLocale)
+      const translation = initTranslation(locale, requireLocale)
+      const englishFavorites =
+        require('@/locales/en.json').breadcrumb.title_favorites
+
+      expect(translation.t('Nav.item_favorites')).not.toBe(englishFavorites)
+      expect(translation.t('breadcrumb.title_favorites')).not.toBe(
+        englishFavorites
+      )
+    }
+  )
+
   it('uses English when the current locale cannot be loaded', async () => {
     const loadLocale = jest.fn(locale =>
       locale === 'en'

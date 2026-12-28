@@ -83,6 +83,7 @@
     "item_downloads": "ダウンロード",
     "item_recent": "最近使用したファイル",
     "item_sharings": "共有",
+    "item_favorites": "お気に入り",
     "item_shared": "自分が共有した",
     "item_activity": "アクティビティ",
     "item_trash": "ゴミ箱",
@@ -103,6 +104,7 @@
   "breadcrumb": {
     "title_drive": "ドライブ",
     "title_recent": "最近使用したファイル",
+    "title_favorites": "お気に入り",
     "title_sharings": "共有",
     "title_shared": "自分が共有した",
     "title_activity": "アクティビティ",

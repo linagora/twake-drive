@@ -29,6 +29,7 @@
   },
   "Nav": {
     "item_sharings": "공유",
+    "item_favorites": "즐겨찾기",
     "item_drive": "드라이브",
     "item_downloads": "다운로드",
     "item_recent": "최근",
@@ -45,6 +46,7 @@
   "breadcrumb": {
     "title_drive": "드라이브",
     "title_recent": "최근",
+    "title_favorites": "즐겨찾기",
     "title_activity": "활동"
   },
   "Toolbar": {

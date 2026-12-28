@@ -83,6 +83,7 @@
   },
   "Nav": {
     "item_sharings": "Udostępnione",
+    "item_favorites": "Ulubione",
     "item_drive": "Dysk",
     "item_downloads": "Pobrane",
     "item_recent": "Bieżące",
@@ -101,6 +102,7 @@
   "breadcrumb": {
     "title_drive": "Dysk",
     "title_recent": "Bieżące",
+    "title_favorites": "Ulubione",
     "title_shared": "Udostępnione przeze mnie",
     "title_activity": "Aktywności",
     "title_trash": "Kosze"

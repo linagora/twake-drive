@@ -32,6 +32,7 @@
     "item_downloads": "Downloads",
     "item_recent": "Recent",
     "item_sharings": "Gedeelde items",
+    "item_favorites": "Favorieten",
     "item_shared": "Door mij gedeeld",
     "item_activity": "Activiteit",
     "item_trash": "Prullenbak",
@@ -52,6 +53,7 @@
   "breadcrumb": {
     "title_drive": "Schijf",
     "title_recent": "Recent",
+    "title_favorites": "Favorieten",
     "title_sharings": "Gedeelde items",
     "title_shared": "Door mij gedeeld",
     "title_activity": "Activiteit",

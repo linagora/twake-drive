@@ -86,6 +86,7 @@
     "item_downloads": "下载",
     "item_recent": "最近更改",
     "item_sharings": "分享",
+    "item_favorites": "收藏",
     "item_shared": "由我分享",
     "item_activity": "活动",
     "item_trash": "垃圾桶",
@@ -103,6 +104,7 @@
   "breadcrumb": {
     "title_drive": "硬盘",
     "title_recent": "最近更改",
+    "title_favorites": "收藏",
     "title_sharings": "分享",
     "title_shared": "由我分享",
     "title_activity": "活动",
