@@ -37,6 +37,16 @@ const sharing = {
   ]
 }
 
+const boardsOnOwner = {
+  ...boards,
+  pointers: [
+    {
+      ...boards.pointers[0],
+      create: '/#/b/new/?dir_id={dirId}&instance={instance}'
+    }
+  ]
+}
+
 const setup = (apps, displayedFolder = null, sharings = []) => {
   usePointerApps.mockReturnValue({ apps, loaded: true, failed: false })
   const client = createMockClient({
@@ -156,21 +166,11 @@ describe('CreatePointerItems', () => {
   })
 
   it('creates in a shared drive folder on the instance that owns the drive', () => {
-    setup(
-      [
-        {
-          ...boards,
-          pointers: [
-            {
-              ...boards.pointers[0],
-              create: '/#/b/new/?dir_id={dirId}&instance={instance}'
-            }
-          ]
-        }
-      ],
-      { _id: 'folder-42', driveId: 'shared-drive' },
-      [sharing]
-    )
+    window.location.hash = '#/shareddrive/shared-drive'
+    const [owner, recipient] = sharing.members
+    setup([boardsOnOwner], { _id: 'folder-42' }, [
+      { ...sharing, members: [recipient, owner] }
+    ])
 
     fireEvent.click(screen.getByText('Boards'))
 
@@ -206,8 +206,8 @@ describe('CreatePointerItems', () => {
   )
 
   it('does not offer document creation while the shared drive folder is loading', () => {
-    window.location.hash = '#/shareddrive/drive-42'
-    setup([boards])
+    window.location.hash = '#/shareddrive/shared-drive'
+    setup([boards], null, [sharing])
 
     expect(screen.queryByText('Boards')).toBe(null)
   })
@@ -218,9 +218,42 @@ describe('CreatePointerItems', () => {
     expect(screen.queryByText('Boards')).toBe(null)
   })
 
-  it('offers nothing when Drive knows no pointer, as with drive.docs-v2.enabled off', () => {
-    setup([])
+  it.each([
+    [true, 1],
+    [false, 0]
+  ])(
+    'with drive.docs-v2.enabled %s, offers %s entry of the installed app',
+    (isEnabled, count) => {
+      flag.mockImplementation(name => {
+        if (name === 'boards.client-url') return window.location.origin
+        return name === 'drive.docs-v2.enabled' && isEnabled
+      })
+      const { usePointerApps: useInstalledPointerApps } = jest.requireActual(
+        '@/modules/externalApps/usePointerApps'
+      )
+      usePointerApps.mockImplementation(useInstalledPointerApps)
+      render(
+        <AppLike
+          client={createMockClient({
+            clientOptions: { uri: window.location.origin },
+            queries: {
+              'io.cozy.apps': {
+                doctype: 'io.cozy.apps',
+                definition: Q('io.cozy.apps'),
+                data: [{ ...boards, _id: 'boards', _type: 'io.cozy.apps' }]
+              }
+            }
+          })}
+        >
+          <CreatePointerItems
+            displayedFolder={{ _id: 'folder-42' }}
+            isReadOnly={false}
+            onClick={jest.fn()}
+          />
+        </AppLike>
+      )
 
-    expect(screen.queryByText('Boards')).toBe(null)
-  })
+      expect(screen.queryAllByText('Boards')).toHaveLength(count)
+    }
+  )
 })
