@@ -863,6 +863,24 @@ describe('useFileLink while the app catalogue loads', () => {
     )
   })
 
+  it('waits for the sharing data with only the Grist flag on', () => {
+    flagMock.mockImplementation(
+      (name: string) => name === 'drive.grist-v2.enabled'
+    )
+    ;(useSharingContext as jest.Mock).mockReturnValue({
+      allLoaded: false,
+      isOwner: () => false
+    })
+
+    const { result } = renderLink({
+      ...protectedDocs,
+      mime: gristng.pointers[0].mime
+    })
+
+    expect(result.current.link.isPending).toBe(true)
+    expect(result.current.link.unavailable).toBe(false)
+  })
+
   it('says a protected pointer is unavailable when the sharing data fails to load', async () => {
     personalFolderId = null
     ;(useSharingContext as jest.Mock).mockReturnValue({
