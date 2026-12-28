@@ -194,6 +194,17 @@ describe('CreatePointerItems', () => {
     ).not.toContain('io.cozy.sharings')
   })
 
+  it.each(['alice.example.com', 'localhost:8080', 'https://'])(
+    'offers no creation in a shared drive whose owner URL is %s',
+    instance => {
+      setup([boards], { _id: 'folder-42', driveId: 'shared-drive' }, [
+        { ...sharing, members: [{ status: 'owner', instance }] }
+      ])
+
+      expect(screen.queryByText('Boards')).toBe(null)
+    }
+  )
+
   it('does not offer document creation while the shared drive folder is loading', () => {
     window.location.hash = '#/shareddrive/drive-42'
     setup([boards])

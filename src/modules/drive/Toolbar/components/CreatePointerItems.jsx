@@ -20,6 +20,15 @@ import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 import { isSharedDriveDoc } from '@/modules/shareddrives/helpers'
 import { buildSharedDriveIdQuery } from '@/queries'
 
+// Null for a URL without a usable host
+const hostOf = url => {
+  try {
+    return new URL(url).host || null
+  } catch {
+    return null
+  }
+}
+
 /**
  * One "create" entry per app whose manifest declares a pointer it creates: the
  * app, at its client URL, creates the document and has its pointer written in
@@ -45,9 +54,11 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
 
   // The document and its pointer go to the instance that owns the drive, in
   // the folder shown: not known yet, nothing to offer
-  const sharedDriveOwner = sharing?.members?.find(
-    member => member.status === 'owner'
-  )?.instance
+  const instance = hostOf(
+    isSharedDrive
+      ? sharing?.members?.find(member => member.status === 'owner')?.instance
+      : client.getStackClient().uri
+  )
   const sharedDirId = displayedFolder?._id ?? displayedFolder?.id
   // Until the folder of the address is read, its fallback is the root: the
   // document would be filed there instead. The root and the trash file at the
@@ -55,7 +66,7 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
   const isFolderUnknown =
     !displayedFolder && ![null, ROOT_DIR_ID, TRASH_DIR_ID].includes(folderId)
 
-  if (isFolderUnknown || (isSharedDrive && !(sharedDriveOwner && sharedDirId)))
+  if (isFolderUnknown || !instance || (isSharedDrive && !sharedDirId))
     return null
 
   return creatablePointerApps(apps).map(({ app, route }) => {
@@ -64,9 +75,7 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
       app,
       path: route.create,
       values: {
-        instance: new URL(
-          isSharedDrive ? sharedDriveOwner : client.getStackClient().uri
-        ).host,
+        instance,
         dirId: folder._id ?? folder.id
       }
     })
