@@ -39,21 +39,21 @@ const sharing = {
 
 const setup = (apps, displayedFolder = null, sharings = []) => {
   usePointerApps.mockReturnValue({ apps, loaded: true, failed: false })
+  const client = createMockClient({
+    clientOptions: { uri: window.location.origin },
+    queries: sharings.length
+      ? {
+          'io.cozy.sharings/driveId/shared-drive': {
+            doctype: 'io.cozy.sharings',
+            definition: Q('io.cozy.sharings').getById('shared-drive'),
+            data: sharings
+          }
+        }
+      : {}
+  })
+  jest.spyOn(client, 'query')
   render(
-    <AppLike
-      client={createMockClient({
-        clientOptions: { uri: window.location.origin },
-        queries: sharings.length
-          ? {
-              'io.cozy.sharings/driveId/shared-drive': {
-                doctype: 'io.cozy.sharings',
-                definition: Q('io.cozy.sharings').getById('shared-drive'),
-                data: sharings
-              }
-            }
-          : {}
-      })}
-    >
+    <AppLike client={client}>
       <Routes>
         {['/:space?/:driveId?', '/folder/:folderId'].map(path => (
           <Route
@@ -71,6 +71,7 @@ const setup = (apps, displayedFolder = null, sharings = []) => {
       </Routes>
     </AppLike>
   )
+  return client
 }
 
 describe('CreatePointerItems', () => {
@@ -176,6 +177,21 @@ describe('CreatePointerItems', () => {
     expect(window.location.hash).toBe(
       '#/b/new/?dir_id=folder-42&instance=alice.example.com'
     )
+  })
+
+  // The folder view shares the query: a refetch failing here would replace it
+  // with an error page
+  it('reads the owner the folder view loaded without fetching the drive again', () => {
+    const client = setup(
+      [boards],
+      { _id: 'folder-42', driveId: 'shared-drive' },
+      [sharing]
+    )
+
+    expect(screen.getByText('Boards')).toBeInTheDocument()
+    expect(
+      client.query.mock.calls.map(([query]) => query.doctype)
+    ).not.toContain('io.cozy.sharings')
   })
 
   it('does not offer document creation while the shared drive folder is loading', () => {

@@ -36,9 +36,11 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
     Boolean(sharedDriveId) || isSharedDriveDoc(displayedFolder)
   const { apps } = usePointerApps()
   const sharingQuery = buildSharedDriveIdQuery({ driveId: sharedDriveId })
+  // Read only: the folder view loads the drive under the same alias, and a
+  // refetch failing from here would replace it with an error page
   const { data: sharing } = useQuery(sharingQuery.definition, {
     ...sharingQuery.options,
-    enabled: sharingQuery.options.enabled && apps.length > 0
+    enabled: false
   })
 
   // The document and its pointer go to the instance that owns the drive, in
