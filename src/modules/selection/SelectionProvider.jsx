@@ -171,11 +171,9 @@ const SelectionProvider = ({
   const deselectItems = useCallback(
     items => {
       const deselectedIds = new Set(items.map(item => item._id))
-      const selectedEntries = Object.entries(selectedItemsRef.current)
-      const remainingEntries = selectedEntries.filter(
+      const remainingEntries = Object.entries(selectedItemsRef.current).filter(
         ([id]) => !deselectedIds.has(id)
       )
-      if (remainingEntries.length === selectedEntries.length) return
 
       // An open bar outlives its selection and would read "0 items"
       if (remainingEntries.length === 0) hideSelectionBar()

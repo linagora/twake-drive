@@ -19,8 +19,12 @@ jest.mock('modules/actions/utils', () => ({
 const FileList = ({ files, refresh }) => {
   const { t } = useI18n()
   const [modal, setModal] = useState(null)
-  const { isSelectionBarVisible, selectedItems, toggleSelectedItem } =
-    useSelectionContext()
+  const {
+    isSelectionBarVisible,
+    selectedItems,
+    showSelectionBar,
+    toggleSelectedItem
+  } = useSelectionContext()
   const trashAction = trash({
     t,
     refresh,
@@ -32,6 +36,7 @@ const FileList = ({ files, refresh }) => {
 
   return (
     <>
+      <button onClick={showSelectionBar}>Select items</button>
       {files.map(file => (
         <RightClickFileMenu
           key={file._id}
@@ -104,6 +109,17 @@ describe('DeleteConfirm', () => {
       'foobar1.pdf'
     )
 
+    await confirmTrash()
+
+    await waitFor(() => expect(screen.queryByRole('toolbar')).toBe(null))
+  })
+
+  it('leaves no empty selection bar after trashing a file that is not selected', async () => {
+    setup()
+    fireEvent.click(screen.getByText('Select items'))
+    expect(screen.getByRole('toolbar')).toBeEmptyDOMElement()
+
+    fireEvent.click(screen.getByText('Trash foobar1.pdf'))
     await confirmTrash()
 
     await waitFor(() => expect(screen.queryByRole('toolbar')).toBe(null))
