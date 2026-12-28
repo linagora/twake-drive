@@ -266,7 +266,7 @@ describe('pointerApps', () => {
 
   it.each([
     ['drive.docs-v2.enabled', 'application/vnd.twake.docs', true],
-    ['drive.docs-v2.enabled', 'application/vnd.twake.grist', false],
+    ['drive.docs-v2.enabled', 'application/vnd.twake.grist', true],
     ['drive.grist-v2.enabled', 'application/vnd.twake.grist', true],
     ['drive.grist-v2.enabled', 'application/vnd.twake.docs', false]
   ])(

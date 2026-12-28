@@ -111,10 +111,15 @@ export const isPointerMimeEnabled = (mime: unknown): boolean =>
 export const arePointersEnabled = (): boolean =>
   isPointerMimeEnabled(GRIST_MIME) || isPointerMimeEnabled(null)
 
+// With only the Docs flag on, a Grist pointer is recognized and stays
+// unavailable: it must not reach the historical Grist route
+const isProtectionEnabled = (mime: unknown): boolean =>
+  mime === GRIST_MIME ? arePointersEnabled() : isPointerMimeEnabled(mime)
+
 export const isProtectedPointer = (
   file?: PointerFile | null
 ): file is PointerFile & { pointer: unknown } =>
-  isPointerMimeEnabled(file?.mime) &&
+  isProtectionEnabled(file?.mime) &&
   file?._type === 'io.cozy.files' &&
   'pointer' in file
 

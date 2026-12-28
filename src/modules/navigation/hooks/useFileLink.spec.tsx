@@ -630,6 +630,26 @@ describe('useFileLink on a protected pointer', () => {
     expect(link.unavailable).toBe(false)
   })
 
+  it.each([
+    ['with', gristFile],
+    ['without', { ...gristFile, metadata: {} }]
+  ])(
+    'keeps a Grist pointer unavailable with only Docs on, %s legacy metadata',
+    (_, file) => {
+      flagMock.mockImplementation((name: string) => {
+        if (name === docsng.client_url_flag) return clientUrl
+        return name === 'drive.docs-v2.enabled'
+      })
+      usePointerAppsMock.mockReturnValue({
+        apps: [docsng],
+        loaded: true,
+        failed: false
+      })
+
+      expectUnavailableInDrive(renderLink({ file }))
+    }
+  )
+
   it('keeps the historical Grist bridge with the flag off', () => {
     flagMock.mockImplementation(() => false)
     usePointerAppsMock.mockReturnValue({
