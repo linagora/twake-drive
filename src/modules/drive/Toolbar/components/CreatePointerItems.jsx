@@ -9,7 +9,9 @@ import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import AppIcon from 'cozy-ui-plus/dist/AppIcon'
 import { useI18n } from 'twake-i18n'
 
+import { ROOT_DIR_ID, TRASH_DIR_ID } from '@/constants/config'
 import { displayedFolderOrRootFolder } from '@/hooks/helpers'
+import useCurrentFolderId from '@/hooks/useCurrentFolderId'
 import {
   buildPointerURL,
   creatablePointerApps
@@ -27,10 +29,17 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
   const client = useClient()
   const { t } = useI18n()
   const { showAlert } = useAlert()
+  const folderId = useCurrentFolderId()
   const isSharedDrive = Boolean(driveId) || isSharedDriveDoc(displayedFolder)
   const { apps } = usePointerApps({ enabled: !isSharedDrive })
 
-  if (isSharedDrive) return null
+  // Until the folder of the address is read, its fallback is the root: the
+  // document would be filed there instead. The root and the trash file at the
+  // root anyway.
+  const isFolderUnknown =
+    !displayedFolder && ![null, ROOT_DIR_ID, TRASH_DIR_ID].includes(folderId)
+
+  if (isSharedDrive || isFolderUnknown) return null
 
   return creatablePointerApps(apps).map(({ app, route }) => {
     const folder = displayedFolderOrRootFolder(displayedFolder)
