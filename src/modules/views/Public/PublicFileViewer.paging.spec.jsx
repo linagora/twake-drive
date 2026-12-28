@@ -1,13 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
-import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 
-import { CozyProvider, createMockClient } from 'cozy-client'
+import { createMockClient } from 'cozy-client'
 
 import { PublicFileViewer } from './PublicFileViewer'
+import AppLike from 'test/components/AppLike'
 import { generateFile } from 'test/generate'
 
-import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
+import enLocale from '@/locales/en.json'
 
 jest.mock('@/components/useHead', () => jest.fn())
 jest.mock('@/modules/viewer/usePublicPdfWriteAccess', () => ({
@@ -26,8 +27,6 @@ jest.mock('@/modules/viewer/DriveFileViewer', () => ({
   )
 }))
 
-// Goal: in a public folder, a failed next page is not requested again until
-// the visitor moves to another file
 describe('PublicFileViewer when the next page fails to load', () => {
   const [first, last, beyond] = [0, 1, 2].map(i => generateFile({ i }))
   let nextPageRequests
@@ -52,28 +51,17 @@ describe('PublicFileViewer when the next page fails to load', () => {
   const openFile = async file => {
     const client = createMockClient({})
     client.collection = () => ({ statById })
+    window.location.hash = `#/folder/folder-id/file/${file._id}`
     await act(async () => {
       render(
-        <CozyProvider client={client}>
-          <MemoryRouter
-            future={ROUTER_FUTURE_FLAGS}
-            initialEntries={[`/folder/folder-id/file/${file._id}`]}
-          >
-            <Routes>
-              <Route
-                path="folder/:folderId"
-                element={
-                  <>
-                    <p>Folder</p>
-                    <Outlet />
-                  </>
-                }
-              >
-                <Route path="file/:fileId" element={<PublicFileViewer />} />
-              </Route>
-            </Routes>
-          </MemoryRouter>
-        </CozyProvider>
+        <AppLike client={client}>
+          <Routes>
+            <Route path="folder/:folderId">
+              <Route index element={<p>Folder</p>} />
+              <Route path="file/:fileId" element={<PublicFileViewer />} />
+            </Route>
+          </Routes>
+        </AppLike>
       )
     })
   }
@@ -95,6 +83,7 @@ describe('PublicFileViewer when the next page fails to load', () => {
 
     expect(nextPageRequests).toHaveLength(1)
     expect(screen.getByRole('heading')).toHaveTextContent(last.name)
+    expect(screen.queryByRole('alert')).toBe(null)
   })
 
   it('requests it again when the visitor comes back from another file', async () => {
@@ -114,7 +103,7 @@ describe('PublicFileViewer when the next page fails to load', () => {
     ).toBeInTheDocument()
   })
 
-  it('goes back to the folder when that page was to hold the file opened by its link', async () => {
+  it('goes back to the folder with an alert when the file to open is not loaded yet', async () => {
     await openFile(beyond)
     expect(findLoader()).toBeInTheDocument()
 
@@ -123,5 +112,8 @@ describe('PublicFileViewer when the next page fails to load', () => {
     expect(nextPageRequests).toHaveLength(1)
     expect(findLoader()).toBe(null)
     expect(screen.getByText('Folder')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      enLocale.error.open_file
+    )
   })
 })

@@ -1,7 +1,9 @@
 import React, { useMemo, useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 
+import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { ForwardOrDownloadButton } from 'cozy-viewer'
+import { useI18n } from 'twake-i18n'
 
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import useHead from '@/components/useHead'
@@ -13,6 +15,8 @@ import usePublicFilesQuery from '@/modules/views/Public/usePublicFilesQuery'
 const PublicFileViewer = () => {
   const { fileId } = useParams()
   const navigate = useNavigate()
+  const { showAlert } = useAlert()
+  const { t } = useI18n()
   useHead()
 
   const [fetchingMore, setFetchingMore] = useState(false)
@@ -51,7 +55,10 @@ const PublicFileViewer = () => {
 
     if (hasNextPageFailed) {
       // The loader has no arrows: nothing would ever request the page again
-      if (currentIndex === -1) navigate('..', { replace: true })
+      if (currentIndex === -1) {
+        showAlert({ message: t('error.open_file'), severity: 'error' })
+        navigate('..', { replace: true })
+      }
       return
     }
 
@@ -84,7 +91,16 @@ const PublicFileViewer = () => {
     return () => {
       isMounted = false
     }
-  }, [fetchingMore, filesResult, fileId, viewableFiles, currentIndex, navigate])
+  }, [
+    fetchingMore,
+    filesResult,
+    fileId,
+    viewableFiles,
+    currentIndex,
+    navigate,
+    showAlert,
+    t
+  ])
 
   const handleChange = ({ _id }) => {
     navigate(`../${_id}`, {
