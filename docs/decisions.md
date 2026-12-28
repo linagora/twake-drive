@@ -491,10 +491,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-12-24, [Product] Offer Docs creation inside a shared drive
 
-- Decision: with `drive.docs-v2.enabled`, a writable folder of a shared drive offers the creation entry of an app. Drive opens the creation URL with the host of the instance that owns the drive as `instance` and the displayed folder as `dirId`. The entry waits for the owner of the drive to be known and for a displayed folder.
+- Decision: Replaces the decision of 2026-12-22, "Hide app document creation in shared drive folders". With `drive.docs-v2.enabled`, a writable folder of a shared drive offers the creation entry of an app. Drive opens the creation URL with the host of the instance that owns the drive as `instance` and the displayed folder as `dirId`. The entry waits for the owner of the drive to be known and for a displayed folder.
 - Decided by: Crash-- (CTO), in the step 5 scoping of the pointer files (linagora/cozy-stack#5750), including a drive owned by another instance than the person's.
 - Why: the app writes the pointer in that folder for the person's own instance, with a fallback to its own folder when the person cannot write there. Drive only says where the document is wanted.
-- Scope: flag off, Drive offers nothing in a shared drive, as before.
+- Scope: flag off, Drive offers no pointer creation entries in shared drives. The other Add actions are unchanged.
 
 ## 2026-12-30, [UX] Offer organization drives as move destinations
 
