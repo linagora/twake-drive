@@ -37,16 +37,19 @@ const setup = (apps, displayedFolder = null) => {
       })}
     >
       <Routes>
-        <Route
-          path="/:space?/:driveId?"
-          element={
-            <CreatePointerItems
-              displayedFolder={displayedFolder}
-              isReadOnly={false}
-              onClick={jest.fn()}
-            />
-          }
-        />
+        {['/:space?/:driveId?', '/folder/:folderId'].map(path => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <CreatePointerItems
+                displayedFolder={displayedFolder}
+                isReadOnly={false}
+                onClick={jest.fn()}
+              />
+            }
+          />
+        ))}
       </Routes>
     </AppLike>
   )
@@ -74,6 +77,30 @@ describe('CreatePointerItems', () => {
 
     expect(window.location.hash).toBe(`#/b/new/?dir_id=${expectedDirId}`)
   })
+
+  // A document created before the folder of the address is read, or after that
+  // read failed, would be filed at the root instead of in that folder.
+  it('does not offer document creation while the folder of the address is unknown', () => {
+    window.location.hash = '#/folder/folder-42'
+    setup([boards])
+
+    expect(screen.queryByText('Boards')).toBe(null)
+  })
+
+  it.each([
+    ['root', '#/folder', ROOT_DIR_ID],
+    ['trash', '#/trash', ROOT_DIR_ID]
+  ])(
+    'offers creation at once in the %s, before its folder is read',
+    (_, address, expectedDirId) => {
+      window.location.hash = address
+      setup([boards])
+
+      fireEvent.click(screen.getByText('Boards'))
+
+      expect(window.location.hash).toBe(`#/b/new/?dir_id=${expectedDirId}`)
+    }
+  )
 
   it('hides a creation route outside the configured prefix without hiding valid entries', () => {
     flag.mockReturnValue(window.location.origin + '/workspace/')
