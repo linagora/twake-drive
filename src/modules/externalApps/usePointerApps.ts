@@ -17,7 +17,11 @@ const NO_POINTER_APPS = { apps: [], loaded: true, failed: false }
  * the flag of a kind of pointer off (drive.docs-v2.enabled, drive.grist-v2.enabled
  * for Grist), Drive knows no pointer of that kind and behaves as before.
  */
-export const usePointerApps = ({ enabled = true } = {}): {
+export const usePointerApps = ({
+  enabled = true,
+  // For folder badges, which open nothing: keeps the apps whose flag is off
+  isUnfiltered = false
+} = {}): {
   apps: PointerAppManifest[]
   loaded: boolean
   failed: boolean
@@ -35,19 +39,20 @@ export const usePointerApps = ({ enabled = true } = {}): {
     lastFetch?: number | null
   }
   const catalogue = isEnabled ? result.data : null
+  const installed = useMemo(() => normalizePointerApps(catalogue), [catalogue])
   const apps = useMemo(
     () =>
-      normalizePointerApps(catalogue).flatMap(app => {
+      installed.flatMap(app => {
         const pointers = app.pointers?.filter(route =>
           route.mime === GRIST_MIME ? gristEnabled : docsEnabled
         )
         return pointers?.length ? [{ ...app, pointers }] : []
       }),
-    [catalogue, docsEnabled, gristEnabled]
+    [installed, docsEnabled, gristEnabled]
   )
   if (!isEnabled) return NO_POINTER_APPS
   return {
-    apps,
+    apps: isUnfiltered ? installed : apps,
     // As hasQueryBeenLoaded: loaded once, even while it refreshes
     loaded: result.fetchStatus === 'loaded' || Boolean(result.lastFetch),
     failed: result.fetchStatus === 'failed'

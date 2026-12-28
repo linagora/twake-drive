@@ -510,6 +510,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: Grist creates a document made from a folder of a shared drive directly in the workspace of that drive, from a subfolder too; without the drive, it creates it in the person's site and its address changes when the document is moved.
 - Scope: a manifest that does not use `{driveId}` sees no change.
 
+## 2026-12-28, [UI] The badge of an app folder depends on the installed apps
+
+- Decision: Replaces the "no icon" part of the decision of 2026-12-24, "Grist pointers get their own icon, flag and app folder, and one creation entry", for the badge of the folder. With `drive.docs-v2.enabled` or `drive.grist-v2.enabled`, the folder of an installed app gets its badge, a Grist folder with only Docs on included. With both flags off, no folder gets one. A `.grist` file and its pointer still follow `drive.grist-v2.enabled`.
+- Decided by: an agent session (Claude Code), 2026-12-28, to be confirmed by Crash-- (CTO).
+- Why: the badge says which app a folder belongs to and opens nothing, so it does not depend on the routes Drive is allowed to use.
+- Scope: `usePointerApps` (`isUnfiltered`), `FileIconMime`.
+
 ## 2026-12-30, [UX] Offer organization drives as move destinations
 
 - Decision: the Sharings tab of the MoveTo dialog and of the MOVE intent lists the organization drives the user is a member of, next to what is shared with them. A drive the user can only read stays listed and disabled, like a read-only received sharing. Drives the user owns stay out, as they are reachable from My Drive. The PICK picker is unchanged.

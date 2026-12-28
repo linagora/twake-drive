@@ -12,7 +12,7 @@ import { CustomizedIcon } from '@/modules/views/Folder/CustomizedIcon'
 
 // Reads the catalogue only for a folder an app references
 const FolderIcon = ({ file, size }) => {
-  const { apps } = usePointerApps()
+  const { apps } = usePointerApps({ isUnfiltered: true })
   const app = findManifestAppFolder(file, apps)
   return app ? (
     <CustomizedIcon
