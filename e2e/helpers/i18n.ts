@@ -18,9 +18,6 @@ const DICTIONARIES: Record<string, string> = {
     'locales',
     `${LOCALE}.json`
   ),
-  'cozy-client': require.resolve(
-    `cozy-client/dist/models/document/locales/${LOCALE}.json`
-  ),
   'cozy-sharing': require.resolve(`cozy-sharing/locales/${LOCALE}.json`),
   'cozy-viewer': require.resolve(`cozy-viewer/src/locales/${LOCALE}.json`),
   'cozy-ui-member-row': require.resolve(
