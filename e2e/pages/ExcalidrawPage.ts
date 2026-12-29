@@ -11,8 +11,7 @@ export const RECTANGLE = { left: 240, top: 180, right: 420, bottom: 300 }
 /** The Excalidraw editor of a drawing. The drawing is a canvas, so the spec
  * checks it in two places: the saved file, which holds the shapes, and the
  * selected-shape panel, which the editor renders in the DOM while a shape is
- * selected. The panel also shows while a drawing tool is active, so the spec
- * waits for the selection tool before clicking. */
+ * selected. expectNoSelectedShape only checks that this panel is absent. */
 export class ExcalidrawPage {
   constructor(private readonly page: Page) {}
 

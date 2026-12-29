@@ -10,8 +10,6 @@ import { t } from '../helpers/i18n'
 import { CreateDocumentPage } from '../pages/CreateDocumentPage'
 import { ExcalidrawPage } from '../pages/ExcalidrawPage'
 
-/** The types of the drawn shapes in a saved .excalidraw file, deleted ones
- * left out. */
 const savedShapeTypes = (content: string): string[] =>
   (JSON.parse(content).elements as { type: string; isDeleted: boolean }[])
     .filter(element => !element.isDeleted)

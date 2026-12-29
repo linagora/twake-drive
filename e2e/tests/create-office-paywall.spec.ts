@@ -32,9 +32,10 @@ test.describe('Office entry without the write flag', () => {
     )
     await createDocument.expectOfficePaywall()
 
-    // Reloading shows the folder as the stack keeps it, not the state before
-    // the click, which already reads as empty.
+    // goto only changes the fragment, which keeps the folder list in memory;
+    // the reload reads the folder from the stack.
     await alicePage.goto(folderUrl)
+    await alicePage.reload()
     await aliceDrive.waitForEmptyState()
   })
 })
