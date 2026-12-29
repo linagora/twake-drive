@@ -80,6 +80,30 @@ describe('PickerViewTableCell', () => {
     })
   })
 
+  it('renders mobile metadata for files but not for folders', () => {
+    useBreakpoints.mockReturnValue({ isMobile: true })
+
+    const { rerender } = render(
+      <PickerViewTableCell
+        column={{ id: 'name' }}
+        row={mockFile}
+        selectionModeActive={false}
+      />
+    )
+
+    expect(screen.getByText(/1.02 kB/)).toBeInTheDocument()
+
+    rerender(
+      <PickerViewTableCell
+        column={{ id: 'name' }}
+        row={mockFolder}
+        selectionModeActive={false}
+      />
+    )
+
+    expect(screen.queryByText(/1.02 kB/)).toBe(null)
+  })
+
   it('renders updated_at and size cells for respective columns', () => {
     const { rerender } = render(
       <PickerViewTableCell

@@ -61,6 +61,15 @@ describe('PickerView', () => {
     useI18n.mockReturnValue({ t: key => key, f: val => String(val) })
   })
 
+  it('renders custom empty message when provided', () => {
+    setup({
+      items: [],
+      emptyMessage: <div data-testid="custom-empty">Custom empty message</div>
+    })
+
+    expect(screen.getByTestId('custom-empty')).toBeInTheDocument()
+  })
+
   it('renders loading skeleton when fetchStatus is loading', () => {
     setup({ fetchStatus: 'loading' })
 
