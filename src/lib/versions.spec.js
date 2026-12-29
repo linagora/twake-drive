@@ -13,7 +13,7 @@ const setup = ({ fetchJSON = jest.fn().mockResolvedValue(null) } = {}) => {
     })
   }
 
-  return { client, fetchJSON }
+  return { client }
 }
 
 describe('destroyFileVersion', () => {

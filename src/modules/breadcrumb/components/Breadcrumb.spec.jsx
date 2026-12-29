@@ -8,14 +8,10 @@ import { dummyBreadcrumbPathWithRootLarge } from 'test/dummies/dummyBreadcrumbPa
 describe('Breadcrumbs', () => {
   const dummyPath = dummyBreadcrumbPathWithRootLarge()
 
-  const setup = ({ path, inlined, onBreadcrumbClick } = {}) => {
+  const setup = ({ path, onBreadcrumbClick } = {}) => {
     return render(
       <TestI18n>
-        <Breadcrumb
-          path={path}
-          inlined={inlined}
-          onBreadcrumbClick={onBreadcrumbClick}
-        />
+        <Breadcrumb path={path} onBreadcrumbClick={onBreadcrumbClick} />
       </TestI18n>
     )
   }

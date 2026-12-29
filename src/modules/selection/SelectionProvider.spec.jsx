@@ -57,9 +57,6 @@ const SelectionConsumer = ({ items }) => {
       {pathname === '/sharings/with-me' && (
         <Link to="/other">Change route</Link>
       )}
-      {pathname === '/sharings/with-me' && (
-        <Link to="/sharings/by-me">Change tab</Link>
-      )}
       {isSelectionBarVisible && (
         <button onClick={hideSelectionBar}>Hide selection bar</button>
       )}
@@ -98,10 +95,6 @@ describe('SelectionProvider', () => {
               />
               <Route
                 path="/other"
-                element={<SelectionConsumer items={items} />}
-              />
-              <Route
-                path="/sharings/by-me"
                 element={<SelectionConsumer items={items} />}
               />
             </Routes>

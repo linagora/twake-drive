@@ -73,7 +73,7 @@ const setup = ({
     rerender(makeView())
   }
 
-  return { open, wait, changeGeometry }
+  return { wait, changeGeometry }
 }
 
 const SETTLE_DELAY = 400

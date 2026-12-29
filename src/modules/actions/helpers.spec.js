@@ -152,6 +152,29 @@ describe('actions helpers', () => {
         }
       )
     })
+
+    it('opens the modal of shared drive items in their drive folder', () => {
+      navigateToModalWithMultipleFile({
+        navigate: mockNavigate,
+        pathname: '/recent',
+        files: [
+          { id: 'file-1', driveId: 'drive-1', dir_id: 'folder-1' },
+          { id: 'file-2', driveId: 'drive-1', dir_id: 'folder-1' }
+        ],
+        path: 'move',
+        withDriveIdInModalPath: true
+      })
+
+      expect(mockNavigate).toHaveBeenCalledWith(
+        {
+          pathname: '/recent/shareddrive/drive-1/folder-1/move',
+          search: ''
+        },
+        {
+          state: { fileIds: ['file-1', 'file-2'] }
+        }
+      )
+    })
   })
 
   describe('getContextMenuActions', () => {

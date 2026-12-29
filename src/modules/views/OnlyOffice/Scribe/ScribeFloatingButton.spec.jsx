@@ -52,17 +52,15 @@ const setup = ({
   flag.mockImplementation(
     name => name === 'cozy.assistant.enabled' && isAssistantEnabled
   )
-  const mockScribe = changes => {
-    const { geometry = GEOMETRY, ...state } = { ...scribe, ...changes }
-    useScribe.mockReturnValue({
-      isAvailable: true,
-      isOpen: false,
-      documentType: 'word',
-      open,
-      ...state
-    })
-    useScribeGeometry.mockReturnValue(geometry)
-  }
+  const { geometry = GEOMETRY, ...state } = scribe
+  useScribe.mockReturnValue({
+    isAvailable: true,
+    isOpen: false,
+    documentType: 'word',
+    open,
+    ...state
+  })
+  useScribeGeometry.mockReturnValue(geometry)
   const makeTree = () => (
     <AppLike client={createMockClient({})}>
       <OnlyOfficeContext.Provider value={{ isPublic, isReadOnly }}>
@@ -71,16 +69,9 @@ const setup = ({
     </AppLike>
   )
 
-  mockScribe()
-  const { rerender } = render(makeTree())
+  render(makeTree())
 
-  return {
-    open,
-    rerender: changes => {
-      mockScribe(changes)
-      rerender(makeTree())
-    }
-  }
+  return { open }
 }
 
 const queryButton = () => screen.queryByRole('button', { name: 'Scribe Panel' })

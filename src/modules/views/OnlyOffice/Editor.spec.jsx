@@ -54,7 +54,6 @@ client.plugins = {
 
 const setup = ({
   isMobile = false,
-  isEditorModeView = true,
   isReadOnly = false,
   isPublic = false,
   isTrashed = false
@@ -77,7 +76,7 @@ const setup = ({
           isPublic,
           isReadOnly,
           isEditorReady: true,
-          isEditorModeView,
+          isEditorModeView: true,
           officeKey: '321',
           isTrashed,
           setOfficeKey: jest.fn()

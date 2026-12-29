@@ -18,16 +18,7 @@ jest.mock('cozy-ui-plus/dist/Intent/IntentIframe', () => {
     mockIntentIframe(props)
     return (
       <>
-        <button
-          data-testid="intent-iframe"
-          onClick={() =>
-            props.onResult({
-              answerAction: 'insert',
-              text: 'Bonjour',
-              format: 'markdown'
-            })
-          }
-        />
+        <button data-testid="intent-iframe" />
         <button
           data-testid="intent-capability"
           onClick={() =>
@@ -57,13 +48,13 @@ const setup = (scribe = {}) => {
     ...scribe
   })
 
-  const { rerender } = render(
+  render(
     <AppLike client={createMockClient({})}>
       <ScribePanel />
     </AppLike>
   )
 
-  return { close, applyResult, rerender }
+  return { close, applyResult }
 }
 
 const getIntentProps = () => mockIntentIframe.mock.calls.at(-1)[0]

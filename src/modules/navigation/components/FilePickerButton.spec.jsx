@@ -95,8 +95,8 @@ describe('FilePickerButton', () => {
     expect(screen.getByLabelText('Photos picker')).toBeDisabled()
   })
 
-  it.each([false])('sets full-screen dialog to %s', isMobile => {
-    window.innerWidth = isMobile ? 500 : 1024
+  it('keeps the desktop dialog out of full screen', () => {
+    window.innerWidth = 1024
 
     render(
       <AppLike client={makeClient()}>
@@ -105,7 +105,7 @@ describe('FilePickerButton', () => {
     )
 
     expect(IntentDialogOpener).toHaveBeenCalledWith(
-      expect.objectContaining({ fullScreen: isMobile }),
+      expect.objectContaining({ fullScreen: false }),
       expect.anything()
     )
   })
