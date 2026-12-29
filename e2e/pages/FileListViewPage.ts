@@ -28,4 +28,20 @@ export class FileListViewPage {
   async expectView(mode: ViewMode): Promise<void> {
     await expect(this.viewToggle(mode)).toHaveAttribute('aria-pressed', 'true')
   }
+
+  /** Clicking the Name header sorts by name; each further click reverses it. */
+  async sortByName(): Promise<void> {
+    await this.page
+      .getByText(t('table.head_name'), { exact: true })
+      .first()
+      .click()
+  }
+
+  /** The names of the rows of the folder on display, in their order. */
+  async listedNames(): Promise<string[]> {
+    const names = await this.page
+      .getByTestId('fil-file-filename-and-ext')
+      .allTextContents()
+    return names.map(name => name.trim())
+  }
 }

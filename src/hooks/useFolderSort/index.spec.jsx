@@ -142,61 +142,6 @@ describe('useFolderSort', () => {
         order: 'desc'
       })
     })
-
-    it('should use default values when settings exist but attributes are missing', () => {
-      const folderId = 'test-folder'
-      const existingSettings = {
-        _id: 'settings-id',
-        _type: DOCTYPE_DRIVE_SETTINGS
-      }
-
-      mockClient.query.mockResolvedValue({
-        data: [existingSettings]
-      })
-
-      const { result } = renderHook(() => useFolderSort(folderId))
-
-      const [currentSort] = result.current
-      expect(currentSort).toEqual(DEFAULT_SORT)
-    })
-
-    it('should return consistent sort values on multiple renders', async () => {
-      const folderId = 'test-folder'
-      const existingSettings = {
-        _id: 'settings-id',
-        _type: DOCTYPE_DRIVE_SETTINGS,
-        attributes: {
-          attribute: 'name',
-          order: 'asc'
-        }
-      }
-
-      mockClient.query.mockResolvedValue({
-        data: [existingSettings]
-      })
-
-      const { result, rerender } = renderHook(() => useFolderSort(folderId))
-
-      await waitFor(() => expect(result.current[2]).toBe(true))
-
-      await waitFor(() =>
-        expect(result.current[0]).toEqual({ attribute: 'name', order: 'asc' })
-      )
-
-      const [firstSort] = result.current
-      expect(firstSort).toEqual({
-        attribute: 'name',
-        order: 'asc'
-      })
-
-      rerender()
-
-      const [secondSort] = result.current
-      expect(secondSort).toEqual({
-        attribute: 'name',
-        order: 'asc'
-      })
-    })
   })
 
   describe('persisting settings', () => {

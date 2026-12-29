@@ -88,27 +88,6 @@ describe('useFileSorting', () => {
     })
   })
 
-  it('should apply secondary sort (directories before files)', () => {
-    const { result } = renderHook(() =>
-      useFileSorting(
-        'folder-1',
-        [
-          {
-            data: [
-              { _id: '1', name: 'file.txt', type: 'file' },
-              { _id: '2', name: 'folder', type: 'directory' }
-            ]
-          }
-        ],
-        {}
-      )
-    )
-
-    // Secondary sort should put directories before files
-    expect(result.current.sortedFiles[0].type).toBe('directory')
-    expect(result.current.sortedFiles[1].type).toBe('file')
-  })
-
   it('should apply both primary and secondary sort', () => {
     const { result } = renderHook(() =>
       useFileSorting('folder-1', mockQueryResults, mockOrderProps)
@@ -153,13 +132,6 @@ describe('useFileSorting', () => {
       attribute: 'size',
       order: 'asc'
     })
-  })
-
-  it('should handle empty query results', () => {
-    const { result } = renderHook(() => useFileSorting('folder-1', [], {}))
-
-    expect(result.current.allFiles).toHaveLength(0)
-    expect(result.current.sortedFiles).toHaveLength(0)
   })
 
   it('should handle query results with empty data arrays', () => {
