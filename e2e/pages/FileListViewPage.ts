@@ -37,12 +37,15 @@ export class FileListViewPage {
       .click()
   }
 
-  /** The names of the rows of the folder on display, in their order. */
-  async listedNames(): Promise<string[]> {
-    const names = await this.page
-      .getByTestId('fil-file-filename-and-ext')
-      .allTextContents()
-    return names.map(name => name.trim())
+  /** The ids of the rows of the folder on display, in their order. The
+   * desktop table is virtualized and shows names only in titles, so ids are
+   * what identifies a row. */
+  async listedIds(): Promise<string[]> {
+    return this.page
+      .locator('[data-file-id]')
+      .evaluateAll(rows =>
+        rows.map(row => row.getAttribute('data-file-id') ?? '')
+      )
   }
 
   /** Selects every row of the folder on display, as Ctrl+A. */

@@ -17,27 +17,32 @@ test.describe('Sort by name', () => {
     })
     const suffix = stamp()
     const folder = `k-folder-${suffix}`
-    await createFolder({ instance: ALICE.instance, name: folder, parentId })
-    const files = [`a-${suffix}.txt`, `m-${suffix}.txt`, `z-${suffix}.txt`]
+    const folderId = await createFolder({
+      instance: ALICE.instance,
+      name: folder,
+      parentId
+    })
+    // Created out of alphabetical order, so the date sort cannot pass as name sort
+    const files = [`m-${suffix}.txt`, `a-${suffix}.txt`, `z-${suffix}.txt`]
+    const fileIds: Record<string, string> = {}
     for (const name of files) {
-      await createFile({
+      fileIds[name] = await createFile({
         instance: ALICE.instance,
         name,
         content: name,
         parentId
       })
     }
+    const [a, m, z] = [fileIds[files[1]], fileIds[files[0]], fileIds[files[2]]]
 
     await alicePage.goto(`${ALICE.appUrl}/#/folder/${parentId}`)
     await expect(aliceDrive.row(folder).cell).toBeVisible()
 
     const view = new FileListViewPage(alicePage)
     await view.sortByName()
-    await expect.poll(() => view.listedNames()).toEqual([folder, ...files])
+    await expect.poll(() => view.listedIds()).toEqual([folderId, a, m, z])
 
     await view.sortByName()
-    await expect
-      .poll(() => view.listedNames())
-      .toEqual([folder, ...[...files].reverse()])
+    await expect.poll(() => view.listedIds()).toEqual([folderId, z, m, a])
   })
 })
