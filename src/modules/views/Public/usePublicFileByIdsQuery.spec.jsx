@@ -123,6 +123,31 @@ describe('usePublicFileByIdsQuery', () => {
     expect(mockStatById).toHaveBeenCalledWith('file2')
   })
 
+  it('should handle empty file ids array', () => {
+    // Clear previous calls
+    jest.clearAllMocks()
+
+    const { result } = renderHook(() => usePublicFileByIdsQuery([]))
+
+    expect(result.current.fetchStatus).toBe('loading')
+    expect(result.current.files).toEqual([])
+    // For empty array, no fetchFileById calls are made, so collection is not called
+    expect(mockClient.collection).not.toHaveBeenCalled()
+  })
+
+  it('should handle fetch errors', () => {
+    const mockStatById = jest.fn().mockRejectedValue(new Error('Network error'))
+
+    mockClient.collection.mockReturnValue({
+      statById: mockStatById
+    })
+
+    const { result } = renderHook(() => usePublicFileByIdsQuery(['file1']))
+
+    expect(result.current.fetchStatus).toBe('loading')
+    expect(result.current.files).toEqual([])
+  })
+
   it('should handle null client', () => {
     useClient.mockReturnValue(null)
 
