@@ -19,8 +19,10 @@ export class ExcalidrawPage {
     return this.page.locator('canvas.interactive')
   }
 
+  /** The panel's box. Its section wraps no size of its own, so Playwright
+   * reads the section as hidden even while the panel is on screen. */
   private get selectedShapePanel() {
-    return this.page.locator('.selected-shape-actions')
+    return this.page.locator('.selected-shape-actions .Island')
   }
 
   async waitForEditor(): Promise<void> {
@@ -65,6 +67,19 @@ export class ExcalidrawPage {
       .first()
       .click()
     await this.page.waitForURL(/#\/folder\/[^/]+$/)
+    // The Create menu opens again after a document created with it, see
+    // linagora/twake-drive#4328; it covers the file row until it is closed.
+    const menu = this.page.getByRole('menu')
+    const reopened = await menu
+      .waitFor({ state: 'visible', timeout: 2_000 })
+      .then(() => true)
+      .catch((err: Error) => {
+        if (err.name === 'TimeoutError') return false
+        throw err
+      })
+    if (!reopened) return
+    await this.page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
   }
 
   private async canvasBox(): Promise<{ x: number; y: number }> {
