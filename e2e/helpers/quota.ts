@@ -1,4 +1,5 @@
 import { ADMIN_PASSPHRASE, ADMIN_USER, getAdminUrl } from './config'
+import { makeFilesToken } from './stack'
 
 const ADMIN_AUTH = `Basic ${Buffer.from(`${ADMIN_USER}:${ADMIN_PASSPHRASE}`).toString('base64')}`
 
@@ -36,4 +37,23 @@ export async function setDiskQuota(
       `Set the disk quota of ${instance} failed (${res.status}): ${await res.text()}`
     )
   }
+}
+
+/** The bytes used on an instance, read from its disk usage. */
+export async function getDiskUsage(instance: string): Promise<number> {
+  const res = await fetch(`http://${instance}/settings/disk-usage`, {
+    headers: {
+      Authorization: `Bearer ${makeFilesToken(instance)}`,
+      Accept: 'application/json'
+    }
+  })
+  if (!res.ok) {
+    throw new Error(
+      `Read the disk usage of ${instance} failed (${res.status}): ${await res.text()}`
+    )
+  }
+  const body = (await res.json()) as {
+    data: { attributes: { used: string } }
+  }
+  return Number(body.data.attributes.used)
 }

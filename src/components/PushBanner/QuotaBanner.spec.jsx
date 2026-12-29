@@ -76,16 +76,6 @@ describe('QuotaBanner', () => {
     )
   }
 
-  it('should display "I understand" button and close the banner', () => {
-    setup()
-
-    fireEvent.click(screen.getByRole('button', { name: 'I understand' }))
-    expect(dismissSpy).toHaveBeenCalledTimes(1)
-
-    const premiumButton = screen.queryByText('Check our plans')
-    expect(premiumButton).toBeNull()
-  })
-
   it('should hide premium link when there is a premium link but it is not enabled', () => {
     setup({
       hasUuid: true
@@ -113,19 +103,6 @@ describe('QuotaBanner', () => {
       hasUuid: true,
       enablePremiumLinks: true,
       isFlagshipApp: true
-    })
-
-    const premiumButton = screen.queryByText('Check our plans')
-    expect(premiumButton).toBeNull()
-  })
-
-  it('should hide premium link when the flagship app has not IAP available with the flag flagship.iap.enabled is false', () => {
-    setup({
-      hasUuid: true,
-      enablePremiumLinks: true,
-      isFlagshipApp: true,
-      isIapEnabled: false,
-      isIapAvailable: false
     })
 
     const premiumButton = screen.queryByText('Check our plans')

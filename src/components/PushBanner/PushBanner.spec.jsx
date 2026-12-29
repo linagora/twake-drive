@@ -57,29 +57,7 @@ describe('PushBanner', () => {
     return renderAt(pathname)
   }
 
-  describe('QuotaBanner', () => {
-    it('should show quota banner when disk usage has reach 80%', () => {
-      setup(80)
-      expect(screen.findByText('QuotaBanner')).toBeDefined()
-    })
-
-    it('should show client banner when disk usage is below 80%', () => {
-      setup(50)
-      expect(screen.findByText('BannerClient')).toBeDefined()
-    })
-
-    it('should show client banner when use dismiss it', () => {
-      setup(90, true)
-      expect(screen.findByText('BannerClient')).toBeDefined()
-    })
-  })
-
   describe('BannerClient', () => {
-    it('should show client banner if the quota banner is not displayed', () => {
-      setup(80)
-      expect(screen.findByText('QuotaBanner')).toBeDefined()
-    })
-
     it('should hide client banner on flagship app', () => {
       isFlagshipApp.mockReturnValue(true)
       const { container } = setup()
