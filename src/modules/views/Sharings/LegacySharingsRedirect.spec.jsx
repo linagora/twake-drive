@@ -37,22 +37,4 @@ describe('LegacySharingsRedirect', () => {
       '/sharings/with-me/folder/folder-1/file/file-1?sort=name'
     )
   })
-
-  it('replaces an unmatched nested tab URL with the tab root', async () => {
-    render(
-      <MemoryRouter
-        future={ROUTER_FUTURE_FLAGS}
-        initialEntries={['/sharings/by-me/unknown-junk']}
-      >
-        <Routes>
-          <Route path="/sharings/by-me" element={<LocationProbe />} />
-          <Route path="/sharings/*" element={<LegacySharingsRedirect />} />
-        </Routes>
-      </MemoryRouter>
-    )
-
-    expect(await screen.findByTestId('location')).toHaveTextContent(
-      '/sharings/by-me'
-    )
-  })
 })

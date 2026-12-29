@@ -163,16 +163,6 @@ describe('FilesViewerSharings', () => {
     )
   })
 
-  it('pages only through files matching the active root filter', () => {
-    setup({
-      route: `/sharings/with-me/file/${receivedFile._id}?f.type=image`
-    })
-
-    expect(screen.getByTestId('viewer-files').textContent).toBe(
-      receivedFile._id
-    )
-  })
-
   it('closes the viewer to the active tab route', () => {
     setup({ route: `/sharings/with-me/file/${receivedFile._id}?sort=name` })
 

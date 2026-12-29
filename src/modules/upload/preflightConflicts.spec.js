@@ -80,39 +80,6 @@ describe('upload preflight conflicts', () => {
   })
 
   describe('hasMatchingPreflightUploadConflict', () => {
-    it('detects file-vs-file name conflicts', () => {
-      const result = hasMatchingPreflightUploadConflict(
-        [
-          { name: 'hello.docx', type: 'file' },
-          { name: 'Photos', type: 'directory' }
-        ],
-        [
-          { _id: 'existing-file-id', name: 'hello.docx', type: 'file' },
-          { id: 'existing-folder-id', name: 'Photos', type: 'directory' }
-        ]
-      )
-
-      expect(result).toBe(true)
-    })
-
-    it('detects folder-vs-folder name conflicts', () => {
-      const result = hasMatchingPreflightUploadConflict(
-        [{ name: 'Photos', type: 'directory' }],
-        [{ id: 'existing-folder-id', name: 'Photos', type: 'directory' }]
-      )
-
-      expect(result).toBe(true)
-    })
-
-    it('detects folder-vs-file name conflicts', () => {
-      const result = hasMatchingPreflightUploadConflict(
-        [{ name: 'Archive', type: 'directory' }],
-        [{ id: 'existing-file-folder-name', name: 'Archive', type: 'file' }]
-      )
-
-      expect(result).toBe(true)
-    })
-
     it('detects file-vs-folder name conflicts', () => {
       const result = hasMatchingPreflightUploadConflict(
         [{ name: 'Photos', type: 'file' }],

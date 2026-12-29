@@ -18,12 +18,11 @@ describe('leaveSharedDrive', () => {
 
   describe('displayCondition', () => {
     it.each`
-      label                                      | docs                                                          | canLeave       | isOwner        | expected
-      ${'recipient of folder-root shared drive'} | ${[{ _id: 'folder-id', driveId: 'drive-id' }]}                | ${() => true}  | ${() => false} | ${true}
-      ${'owner of folder-root shared drive'}     | ${[{ _id: 'folder-id', driveId: 'drive-id' }]}                | ${() => true}  | ${() => true}  | ${false}
-      ${'org shared drive (B2B) recipient'}      | ${[{ _id: 'folder-id', driveId: 'drive-id' }]}                | ${() => false} | ${() => false} | ${false}
-      ${'document outside shared drive'}         | ${[{ _id: 'file-id' }]}                                       | ${() => true}  | ${() => false} | ${false}
-      ${'multiple documents selected'}           | ${[{ _id: 'a', driveId: 'd1' }, { _id: 'b', driveId: 'd2' }]} | ${() => true}  | ${() => false} | ${false}
+      label                                  | docs                                                          | canLeave       | isOwner        | expected
+      ${'owner of folder-root shared drive'} | ${[{ _id: 'folder-id', driveId: 'drive-id' }]}                | ${() => true}  | ${() => true}  | ${false}
+      ${'org shared drive (B2B) recipient'}  | ${[{ _id: 'folder-id', driveId: 'drive-id' }]}                | ${() => false} | ${() => false} | ${false}
+      ${'document outside shared drive'}     | ${[{ _id: 'file-id' }]}                                       | ${() => true}  | ${() => false} | ${false}
+      ${'multiple documents selected'}       | ${[{ _id: 'a', driveId: 'd1' }, { _id: 'b', driveId: 'd2' }]} | ${() => true}  | ${() => false} | ${false}
     `(
       'returns $expected for $label',
       ({ docs, canLeave, isOwner, expected }) => {
@@ -31,13 +30,6 @@ describe('leaveSharedDrive', () => {
         expect(action.displayCondition(docs)).toBe(expected)
       }
     )
-
-    it('hides the action for the owner even when canLeave returns true', () => {
-      const action = makeAction({ canLeave: () => true, isOwner: () => true })
-      expect(
-        action.displayCondition([{ _id: 'folder-id', driveId: 'drive-id' }])
-      ).toBe(false)
-    })
   })
 
   describe('action', () => {

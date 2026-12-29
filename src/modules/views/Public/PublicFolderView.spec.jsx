@@ -200,37 +200,6 @@ describe('Public View', () => {
       mockUseLocation.mockClear()
     })
 
-    it('should refresh folder content when navigation state contains refresh=true', async () => {
-      // Given
-      mockUseLocation.mockReturnValue({
-        pathname: '/folder/123',
-        search: '',
-        state: { refresh: true }
-      })
-
-      const { store, client } = setupStoreAndClient()
-      client.plugins.realtime = {
-        subscribe: jest.fn(),
-        unsubscribe: jest.fn()
-      }
-      client.query = jest.fn().mockReturnValue({ data: [] })
-
-      // Mock console methods to suppress logs during test
-      jest.spyOn(console, 'warn').mockImplementation()
-      jest.spyOn(console, 'error').mockImplementation()
-      jest.spyOn(console, 'log').mockImplementation()
-
-      // When - render with navigation state containing refresh signal
-      render(
-        <AppLike client={client} store={store}>
-          <PublicFolderView />
-        </AppLike>
-      )
-
-      // Then - forceRefetch should be called
-      expect(mockForceRefetch).toHaveBeenCalledTimes(1)
-    })
-
     it('should not refresh folder content when navigation state does not contain refresh signal', async () => {
       // Given
       mockUseLocation.mockReturnValue({

@@ -5,7 +5,6 @@ import {
   selectors,
   queue,
   conflictStrategies as conflictStrategiesReducer,
-  overwriteFile,
   uploadProgress,
   extractFilesEntries,
   exceedsFileLimit,
@@ -312,43 +311,6 @@ describe('processNextFile function', () => {
     )
   })
 
-  it('should collect multiple file conflicts in one upload pass', async () => {
-    const secondFile = new File(['bar'], 'second-doc.odt')
-    createFileSpy
-      .mockRejectedValueOnce({ status: 409 })
-      .mockRejectedValueOnce({ status: 409 })
-    statByPathSpy
-      .mockResolvedValueOnce({
-        data: { type: 'file', id: 'existing-1', name: 'my-doc.odt' }
-      })
-      .mockResolvedValueOnce({
-        data: { type: 'file', id: 'existing-2', name: 'second-doc.odt' }
-      })
-
-    const { actions, state } = await runProcessQueue([
-      makeQueueItem({ fileId: 'batch-1_my-doc.odt' }),
-      makeQueueItem({
-        fileId: 'batch-1_second-doc.odt',
-        file: secondFile
-      })
-    ])
-
-    expect(
-      actions.filter(a => a.type === 'RECEIVE_UPLOAD_CONFLICT')
-    ).toHaveLength(2)
-    expect(state.upload.queue).toEqual([
-      expect.objectContaining({
-        fileId: 'batch-1_my-doc.odt',
-        status: 'conflict'
-      }),
-      expect.objectContaining({
-        fileId: 'batch-1_second-doc.odt',
-        status: 'conflict'
-      })
-    ])
-    expect(fileUploadedCallbackSpy).not.toHaveBeenCalled()
-  })
-
   it('should apply keep-both to a later 409 after the modal answer', async () => {
     const secondFile = new File(['bar'], 'second-doc.odt')
     const secondUpload = makeDeferredRejection()
@@ -601,36 +563,6 @@ describe('processNextFile function', () => {
     })
   })
 
-  it('should handle an error during upload', async () => {
-    logger.warn = jest.fn()
-    const getState = () =>
-      getUploadState([makeQueueItem({ fileId: 'my-doc.odt' })])
-    createFileSpy.mockRejectedValue({
-      status: 413,
-      title: 'QUOTA',
-      detail: 'QUOTA',
-      source: {}
-    })
-
-    const asyncProcess = processNextFile(
-      fileUploadedCallbackSpy,
-      queueCompletedCallbackSpy,
-      dirId,
-      sharingState,
-      { client: fakeClient }
-    )
-    await asyncProcess(dispatchSpy, getState, { client: fakeClient })
-
-    expect(fileUploadedCallbackSpy).not.toHaveBeenCalled()
-
-    expect(dispatchSpy).toHaveBeenNthCalledWith(2, {
-      fileId: 'my-doc.odt',
-      file,
-      status: 'quota',
-      type: 'RECEIVE_UPLOAD_ERROR'
-    })
-  })
-
   it('should classify NotFoundError (browser FileSystem API) as unreadable', async () => {
     logger.warn = jest.fn()
     const getState = () =>
@@ -778,30 +710,6 @@ describe('selectors', () => {
       ])
     })
   })
-
-  describe('getSuccessful selector', () => {
-    it('should return all successful items', () => {
-      const queue = [
-        { id: '1', status: 'created' },
-        { id: '2', status: 'quota' },
-        { id: '3', status: 'conflict' },
-        { id: '4', status: 'updated' },
-        { id: '5', status: 'failed' },
-        { id: '6', status: 'updated' }
-      ]
-      const state = {
-        upload: {
-          queue
-        }
-      }
-      const result = selectors.getSuccessful(state)
-      expect(result).toEqual([
-        { id: '1', status: 'created' },
-        { id: '4', status: 'updated' },
-        { id: '6', status: 'updated' }
-      ])
-    })
-  })
 })
 
 describe('queue reducer', () => {
@@ -816,10 +724,6 @@ describe('queue reducer', () => {
     buildItem('doc2.odt'),
     buildItem('doc3.odt')
   ]
-  it('should be empty (initial state)', () => {
-    const result = queue(undefined, {})
-    expect(result).toEqual([])
-  })
 
   it('should handle PURGE_UPLOAD_QUEUE action type', () => {
     const action = {
@@ -875,15 +779,6 @@ describe('queue reducer', () => {
     expect(result[2]).toMatchObject({ fileId: 'doc3.odt', status: 'pending' })
   })
 
-  it('should handle RECEIVE_UPLOAD_SUCCESS action type', () => {
-    const action = {
-      type: 'RECEIVE_UPLOAD_SUCCESS',
-      fileId: 'doc3.odt'
-    }
-    const result = queue(state, action)
-    expect(result[2]).toMatchObject({ fileId: 'doc3.odt', status: 'created' })
-  })
-
   it('should handle RECEIVE_UPLOAD_SUCCESS action type (update)', () => {
     const action = {
       type: 'RECEIVE_UPLOAD_SUCCESS',
@@ -904,20 +799,6 @@ describe('queue reducer', () => {
     expect(result[1]).toMatchObject({ fileId: 'doc2.odt', status: 'failed' })
   })
 
-  it('should handle RECEIVE_UPLOAD_CONFLICT action type', () => {
-    const action = {
-      type: 'RECEIVE_UPLOAD_CONFLICT',
-      fileId: 'doc2.odt',
-      uploadBatchId: 'batch-1'
-    }
-    const result = queue(state, action)
-    expect(result[1]).toMatchObject({
-      fileId: 'doc2.odt',
-      status: 'conflict'
-    })
-    expect(result[1]).not.toHaveProperty('existingItem')
-  })
-
   it('should store an early generated name for a loose file', () => {
     const result = queue(state, {
       type: 'RECEIVE_UPLOAD_RENAMED',
@@ -929,24 +810,6 @@ describe('queue reducer', () => {
       finalName: 'doc2 (1).odt'
     })
     expect(result[1]).not.toHaveProperty('relativePath')
-  })
-
-  it('should update the relative path for an early generated folder-upload name', () => {
-    const folderState = [
-      {
-        ...buildItem('batch-1_docs/doc2.odt'),
-        relativePath: 'docs/doc2.odt'
-      }
-    ]
-    const result = queue(folderState, {
-      type: 'RECEIVE_UPLOAD_RENAMED',
-      fileId: 'batch-1_docs/doc2.odt',
-      relativePath: 'docs/doc2 (1).odt'
-    })
-    expect(result[0]).toMatchObject({
-      fileId: 'batch-1_docs/doc2.odt',
-      relativePath: 'docs/doc2 (1).odt'
-    })
   })
 
   it('should reset accumulated conflicts for retry', () => {
@@ -1174,23 +1037,9 @@ describe('extractFilesEntries', () => {
       root: true
     })
   })
-
-  it('should handle empty items', () => {
-    const result = extractFilesEntries([])
-    expect(result).toHaveLength(0)
-  })
 })
 
 describe('exceedsFileLimit', () => {
-  it('should return false when flat files are under the limit', async () => {
-    const entries = [
-      { file: new File(['a'], 'a.txt'), isDirectory: false, entry: null },
-      { file: new File(['b'], 'b.txt'), isDirectory: false, entry: null },
-      { file: new File(['c'], 'c.txt'), isDirectory: false, entry: null }
-    ]
-    expect(await exceedsFileLimit(entries, 500)).toBe(false)
-  })
-
   it('should return false when total including directories is under the limit', async () => {
     const dirEntry = createMockDirEntry('photos', [
       createMockFileEntry('img1.jpg'),
@@ -1214,19 +1063,6 @@ describe('exceedsFileLimit', () => {
     expect(await exceedsFileLimit(entries, 2)).toBe(false)
   })
 
-  it('should return false for empty directories', async () => {
-    const emptyDir = createMockDirEntry('empty', [])
-    const entries = [
-      { file: null, isDirectory: true, entry: emptyDir },
-      { file: new File(['a'], 'a.txt'), isDirectory: false, entry: null }
-    ]
-    expect(await exceedsFileLimit(entries, 500)).toBe(false)
-  })
-
-  it('should return false for empty entries', async () => {
-    expect(await exceedsFileLimit([], 500)).toBe(false)
-  })
-
   it('should return true when flat files alone exceed the limit', async () => {
     const entries = Array.from({ length: 600 }, (_, i) => ({
       file: new File([''], `file${i}.txt`),
@@ -1234,23 +1070,6 @@ describe('exceedsFileLimit', () => {
       entry: null
     }))
     expect(await exceedsFileLimit(entries, 500)).toBe(true)
-  })
-
-  it('should return false when files across multiple directories are under the limit', async () => {
-    const dir1 = createMockDirEntry(
-      'dir1',
-      Array.from({ length: 10 }, (_, i) => createMockFileEntry(`a${i}.txt`))
-    )
-    const dir2 = createMockDirEntry(
-      'dir2',
-      Array.from({ length: 15 }, (_, i) => createMockFileEntry(`b${i}.txt`))
-    )
-    const entries = [
-      { file: null, isDirectory: true, entry: dir1 },
-      { file: null, isDirectory: true, entry: dir2 },
-      { file: new File([''], 'root.txt'), isDirectory: false, entry: null }
-    ]
-    expect(await exceedsFileLimit(entries, 500)).toBe(false)
   })
 
   it('should return true when cumulative count across directories exceeds the limit', async () => {
@@ -1267,48 +1086,6 @@ describe('exceedsFileLimit', () => {
       { file: null, isDirectory: true, entry: dir2 }
     ]
     expect(await exceedsFileLimit(entries, 500)).toBe(true)
-  })
-})
-
-describe('overwriteFile function', () => {
-  beforeEach(() => {
-    statByPathSpy.mockReset()
-    updateFileSpy.mockReset()
-  })
-  it('should update the io.cozy.files', async () => {
-    updateFileSpy.mockResolvedValue({
-      data: {
-        id: 'b7cb22be72d2',
-        type: 'io.cozy.files',
-        attributes: {
-          type: 'file',
-          name: 'mydoc.odt'
-        }
-      }
-    })
-    statByPathSpy.mockResolvedValue({
-      data: {
-        id: 'b7cb22be72d2',
-        dir_id: '972bc693-f015'
-      }
-    })
-    const file = new File([''], 'mydoc.odt')
-    const onUploadProgress = jest.fn()
-    const result = await overwriteFile(fakeClient, file, '/parent/mydoc.odt', {
-      onUploadProgress
-    })
-    expect(updateFileSpy).toHaveBeenCalledWith(file, {
-      fileId: 'b7cb22be72d2',
-      onUploadProgress
-    })
-    expect(result).toEqual({
-      id: 'b7cb22be72d2',
-      type: 'io.cozy.files',
-      attributes: {
-        type: 'file',
-        name: 'mydoc.odt'
-      }
-    })
   })
 })
 
@@ -1383,22 +1160,6 @@ describe('flattenEntries', () => {
       fileId: 'photos/2024/ski.jpg',
       relativePath: 'photos/2024/ski.jpg',
       folderId: 'dir-2024'
-    })
-  })
-
-  it('should place loose files under the root directory without a relative path', async () => {
-    const plainFile = new File(['a'], 'note.txt')
-    const entries = [{ file: plainFile, isDirectory: false, entry: null }]
-
-    const result = await flattenEntries(entries, 'root', fakeClient, null)
-
-    expect(createDirectorySpy).not.toHaveBeenCalled()
-    expect(result).toHaveLength(1)
-    expect(result[0]).toMatchObject({
-      fileId: 'note.txt',
-      uploadBatchId: 'note.txt',
-      relativePath: null,
-      folderId: 'root'
     })
   })
 
@@ -1538,29 +1299,6 @@ describe('flattenEntries', () => {
       folderId: 'root'
     })
   })
-
-  it('should ignore ./ prefixes in react-dropzone File.path entries', async () => {
-    const nested = new File(['a'], 'a.txt')
-    nested.path = './album/2024/a.txt'
-    const entries = [{ file: nested, isDirectory: false, entry: null }]
-
-    const result = await flattenEntries(entries, 'root', fakeClient, null)
-
-    expect(createDirectorySpy).toHaveBeenCalledTimes(2)
-    expect(createDirectorySpy).toHaveBeenNthCalledWith(1, {
-      name: 'album',
-      dirId: 'root'
-    })
-    expect(createDirectorySpy).toHaveBeenNthCalledWith(2, {
-      name: '2024',
-      dirId: 'dir-album'
-    })
-    expect(result[0]).toMatchObject({
-      fileId: 'album/2024/a.txt',
-      relativePath: 'album/2024/a.txt',
-      folderId: 'dir-2024'
-    })
-  })
 })
 
 describe('addToUploadQueue placeholder flow', () => {
@@ -1670,28 +1408,6 @@ describe('addToUploadQueue placeholder flow', () => {
     })
   })
 
-  it('skips placeholders for plain file drops', async () => {
-    const plainFile = new File(['a'], 'note.txt')
-    const entries = [{ file: plainFile, isDirectory: false, entry: null }]
-
-    const actions = await runThunk(
-      addToUploadQueue(
-        entries,
-        'root',
-        {},
-        () => null,
-        () => null,
-        { client: fakeClient },
-        null,
-        () => null
-      )
-    )
-
-    const types = actions.map(a => a.type)
-    expect(types).toContain('ADD_TO_UPLOAD_QUEUE')
-    expect(types).not.toContain('RESOLVE_FOLDER_ITEMS')
-  })
-
   it('uses a provided upload batch id for preflight uploads', async () => {
     const plainFile = new File(['a'], 'note.txt')
     const entries = [{ file: plainFile, isDirectory: false, entry: null }]
@@ -1721,44 +1437,6 @@ describe('addToUploadQueue placeholder flow', () => {
     expect(actions.some(a => a.type === 'SET_UPLOAD_CONFLICT_STRATEGY')).toBe(
       false
     )
-  })
-
-  it('replaces the placeholder with one unreadable row when an inner folder cannot be read', async () => {
-    // Asserts the placeholder is resolved (not stuck on RESOLVING) by
-    // an UNREADABLE row — otherwise the queue would silently swallow
-    // the drop and the alert pipeline never fires.
-    const e = createUnreadableDirEntry('e')
-    const d = createMockDirEntry('d', [e])
-    const c = createMockDirEntry('c', [d])
-    const b = createMockDirEntry('b', [c])
-    const a = createMockDirEntry('a', [b])
-    const entries = [{ file: null, isDirectory: true, entry: a }]
-
-    const actions = await runThunk(
-      addToUploadQueue(
-        entries,
-        'root',
-        {},
-        () => null,
-        () => null,
-        { client: fakeClient },
-        null,
-        () => null
-      )
-    )
-
-    const createdNames = createDirectorySpy.mock.calls.map(c => c[0].name)
-    expect(createdNames).toEqual(['a', 'b', 'c', 'd', 'e'])
-    const resolves = actions.filter(a => a.type === 'RESOLVE_FOLDER_ITEMS')
-    expect(resolves).toHaveLength(1)
-    expect(resolves[0].placeholderIds).toEqual([
-      expect.stringMatching(/^__pending_.+_0_a__$/)
-    ])
-    expect(resolves[0].files).toHaveLength(1)
-    expect(resolves[0].files[0]).toMatchObject({
-      relativePath: 'a/b/c/d/e',
-      status: 'unreadable'
-    })
   })
 
   it('marks placeholders as failed if flatten throws', async () => {

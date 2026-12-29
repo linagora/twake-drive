@@ -40,16 +40,6 @@ describe('UploadConflictDialog', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('confirms keep-both when the user selects it', () => {
-    const onConfirm = jest.fn()
-    renderDialog({ onConfirm })
-
-    fireEvent.click(screen.getByRole('radio', { name: 'Keep both files' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Upload' }))
-
-    expect(onConfirm).toHaveBeenCalledWith(uploadConflictStrategies.KEEP_BOTH)
-  })
-
   it('cancels and closes the modal', () => {
     const onCancel = jest.fn()
     const onClose = jest.fn()

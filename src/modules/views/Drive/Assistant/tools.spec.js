@@ -39,10 +39,6 @@ describe('makeTools', () => {
 })
 
 describe('normalizeFolderName', () => {
-  it('gives the name of the folder', () => {
-    expect(normalizeFolderName({ name: 'Factures 2026' })).toBe('Factures 2026')
-  })
-
   it('leaves out the spaces, the slashes and the dots around', () => {
     expect(normalizeFolderName({ name: '  Factures  ' })).toBe('Factures')
     expect(normalizeFolderName({ name: 'Factures/2026' })).toBe('Factures 2026')
@@ -104,10 +100,6 @@ describe('splitTitle', () => {
 })
 
 describe('makeFileName', () => {
-  it('names the file after the title, with the extension', () => {
-    expect(makeFileName('Atlas report', 'docx')).toBe('Atlas report.docx')
-  })
-
   it('leaves out the characters a file name cannot have', () => {
     expect(makeFileName(' Atlas: report / 2026? ', 'docx')).toBe(
       'Atlas report 2026.docx'

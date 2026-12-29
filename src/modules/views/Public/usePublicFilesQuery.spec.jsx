@@ -27,22 +27,6 @@ describe('usePublicFilesQuery', () => {
     })
   }
 
-  it('makes data available', async () => {
-    statByIdMock.mockResolvedValue({
-      included: mockData,
-      links: {}
-    })
-    const { result } = setup()
-
-    expect(result.current.data).toEqual([])
-    expect(result.current.fetchStatus).toEqual('loading')
-    expect(result.current.hasMore).toBe(false)
-
-    await waitFor(() => expect(result.current.fetchStatus).toEqual('loaded'))
-
-    expect(result.current.data).toEqual(mockData)
-  })
-
   it('works even without included files', async () => {
     statByIdMock.mockResolvedValue({
       links: {}

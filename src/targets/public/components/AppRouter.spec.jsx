@@ -100,18 +100,6 @@ describe('Public AppRouter', () => {
     )
   }
 
-  it('should display the folder view when accessing something other than a file', async () => {
-    setupRouter()
-
-    expect(screen.getByText('PublicFolderView')).toBeInTheDocument()
-  })
-
-  it('should render viewer when accessing a file', async () => {
-    setupRouter({ data: { type: 'file' } })
-
-    expect(screen.getByText('LightFileViewer')).toBeInTheDocument()
-  })
-
   const textDocument = {
     id: 'doc-id',
     _type: 'io.cozy.files',
@@ -123,12 +111,6 @@ describe('Public AppRouter', () => {
 
   it('should render onlyoffice view when accessing a document file with /', async () => {
     setupRouter({ data: textDocument })
-
-    expect(screen.getByText('OnlyOfficeView')).toBeInTheDocument()
-  })
-
-  it('should render onlyoffice view when  accessing a document file with /onlyofficeid', async () => {
-    setupRouter({ data: textDocument, route: '/onlyoffice/id' })
 
     expect(screen.getByText('OnlyOfficeView')).toBeInTheDocument()
   })

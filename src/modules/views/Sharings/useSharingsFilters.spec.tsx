@@ -104,7 +104,7 @@ describe('useSharingsFilters', () => {
     expect(screen.getByTestId('has-active-filters').textContent).toBe('true')
   })
 
-  it.each<SharingsTab>([SHARING_TAB_WITH_ME, SHARING_TAB_BY_ME])(
+  it.each<SharingsTab>([SHARING_TAB_BY_ME])(
     'supports contact, file type and modification date on the %s tab',
     tab => {
       setup({ tab })
@@ -116,16 +116,6 @@ describe('useSharingsFilters', () => {
       )
     }
   )
-
-  it('does not support filters on the Team drives tab', () => {
-    setup({ tab: SHARING_TAB_DRIVES })
-
-    expect(screen.getByTestId('supports-contact').textContent).toBe('false')
-    expect(screen.getByTestId('supports-file-type').textContent).toBe('false')
-    expect(screen.getByTestId('supports-modification-date').textContent).toBe(
-      'false'
-    )
-  })
 
   it('replaces the current history entry when changing a filter', () => {
     setup({

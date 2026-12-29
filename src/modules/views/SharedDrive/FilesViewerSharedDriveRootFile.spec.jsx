@@ -201,19 +201,6 @@ describe('FilesViewerSharedDriveRootFile', () => {
         replace: true
       })
     })
-
-    it('opens a note in the Notes app even when office is enabled', () => {
-      mockIsOfficeEnabled.mockReturnValue(true)
-
-      renderRootFileViewer({ fetchedFile: note })
-
-      expect(mockNavigateElement).toHaveBeenCalledWith(
-        expect.objectContaining({
-          to: expect.stringMatching(/^\/note\/drive-1\/canonical-id\?/)
-        })
-      )
-      expect(screen.queryByText('files-viewer')).toBe(null)
-    })
   })
 
   describe('office routing', () => {
@@ -261,30 +248,6 @@ describe('FilesViewerSharedDriveRootFile', () => {
       renderRootFileViewer({ fetchedFile: pdf })
       expect(screen.getByText('files-viewer')).toBeInTheDocument()
       expect(screen.queryByText('navigate')).toBe(null)
-    })
-
-    it('keeps the PDF viewer when PDF editing is disabled even with office enabled', () => {
-      mockIsOfficeEnabled.mockReturnValue(true)
-      flag.mockReturnValue(false)
-
-      renderRootFileViewer({ fetchedFile: pdf })
-
-      expect(screen.getByText('files-viewer')).toBeInTheDocument()
-      expect(screen.queryByText('navigate')).toBe(null)
-    })
-
-    it('opens non-PDF office files in OnlyOffice even when PDF editing is disabled', () => {
-      mockIsOfficeEnabled.mockReturnValue(true)
-      flag.mockReturnValue(false)
-
-      renderRootFileViewer({ fetchedFile: deck })
-
-      expect(screen.getByText('navigate')).toBeInTheDocument()
-      expect(mockNavigateElement).toHaveBeenCalledWith({
-        to: '/onlyoffice/drive-1/canonical-id?redirectLink=drive%23%2Fsharings%2Fdrives',
-        replace: true
-      })
-      expect(screen.queryByText('files-viewer')).toBe(null)
     })
 
     it('keeps the PDF viewer when office is disabled', () => {

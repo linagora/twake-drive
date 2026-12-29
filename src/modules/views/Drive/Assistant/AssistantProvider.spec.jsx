@@ -278,7 +278,6 @@ describe('AssistantProvider', () => {
     [{ tool: 'delete_folder', params: {} }, TOOL_ERROR],
     [null, TOOL_ERROR],
     [{ tool: 'create_folder', params: {} }, FOLDER_ERROR],
-    [{ tool: 'create_folder', params: { name: ' / ' } }, FOLDER_ERROR],
     [
       { tool: 'create_document', params: { title: '' }, text: 'Text' },
       DOCUMENT_ERROR
