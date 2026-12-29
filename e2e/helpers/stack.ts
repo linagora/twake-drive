@@ -453,7 +453,10 @@ export async function fetchFileMetadataByPath({
     attributes: {
       name?: string
       type?: string
-      metadata?: { decorations?: { color?: string; icon?: string } }
+      metadata?: {
+        decorations?: { color?: string; icon?: string }
+        qualification?: { label?: string }
+      }
     }
   } | null
 }> {
@@ -478,7 +481,10 @@ export async function fetchFileMetadataByPath({
       attributes: {
         name?: string
         type?: string
-        metadata?: { decorations?: { color?: string; icon?: string } }
+        metadata?: {
+          decorations?: { color?: string; icon?: string }
+          qualification?: { label?: string }
+        }
       }
     }
   }
