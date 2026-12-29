@@ -642,6 +642,8 @@ describe('useKeyboardShortcuts', () => {
 
   describe('Rename (F2)', () => {
     it('should start renaming when F2 is pressed with single selection', () => {
+      const renameAction = { type: 'test/start-renaming' }
+      startRenamingAsync.mockImplementationOnce(() => renameAction)
       useSelectionContext.mockReturnValue({
         selectedItems: [mockSelectedItems[0]], // Single item selected
         selectAll: mockSelectAll,
@@ -669,9 +671,8 @@ describe('useKeyboardShortcuts', () => {
         document.dispatchEvent(event)
       })
 
-      expect(mockDispatch).toHaveBeenCalledWith(
-        startRenamingAsync(mockSelectedItems[0])
-      )
+      expect(startRenamingAsync).toHaveBeenCalledWith(mockSelectedItems[0])
+      expect(mockDispatch).toHaveBeenCalledWith(renameAction)
     })
 
     it('should not start renaming when multiple items are selected', () => {
