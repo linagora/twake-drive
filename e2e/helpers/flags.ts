@@ -24,7 +24,9 @@ export const DEFAULT_FLAGS: Record<string, boolean | string | number> = {
   'drive.public_link_events.enabled': false,
   'drive.recents.enabled': false,
   'settings.migration.enabled': false,
-  'ai.available': false
+  'ai.available': false,
+  'drive.sign.enabled': false,
+  'drive.verify.enabled': false
 }
 
 export function setFlags(
