@@ -1,6 +1,6 @@
 import { USERS } from '../helpers/config'
 import { expect, stamp, test } from '../helpers/fixtures'
-import { createFolder } from '../helpers/stack'
+import { createFile, createFolder } from '../helpers/stack'
 import { FileListViewPage } from '../pages/FileListViewPage'
 
 const ALICE = USERS.alice
@@ -16,21 +16,40 @@ test.describe('View mode', () => {
       name: parent
     })
     const name = `Viewed ${stamp()}`
-    await createFolder({ instance: ALICE.instance, name, parentId })
+    const childId = await createFolder({
+      instance: ALICE.instance,
+      name,
+      parentId
+    })
+    const inside = `Inside ${stamp()}.txt`
+    await createFile({
+      instance: ALICE.instance,
+      name: inside,
+      content: inside,
+      parentId: childId
+    })
 
     await alicePage.goto(`${ALICE.appUrl}/#/folder/${parentId}`)
     await expect(aliceDrive.row(name).cell).toBeVisible()
 
     const view = new FileListViewPage(alicePage)
-    await view.switchTo('grid')
-    await view.expectView('grid')
+    try {
+      await view.switchTo('grid')
+      await view.expectView('grid')
 
-    await alicePage.reload()
-    await expect(aliceDrive.row(name).cell).toBeVisible()
-    await view.expectView('grid')
+      await aliceDrive.openFolder(name)
+      await expect(aliceDrive.row(inside).cell).toBeVisible()
 
-    await view.switchTo('list')
-    await view.expectView('list')
-    await expect(aliceDrive.row(name).cell).toBeVisible()
+      await alicePage.reload()
+      await expect(aliceDrive.row(inside).cell).toBeVisible()
+      await view.expectView('grid')
+
+      await view.switchTo('list')
+      await view.expectView('list')
+      await expect(aliceDrive.row(inside).cell).toBeVisible()
+    } finally {
+      // Restores the list for the next test of this account, even on failure
+      await view.switchTo('list')
+    }
   })
 })

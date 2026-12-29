@@ -21,8 +21,16 @@ export class FileListViewPage {
     })
   }
 
+  /** Waits for the preference to be saved on the stack, so a reload that
+   * follows does not interrupt the write. */
   async switchTo(mode: ViewMode): Promise<void> {
+    const saved = this.page.waitForResponse(
+      response =>
+        response.url().includes('io.cozy.files.settings') &&
+        response.request().method() !== 'GET'
+    )
     await this.viewToggle(mode).click()
+    await saved
   }
 
   async expectView(mode: ViewMode): Promise<void> {
