@@ -6,22 +6,22 @@ export interface EuDssLink {
   state: string
 }
 
+const REQUIRED_PARAMS = ['doc_url', 'callback_url', 'state'] as const
+
 export const parseEuDssLink = (link: string): EuDssLink => {
   const url = new URL(link)
-  const docUrl = url.searchParams.get('doc_url')
-  const callbackUrl = url.searchParams.get('callback_url')
-  const state = url.searchParams.get('state')
   if (url.protocol !== 'eudss:') throw new Error('Not an eudss link')
   // Only the names of the missing fields: the link holds a write token
-  const missing = [
-    !docUrl && 'doc_url',
-    !callbackUrl && 'callback_url',
-    !state && 'state'
-  ].filter(Boolean)
-  if (!docUrl || !callbackUrl || !state) {
+  const missing = REQUIRED_PARAMS.filter(name => !url.searchParams.get(name))
+  if (missing.length > 0) {
     throw new Error(`eudss link lacks ${missing.join(', ')}`)
   }
-  return { operation: url.hostname, docUrl, callbackUrl, state }
+  return {
+    operation: url.hostname,
+    docUrl: url.searchParams.get('doc_url') ?? '',
+    callbackUrl: url.searchParams.get('callback_url') ?? '',
+    state: url.searchParams.get('state') ?? ''
+  }
 }
 
 /** Downloads the document the link names, as the desktop app does first. */
