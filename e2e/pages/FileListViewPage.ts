@@ -44,4 +44,24 @@ export class FileListViewPage {
       .allTextContents()
     return names.map(name => name.trim())
   }
+
+  /** Selects every row of the folder on display, as Ctrl+A. */
+  async selectAll(): Promise<void> {
+    await this.page.keyboard.press('ControlOrMeta+a')
+  }
+
+  async copySelection(): Promise<void> {
+    await this.page.keyboard.press('ControlOrMeta+c')
+  }
+
+  /** Pastes the copied items into the folder on display and waits for the
+   * alert that counts them. */
+  async pasteCopied(count: number): Promise<void> {
+    await this.page.keyboard.press('ControlOrMeta+v')
+    await expect(
+      this.page
+        .getByRole('alert')
+        .filter({ hasText: t('alert.items_pasted', { count }) })
+    ).toBeVisible()
+  }
 }
