@@ -21,25 +21,7 @@ jest.mock('cozy-ui/transpiled/react/providers/Alert', () => ({
   useAlert: () => ({ showAlert: mockShowAlert })
 }))
 
-jest.mock('./FilePickerHeader', () => ({ activeSection, onSectionChange }) => (
-  <div data-testid="file-picker-header-inner">
-    <span data-testid="active-section">{activeSection}</span>
-    <button
-      type="button"
-      data-testid="drive-section-btn"
-      onClick={() => onSectionChange('drive')}
-    >
-      Drive
-    </button>
-    <button
-      type="button"
-      data-testid="sharings-section-btn"
-      onClick={() => onSectionChange('sharings')}
-    >
-      Sharings
-    </button>
-  </div>
-))
+jest.mock('./FilePickerHeader', () => () => null)
 
 jest.mock('@/components/FilePicker/FilePicker', () => {
   const React = require('react')
@@ -51,137 +33,51 @@ jest.mock('@/components/FilePicker/FilePicker', () => {
     size: 1024
   }
 
-  const secondFile = {
-    _id: 'second-file-id',
-    type: 'file',
-    name: 'second-file.pdf',
-    size: 2048
-  }
-
-  const imageFile = {
-    _id: 'image-file-id',
-    type: 'file',
-    name: 'image.png',
-    size: 1024,
-    mime: 'image/png'
-  }
-
-  const folder = {
-    _id: 'folder-id',
-    id: 'folder-id',
-    type: 'directory',
-    name: 'Folder'
-  }
-
   return {
     FilePicker: ({
-      selectableTypes,
-      selectedItems,
       onSelectionChange,
       onLocationChange,
       onFileDoubleClick,
       error,
       renderHeader,
       onReadyToUse
-    }) => {
-      const [location, setLocation] = React.useState({
-        section: 'drive',
-        folderId: 'io.cozy.files.root-dir'
-      })
-      const handleSectionChange = section => {
-        setLocation({
-          section,
-          folderId:
-            section === 'drive'
-              ? 'io.cozy.files.root-dir'
-              : 'file-picker-sharings-root'
-        })
-        onSelectionChange([])
-        onLocationChange()
-      }
-      const navigateTo = item => {
-        setLocation(current => ({ ...current, folderId: item._id }))
-        onSelectionChange([])
-        onLocationChange()
-      }
-
-      return (
-        <>
-          {renderHeader({
-            activeSection: location.section,
-            onSectionChange: handleSectionChange
-          })}
-          <div>
-            <span data-testid="body-section">{location.section}</span>
-            <span data-testid="body-folder-id">{location.folderId}</span>
-            <span data-testid="body-section-changing">false</span>
-            <span data-testid="folder-selectable">
-              {selectableTypes.includes('folder') ? 'true' : 'false'}
-            </span>
-            {error && <div data-testid="file-picker-error">{error}</div>}
+    }) => (
+      <>
+        {renderHeader({ activeSection: 'drive', onSectionChange: () => {} })}
+        <div>
+          {error && <div data-testid="file-picker-error">{error}</div>}
+          <button type="button" data-testid="ready-btn" onClick={onReadyToUse}>
+            Ready
+          </button>
+          <button
+            type="button"
+            data-testid="select-file-btn"
+            onClick={() => onSelectionChange([file])}
+          >
+            Select file
+          </button>
+          <button
+            type="button"
+            data-testid="navigate-folder-btn"
+            onClick={() => {
+              onSelectionChange([])
+              onLocationChange()
+            }}
+          >
+            Navigate folder
+          </button>
+          {onFileDoubleClick && (
             <button
               type="button"
-              data-testid="ready-btn"
-              onClick={onReadyToUse}
+              data-testid="double-click-file-btn"
+              onClick={() => onFileDoubleClick(file)}
             >
-              Ready
+              Double-click file
             </button>
-            <button
-              type="button"
-              data-testid="select-file-btn"
-              onClick={() => onSelectionChange([file])}
-            >
-              Select file
-            </button>
-            <button
-              type="button"
-              data-testid="select-second-file-btn"
-              onClick={() => onSelectionChange([file, secondFile])}
-            >
-              Select second file
-            </button>
-            <button
-              type="button"
-              data-testid="select-image-file-btn"
-              onClick={() => onSelectionChange([imageFile])}
-            >
-              Select image file
-            </button>
-            <button
-              type="button"
-              data-testid="select-folder-btn"
-              onClick={() => onSelectionChange([folder])}
-            >
-              Select folder
-            </button>
-            <button
-              type="button"
-              data-testid="select-file-and-folder-btn"
-              onClick={() => onSelectionChange([file, folder])}
-            >
-              Select file and folder
-            </button>
-            <button
-              type="button"
-              data-testid="navigate-folder-btn"
-              onClick={() => navigateTo(folder)}
-            >
-              Navigate folder
-            </button>
-            {onFileDoubleClick && (
-              <button
-                type="button"
-                data-testid="double-click-file-btn"
-                onClick={() => onFileDoubleClick(file)}
-              >
-                Double-click file
-              </button>
-            )}
-            <span data-testid="selected-count">{selectedItems.length}</span>
-          </div>
-        </>
-      )
-    }
+          )}
+        </div>
+      </>
+    )
   }
 })
 
@@ -192,22 +88,10 @@ jest.mock(
       onConfirm,
       publicLinkState,
       downloadLinkState,
-      documentsState,
       publicLinkAction,
-      downloadLinkAction,
-      documentsAction
+      downloadLinkAction
     }) => (
       <div>
-        {documentsAction && (
-          <button
-            type="button"
-            data-testid="documents-btn"
-            disabled={documentsState?.disabled}
-            onClick={() => onConfirm('documents')}
-          >
-            {documentsAction.label || 'Documents'}
-          </button>
-        )}
         {publicLinkAction && (
           <button
             type="button"

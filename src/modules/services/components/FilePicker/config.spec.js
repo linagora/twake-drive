@@ -90,6 +90,12 @@ describe('FilePicker config', () => {
       ).toBe('dark')
     })
 
+    it('reads multiple selection mode from service data', () => {
+      expect(getFilePickerConfig(null, { multiple: false }).multiple).toBe(
+        false
+      )
+    })
+
     it('merges a client action config over the default', () => {
       const intent = {
         attributes: {

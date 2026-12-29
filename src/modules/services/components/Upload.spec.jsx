@@ -60,7 +60,7 @@ describe('Upload intent service lifecycle', () => {
     expect(container.textContent).toBe('')
   })
 
-  it.each(['unmount', 'pagehide'])(
+  it.each(['error', 'unmount', 'pagehide'])(
     'handles upload %s without UI or duplicate results',
     async outcome => {
       const failure = Object.assign(new Error('signed-url-secret'), {

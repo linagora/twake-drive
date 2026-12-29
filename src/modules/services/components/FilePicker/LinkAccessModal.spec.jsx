@@ -5,12 +5,7 @@ import { LinkAccessModal } from './LinkAccessModal'
 
 jest.mock('cozy-sharing', () => ({
   ...jest.requireActual('cozy-sharing'),
-  ShareLinkAccessModal: ({
-    documents,
-    onCancel,
-    onSuccess,
-    renderDocumentIcon
-  }) => (
+  ShareLinkAccessModal: ({ documents, onCancel, renderDocumentIcon }) => (
     <div role="dialog" aria-label="Set link access">
       {documents.map(document => (
         <div key={document._id}>
@@ -20,17 +15,6 @@ jest.mock('cozy-sharing', () => ({
       ))}
       <button type="button" onClick={onCancel}>
         Cancel
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          onSuccess([
-            { documentId: documents[0]._id, url: 'https://first' },
-            { documentId: documents[1]._id, url: 'https://second' }
-          ])
-        }
-      >
-        Add links
       </button>
     </div>
   )

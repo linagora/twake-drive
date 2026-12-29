@@ -59,22 +59,11 @@ function MoveOperationView({ entries, target }) {
         <p>Closed</p>
       ) : (
         <>
-          <p>
-            Pending:{' '}
-            {operation.remainingEntries.map(item => item.name).join(', ')}
-          </p>
-          <p>Destination locked: {String(operation.isDestinationLocked)}</p>
           <button
             disabled={operation.isMoveInProgress}
             onClick={() => operation.onConfirm(target)}
           >
             Move
-          </button>
-          <button
-            disabled={operation.isMoveInProgress}
-            onClick={operation.onClose}
-          >
-            Close picker
           </button>
           {operation.confirmationDialogs}
         </>
@@ -86,10 +75,6 @@ function MoveOperationView({ entries, target }) {
             {success.folder.name}
           </p>
           <p>Replaced: {success.trashedFiles.join(', ')}</p>
-          <p>
-            Drives:{' '}
-            {success.movedEntries.map(item => item.driveId ?? 'none').join()}
-          </p>
         </>
       )}
     </>

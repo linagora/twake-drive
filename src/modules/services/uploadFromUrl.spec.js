@@ -157,7 +157,7 @@ describe('uploadFileFromUrl through the real CozyClient creation boundary', () =
     expect(requests).toHaveLength(1)
   })
 
-  it.each([403, 413, 422])(
+  it.each([403, 413, 422, 502])(
     'returns sanitized HTTP %s errors without retries',
     async status => {
       const { client, stored, requests } = makeFixture({ status })
