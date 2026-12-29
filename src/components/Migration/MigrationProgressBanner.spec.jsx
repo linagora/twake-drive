@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import React from 'react'
 
 import { createMockClient, useQuery } from 'cozy-client'
@@ -100,14 +100,22 @@ describe('MigrationProgressBanner', () => {
 
   describe('running state', () => {
     it('updates progress when the query data changes', () => {
-      const { rerenderWith } = setup({ runningMigration: RUNNING_DOC })
-      rerenderWith({
-        ...RUNNING_DOC,
-        progress: { ...RUNNING_DOC.progress, bytes_imported: 2_500_000 }
-      })
-      expect(
-        screen.getByTestId('migration-progress-banner-percent')
-      ).toHaveTextContent('50% complete')
+      // The ProgressionBanner of the cozy-ui version currently bundled in cozy-drive
+      // declares `text: PropTypes.string` while we pass a fragment to keep the
+      // `data-testid` wrapping. The next cozy-ui upgrade widens this to PropTypes.node.
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation()
+      try {
+        const { rerenderWith } = setup({ runningMigration: RUNNING_DOC })
+        rerenderWith({
+          ...RUNNING_DOC,
+          progress: { ...RUNNING_DOC.progress, bytes_imported: 2_500_000 }
+        })
+        expect(
+          screen.getByTestId('migration-progress-banner-percent')
+        ).toHaveTextContent('50% complete')
+      } finally {
+        consoleErrorSpy.mockRestore()
+      }
     })
   })
 
