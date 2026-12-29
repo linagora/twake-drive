@@ -44,7 +44,6 @@ test.describe('Keyboard copy and paste', () => {
       await expect(aliceDrive.row(name).cell).toBeVisible()
     }
 
-    // The copies leave the originals where they were
     await new SidebarPage(alicePage).goToMyDrive()
     await aliceDrive.openFolder(source)
     for (const name of files) {

@@ -24,12 +24,14 @@ export class FileListViewPage {
   /** Waits for the preference to be saved on the stack, so a reload that
    * follows does not interrupt the write. */
   async switchTo(mode: ViewMode): Promise<void> {
+    const toggle = this.viewToggle(mode)
+    if ((await toggle.getAttribute('aria-pressed')) === 'true') return
     const saved = this.page.waitForResponse(
       response =>
         response.url().includes('io.cozy.files.settings') &&
         response.request().method() !== 'GET'
     )
-    await this.viewToggle(mode).click()
+    await toggle.click()
     await saved
   }
 
@@ -37,10 +39,12 @@ export class FileListViewPage {
     await expect(this.viewToggle(mode)).toHaveAttribute('aria-pressed', 'true')
   }
 
-  /** Clicking the Name header sorts by name; each further click reverses it. */
+  /** Clicking the Name header sorts by name; each further click reverses it.
+   * The header's name gains a "sorted" suffix after the first click, so it is
+   * matched by its start. */
   async sortByName(): Promise<void> {
     await this.page
-      .getByText(t('table.head_name'), { exact: true })
+      .getByText(new RegExp(`^${escapeRegExp(t('table.head_name'))}`))
       .first()
       .click()
   }

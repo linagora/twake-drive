@@ -21,7 +21,7 @@ test.describe('Qualify a file', () => {
       name: parent
     })
     const name = `Passport ${stamp()}.txt`
-    await createFile({
+    const fileId = await createFile({
       instance: ALICE.instance,
       name,
       content: name,
@@ -35,7 +35,7 @@ test.describe('Qualify a file', () => {
     const item = t('cozy-client:Scan.items.passport')
     await qualify.openDetails(aliceDrive.row(name))
     await qualify.openDocumentType()
-    await qualify.choose(t('cozy-client:Scan.themes.identity'), item)
+    await qualify.choose(fileId, t('cozy-client:Scan.themes.identity'), item)
 
     await alicePage.reload()
     await qualify.expectType(item)

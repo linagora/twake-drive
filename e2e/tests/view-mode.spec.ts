@@ -22,7 +22,7 @@ test.describe('View mode', () => {
       parentId
     })
     const inside = `Inside ${stamp()}.txt`
-    await createFile({
+    const insideId = await createFile({
       instance: ALICE.instance,
       name: inside,
       content: inside,
@@ -37,11 +37,15 @@ test.describe('View mode', () => {
       await view.switchTo('grid')
       await view.expectView('grid')
 
-      await aliceDrive.openFolder(name)
-      await expect(aliceDrive.row(inside).cell).toBeVisible()
+      await alicePage.locator(`[data-file-id="${childId}"]`).dblclick()
+      await expect(
+        alicePage.locator(`[data-file-id="${insideId}"]`)
+      ).toBeVisible()
 
       await alicePage.reload()
-      await expect(aliceDrive.row(inside).cell).toBeVisible()
+      await expect(
+        alicePage.locator(`[data-file-id="${insideId}"]`)
+      ).toBeVisible()
       await view.expectView('grid')
 
       await view.switchTo('list')
