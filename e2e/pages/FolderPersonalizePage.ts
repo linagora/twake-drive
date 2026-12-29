@@ -56,6 +56,15 @@ export class FolderPersonalizePage {
     await this.iconTiles().nth(index).click()
   }
 
+  /** A decorated folder shows its colour gradient and its icon, in its row or
+   * its grid card. Both come from the folder's own decorations. */
+  async expectDecorated(card: Locator): Promise<void> {
+    await expect(card.locator('svg linearGradient')).toHaveCount(1)
+    await expect(
+      card.locator('[class*="IconStack-foregroundIcon"] svg')
+    ).toHaveCount(1)
+  }
+
   async apply(): Promise<void> {
     await this.dialog
       .getByRole('button', { name: t('FolderCustomizer.apply'), exact: true })

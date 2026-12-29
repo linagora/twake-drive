@@ -75,13 +75,6 @@ describe('useFileSorting', () => {
       order: 'asc',
       attribute: 'name'
     })
-  })
-
-  it('sorts with the internal order when no orderProps provided', () => {
-    const { result } = renderHook(() =>
-      useFileSorting('folder-1', mockQueryResults, {})
-    )
-
     // Name ascending with the folder first: folder-c, file-a, file-b
     expect(result.current.sortedFiles.map(file => file._id)).toEqual([
       '3',

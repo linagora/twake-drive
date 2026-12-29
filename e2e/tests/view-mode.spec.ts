@@ -37,15 +37,11 @@ test.describe('View mode', () => {
       await view.switchTo('grid')
       await view.expectView('grid')
 
-      await alicePage.locator(`[data-file-id="${childId}"]`).dblclick()
-      await expect(
-        alicePage.locator(`[data-file-id="${insideId}"]`)
-      ).toBeVisible()
+      await view.openFromGrid(childId)
+      await expect(view.gridName(insideId)).toContainText(inside)
 
       await alicePage.reload()
-      await expect(
-        alicePage.locator(`[data-file-id="${insideId}"]`)
-      ).toBeVisible()
+      await expect(view.gridName(insideId)).toContainText(inside)
       await view.expectView('grid')
 
       await view.switchTo('list')

@@ -1,6 +1,7 @@
 import { USERS } from '../helpers/config'
 import { expect, stamp, test } from '../helpers/fixtures'
 import { createFolder, fetchFileMetadataByPath } from '../helpers/stack'
+import { FileListViewPage } from '../pages/FileListViewPage'
 import { FolderPersonalizePage } from '../pages/FolderPersonalizePage'
 
 const ALICE = USERS.alice
@@ -21,7 +22,11 @@ test.describe('Folder personalization', () => {
       name: parent
     })
     const name = `Coloured ${stamp()}`
-    await createFolder({ instance: ALICE.instance, name, parentId })
+    const folderId = await createFolder({
+      instance: ALICE.instance,
+      name,
+      parentId
+    })
 
     await alicePage.goto(`${ALICE.appUrl}/#/folder/${parentId}`)
     await expect(aliceDrive.row(name).cell).toBeVisible()
@@ -35,6 +40,14 @@ test.describe('Folder personalization', () => {
 
     await alicePage.reload()
     await expect(aliceDrive.row(name).cell).toBeVisible()
+    await personalize.expectDecorated(
+      alicePage.locator(`[data-file-id="${folderId}"]`)
+    )
+
+    const view = new FileListViewPage(alicePage)
+    await view.switchTo('grid')
+    await personalize.expectDecorated(view.thumbnail(folderId))
+    await view.switchTo('list')
 
     const stored = await fetchFileMetadataByPath({
       instance: ALICE.instance,

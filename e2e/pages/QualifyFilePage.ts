@@ -35,7 +35,15 @@ export class QualifyFilePage {
 
   /** Picks a theme, then an item, and waits for the write of the type on the
    * file to reach the stack before the caller goes on. */
-  async choose(fileId: string, theme: string, item: string): Promise<void> {
+  async choose({
+    fileId,
+    theme,
+    item
+  }: {
+    fileId: string
+    theme: string
+    item: string
+  }): Promise<void> {
     await this.page.getByText(theme, { exact: true }).click()
     const saved = this.page.waitForResponse(
       response =>

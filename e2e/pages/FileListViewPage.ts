@@ -21,18 +21,34 @@ export class FileListViewPage {
     })
   }
 
-  /** Waits for the preference to be saved on the stack, so a reload that
-   * follows does not interrupt the write. */
+  /** Switches the view only when it is not on display already. Waits for the
+   * preference to be saved, and fails if the stack refused it, so that a
+   * reload or a later switch does not interrupt or hide the write. */
   async switchTo(mode: ViewMode): Promise<void> {
     const toggle = this.viewToggle(mode)
     if ((await toggle.getAttribute('aria-pressed')) === 'true') return
     const saved = this.page.waitForResponse(
       response =>
         response.url().includes('io.cozy.files.settings') &&
-        response.request().method() !== 'GET'
+        ['POST', 'PUT'].includes(response.request().method())
     )
     await toggle.click()
-    await saved
+    expect((await saved).ok()).toBe(true)
+  }
+
+  /** The grid card of a folder or file, by its id. */
+  thumbnail(id: string): Locator {
+    return this.page.locator(`[data-file-id="${id}"]`)
+  }
+
+  /** The name a grid card shows for a file. */
+  gridName(id: string): Locator {
+    return this.thumbnail(id).getByTestId('fil-file-filename-and-ext')
+  }
+
+  /** Opens a folder from its grid card by a double click. */
+  async openFromGrid(id: string): Promise<void> {
+    await this.thumbnail(id).dblclick()
   }
 
   async expectView(mode: ViewMode): Promise<void> {
