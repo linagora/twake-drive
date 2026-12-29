@@ -11,16 +11,25 @@ export class MigrationBannerPage {
     this.page = page
   }
 
+  // toHaveText alone also passes on a hidden element, so visibility is checked too
   async expectPercent(percent: number): Promise<void> {
-    await expect(
-      this.page.getByTestId('migration-progress-banner-percent')
-    ).toHaveText(t('MigrationProgressBanner.percent', { percent }))
+    const percentLine = this.page.getByTestId(
+      'migration-progress-banner-percent'
+    )
+    await expect(percentLine).toBeVisible()
+    await expect(percentLine).toHaveText(
+      t('MigrationProgressBanner.percent', { percent })
+    )
   }
 
   async expectImporting(count: number): Promise<void> {
-    await expect(
-      this.page.getByTestId('migration-progress-banner-importing')
-    ).toHaveText(t('MigrationProgressBanner.importing', { count }))
+    const importing = this.page.getByTestId(
+      'migration-progress-banner-importing'
+    )
+    await expect(importing).toBeVisible()
+    await expect(importing).toHaveText(
+      t('MigrationProgressBanner.importing', { count })
+    )
   }
 
   async expectGone(): Promise<void> {

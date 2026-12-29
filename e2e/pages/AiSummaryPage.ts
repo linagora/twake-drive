@@ -19,7 +19,8 @@ export class AiSummaryPage {
       .click()
   }
 
-  /** The viewer panel of the assistant, found by its title and the answer. */
+  /** The viewer panel of the assistant, found by its fixed title and body
+   * label, so the answer cannot pick the container it is checked in. */
   async expectSummary(summary: string): Promise<void> {
     const panel = this.page
       .locator('div')
@@ -28,7 +29,11 @@ export class AiSummaryPage {
           exact: true
         })
       })
-      .filter({ has: this.page.getByText(summary, { exact: true }) })
+      .filter({
+        has: this.page.getByText(t('cozy-viewer:Viewer.ai.bodyText'), {
+          exact: true
+        })
+      })
       .last()
     await expect(panel.getByText(summary, { exact: true })).toBeVisible()
   }

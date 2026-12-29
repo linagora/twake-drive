@@ -1,6 +1,6 @@
 import { USERS } from '../helpers/config'
 import { stamp, test } from '../helpers/fixtures'
-import { createFile, createFolder } from '../helpers/stack'
+import { createFolder } from '../helpers/stack'
 import { DesktopBannerPage } from '../pages/DesktopBannerPage'
 
 const ALICE = USERS.alice
@@ -10,13 +10,6 @@ test.describe('Desktop app banner', () => {
     const folderId = await createFolder({
       instance: ALICE.instance,
       name: `Desktop banner ${stamp()}`
-    })
-    const name = `desktop-${stamp()}.txt`
-    await createFile({
-      instance: ALICE.instance,
-      name,
-      content: 'Desktop banner',
-      parentId: folderId
     })
 
     await alicePage.goto(`${ALICE.appUrl}/#/folder/${folderId}`)
