@@ -2,10 +2,10 @@ import type { Page } from '@playwright/test'
 
 import { t } from '../helpers/i18n'
 
-/** Leaves an editor for its folder with the editor's back button, which forces
- * the autosave first. The Create menu opens again after a document created
- * with it, see linagora/twake-drive#4328; it covers the file row until it is
- * closed, so this closes it when it shows. */
+/** Leaves an editor for its folder with the editor's back button. The Create
+ * menu opens again after a document created with it, see
+ * linagora/twake-drive#4328; it covers the file row until it is closed, so
+ * this closes it when it shows. */
 export const backToFolderFromEditor = async (page: Page): Promise<void> => {
   await page
     .getByRole('button', { name: t('button.back') })
