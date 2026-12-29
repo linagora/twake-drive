@@ -1,0 +1,31 @@
+import type { Locator, Page } from '@playwright/test'
+
+import { escapeRegExp, expect } from '../helpers/fixtures'
+import { t } from '../helpers/i18n'
+
+export type ViewMode = 'list' | 'grid'
+
+/** The list and grid toggle above a folder, and the header of its columns. */
+export class FileListViewPage {
+  private readonly page: Page
+
+  constructor(page: Page) {
+    this.page = page
+  }
+
+  viewToggle(mode: ViewMode): Locator {
+    const label =
+      mode === 'grid' ? 'table.head_view_grid' : 'table.head_view_list'
+    return this.page.getByRole('button', {
+      name: new RegExp(`^${escapeRegExp(t(label))}$`, 'i')
+    })
+  }
+
+  async switchTo(mode: ViewMode): Promise<void> {
+    await this.viewToggle(mode).click()
+  }
+
+  async expectView(mode: ViewMode): Promise<void> {
+    await expect(this.viewToggle(mode)).toHaveAttribute('aria-pressed', 'true')
+  }
+}
