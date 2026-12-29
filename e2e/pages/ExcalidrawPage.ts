@@ -3,14 +3,16 @@ import type { Page } from '@playwright/test'
 import { expect } from '../helpers/fixtures'
 import { t } from '../helpers/i18n'
 
-/** Corners of the rectangle the spec draws, in canvas pixels. The scene keeps
- * its scroll and zoom in the saved file, so the same pixels hit it again
- * after the drawing is reopened in the same viewport. */
+/** Corners of the rectangle the spec draws, in canvas pixels. The saved file
+ * keeps no scroll or zoom, so a reopened drawing starts from the default view:
+ * the same pixels hit the rectangle again in the same viewport. */
 export const RECTANGLE = { left: 240, top: 180, right: 420, bottom: 300 }
 
 /** The Excalidraw editor of a drawing. The drawing is a canvas, so the spec
- * reads it through the shape's properties panel, which the editor renders in
- * the DOM only while a shape is selected. */
+ * checks it in two places: the saved file, which holds the shapes, and the
+ * selected-shape panel, which the editor renders in the DOM while a shape is
+ * selected. The panel also shows while a drawing tool is active, so the spec
+ * waits for the selection tool before clicking. */
 export class ExcalidrawPage {
   constructor(private readonly page: Page) {}
 
@@ -28,15 +30,16 @@ export class ExcalidrawPage {
 
   async drawRectangle(): Promise<void> {
     const box = await this.canvasBox()
-    await this.page.keyboard.press('r')
+    await this.page
+      .locator('label', { has: this.page.getByTestId('toolbar-rectangle') })
+      .click()
+    await expect(this.page.getByTestId('toolbar-rectangle')).toBeChecked()
     await this.page.mouse.move(box.x + RECTANGLE.left, box.y + RECTANGLE.top)
     await this.page.mouse.down()
     await this.page.mouse.move(
       box.x + RECTANGLE.right,
       box.y + RECTANGLE.bottom,
-      {
-        steps: 10
-      }
+      { steps: 10 }
     )
     await this.page.mouse.up()
   }
@@ -56,21 +59,12 @@ export class ExcalidrawPage {
     await expect(this.selectedShapePanel).toBeVisible()
   }
 
-  /** The back button forces the autosave before the editor closes; the save
-   * must reach the stack before the drawing is reopened. */
-  async backToFolderAfterSave(): Promise<void> {
-    const saved = this.page.waitForResponse(
-      response =>
-        response.request().method() === 'PUT' &&
-        response.url().includes('/files/') &&
-        response.ok(),
-      { timeout: 30_000 }
-    )
+  /** The back button forces the autosave before the editor closes. */
+  async backToFolder(): Promise<void> {
     await this.page
       .getByRole('button', { name: t('button.back') })
       .first()
       .click()
-    await saved
     await this.page.waitForURL(/#\/folder\/[^/]+$/)
   }
 

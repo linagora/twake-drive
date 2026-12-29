@@ -18,9 +18,26 @@ export class CreateDocumentPage {
     await this.menu.waitFor({ state: 'visible' })
   }
 
-  async chooseNote(): Promise<void> {
+  /** Returns the id of the note the stack created for the click. */
+  async chooseNote(): Promise<string> {
     await this.openAddMenu()
+    const created = this.page.waitForResponse(
+      response =>
+        response.request().method() === 'POST' &&
+        response.url().includes('/notes') &&
+        response.ok(),
+      { timeout: 30_000 }
+    )
     await this.page.getByTestId('create-a-note').click()
+    const body = (await (await created).json()) as { data: { id: string } }
+    return body.data.id
+  }
+
+  /** The row of a file in the folder list, found by its stack id. */
+  expectFileInFolder(fileId: string): Promise<void> {
+    return expect(this.page.locator(`[data-file-id="${fileId}"]`)).toBeVisible({
+      timeout: 30_000
+    })
   }
 
   async chooseShortcut(): Promise<void> {
@@ -53,6 +70,24 @@ export class CreateDocumentPage {
         name: new RegExp(`^${escapeRegExp(t('Shortcut.create'))}$`)
       })
       .click()
+  }
+
+  /** The paywall of the Office entry, shown in a dialog when the write flag is
+   * off. The copy depends on the plan, so either variant's title is accepted. */
+  async expectOfficePaywall(): Promise<void> {
+    const dialog = this.page.getByRole('dialog')
+    await expect(
+      dialog
+        .getByText(t('cozy-ui-plus-paywall:onlyOfficePaywall.default.title'), {
+          exact: true
+        })
+        .or(
+          dialog.getByText(
+            t('cozy-ui-plus-paywall:onlyOfficePaywall.premium.title'),
+            { exact: true }
+          )
+        )
+    ).toBeVisible()
   }
 
   async expectShortcutDialogGone(): Promise<void> {

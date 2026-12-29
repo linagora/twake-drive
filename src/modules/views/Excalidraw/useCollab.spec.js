@@ -225,6 +225,11 @@ describe('useCollab', () => {
     baseline(result)
     joinPeer(realtime)
     act(() => result.current.broadcastScene([{ id: 'a' }])) // version 1 → sent
+    expect(realtime.sendNotification).toHaveBeenCalledWith(
+      DOCTYPE,
+      'file-1',
+      expect.objectContaining({ type: 'SCENE_UPDATE' })
+    )
     realtime.sendNotification.mockClear()
 
     // same version (one element) → echo of our own update, must not resend

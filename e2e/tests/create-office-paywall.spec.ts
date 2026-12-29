@@ -2,7 +2,6 @@ import { USERS } from '../helpers/config'
 import { test, expect, stamp } from '../helpers/fixtures'
 import { setFlags } from '../helpers/flags'
 import { createFolder } from '../helpers/stack'
-import { t } from '../helpers/i18n'
 import { CreateDocumentPage } from '../pages/CreateDocumentPage'
 
 test.describe('Office entry without the write flag', () => {
@@ -22,22 +21,20 @@ test.describe('Office entry without the write flag', () => {
       instance: USERS.alice.instance,
       name: `Paywall ${stamp()}`
     })
-    await alicePage.goto(`${USERS.alice.appUrl}/#/folder/${folderId}`)
+    const folderUrl = `${USERS.alice.appUrl}/#/folder/${folderId}`
+    await alicePage.goto(folderUrl)
 
-    await new CreateDocumentPage(alicePage).chooseOfficeText()
+    const createDocument = new CreateDocumentPage(alicePage)
+    await createDocument.chooseOfficeText()
 
     await expect(alicePage).toHaveURL(
       new RegExp(`/folder/${folderId}/paywall$`)
     )
-    await expect(
-      alicePage
-        .getByText(t('cozy-ui-plus-paywall:onlyOfficePaywall.default.title'))
-        .or(
-          alicePage.getByText(
-            t('cozy-ui-plus-paywall:onlyOfficePaywall.premium.title')
-          )
-        )
-    ).toBeVisible()
+    await createDocument.expectOfficePaywall()
+
+    // Reloading shows the folder as the stack keeps it, not the state before
+    // the click, which already reads as empty.
+    await alicePage.goto(folderUrl)
     await aliceDrive.waitForEmptyState()
   })
 })

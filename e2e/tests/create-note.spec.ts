@@ -1,9 +1,9 @@
 import { ensureAppInstalled } from '../helpers/apps'
 import { USERS } from '../helpers/config'
-import { test, expect, escapeRegExp } from '../helpers/fixtures'
+import { test, expect, escapeRegExp, stamp } from '../helpers/fixtures'
+import { createFolder } from '../helpers/stack'
 import { CreateDocumentPage } from '../pages/CreateDocumentPage'
 
-const ALICE_ROOT = `${USERS.alice.appUrl}/#/folder`
 const ALICE_NOTES_HOST = USERS.alice.appUrl.replace(/-drive\./, '-notes.')
 
 test.beforeAll(() => {
@@ -11,16 +11,26 @@ test.beforeAll(() => {
 })
 
 test.describe('Create a note', () => {
-  test('creates a note from the Add menu and lands in the Notes app', async ({
+  test('creates a note in the folder and opens that note in the Notes app', async ({
     alicePage
   }) => {
-    await alicePage.goto(ALICE_ROOT)
+    const folderId = await createFolder({
+      instance: USERS.alice.instance,
+      name: `Note ${stamp()}`
+    })
+    await alicePage.goto(`${USERS.alice.appUrl}/#/folder/${folderId}`)
 
-    await new CreateDocumentPage(alicePage).chooseNote()
+    const createDocument = new CreateDocumentPage(alicePage)
+    const noteId = await createDocument.chooseNote()
 
     await expect(alicePage).toHaveURL(
-      new RegExp(`^${escapeRegExp(ALICE_NOTES_HOST)}/`),
+      new RegExp(
+        `^${escapeRegExp(ALICE_NOTES_HOST)}/.*${escapeRegExp(noteId)}`
+      ),
       { timeout: 30_000 }
     )
+
+    await alicePage.goto(`${USERS.alice.appUrl}/#/folder/${folderId}`)
+    await createDocument.expectFileInFolder(noteId)
   })
 })
