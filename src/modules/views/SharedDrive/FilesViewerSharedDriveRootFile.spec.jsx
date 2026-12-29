@@ -273,7 +273,6 @@ describe('FilesViewerSharedDriveRootFile', () => {
       expect(screen.queryByText('navigate')).toBe(null)
     })
 
-
     it('keeps the PDF viewer when office is disabled', () => {
       mockIsOfficeEnabled.mockReturnValue(false)
       flag.mockReturnValue(false)
