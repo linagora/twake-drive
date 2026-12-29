@@ -7,7 +7,7 @@ const ALICE = USERS.alice
 
 // A colour of the palette of cozy-ui's ColorList, named by its hex value.
 const COLOR = '#E0465C'
-// The fourth icon of the main grid, the album icon
+// The fourth icon of the main grid, stored as its name
 const ICON_TILE = 3
 
 test.describe('Folder personalization', () => {
@@ -41,7 +41,7 @@ test.describe('Folder personalization', () => {
       path: `/${parent}/${name}`
     })
     expect(stored.data?.attributes.metadata?.decorations?.color).toBe(COLOR)
-    expect(stored.data?.attributes.metadata?.decorations?.icon).toBe('album')
+    expect(stored.data?.attributes.metadata?.decorations?.icon).toBe('Album')
 
     await personalize.open(aliceDrive.row(name))
     await expect(personalize.colorButton(COLOR)).toHaveAttribute(
