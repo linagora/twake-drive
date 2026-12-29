@@ -1,6 +1,7 @@
 import type { FrameLocator, Locator, Page } from '@playwright/test'
 
 import type { FileRow } from './FileRow'
+import { backToFolderFromEditor } from './EditorBackToFolder'
 import { ShareModalPage } from './ShareModalPage'
 import { escapeRegExp, expect } from '../helpers/fixtures'
 import { t } from '../helpers/i18n'
@@ -164,24 +165,7 @@ export class OnlyOfficePage {
   }
 
   async back(): Promise<void> {
-    await this.page
-      .getByRole('button', { name: t('button.back') })
-      .first()
-      .click()
-    await this.page.waitForURL(/#\/folder\/[^/]+$/)
-    // The Create menu opens again after a document created with it, see
-    // linagora/twake-drive#4328
-    const menu = this.page.getByRole('menu')
-    const reopened = await menu
-      .waitFor({ state: 'visible', timeout: 2_000 })
-      .then(() => true)
-      .catch((err: Error) => {
-        if (err.name === 'TimeoutError') return false
-        throw err
-      })
-    if (!reopened) return
-    await this.page.keyboard.press('Escape')
-    await menu.waitFor({ state: 'hidden' })
+    await backToFolderFromEditor(this.page)
   }
 
   /** Shown when the file goes to the Bin while it is being edited. */

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { backToFolderFromEditor } from './EditorBackToFolder'
 import { expect } from '../helpers/fixtures'
-import { t } from '../helpers/i18n'
 
 /** Corners of the rectangle the spec draws, in canvas pixels. The saved file
  * keeps no scroll or zoom, so a reopened drawing starts from the default view:
@@ -60,26 +60,8 @@ export class ExcalidrawPage {
     await expect(this.selectedShapePanel).toBeVisible()
   }
 
-  /** The back button forces the autosave before the editor closes. */
   async backToFolder(): Promise<void> {
-    await this.page
-      .getByRole('button', { name: t('button.back') })
-      .first()
-      .click()
-    await this.page.waitForURL(/#\/folder\/[^/]+$/)
-    // The Create menu opens again after a document created with it, see
-    // linagora/twake-drive#4328; it covers the file row until it is closed.
-    const menu = this.page.getByRole('menu')
-    const reopened = await menu
-      .waitFor({ state: 'visible', timeout: 2_000 })
-      .then(() => true)
-      .catch((err: Error) => {
-        if (err.name === 'TimeoutError') return false
-        throw err
-      })
-    if (!reopened) return
-    await this.page.keyboard.press('Escape')
-    await menu.waitFor({ state: 'hidden' })
+    await backToFolderFromEditor(this.page)
   }
 
   private async canvasBox(): Promise<{ x: number; y: number }> {
