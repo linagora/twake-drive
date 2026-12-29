@@ -91,6 +91,13 @@ describe('MoveFilesView', () => {
     expect(mockNavigate).toHaveBeenCalledWith('../..', { replace: true })
   })
 
+  it('navigates to .. on onMovingSuccess when not in viewer', () => {
+    render(<MoveFilesView isOpenInViewer={false} />)
+
+    fireEvent.click(screen.getByText('Success modal'))
+    expect(mockNavigate).toHaveBeenCalledWith('..', { replace: true })
+  })
+
   it('navigates to .. on onClose even when in viewer to stay in viewer after cancelling', () => {
     render(<MoveFilesView isOpenInViewer={true} />)
 

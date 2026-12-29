@@ -188,6 +188,25 @@ describe('FilePicker constraints', () => {
       })
     })
 
+    it('disables a selection once one of its files exceeds maxFileSize', () => {
+      const largeFile = { ...filePdf2, size: 2048 }
+      const action = { allowFolder: true, maxFileSize: 1536 }
+
+      expect(getActionDisabledState(action, [filePdf]).disabled).toBe(false)
+      expect(
+        getActionDisabledState(action, [filePdf, largeFile]).disabled
+      ).toBe(true)
+    })
+
+    it('keeps a folder selectable under allowedMimeTypes without an accept filter', () => {
+      expect(
+        getActionDisabledState(
+          { allowFolder: true, allowedMimeTypes: ['image/*'] },
+          folder
+        )
+      ).toEqual({ disabled: false, reasonKey: null })
+    })
+
     it('should reject files with invalid sizes', () => {
       const invalidSizes = [
         undefined,
