@@ -311,6 +311,43 @@ describe('processNextFile function', () => {
     )
   })
 
+  it('should collect multiple file conflicts in one upload pass', async () => {
+    const secondFile = new File(['bar'], 'second-doc.odt')
+    createFileSpy
+      .mockRejectedValueOnce({ status: 409 })
+      .mockRejectedValueOnce({ status: 409 })
+    statByPathSpy
+      .mockResolvedValueOnce({
+        data: { type: 'file', id: 'existing-1', name: 'my-doc.odt' }
+      })
+      .mockResolvedValueOnce({
+        data: { type: 'file', id: 'existing-2', name: 'second-doc.odt' }
+      })
+
+    const { actions, state } = await runProcessQueue([
+      makeQueueItem({ fileId: 'batch-1_my-doc.odt' }),
+      makeQueueItem({
+        fileId: 'batch-1_second-doc.odt',
+        file: secondFile
+      })
+    ])
+
+    expect(
+      actions.filter(a => a.type === 'RECEIVE_UPLOAD_CONFLICT')
+    ).toHaveLength(2)
+    expect(state.upload.queue).toEqual([
+      expect.objectContaining({
+        fileId: 'batch-1_my-doc.odt',
+        status: 'conflict'
+      }),
+      expect.objectContaining({
+        fileId: 'batch-1_second-doc.odt',
+        status: 'conflict'
+      })
+    ])
+    expect(fileUploadedCallbackSpy).not.toHaveBeenCalled()
+  })
+
   it('should apply keep-both to a later 409 after the modal answer', async () => {
     const secondFile = new File(['bar'], 'second-doc.odt')
     const secondUpload = makeDeferredRejection()
@@ -1437,6 +1474,44 @@ describe('addToUploadQueue placeholder flow', () => {
     expect(actions.some(a => a.type === 'SET_UPLOAD_CONFLICT_STRATEGY')).toBe(
       false
     )
+  })
+
+  it('replaces the placeholder with one unreadable row when an inner folder cannot be read', async () => {
+    // Asserts the placeholder is resolved (not stuck on RESOLVING) by
+    // an UNREADABLE row — otherwise the queue would silently swallow
+    // the drop and the alert pipeline never fires.
+    const e = createUnreadableDirEntry('e')
+    const d = createMockDirEntry('d', [e])
+    const c = createMockDirEntry('c', [d])
+    const b = createMockDirEntry('b', [c])
+    const a = createMockDirEntry('a', [b])
+    const entries = [{ file: null, isDirectory: true, entry: a }]
+
+    const actions = await runThunk(
+      addToUploadQueue(
+        entries,
+        'root',
+        {},
+        () => null,
+        () => null,
+        { client: fakeClient },
+        null,
+        () => null
+      )
+    )
+
+    const createdNames = createDirectorySpy.mock.calls.map(c => c[0].name)
+    expect(createdNames).toEqual(['a', 'b', 'c', 'd', 'e'])
+    const resolves = actions.filter(a => a.type === 'RESOLVE_FOLDER_ITEMS')
+    expect(resolves).toHaveLength(1)
+    expect(resolves[0].placeholderIds).toEqual([
+      expect.stringMatching(/^__pending_.+_0_a__$/)
+    ])
+    expect(resolves[0].files).toHaveLength(1)
+    expect(resolves[0].files[0]).toMatchObject({
+      relativePath: 'a/b/c/d/e',
+      status: 'unreadable'
+    })
   })
 
   it('marks placeholders as failed if flatten throws', async () => {

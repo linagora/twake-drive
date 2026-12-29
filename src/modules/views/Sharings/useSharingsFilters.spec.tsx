@@ -168,10 +168,14 @@ describe('useSharingsFilters', () => {
 
   it('ignores filter params on the drives tab', () => {
     setup({
-      entries: ['/sharings/drives?f.type=directory&f.date=this-year'],
+      entries: [
+        '/sharings/drives?f.type=directory&f.date=this-year&f.contact=person%3Aalice%40example.com'
+      ],
       tab: SHARING_TAB_DRIVES
     })
 
+    expect(screen.getByTestId('contact').textContent).toBe('')
+    expect(screen.getByTestId('supports-contact').textContent).toBe('false')
     expect(screen.getByTestId('file-type').textContent).toBe('')
     expect(screen.getByTestId('modification-date').textContent).toBe('')
     expect(screen.getByTestId('has-active-filters').textContent).toBe('false')

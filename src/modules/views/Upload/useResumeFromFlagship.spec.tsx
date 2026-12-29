@@ -3,9 +3,7 @@ import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { WebviewService } from 'cozy-intent'
-import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 
-import { getProcessed, getSuccessful } from '@/modules/upload'
 import { useResumeUploadFromFlagship } from '@/modules/views/Upload/useResumeFromFlagship'
 
 global.jasmine = {
@@ -14,19 +12,7 @@ global.jasmine = {
 }
 
 const mockUseDispatch = useDispatch as jest.Mock
-const mockGetProcessed = getProcessed as jest.Mock
-const mockGetSuccessful = getSuccessful as jest.Mock
 const mockUseSelector = useSelector as jest.Mock
-const mockUseAlert = useAlert as jest.Mock
-
-const showAlert = jest.fn()
-
-jest.mock('cozy-ui/transpiled/react/providers/Alert', () => ({
-  ...jest.requireActual('cozy-ui/transpiled/react/providers/Alert'),
-  __esModule: true,
-  useAlert: jest.fn()
-}))
-
 jest.mock('cozy-intent', () => ({
   useWebviewIntent: (): Partial<WebviewService> => ({
     call: () =>
@@ -44,9 +30,7 @@ jest.mock('react-redux', () => ({
 
 jest.mock('modules/upload', () => ({
   getUploadQueue: jest.fn(),
-  ADD_TO_UPLOAD_QUEUE: 'ADD_TO_UPLOAD_QUEUE',
-  getProcessed: jest.fn(),
-  getSuccessful: jest.fn()
+  ADD_TO_UPLOAD_QUEUE: 'ADD_TO_UPLOAD_QUEUE'
 }))
 
 const TestComponent = (): JSX.Element => {
@@ -61,13 +45,10 @@ describe('useResumeUploadFromFlagship', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     mockUseDispatch.mockReturnValue(mockDispatch)
-    mockUseAlert.mockReturnValue({ showAlert })
   })
 
   it('should dispatch files to the upload queue when webviewIntent returns files from hasFilesToHandle', async () => {
-    mockGetProcessed.mockReturnValue([])
     mockUseSelector.mockReturnValue([])
-    mockGetSuccessful.mockReturnValue([])
 
     render(<TestComponent />)
 

@@ -11,12 +11,8 @@ const mockLocation = jest.fn()
 
 jest.mock('modules/breadcrumb/hooks/useBreadcrumbPath')
 jest.mock('modules/breadcrumb/components/MobileAwareBreadcrumb', () => ({
-  MobileAwareBreadcrumb: ({ path, opening, onBreadcrumbClick }) => (
-    <div
-      data-testid="MobileAwareBreadcrumb"
-      data-path={path}
-      data-opening={opening ? 'true' : 'false'}
-    >
+  MobileAwareBreadcrumb: ({ path, onBreadcrumbClick }) => (
+    <div data-testid="MobileAwareBreadcrumb">
       {path.map(item => (
         <button key={item.name} onClick={() => onBreadcrumbClick(item)}>
           {item.name}

@@ -6,11 +6,8 @@ describe('shareSharedDrive', () => {
   const t = key => key
   const navigate = jest.fn()
 
-  const makeAction = ({
-    isOwner,
-    pathname = '/sharings/drives',
-    search = ''
-  } = {}) => shareSharedDrive({ navigate, t, isOwner, pathname, search })
+  const makeAction = ({ pathname = '/sharings/drives', search = '' } = {}) =>
+    shareSharedDrive({ navigate, t, pathname, search })
 
   beforeEach(() => {
     jest.clearAllMocks()

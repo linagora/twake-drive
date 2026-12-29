@@ -1,8 +1,17 @@
 import { act, render, screen } from '@testing-library/react'
 import React from 'react'
-import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  HashRouter,
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation
+} from 'react-router-dom'
+
+import { useQuery } from 'cozy-client'
 
 import {
+  SpaceRootRedirect,
   reportSpaceFiles,
   useTwakeSpace,
   watchSpaceScroll
@@ -153,5 +162,27 @@ describe('useTwakeSpace', () => {
     expect(scrolled()).toEqual([true, false, true, false])
 
     unmount()
+  })
+})
+
+describe('SpaceRootRedirect', () => {
+  it('shows the drive as not found when it cannot be fetched', () => {
+    useQuery.mockReturnValue({ fetchStatus: 'failed', data: null })
+
+    render(
+      <MemoryRouter
+        initialEntries={['/embed/sharings/unknown']}
+        future={ROUTER_FUTURE_FLAGS}
+      >
+        <Routes>
+          <Route
+            path="embed/sharings/:driveId"
+            element={<SpaceRootRedirect />}
+          />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(screen.getByTestId('not-found')).toBeInTheDocument()
   })
 })

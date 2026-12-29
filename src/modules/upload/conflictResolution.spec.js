@@ -69,6 +69,43 @@ describe('conflict resolution service', () => {
   })
 
   describe('resolveFileConflict', () => {
+    it('rejects when existing item stat fails', async () => {
+      const file = new File(['content'], 'hello.docx')
+      const statError = new Error('stat failed')
+      statError.status = 500
+      getFullpath.mockResolvedValueOnce('/parent/hello.docx')
+      statByPathSpy.mockRejectedValueOnce(statError)
+
+      await expect(
+        resolveFileConflict({
+          client: fakeClient,
+          file,
+          dirID: 'parent-dir-id'
+        })
+      ).rejects.toBe(statError)
+
+      expect(createFileSpy).not.toHaveBeenCalled()
+      expect(updateFileSpy).not.toHaveBeenCalled()
+    })
+
+    it('rejects when existing item path resolution fails', async () => {
+      const file = new File(['content'], 'hello.docx')
+      const pathError = new Error('path failed')
+      getFullpath.mockRejectedValueOnce(pathError)
+
+      await expect(
+        resolveFileConflict({
+          client: fakeClient,
+          file,
+          dirID: 'parent-dir-id'
+        })
+      ).rejects.toBe(pathError)
+
+      expect(statByPathSpy).not.toHaveBeenCalled()
+      expect(createFileSpy).not.toHaveBeenCalled()
+      expect(updateFileSpy).not.toHaveBeenCalled()
+    })
+
     it('uses updateFile when replace strategy is selected', async () => {
       const file = new File(['content'], 'hello.docx')
       const onUploadProgress = jest.fn()
@@ -134,6 +171,26 @@ describe('conflict resolution service', () => {
   })
 
   describe('createFolderWithRenameOnFileCollision', () => {
+    it('reuses an existing directory on folder-vs-folder conflict', async () => {
+      createDirectorySpy.mockRejectedValueOnce({ status: 409 })
+      getFullpath.mockResolvedValueOnce('/parent/Photos')
+      statByPathSpy.mockResolvedValueOnce({
+        data: { id: 'existing-folder-id', type: 'directory', name: 'Photos' }
+      })
+
+      const result = await createFolderWithRenameOnFileCollision({
+        client: fakeClient,
+        name: 'Photos',
+        dirID: 'parent-dir-id'
+      })
+
+      expect(result).toEqual({
+        data: { id: 'existing-folder-id', type: 'directory', name: 'Photos' },
+        finalName: 'Photos',
+        reusedExisting: true
+      })
+    })
+
     it('renames a folder when its original name collides with a file', async () => {
       createDirectorySpy
         .mockRejectedValueOnce({ status: 409 })
