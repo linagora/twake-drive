@@ -27,6 +27,27 @@ const makeService = () => ({
 describe('Lookup intent service', () => {
   afterEach(() => jest.clearAllMocks())
 
+  it('shows nothing and answers once with the files found', async () => {
+    const result = { files: { 'a1:e1:b1': null } }
+    const lookup = Promise.withResolvers()
+    lookupReferencedFiles.mockReturnValue(lookup.promise)
+    const service = makeService()
+
+    const { container } = render(
+      <React.StrictMode>
+        <Lookup service={service} />
+      </React.StrictMode>
+    )
+    await waitFor(() => expect(lookupReferencedFiles).toHaveBeenCalledTimes(1))
+    expect(lookupReferencedFiles).toHaveBeenCalledWith(mockClient, data)
+    await act(async () => lookup.resolve(result))
+
+    expect(container.textContent).toBe('')
+    expect(service.terminate).toHaveBeenCalledTimes(1)
+    expect(service.terminate).toHaveBeenCalledWith(result)
+    expect(service.throw).not.toHaveBeenCalled()
+  })
+
   it('answers an error the caller can receive', async () => {
     lookupReferencedFiles.mockRejectedValue(
       Object.assign(new Error('Unsupported reference'), {
