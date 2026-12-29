@@ -36,18 +36,24 @@ test.describe('Folder personalization', () => {
     await personalize.pickColor(COLOR)
     await personalize.showIcons()
     await personalize.pickIcon(ICON_TILE)
+    const chosen = await personalize.renderedDecoration(personalize.dialog)
     await personalize.apply()
 
     await alicePage.reload()
     await expect(aliceDrive.row(name).cell).toBeVisible()
-    await personalize.expectDecorated(
-      alicePage.locator(`[data-file-id="${folderId}"]`)
-    )
+    await expect
+      .poll(() => personalize.renderedDecoration(aliceDrive.virtualRow(name)))
+      .toEqual(chosen)
 
     const view = new FileListViewPage(alicePage)
-    await view.switchTo('grid')
-    await personalize.expectDecorated(view.thumbnail(folderId))
-    await view.switchTo('list')
+    try {
+      await view.switchTo('grid')
+      await expect
+        .poll(() => personalize.renderedDecoration(view.thumbnail(folderId)))
+        .toEqual(chosen)
+    } finally {
+      await view.switchTo('list')
+    }
 
     const stored = await fetchFileMetadataByPath({
       instance: ALICE.instance,

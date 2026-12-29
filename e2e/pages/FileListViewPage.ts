@@ -36,9 +36,12 @@ export class FileListViewPage {
     expect((await saved).ok()).toBe(true)
   }
 
-  /** The grid card of a folder or file, by its id. */
+  /** The grid card of a folder or file, by its id. The list rows carry the
+   * same data-file-id, so only a card with its file name is kept. */
   thumbnail(id: string): Locator {
-    return this.page.locator(`[data-file-id="${id}"]`)
+    return this.page
+      .locator(`[data-file-id="${id}"]`)
+      .filter({ has: this.page.getByTestId('fil-file-filename-and-ext') })
   }
 
   /** The name a grid card shows for a file. */
@@ -48,6 +51,7 @@ export class FileListViewPage {
 
   /** Opens a folder from its grid card by a double click. */
   async openFromGrid(id: string): Promise<void> {
+    await expect(this.thumbnail(id)).toBeVisible()
     await this.thumbnail(id).dblclick()
   }
 

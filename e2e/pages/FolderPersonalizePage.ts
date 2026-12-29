@@ -4,6 +4,11 @@ import { escapeRegExp, expect } from '../helpers/fixtures'
 import { t } from '../helpers/i18n'
 import type { FileRow } from './FileRow'
 
+export interface RenderedDecoration {
+  gradient: Array<string | null>
+  icon: string[]
+}
+
 /** The "Personalize folder" dialog: its colours, its icons and Apply. */
 export class FolderPersonalizePage {
   private readonly page: Page
@@ -56,13 +61,31 @@ export class FolderPersonalizePage {
     await this.iconTiles().nth(index).click()
   }
 
-  /** A decorated folder shows its colour gradient and its icon, in its row or
-   * its grid card. Both come from the folder's own decorations. */
-  async expectDecorated(card: Locator): Promise<void> {
-    await expect(card.locator('svg linearGradient')).toHaveCount(1)
+  /** The colour gradient of a decorated folder (the stop colours of its
+   * gradient) and the drawing of its foreground icon. Sizes, generated ids and
+   * the colours a page inherits (the computed fill) are left out, so the
+   * preview and the rendered folder compare equal when they show the same
+   * gradient and drawing. */
+  async renderedDecoration(scope: Locator): Promise<RenderedDecoration> {
+    await expect(scope.locator('svg:has(linearGradient)')).toBeVisible()
     await expect(
-      card.locator('[class*="IconStack-foregroundIcon"] svg')
-    ).toHaveCount(1)
+      scope.locator('[class*="IconStack-foregroundIcon"] svg')
+    ).toBeVisible()
+    const gradient = await scope
+      .locator('svg linearGradient stop')
+      .evaluateAll(stops => stops.map(stop => stop.getAttribute('stop-color')))
+    const icon = await scope
+      .locator('[class*="IconStack-foregroundIcon"] svg *')
+      .evaluateAll(parts =>
+        parts.map(part =>
+          [
+            part.tagName,
+            part.getAttribute('d') ?? '',
+            part.getAttribute('fill') ?? ''
+          ].join('|')
+        )
+      )
+    return { gradient, icon }
   }
 
   async apply(): Promise<void> {
