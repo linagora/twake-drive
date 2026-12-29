@@ -1,0 +1,27 @@
+import type { Page } from '@playwright/test'
+
+import { expect } from '../helpers/fixtures'
+import { t } from '../helpers/i18n'
+
+/** The banner of a Nextcloud migration that is running, and its end alert. */
+export class MigrationBannerPage {
+  private readonly page: Page
+
+  constructor(page: Page) {
+    this.page = page
+  }
+
+  async expectPercent(percent: number): Promise<void> {
+    await expect(
+      this.page.getByTestId('migration-progress-banner-percent')
+    ).toHaveText(t('MigrationProgressBanner.percent', { percent }))
+  }
+
+  async expectCompletedAlert(): Promise<void> {
+    await expect(
+      this.page.getByText(t('MigrationProgressBanner.done.title'), {
+        exact: true
+      })
+    ).toBeVisible()
+  }
+}
