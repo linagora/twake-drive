@@ -27,6 +27,14 @@ export class DesktopBannerPage {
       .click()
   }
 
+  /** The offer of the sidebar only shows once the banner's close is stored,
+   * so it tells the page has read that the banner was closed. */
+  async expectSidebarOffer(): Promise<void> {
+    await expect(
+      this.page.getByText('Twake Drive App', { exact: true })
+    ).toBeVisible()
+  }
+
   async expectHidden(): Promise<void> {
     await expect(this.text).toHaveCount(0)
   }

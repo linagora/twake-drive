@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Page, Route } from '@playwright/test'
 
 import type { FileRow } from './FileRow'
 import { expect } from '../helpers/fixtures'
@@ -19,12 +19,23 @@ export class AiSummaryPage {
       .click()
   }
 
+  /** The viewer panel of the assistant, found by its title and the answer. */
   async expectSummary(summary: string): Promise<void> {
-    await expect(this.page.getByText(summary, { exact: true })).toBeVisible()
+    const panel = this.page
+      .locator('div')
+      .filter({
+        has: this.page.getByText(t('cozy-viewer:Viewer.ai.panelTitle'), {
+          exact: true
+        })
+      })
+      .filter({ has: this.page.getByText(summary, { exact: true }) })
+      .last()
+    await expect(panel.getByText(summary, { exact: true })).toBeVisible()
   }
 
   /** Answers the assistant calls of the stack in the browser. The stack has
-   * no LLM, so the answer is simulated; the text of the file reaches it. */
+   * no LLM, so the answer is simulated. Each call must carry the text of the
+   * document, or it fails, so a summary of another text cannot pass. */
   async stubAssistant({
     documentText,
     summary
@@ -32,11 +43,21 @@ export class AiSummaryPage {
     documentText: string
     summary: string
   }): Promise<void> {
+    const carriesDocument = (route: Route): boolean =>
+      (route.request().postDataBuffer()?.toString('utf8') ?? '').includes(
+        documentText
+      )
     await this.page.route('**/ai/v1/tools/execute', route =>
-      route.fulfill({ json: { message: documentText } })
+      carriesDocument(route)
+        ? route.fulfill({ json: { message: documentText } })
+        : route.fulfill({ status: 400, body: 'no document text' })
     )
     await this.page.route('**/ai/v1/chat/completions', route =>
-      route.fulfill({ json: { choices: [{ message: { content: summary } }] } })
+      carriesDocument(route)
+        ? route.fulfill({
+            json: { choices: [{ message: { content: summary } }] }
+          })
+        : route.fulfill({ status: 400, body: 'no document text' })
     )
   }
 }

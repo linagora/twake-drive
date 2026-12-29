@@ -13,7 +13,8 @@ test.describe('Summary by AI', () => {
     setFlags(ALICE.instance, {
       ...DEFAULT_FLAGS,
       'ai.available': true,
-      'cozy.assistant.enabled': true
+      'cozy.assistant.enabled': true,
+      'drive.summary': { types: ['text/plain'] }
     })
   })
   // The stack merges flags: DEFAULT_FLAGS alone turns these back off

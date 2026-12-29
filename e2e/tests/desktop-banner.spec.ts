@@ -6,10 +6,7 @@ import { DesktopBannerPage } from '../pages/DesktopBannerPage'
 const ALICE = USERS.alice
 
 test.describe('Desktop app banner', () => {
-  test('stays closed after a reload once closed', async ({
-    alicePage,
-    aliceDrive
-  }) => {
+  test('stays closed after a reload once closed', async ({ alicePage }) => {
     const folderId = await createFolder({
       instance: ALICE.instance,
       name: `Desktop banner ${stamp()}`
@@ -30,9 +27,7 @@ test.describe('Desktop app banner', () => {
     await banner.expectHidden()
 
     await alicePage.reload()
-    // The file row is rendered once the page is loaded, after the banner
-    // would have read its stored state
-    await aliceDrive.row(name).waitVisible()
+    await banner.expectSidebarOffer()
     await banner.expectHidden()
   })
 })

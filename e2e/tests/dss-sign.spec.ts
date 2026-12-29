@@ -47,6 +47,10 @@ test.describe('EU DSS signature', () => {
     const link = parseEuDssLink(await sign.signFromMenu(aliceDrive.row(name)))
     expect(link.operation).toBe('sign')
     expect(link.state).toBe(fileId)
+    // The file name is the last segment of the download path
+    expect(
+      decodeURIComponent(new URL(link.docUrl).pathname).split('/').pop()
+    ).toBe(name)
     expect((await downloadDocument(link)).toString()).toBe(DOCUMENT_TEXT)
 
     const signedName = `${name}.asice`

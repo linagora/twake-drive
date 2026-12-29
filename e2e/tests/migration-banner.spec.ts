@@ -45,12 +45,14 @@ test.describe('Nextcloud migration banner', () => {
       const banner = new MigrationBannerPage(alicePage)
       // 1 MB of 5 MB imported
       await banner.expectPercent(20)
+      await banner.expectImporting(100)
 
       migration = await updateMigration(ALICE.instance, {
         ...migration,
         status: 'completed'
       })
       await banner.expectCompletedAlert()
+      await banner.expectGone()
     } finally {
       await destroyMigration(ALICE.instance, migration)
     }

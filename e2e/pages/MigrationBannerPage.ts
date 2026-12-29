@@ -17,6 +17,18 @@ export class MigrationBannerPage {
     ).toHaveText(t('MigrationProgressBanner.percent', { percent }))
   }
 
+  async expectImporting(count: number): Promise<void> {
+    await expect(
+      this.page.getByTestId('migration-progress-banner-importing')
+    ).toHaveText(t('MigrationProgressBanner.importing', { count }))
+  }
+
+  async expectGone(): Promise<void> {
+    await expect(
+      this.page.getByTestId('migration-progress-banner-percent')
+    ).toHaveCount(0)
+  }
+
   async expectCompletedAlert(): Promise<void> {
     await expect(
       this.page.getByText(t('MigrationProgressBanner.done.title'), {

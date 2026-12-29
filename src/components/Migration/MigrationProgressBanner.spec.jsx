@@ -33,27 +33,11 @@ const RUNNING_DOC = {
 
 const buildMockClient = ({ fetchJSON } = {}) => {
   const client = createMockClient({})
-  const subscribers = {}
-  const keyOf = (event, doctype, idOrHandler) =>
-    typeof idOrHandler === 'string'
-      ? `${event}:${doctype}:${idOrHandler}`
-      : `${event}:${doctype}`
   client.plugins = {
     realtime: {
-      subscribe: jest.fn((event, doctype, idOrHandler, handler) => {
-        const key = keyOf(event, doctype, idOrHandler)
-        subscribers[key] = handler || idOrHandler
-      }),
-      unsubscribe: jest.fn((event, doctype, idOrHandler) => {
-        delete subscribers[keyOf(event, doctype, idOrHandler)]
-      })
+      subscribe: jest.fn(),
+      unsubscribe: jest.fn()
     }
-  }
-  client.__emit = (event, doctype, doc) => {
-    const handler =
-      subscribers[`${event}:${doctype}:${doc._id}`] ||
-      subscribers[`${event}:${doctype}`]
-    if (handler) handler(doc)
   }
   client.getStackClient = () => ({
     fetchJSON: fetchJSON || jest.fn().mockResolvedValue({})
@@ -83,7 +67,7 @@ const setup = ({ runningMigration = null, fetchJSON } = {}) => {
       </AppLike>
     )
   }
-  return { client, rerenderWith, ...utils }
+  return { rerenderWith, ...utils }
 }
 
 describe('MigrationProgressBanner', () => {

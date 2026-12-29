@@ -16,26 +16,31 @@ export class DssSignPage {
   }
 
   async signFromMenu(row: FileRow): Promise<string> {
-    const session = await this.page.context().newCDPSession(this.page)
-    await session.send('Page.enable')
-    const link = new Promise<string>((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error('Drive did not open an eudss link')),
-        LINK_TIMEOUT_MS
-      )
-      session.on('Page.frameRequestedNavigation', event => {
-        if (!event.url.startsWith('eudss://')) return
-        clearTimeout(timer)
-        resolve(event.url)
-      })
-    })
-
     const menu = await row.openMenu()
-    await menu
-      .getByRole('menuitem', { name: t('actions.signWithEuDss'), exact: true })
-      .click()
-    const opened = await link
-    await session.detach()
-    return opened
+    const item = menu.getByRole('menuitem', {
+      name: t('actions.signWithEuDss'),
+      exact: true
+    })
+    const session = await this.page.context().newCDPSession(this.page)
+    let timer: NodeJS.Timeout | undefined
+    try {
+      await session.send('Page.enable')
+      const link = new Promise<string>((resolve, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('Drive did not open an eudss link')),
+          LINK_TIMEOUT_MS
+        )
+        session.on('Page.frameRequestedNavigation', event => {
+          if (!event.url.startsWith('eudss://')) return
+          resolve(event.url)
+        })
+      })
+      // Awaited together with the click, so a late or failed click rejects here
+      const [opened] = await Promise.all([link, item.click()])
+      return opened
+    } finally {
+      clearTimeout(timer)
+      await session.detach()
+    }
   }
 }
