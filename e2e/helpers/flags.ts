@@ -23,7 +23,8 @@ export const DEFAULT_FLAGS: Record<string, boolean | string | number> = {
   'drive.onlyoffice.pdf-open-directly.enabled': false,
   'drive.public_link_events.enabled': false,
   'drive.recents.enabled': false,
-  'settings.migration.enabled': false
+  'settings.migration.enabled': false,
+  'ai.available': false
 }
 
 export function setFlags(
