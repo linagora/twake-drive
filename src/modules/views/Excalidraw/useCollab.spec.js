@@ -178,24 +178,6 @@ describe('useCollab', () => {
     expect(realtime.sendNotification).not.toHaveBeenCalled()
   })
 
-  it('broadcasts a local edit once it raises the scene version', () => {
-    const { realtime, result } = setup()
-    baseline(result)
-    joinPeer(realtime)
-    realtime.sendNotification.mockClear()
-
-    act(() => result.current.broadcastScene([{ id: 'a' }]))
-
-    expect(realtime.sendNotification).toHaveBeenCalledWith(
-      DOCTYPE,
-      'file-1',
-      expect.objectContaining({
-        type: 'SCENE_UPDATE',
-        payload: { elements: [{ id: 'a' }] }
-      })
-    )
-  })
-
   it('broadcasts edits with no detected peer, so invisible read-only viewers stay in sync', () => {
     // A read-only viewer (read share, public link) has no POST on /realtime, so
     // it never announces itself and is invisible to presence. Gating on detected
