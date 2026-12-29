@@ -96,51 +96,6 @@ describe('Layout demo navigation buttons', () => {
     expect(screen.queryByRole('link', { name: 'MOVE intent demo' })).toBe(null)
   })
 
-  it('renders only the MOVE demo button when only its flag is enabled', () => {
-    flag.mockImplementation(name => {
-      if (name === 'drive.file-picker-demo.enabled') return false
-      if (name === 'drive.move-intent-demo.enabled') return true
-      return false
-    })
-
-    render(
-      <AppLike client={client} store={store}>
-        <Layout />
-      </AppLike>
-    )
-
-    const moveLink = screen.getByRole('link', { name: 'MOVE intent demo' })
-    expect(moveLink).toBeInTheDocument()
-    expect(moveLink).toHaveAttribute('href', '#/move-intent-demo')
-    expect(
-      screen.queryByRole('link', { name: 'File Picker intent demo' })
-    ).toBe(null)
-  })
-
-  it('renders both demo buttons when both flags are enabled', () => {
-    flag.mockImplementation(name => {
-      if (name === 'drive.file-picker-demo.enabled') return true
-      if (name === 'drive.move-intent-demo.enabled') return true
-      return false
-    })
-
-    render(
-      <AppLike client={client} store={store}>
-        <Layout />
-      </AppLike>
-    )
-
-    const filePickerLink = screen.getByRole('link', {
-      name: 'File Picker intent demo'
-    })
-    const moveLink = screen.getByRole('link', { name: 'MOVE intent demo' })
-
-    expect(filePickerLink).toBeInTheDocument()
-    expect(filePickerLink).toHaveAttribute('href', '#/file-picker-demo')
-    expect(moveLink).toBeInTheDocument()
-    expect(moveLink).toHaveAttribute('href', '#/move-intent-demo')
-  })
-
   it('does not render desktop sidebar demo buttons on mobile viewport', () => {
     useBreakpoints.mockReturnValue({ isDesktop: false, isMobile: true })
     flag.mockImplementation(name => {

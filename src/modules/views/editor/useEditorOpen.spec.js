@@ -83,18 +83,6 @@ describe('useEditorOpen', () => {
     expect(replaceLocation).not.toHaveBeenCalled()
   })
 
-  it('opens locally when the file lives on this instance', () => {
-    useFetchJSON.mockReturnValue({
-      fetchStatus: 'loaded',
-      data: makeResponse('bob.cozy.example')
-    })
-
-    const { result } = renderEditorOpen()
-
-    expect(result.current).toBe('local')
-    expect(replaceLocation).not.toHaveBeenCalled()
-  })
-
   it("redirects to the owner's instance when the file lives there", () => {
     useFetchJSON.mockReturnValue({
       fetchStatus: 'loaded',

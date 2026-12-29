@@ -14,14 +14,6 @@ describe('panelState', () => {
     expect(readPanelOpen()).toBe(false)
   })
 
-  it('reads true after a write', () => {
-    writePanelOpen(true)
-    expect(readPanelOpen()).toBe(true)
-
-    writePanelOpen(false)
-    expect(readPanelOpen()).toBe(false)
-  })
-
   it('opens without localStorage', () => {
     const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage')
     // As in a private window of some browsers

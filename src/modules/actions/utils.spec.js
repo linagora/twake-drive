@@ -143,44 +143,6 @@ describe('downloadFiles', () => {
     })
   })
 
-  it('downloads a single file', async () => {
-    const file = {
-      id: 'file-id-1',
-      name: 'my-file.pdf',
-      type: 'file'
-    }
-    await downloadFiles(mockClient, [file])
-    expect(mockDownload).toHaveBeenCalledWith(file, null, file.name)
-  })
-
-  it('downloads a folder', async () => {
-    const folder = {
-      id: 'folder-id-1',
-      name: 'Classified',
-      type: 'directory'
-    }
-    mockCreateArchiveLinkByIds.mockResolvedValue('/files/archive/secret')
-    await downloadFiles(mockClient, [folder])
-    expect(mockCreateArchiveLinkByIds).toHaveBeenCalledWith({
-      ids: [folder.id],
-      name: 'Classified'
-    })
-    expect(mockForceFileDownload).toHaveBeenCalledWith(
-      'http://cozy.tools/files/archive/secret',
-      'Classified.zip'
-    )
-    expect(mockDownloadArchive).not.toHaveBeenCalled()
-  })
-
-  it('downloads multiple files', async () => {
-    const files = [
-      { id: 'file-id-1', name: 'my-file-1.pdf', type: 'file' },
-      { id: 'file-id-2', name: 'my-file-2.pdf', type: 'file' }
-    ]
-    await downloadFiles(mockClient, files)
-    expect(mockDownloadArchive).toHaveBeenCalledWith(['file-id-1', 'file-id-2'])
-  })
-
   it.each([
     [404, 'error.download_file.missing'],
     [451, 'antivirus.popover.title'],

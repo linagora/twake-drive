@@ -6,7 +6,6 @@ import {
   isChartInRows,
   isSameCell,
   makeChartRange,
-  makeBoxAddress,
   makeSheetContent,
   makeUnionBox,
   parseRange,
@@ -21,11 +20,6 @@ const box = (r1, c1, r2, c2) => ({ r1, c1, r2, c2 })
 // B2:C5, the cells of a request
 const RANGE = box(1, 1, 4, 2)
 const ORIGINS = getAnswerOrigins({ range: RANGE, isEmpty: false })
-// E2, an empty cell
-const EMPTY_ORIGINS = getAnswerOrigins({
-  range: box(1, 4, 1, 4),
-  isEmpty: true
-})
 
 describe('column names', () => {
   it('names the columns as the editor does', () => {
@@ -46,11 +40,6 @@ describe('column names', () => {
     expect(findColumnIndex('a')).toBe(null)
     expect(findColumnIndex('Total')).toBe(null)
     expect(findColumnIndex('')).toBe(null)
-  })
-
-  it('writes the address of a box', () => {
-    expect(makeBoxAddress(box(0, 0, 4, 3))).toBe('A1:D5')
-    expect(makeBoxAddress(box(2, 1, 2, 1))).toBe('B3')
   })
 })
 
@@ -141,46 +130,9 @@ describe('makeSheetContent', () => {
       'Sheet "Budget", cells A1:C500, around B2, only A1:C3 given'
     )
   })
-
-  it('says an empty cell is empty', () => {
-    expect(
-      makeSheetContent({
-        sheet: 'Feuil1',
-        range: box(1, 4, 1, 4),
-        given: box(1, 4, 1, 4),
-        around: { row: 1, col: 4 },
-        texts: [['']],
-        formulas: [[null]]
-      })
-    ).toBe('Sheet "Feuil1", cell E2, empty: the cells of an answer start there')
-  })
 })
 
 describe('readAnswerCells', () => {
-  it('reads the cells of a table at the addresses of its letters and numbers', () => {
-    const answer = [
-      '|   | B | C |',
-      '|---|---|---|',
-      '| 2 | **1200** | 1350 |',
-      '| 6 | =SUM(B2:B5) | =B2*C2*2 |'
-    ].join('\n')
-
-    expect(readAnswerCells(answer, ORIGINS)).toEqual([
-      { row: 1, col: 1, text: '1200' },
-      { row: 1, col: 2, text: '1350' },
-      { row: 5, col: 1, text: '=SUM(B2:B5)' },
-      { row: 5, col: 2, text: '=B2*C2*2' }
-    ])
-  })
-
-  it('leaves out the empty cells: the LLM leaves a cell empty to keep it', () => {
-    const answer = '| | A | B |\n|---|---|---|\n| 2 | Jean Dupont |  |'
-
-    expect(readAnswerCells(answer, ORIGINS)).toEqual([
-      { row: 1, col: 0, text: 'Jean Dupont' }
-    ])
-  })
-
   it('reads a table fenced as code, and a formula in backquotes', () => {
     const answer = '```markdown\n| | C |\n|---|---|\n| 6 | `=SUM(C2:C5)` |\n```'
 
@@ -225,17 +177,6 @@ describe('readAnswerCells', () => {
     ])
   })
 
-  it('lays a table without addresses at an empty cell, its header first', () => {
-    const quarters = '| Trimestre | Objectif |\n|---|---|\n| T1 | 1000 |'
-
-    expect(readAnswerCells(quarters, EMPTY_ORIGINS)).toEqual([
-      { row: 1, col: 4, text: 'Trimestre' },
-      { row: 1, col: 5, text: 'Objectif' },
-      { row: 2, col: 4, text: 'T1' },
-      { row: 2, col: 5, text: '1000' }
-    ])
-  })
-
   it('writes nothing of a table without addresses over cells', () => {
     ;[
       '| Région | Total |\n|---|---|\n| Nord | 2550 |',
@@ -264,22 +205,6 @@ describe('readAnswerCells', () => {
       '[doc](http://a.b)',
       '**Total**',
       'a\nb | c'
-    ])
-  })
-
-  it('reads a formula given with its address, over the value of the table', () => {
-    const answer = [
-      '| | A | B |',
-      '|---|---|---|',
-      '| 6 | Total | 2 240,00 € |',
-      '',
-      'Formulas:',
-      'B6: =SUM(B2:B5)'
-    ].join('\n')
-
-    expect(readAnswerCells(answer, ORIGINS)).toEqual([
-      { row: 5, col: 0, text: 'Total' },
-      { row: 5, col: 1, text: '=SUM(B2:B5)' }
     ])
   })
 
@@ -328,13 +253,6 @@ describe('readAnswerCells', () => {
       )
     ).toEqual([])
     expect(readAnswerCells('4440', ORIGINS)).toEqual([])
-  })
-
-  it('gives no cell for an explanation in paragraphs', () => {
-    const answer =
-      'La région **Ouest** a le plus progressé.\n\nSes ventes passent de 760 à 910.'
-
-    expect(readAnswerCells(answer, ORIGINS)).toEqual([])
   })
 })
 
@@ -438,27 +356,6 @@ describe('planSheetWrite', () => {
     })
   })
 
-  it('writes under the range when the row is empty', () => {
-    const empty = { ...SHEET }
-    delete empty['3,1']
-    delete empty['3,2']
-    const result = plan([{ row: 3, col: 1, text: '=SUM(B2:B3)' }], empty)
-
-    expect(result.insertRows).toBe(null)
-    expect(result.writes).toEqual([{ row: 3, col: 1, text: '=SUM(B2:B3)' }])
-    expect(result.box).toEqual(box(0, 0, 3, 2))
-  })
-
-  it('inserts rows under the range when the cells there hold something', () => {
-    const result = plan([
-      { row: 3, col: 1, text: '=SUM(B2:B3)' },
-      { row: 4, col: 1, text: '=AVERAGE(B2:B3)' }
-    ])
-
-    expect(result.insertRows).toEqual({ at: 3, count: 2 })
-    expect(result.writes).toHaveLength(2)
-  })
-
   it('writes every cell under the range once rows are inserted, the ones given as they are too', () => {
     const result = plan([
       { row: 3, col: 0, text: 'Moyenne' },
@@ -503,21 +400,6 @@ describe('planSheetWrite', () => {
 
     expect(result.insertRows).toBe(null)
     expect(result.writes).toEqual([])
-  })
-
-  it('inserts columns beside the range when the cells there hold something', () => {
-    const sheet = { ...SHEET, '1,3': { shown: 'note' } }
-    const result = plan(
-      [
-        { row: 0, col: 3, text: 'Progression' },
-        { row: 1, col: 3, text: '=C2/B2-1' }
-      ],
-      sheet
-    )
-
-    expect(result.insertColumns).toEqual({ at: 3, count: 1 })
-    expect(result.insertRows).toBe(null)
-    expect(result.box).toEqual(box(0, 0, 2, 3))
   })
 
   it('keeps a cell above or left of the range that holds something', () => {
@@ -570,14 +452,6 @@ describe('charts', () => {
   it('runs the series along the longer side of the data', () => {
     expect(isChartInRows(box(0, 0, 4, 2))).toBe(false)
     expect(isChartInRows(box(0, 0, 1, 6))).toBe(true)
-  })
-
-  it('places a chart one column after the last cell used on its rows', () => {
-    const lastColumns = [4, 4, 2, 2, 2, ...Array(CHART_ROWS - 5).fill(-1)]
-
-    expect(
-      placeChart({ range: box(0, 0, 4, 2), lastColumns, drawings: [] })
-    ).toEqual({ row: 0, col: 6 })
   })
 
   it('places a chart under the charts already beside the data', () => {

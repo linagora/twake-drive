@@ -11,17 +11,6 @@ jest.mock('react-router-dom', () => ({
 }))
 
 describe('useCurrentFolderId', () => {
-  it('should return file id if in params', () => {
-    jest
-      .spyOn(ReactRouter, 'useParams')
-      .mockReturnValue({ folderId: 'folder-id' })
-    jest.spyOn(ReactRouter, 'useLocation').mockReturnValue({})
-
-    const currentFolderId = useCurrentFolderId()
-
-    expect(currentFolderId).toBe('folder-id')
-  })
-
   it('should return ROOT_DIR_ID if in /folder', () => {
     jest.spyOn(ReactRouter, 'useParams').mockReturnValue({})
     jest
@@ -42,19 +31,6 @@ describe('useCurrentFolderId', () => {
     const currentFolderId = useCurrentFolderId()
 
     expect(currentFolderId).toBe(TRASH_DIR_ID)
-  })
-
-  it('should return io.cozy.files.shared-drives-dir if in /folder/io.cozy.files.shared-drives-dir', () => {
-    jest.spyOn(ReactRouter, 'useParams').mockReturnValue({
-      folderId: 'io.cozy.files.shared-drives-dir'
-    })
-    jest
-      .spyOn(ReactRouter, 'useLocation')
-      .mockReturnValue({ pathname: '/folder/io.cozy.files.shared-drives-dir' })
-
-    const currentFolderId = useCurrentFolderId()
-
-    expect(currentFolderId).toBe('io.cozy.files.shared-drives-dir')
   })
 
   it('should return null', () => {

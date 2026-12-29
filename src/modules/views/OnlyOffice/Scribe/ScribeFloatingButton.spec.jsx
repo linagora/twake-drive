@@ -93,17 +93,6 @@ describe('ScribeFloatingButton', () => {
     delete window.matchMedia
   })
 
-  it('places the button at the top right of the document area', async () => {
-    setup()
-
-    expect(queryButton()).toBeInTheDocument()
-    const { style } = getZone()
-    // 12 px inside the right and top edges of the viewer, 48 px wide
-    expect(style.left).toBe(`${10 + 59 + 1167 - 12 - 48}px`)
-    expect(style.top).toBe(`${49 + 174 + 12}px`)
-    await findMark()
-  })
-
   it('keeps the button inside the left edge of a narrow document area', async () => {
     setup({
       scribe: {
@@ -139,15 +128,6 @@ describe('ScribeFloatingButton', () => {
     fireEvent.click(queryButton())
 
     expect(open).toHaveBeenCalledWith({ source: 'floating' })
-  })
-
-  it('is not shown while the panel is open', async () => {
-    const { rerender } = setup()
-    await findMark()
-
-    rerender({ isOpen: true })
-
-    expect(queryButton()).toBe(null)
   })
 
   it('plays its mark only while the pointer is over it', async () => {

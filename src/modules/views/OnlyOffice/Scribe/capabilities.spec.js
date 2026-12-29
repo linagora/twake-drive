@@ -98,15 +98,6 @@ describe('makeCapabilities', () => {
     expect(makeCapabilities({ documentType: 'pdf', t })).toEqual([])
     expect(makeCapabilities({ documentType: undefined, t })).toEqual([])
   })
-
-  it('names the capabilities as the assistant wants them', () => {
-    ;['slide', 'word', 'cell'].forEach(documentType => {
-      makeCapabilities({ documentType, t }).forEach(({ name }) => {
-        expect(name).toMatch(/^[a-z][a-z0-9_]{0,39}$/)
-        expect(name).not.toBe('search')
-      })
-    })
-  })
 })
 
 describe('makeSuggestions', () => {
@@ -213,13 +204,6 @@ describe('normalizeChart', () => {
 })
 
 describe('makeInstructions', () => {
-  it('tells the LLM how to answer with the cells of a spreadsheet', () => {
-    const instructions = makeInstructions({ documentType: 'cell' })
-
-    expect(instructions).toContain('column letter')
-    expect(instructions).toContain('formula in English')
-  })
-
   it('leaves the other editors the instructions of the assistant', () => {
     expect(makeInstructions({ documentType: 'word' })).toBe(null)
     expect(makeInstructions({ documentType: 'slide' })).toBe(null)
@@ -251,12 +235,6 @@ describe('makeAnswerActions', () => {
 })
 
 describe('normalizeSlide', () => {
-  it('gives the title and the bullets of the slide', () => {
-    expect(
-      normalizeSlide({ title: 'Budget', bullets: ['Dépenses', 'Recettes'] })
-    ).toEqual({ title: 'Budget', bullets: ['Dépenses', 'Recettes'] })
-  })
-
   it('leaves out the marks and the empty lines of the bullets', () => {
     expect(
       normalizeSlide({

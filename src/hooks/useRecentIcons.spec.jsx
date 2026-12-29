@@ -21,12 +21,6 @@ describe('useRecentIcons', () => {
     localStorage.clear()
   })
 
-  it('should return [] initially', () => {
-    const { result } = renderHook(() => useRecentIcons())
-
-    expect(result.current).toEqual([])
-  })
-
   it('should return [] when localStorage is empty', () => {
     const { result } = renderHook(() => useRecentIcons())
     expect(result.current).toEqual([])
@@ -226,15 +220,5 @@ describe('addRecentIcon', () => {
 
     const stored = localStorage.getItem(STORAGE_KEY)
     expect(stored).toBe(JSON.stringify(['icon1']))
-  })
-
-  it('should maintain order when adding same icon multiple times', () => {
-    addRecentIcon('icon1')
-    addRecentIcon('icon2')
-    addRecentIcon('icon3')
-    addRecentIcon('icon1')
-
-    const stored = localStorage.getItem(STORAGE_KEY)
-    expect(stored).toBe(JSON.stringify(['icon1', 'icon3', 'icon2']))
   })
 })

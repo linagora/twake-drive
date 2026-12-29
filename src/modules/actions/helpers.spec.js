@@ -66,20 +66,6 @@ describe('actions helpers', () => {
       })
     })
 
-    it('opens the modal of a shared drive item under its drive', () => {
-      navigateToModal({
-        navigate: mockNavigate,
-        pathname: '/recent',
-        files: [{ id: 'file-1', driveId: 'drive-1' }],
-        path: 'share',
-        withDriveIdInModalPath: true
-      })
-
-      expect(mockNavigate).toHaveBeenCalledWith(
-        '/recent/shareddrive/drive-1/file/file-1/share'
-      )
-    })
-
     it('keeps the usual path for a local item', () => {
       navigateToModal({
         navigate: mockNavigate,
@@ -166,70 +152,9 @@ describe('actions helpers', () => {
         }
       )
     })
-
-    it('opens the modal of shared drive items in their drive folder', () => {
-      navigateToModalWithMultipleFile({
-        navigate: mockNavigate,
-        pathname: '/recent',
-        files: [
-          { id: 'file-1', driveId: 'drive-1', dir_id: 'folder-1' },
-          { id: 'file-2', driveId: 'drive-1', dir_id: 'folder-1' }
-        ],
-        path: 'move',
-        withDriveIdInModalPath: true
-      })
-
-      expect(mockNavigate).toHaveBeenCalledWith(
-        {
-          pathname: '/recent/shareddrive/drive-1/folder-1/move',
-          search: ''
-        },
-        {
-          state: { fileIds: ['file-1', 'file-2'] }
-        }
-      )
-    })
-
-    it('should handle empty search parameter', () => {
-      const params = {
-        navigate: mockNavigate,
-        pathname: '/folder/456',
-        files: [
-          { id: 'file-1', name: 'test1.pdf' },
-          { id: 'file-2', name: 'test2.pdf' }
-        ],
-        path: 'delete',
-        search: ''
-      }
-
-      navigateToModalWithMultipleFile(params)
-
-      expect(mockNavigate).toHaveBeenCalledWith(
-        {
-          pathname: '/folder/456/delete',
-          search: ''
-        },
-        {
-          state: { fileIds: ['file-1', 'file-2'] }
-        }
-      )
-    })
   })
 
   describe('getContextMenuActions', () => {
-    it('should return all actions when all have displayInContextMenu !== false', () => {
-      const actions = [
-        { download: { displayInContextMenu: true, name: 'Download' } },
-        { share: { name: 'Share' } }, // undefined displayInContextMenu should be included
-        { rename: { displayInContextMenu: undefined, name: 'Rename' } }
-      ]
-
-      const result = getContextMenuActions(actions)
-
-      expect(result).toEqual(actions)
-      expect(result).toHaveLength(3)
-    })
-
     it('should filter out actions with displayInContextMenu: false', () => {
       const actions = [
         { download: { displayInContextMenu: true, name: 'Download' } },

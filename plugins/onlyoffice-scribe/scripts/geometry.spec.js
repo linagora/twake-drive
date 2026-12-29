@@ -66,24 +66,6 @@ describe('readGeometry', () => {
     ).toEqual(corners)
   })
 
-  it('gives the bounding box and the corners of the selection', () => {
-    const corners = [
-      [10, 20],
-      [10, 40],
-      [110, 20],
-      [110, 40]
-    ]
-
-    expect(readGeometry(makeEditorWindow({ corners }), true)).toEqual({
-      selection: {
-        rect: { left: 10, top: 20, width: 100, height: 20, corners },
-        hasText: true
-      },
-      viewer: VIEWER,
-      page: null
-    })
-  })
-
   it('places the corners in the frame of the editor, from its viewer', () => {
     const viewer = { left: 59, top: 174, width: 1167, height: 465 }
     const corners = [

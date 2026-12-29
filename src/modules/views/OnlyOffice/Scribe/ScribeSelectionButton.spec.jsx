@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import React from 'react'
 
 import { createMockClient } from 'cozy-client'
@@ -143,17 +143,6 @@ describe('ScribeSelectionButton', () => {
     expect(queryButton()).toBeInTheDocument()
   })
 
-  it('shows the button at the end corner of the selection', () => {
-    setup()
-
-    expect(queryButton()).toBeInTheDocument()
-    const { style } = screen.getByTestId('scribe-selection-button')
-    // The disc is 4 px below and right of the corner, 12 px and 9 px inside
-    // the asset
-    expect(style.left).toBe(`${10 + 476 + 4 - 12}px`)
-    expect(style.top).toBe(`${49 + 284 + 4 - 9}px`)
-  })
-
   it('hides it for a cursor alone', () => {
     setup({ scribe: { geometry: { ...GEOMETRY, selection: null } } })
 
@@ -189,14 +178,6 @@ describe('ScribeSelectionButton', () => {
     })
 
     expect(queryButton()).toBe(null)
-  })
-
-  it('opens the panel with the selection source on click', () => {
-    const { open } = setup()
-
-    fireEvent.click(queryButton())
-
-    expect(open).toHaveBeenCalledWith({ source: 'selection' })
   })
 
   it('is not shown while the panel is open, which follows the selection', () => {

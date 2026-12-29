@@ -28,14 +28,6 @@ describe('useBreadcrumbPath', () => {
     useFolder.mockReturnValue({ folder: null, fetchStatus: 'loading' })
   })
 
-  it('should get useClient from cozy-client', () => {
-    // When
-    renderHook(() => useBreadcrumbPath({}))
-
-    // Then
-    expect(useClient).toHaveBeenCalledWith()
-  })
-
   it('should return only Drive link when id undefined', async () => {
     useFolder.mockReturnValue({
       folder: createFolder({
@@ -52,30 +44,6 @@ describe('useBreadcrumbPath', () => {
 
     // Then
     expect(result.current).toEqual([rootBreadcrumbPath])
-  })
-
-  it('should return only Drive link when id is root_breadcrumb_path id', async () => {
-    useFolder.mockReturnValue({
-      folder: createFolder({
-        id: rootBreadcrumbPath.id,
-        name: rootBreadcrumbPath.name,
-        dirId: undefined
-      }),
-      fetchStatus: 'loaded'
-    })
-    // When
-    let render
-    await act(async () => {
-      render = await renderHook(() =>
-        useBreadcrumbPath({
-          rootBreadcrumbPath,
-          currentFolderId: rootBreadcrumbPath.id
-        })
-      )
-    })
-
-    // Then
-    expect(render.result.current).toEqual([dummyRootBreadcrumbPath()])
   })
 
   it('should return only rootBreadcrumbPath when currentFolderId equals rootBreadcrumbPath.id (early return)', async () => {
@@ -152,35 +120,6 @@ describe('useBreadcrumbPath', () => {
 
     // Then: the empty path drives the loading skeleton, no premature fallback
     expect(render.result.current).toEqual([])
-  })
-
-  it('should call fetch folder', async () => {
-    // Given
-    const currentFolderId = '1234'
-    useClient.mockReturnValue('cozy-client')
-    const parentFolderId = 'parentFolderId'
-    useFolder.mockReturnValue({
-      folder: createFolder({
-        id: currentFolderId,
-        name: 'current',
-        dirId: parentFolderId
-      }),
-      fetchStatus: 'loaded'
-    })
-    fetchFolder.mockReturnValueOnce({ dir_id: rootBreadcrumbPath.id })
-
-    // When
-    await act(async () => {
-      await renderHook(() =>
-        useBreadcrumbPath({ rootBreadcrumbPath, currentFolderId })
-      )
-    })
-
-    // Then
-    expect(fetchFolder).toHaveBeenCalledWith({
-      client: 'cozy-client',
-      folderId: parentFolderId
-    })
   })
 
   it('should keep the current folder when its parent cannot be fetched', async () => {

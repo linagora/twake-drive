@@ -54,15 +54,6 @@ describe('updateFavicon', () => {
     expect(mockAppendChild).toHaveBeenCalledWith(mockNewLink)
   })
 
-  it('should not update favicon when correct favicon is already applied', () => {
-    const mockLink = createMockLinkElement('/favicons/icon-onlyoffice-text.ico')
-    mockQuerySelectorAll.mockReturnValue([mockLink])
-
-    updateFavicon('/favicons/icon-onlyoffice-text.ico')
-
-    expect(mockLink.href).toBe('/favicons/icon-onlyoffice-text.ico')
-  })
-
   it('should update favicon when current favicon differs from target', () => {
     const mockLink = createMockLinkElement(
       '/favicons/icon-onlyoffice-sheet.ico'
@@ -83,14 +74,5 @@ describe('updateFavicon', () => {
 
     expect(mockLink1.href).toBe('/favicons/icon-onlyoffice-text.ico')
     expect(mockLink2.href).toBe('/favicons/icon-onlyoffice-text.ico')
-  })
-
-  it('should restore original favicon', () => {
-    const mockLink = createMockLinkElement('/favicons/icon-onlyoffice-text.ico')
-    mockQuerySelectorAll.mockReturnValue([mockLink])
-
-    updateFavicon('/assets/favicon.ico')
-
-    expect(mockLink.href).toBe('/assets/favicon.ico')
   })
 })

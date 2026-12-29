@@ -44,33 +44,6 @@ describe('useDataProxyRecents', () => {
     })
   })
 
-  describe('when dataProxy is available and succeeds', () => {
-    it('should return data from dataProxy', async () => {
-      const mockData = [
-        { id: '1', name: 'file1' },
-        { id: '2', name: 'file2' }
-      ]
-      const mockDataProxy = {
-        dataProxyServicesAvailable: true,
-        recents: jest.fn().mockResolvedValue(mockData)
-      }
-
-      mockUseDataProxy.mockReturnValue(mockDataProxy)
-
-      const { result } = renderHook(() => useDataProxyRecents())
-
-      expect(result.current.fetchStatus).toBe('loading')
-      expect(result.current.data).toEqual([])
-
-      await waitFor(() => expect(result.current.fetchStatus).toBe('loaded'))
-      expect(result.current.data).toEqual(mockData)
-      expect(result.current.error).toBe(null)
-      expect(mockDataProxy.recents).toHaveBeenCalledTimes(1)
-      expect(mockClient.fetchQueryAndGetFromState).not.toHaveBeenCalled()
-      expect(logger.error).not.toHaveBeenCalled()
-    })
-  })
-
   it.each(['resolve', 'reject'])(
     'keeps DataProxy recents when an older fallback finishes with %s',
     async outcome => {

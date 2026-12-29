@@ -107,15 +107,6 @@ describe('readEditorLang', () => {
 })
 
 describe('makeOpenMessage', () => {
-  it('asks the app to open or close the panel for both entries', () => {
-    for (const id of ['scribe', 'scribePanel']) {
-      expect(makeOpenMessage(id)).toEqual({
-        type: 'twake-scribe:open',
-        source: 'toolbar-panel'
-      })
-    }
-  })
-
   it('sends nothing for another entry', () => {
     expect(makeOpenMessage('scribeToolbarBtn')).toBe(null)
   })

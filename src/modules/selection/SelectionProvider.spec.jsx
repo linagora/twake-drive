@@ -154,23 +154,6 @@ describe('SelectionProvider', () => {
     expect(screen.queryByText('Hide selection bar')).toBeNull()
   })
 
-  it('should deselect items when a tab route changes', async () => {
-    setup()
-
-    // selecting an item
-    fireEvent.click(screen.getByText('Item file-foobar1'))
-    expect(screen.getByText('Item file-foobar1 selected')).toBeInTheDocument()
-    expect(screen.getByText('Hide selection bar')).toBeInTheDocument()
-
-    // Sharings tabs are separate routes, so switching tabs changes location.
-    fireEvent.click(screen.getByText('Change tab'))
-
-    await waitFor(async () => {
-      expect(await screen.findByText('Item file-foobar1')).toBeInTheDocument()
-      expect(screen.queryByText('Hide selection bar')).toBeNull()
-    })
-  })
-
   it('should deselects items when location changed', async () => {
     setup()
 

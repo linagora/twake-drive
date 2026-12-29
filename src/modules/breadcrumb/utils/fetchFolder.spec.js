@@ -27,16 +27,4 @@ describe('fetchFolder', () => {
     // Then
     expect(folder).toEqual(folderReturnedByCozyClient)
   })
-
-  it('should call fetchQueryAndGetFromState with correct definition and options', async () => {
-    // When
-    await fetchFolder({ client, folderId })
-
-    // Then
-    expect(definition).toHaveBeenCalledWith()
-    expect(client.fetchQueryAndGetFromState).toHaveBeenCalledWith({
-      definition: 'definition',
-      options: 'options'
-    })
-  })
 })

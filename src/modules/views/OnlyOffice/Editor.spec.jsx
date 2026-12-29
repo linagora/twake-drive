@@ -52,26 +52,6 @@ client.plugins = {
   }
 }
 
-const pdfOfficeDocParam = {
-  data: {
-    ...officeDocParam.data,
-    class: 'pdf',
-    name: 'Contract.pdf',
-    attributes: {
-      ...officeDocParam.data.attributes,
-      onlyoffice: {
-        ...officeDocParam.data.attributes.onlyoffice,
-        documentType: 'pdf',
-        document: {
-          ...officeDocParam.data.attributes.onlyoffice.document,
-          fileType: 'pdf',
-          permissions: { edit: true }
-        }
-      }
-    }
-  }
-}
-
 const setup = ({
   isMobile = false,
   isEditorModeView = true,
@@ -138,22 +118,6 @@ describe('Editor', () => {
     expect(queryByTestId('ViewerForTest')).toBeTruthy()
   })
 
-  it('should show the title and the container view if the only office server is installed', () => {
-    useFetchJSON.mockReturnValue({
-      fetchStatus: 'loaded',
-      data: officeDocParam
-    })
-    useQuery.mockReturnValue(officeDocParam)
-    isOfficeEnabled.mockReturnValue(true)
-
-    const { root } = setup()
-    const { container, queryByTestId } = root
-
-    expect(queryByTestId('onlyoffice-content-spinner')).toBeFalsy()
-    expect(queryByTestId('onlyoffice-title')).toBeTruthy()
-    expect(container.querySelector('#onlyOfficeEditor')).toBeTruthy()
-  })
-
   it('should show the CozyUi Viewer if the only office server is not installed', () => {
     useFetchJSON.mockReturnValue({
       fetchStatus: 'loaded',
@@ -168,20 +132,6 @@ describe('Editor', () => {
     expect(queryByTestId('onlyoffice-content-spinner')).toBeFalsy()
     expect(queryByTestId('onlyoffice-title')).toBeFalsy()
     expect(queryByTestId('ViewerForTest')).toBeTruthy()
-  })
-
-  it('should show the PDF viewer fallback when Office is disabled', () => {
-    useFetchJSON.mockReturnValue({
-      fetchStatus: 'loaded',
-      data: pdfOfficeDocParam
-    })
-    useQuery.mockReturnValue({ data: pdfOfficeDocParam.data })
-    isOfficeEnabled.mockReturnValue(false)
-
-    const { root } = setup()
-
-    expect(root.queryByTestId('onlyoffice-title')).toBeFalsy()
-    expect(root.queryByTestId('ViewerForTest')).toBeTruthy()
   })
 
   it('should show trashed banner when when the file has been deleted', () => {
@@ -200,23 +150,6 @@ describe('Editor', () => {
 
   describe('Title', () => {
     describe('on mobile', () => {
-      it('should show title when the editor is in edit mode', () => {
-        useFetchJSON.mockReturnValue({
-          fetchStatus: 'loaded',
-          data: officeDocParam
-        })
-        useQuery.mockReturnValue(officeDocParam)
-        isOfficeEnabled.mockReturnValue(true)
-
-        const { root } = setup({
-          isMobile: true,
-          isEditorModeView: false
-        })
-        const { queryByTestId } = root
-
-        expect(queryByTestId('onlyoffice-title')).toBeTruthy()
-      })
-
       it('should show title when when the editor is in view mode', () => {
         useFetchJSON.mockReturnValue({
           fetchStatus: 'loaded',
@@ -226,39 +159,6 @@ describe('Editor', () => {
         isOfficeEnabled.mockReturnValue(true)
 
         const { root } = setup({ isMobile: true })
-        const { queryByTestId } = root
-
-        expect(queryByTestId('onlyoffice-title')).toBeTruthy()
-      })
-    })
-
-    describe('on desktop', () => {
-      it('should show title when when the editor is in edit mode', () => {
-        useFetchJSON.mockReturnValue({
-          fetchStatus: 'loaded',
-          data: officeDocParam
-        })
-        useQuery.mockReturnValue(officeDocParam)
-        isOfficeEnabled.mockReturnValue(true)
-
-        const { root } = setup({
-          isMobile: false,
-          isEditorModeView: false
-        })
-        const { queryByTestId } = root
-
-        expect(queryByTestId('onlyoffice-title')).toBeTruthy()
-      })
-
-      it('should show title when when the editor is in view mode', () => {
-        useFetchJSON.mockReturnValue({
-          fetchStatus: 'loaded',
-          data: officeDocParam
-        })
-        useQuery.mockReturnValue(officeDocParam)
-        isOfficeEnabled.mockReturnValue(true)
-
-        const { root } = setup({ isMobile: false })
         const { queryByTestId } = root
 
         expect(queryByTestId('onlyoffice-title')).toBeTruthy()

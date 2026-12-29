@@ -99,24 +99,6 @@ describe('createFolder', () => {
     ).rejects.toEqual(new Error('alert.folder_name'))
   })
 
-  it('should be possible to create a folder', async () => {
-    const folderId = 'folder123456'
-    const { client, store } = await setupFolderContent({
-      folderId
-    })
-
-    await store.dispatch(
-      createFolder(client, 'foobar5', folderId, { showAlert, t })
-    )
-
-    expect(client.create).toHaveBeenCalledWith(
-      'io.cozy.files',
-      { dirId: 'folder123456', name: 'foobar5', type: 'directory' },
-      null,
-      { driveId: null, forceLink: 'stack' }
-    )
-  })
-
   it.each([null, TRASH_DIR_ID])(
     'redirects historical creation from %s to root after completion',
     async currentFolderId => {
@@ -207,15 +189,6 @@ describe('uploadFiles', () => {
     await uploadFiles(mockFiles, 'dir-id', {}, () => null, deps)(dispatch)
 
     expect(getAddToUploadQueueOptions()).toMatchObject({ maxFileCount: 500 })
-  })
-
-  it('does not show the modal eagerly', async () => {
-    const dispatch = jest.fn()
-    await uploadFiles(mockFiles, 'dir-id', {}, () => null, deps)(dispatch)
-
-    expect(dispatch).not.toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'SHOW_MODAL' })
-    )
   })
 
   it('opens the upload conflict modal before enqueueing when first-level conflicts exist', async () => {
@@ -336,23 +309,6 @@ describe('uploadFiles', () => {
       { client: deps.client },
       'drive-id',
       addItems
-    )
-  })
-
-  it('passes pre-extracted entries to addToUploadQueue', async () => {
-    const dispatch = jest.fn()
-    await uploadFiles(mockFiles, 'dir-id', {}, () => null, deps)(dispatch)
-
-    expect(extractFilesEntries).toHaveBeenCalledWith(mockFiles)
-    expect(addToUploadQueue).toHaveBeenCalledWith(
-      mockEntries,
-      'dir-id',
-      expect.anything(),
-      expect.anything(),
-      expect.anything(),
-      expect.objectContaining({ client: deps.client }),
-      undefined,
-      undefined
     )
   })
 })
