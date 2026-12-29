@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { USERS } from '../helpers/config'
 import { expect } from '../helpers/fixtures'
-import { expectViewerTitle } from './viewerTitle'
+import { expectViewerShows } from './viewerTitle'
 
 export interface LookupReference {
   type: 'io.cozy.mails.attachments'
@@ -42,13 +42,15 @@ export class IntentCallerPage {
     })
   }
 
-  /** Checks the OPEN frame shows the file's content and title. */
+  /** Checks the OPEN frame shows the file's content and title, on screen. */
   async expectFileShown(name: string, content: string): Promise<void> {
     const frame = this.#page.frameLocator(INTENT_FRAME)
-    await expect(frame.getByTestId('viewer-plaintext')).toHaveText(content, {
-      timeout: 25_000
+    await expectViewerShows({
+      toolbar: frame.getByTestId('viewer-toolbar'),
+      text: frame.getByTestId('viewer-plaintext'),
+      name,
+      content
     })
-    await expectViewerTitle(frame.getByTestId('viewer-toolbar'), name)
   }
 
   /** Starts a LOOKUP intent in a hidden frame and resolves with the answer
@@ -122,9 +124,15 @@ export class IntentCallerPage {
               resolve(undefined)
               return
             }
+            // Only LOOKUP answers with done. An OPEN that ends before it is
+            // ready has failed: cozy-interapp then closes its frame.
             if (outcome === 'done') {
               window.removeEventListener('message', handleMessage)
-              resolve(event.data.document)
+              if (intent.action === 'OPEN') {
+                reject(new Error('OPEN ended before readyToUse'))
+              } else {
+                resolve(event.data.document)
+              }
               return
             }
             if (outcome === 'error' || outcome === 'cancel') {
