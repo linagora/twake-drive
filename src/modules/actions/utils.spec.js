@@ -10,10 +10,6 @@ jest.mock('modules/navigation/AppRoute', () => ({
   routes: []
 }))
 
-jest.mock('cozy-stack-client/dist/utils', () => ({
-  forceFileDownload: jest.fn()
-}))
-
 const showAlert = jest.fn()
 const t = x => x
 
