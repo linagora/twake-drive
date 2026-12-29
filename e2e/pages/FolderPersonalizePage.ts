@@ -56,15 +56,6 @@ export class FolderPersonalizePage {
     await this.iconTiles().nth(index).click()
   }
 
-  /** Index of the icon tile the picker marks as selected, -1 when none. */
-  async selectedIconIndex(): Promise<number> {
-    return this.iconTiles().evaluateAll(tiles =>
-      tiles.findIndex(
-        tile => (tile as HTMLElement).style.backgroundColor !== ''
-      )
-    )
-  }
-
   async apply(): Promise<void> {
     await this.dialog
       .getByRole('button', { name: t('FolderCustomizer.apply'), exact: true })
