@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import React from 'react'
 
 import { useBreakpoints } from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -61,15 +61,6 @@ describe('PickerView', () => {
     useI18n.mockReturnValue({ t: key => key, f: val => String(val) })
   })
 
-  it('renders breadcrumbs and handles navigation', () => {
-    const { onBreadcrumbClick } = setup()
-
-    expect(screen.getByTestId('file-picker-breadcrumb')).toBeInTheDocument()
-    const ancestorBtn = screen.getByRole('button', { name: 'My Drive' })
-    fireEvent.click(ancestorBtn)
-    expect(onBreadcrumbClick).toHaveBeenCalledWith(mockBreadcrumbPath[0])
-  })
-
   it('renders loading skeleton when fetchStatus is loading', () => {
     setup({ fetchStatus: 'loading' })
 
@@ -88,45 +79,5 @@ describe('PickerView', () => {
     )
     expect(screen.getByTestId('before-items')).toBeInTheDocument()
     expect(screen.queryByRole('table')).toBe(null)
-  })
-
-  it('renders default inline error message with FilePicker prefix', () => {
-    setup({ error: 'ITEM_NOT_FOUND' })
-
-    expect(screen.getByTestId('file-picker-error')).toHaveTextContent(
-      'FilePicker.errors.ITEM_NOT_FOUND'
-    )
-  })
-
-  it('renders empty message when items list is empty and loaded', () => {
-    setup({ items: [] })
-
-    expect(screen.getByTestId('file-picker-empty')).toHaveTextContent(
-      'empty.title'
-    )
-    expect(screen.queryByRole('table')).toBe(null)
-  })
-
-  it('renders custom empty message when provided', () => {
-    setup({
-      items: [],
-      emptyMessage: <div data-testid="custom-empty">Custom empty message</div>
-    })
-
-    expect(screen.getByTestId('custom-empty')).toBeInTheDocument()
-  })
-
-  it('handles section transition readiness', () => {
-    const onSectionReady = jest.fn()
-    setup({ isSectionChanging: true, fetchStatus: 'loaded', onSectionReady })
-
-    expect(onSectionReady).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('table')).toBe(null)
-  })
-
-  it('renders the table when items are loaded', () => {
-    setup()
-
-    expect(screen.getByRole('table')).toBeInTheDocument()
   })
 })

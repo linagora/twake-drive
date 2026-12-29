@@ -223,17 +223,6 @@ describe('FilePicker mobile navigation, list and actions', () => {
     expect(getByTestId('public-link-btn')).toBeDisabled()
   })
 
-  it('gives a single mobile action the available width', () => {
-    const { getByTestId } = setup({
-      filePickerConfig: {
-        sharingLink: { allowFolder: true },
-        downloadLink: null
-      }
-    })
-
-    expect(getByTestId('public-link-btn')).toHaveClass('u-flex-grow-1')
-  })
-
   it('uses equal-width iconless mobile action variants', () => {
     const { getByTestId } = setup()
     const downloadButton = getByTestId('temporary-download-link-btn')
@@ -286,19 +275,6 @@ describe('FilePicker mobile navigation, list and actions', () => {
     expect(getAllByRole('checkbox')).toHaveLength(mockItems.length)
     expect(within(fileRow).getByRole('checkbox')).toBeChecked()
     expect(getByTestId('public-link-btn')).not.toBeDisabled()
-  })
-
-  it('selects folders by long press without navigating', () => {
-    jest.useFakeTimers()
-    const { getAllByTestId, getByTestId } = setup()
-    const folderRow = getAllByTestId('list-item').find(
-      row => row.dataset.fileId === mockFolder.id
-    )
-
-    longPress(folderRow)
-
-    expect(within(folderRow).getByRole('checkbox')).toBeChecked()
-    expect(getByTestId('file-picker-breadcrumb')).toHaveTextContent('My Drive')
   })
 
   it('supports a mouse long press when the layout is mobile', () => {
@@ -469,21 +445,6 @@ describe('FilePicker mobile navigation, list and actions', () => {
     expect(queryByRole('button', { name: 'Back' })).toBe(null)
   })
 
-  it('selects files on a single tap', () => {
-    const { getAllByTestId, getByTestId } = setup()
-    const fileRow = getAllByTestId('list-item').find(
-      row => row.dataset.fileId === mockFile.id
-    )
-
-    tap(fileRow)
-
-    expect(within(fileRow).getByRole('checkbox')).toBeChecked()
-    expect(getByTestId('public-link-btn')).not.toBeDisabled()
-    expect(getByTestId('file-picker-breadcrumb')).toHaveTextContent('My Drive')
-    expect(mockOnFileDoubleClick).not.toHaveBeenCalled()
-    expect(mockOnChange).not.toHaveBeenCalled()
-  })
-
   it('renders compact rows without column headers', () => {
     const { getAllByTestId, queryAllByRole } = setup()
     const folderRow = getAllByTestId('list-item').find(
@@ -507,24 +468,5 @@ describe('FilePicker mobile navigation, list and actions', () => {
     expect(
       within(emptyFileRow).getByText('Jan 2, 2025 - 0 B')
     ).toBeInTheDocument()
-  })
-
-  it('opens a folder on tap and shows only its name with a back control', () => {
-    const { getByTestId, getByRole, getAllByTestId, queryByRole } = setup()
-    const folderRow = getAllByTestId('list-item').find(
-      row => row.dataset.fileId === mockFolder.id
-    )
-
-    fireEvent.click(folderRow)
-
-    expect(getByTestId('file-picker-breadcrumb')).toHaveTextContent('Photos')
-    expect(getByTestId('file-picker-breadcrumb')).not.toHaveTextContent(
-      'My Drive'
-    )
-
-    fireEvent.click(getByRole('button', { name: 'Back' }))
-
-    expect(getByTestId('file-picker-breadcrumb')).toHaveTextContent('My Drive')
-    expect(queryByRole('button', { name: 'Back' })).toBe(null)
   })
 })

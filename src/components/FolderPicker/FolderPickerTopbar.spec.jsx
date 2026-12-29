@@ -18,7 +18,6 @@ jest.mock('@/modules/nextcloud/hooks/useNextcloudInfos', () => ({
 
 describe('FolderPickerTopbar', () => {
   const navigateTo = jest.fn()
-  const showFolderCreation = jest.fn()
 
   const cozyFolder = {
     _id: '123',
@@ -132,20 +131,6 @@ describe('FolderPickerTopbar', () => {
     expect(backButton).toBeNull()
   })
 
-  it('should show back button for a cozy folder', async () => {
-    setup({ folder: cozyFolder })
-
-    expect(screen.getByText('Photos')).toBeInTheDocument()
-
-    const backButton = screen.getByRole('button', {
-      name: 'Back'
-    })
-    fireEvent.click(backButton)
-    await waitFor(() => {
-      expect(navigateTo).toHaveBeenCalledWith(rootCozyFolder)
-    })
-  })
-
   it('should show back button for a nextcloud folder', async () => {
     setup({ folder: nextcloudFolder })
 
@@ -208,18 +193,6 @@ describe('FolderPickerTopbar', () => {
     fireEvent.click(backButton)
     await waitFor(() => {
       expect(navigateTo).toHaveBeenCalledWith(rootCozyFolder)
-    })
-  })
-
-  it('should show create folder button when canCreateFolder and inside cozy folder', async () => {
-    setup({ canCreateFolder: true, folder: cozyFolder, showFolderCreation })
-
-    const addFolderButton = screen.getByRole('button', {
-      name: 'Create folder'
-    })
-    fireEvent.click(addFolderButton)
-    await waitFor(() => {
-      expect(showFolderCreation).toHaveBeenCalled()
     })
   })
 

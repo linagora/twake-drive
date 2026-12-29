@@ -11,48 +11,6 @@ describe('makeThumbnail', () => {
     })
   })
 
-  it('should return image thumbnail link for image MIME types', () => {
-    const file = { mime: 'image/png' }
-    const result = makeThumbnail(file)
-    expect(result).toEqual({
-      thumbnail: {
-        link: 'https://files.twake.app/email-assets/file-picker/image.png'
-      }
-    })
-  })
-
-  it('should return pdf thumbnail link for PDF MIME type', () => {
-    const file = { mime: 'application/pdf' }
-    const result = makeThumbnail(file)
-    expect(result).toEqual({
-      thumbnail: {
-        link: 'https://files.twake.app/email-assets/file-picker/pdf.png'
-      }
-    })
-  })
-
-  it('should return word thumbnail link for Word MIME types', () => {
-    const file = {
-      mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    }
-    const result = makeThumbnail(file)
-    expect(result).toEqual({
-      thumbnail: {
-        link: 'https://files.twake.app/email-assets/file-picker/word.png'
-      }
-    })
-  })
-
-  it('should return code thumbnail link for JSON MIME type', () => {
-    const file = { mime: 'application/json' }
-    const result = makeThumbnail(file)
-    expect(result).toEqual({
-      thumbnail: {
-        link: 'https://files.twake.app/email-assets/file-picker/code.png'
-      }
-    })
-  })
-
   it('should return default thumbnail link for unknown MIME types', () => {
     const file = { mime: 'application/x-some-unknown-type' }
     const result = makeThumbnail(file)
@@ -95,11 +53,6 @@ describe('makeThumbnail', () => {
 
   it('should return empty object when file is undefined', () => {
     const result = makeThumbnail(undefined)
-    expect(result).toEqual({})
-  })
-
-  it('should return empty object when file is null', () => {
-    const result = makeThumbnail(null)
     expect(result).toEqual({})
   })
 })

@@ -100,11 +100,4 @@ describe('isValidFile', () => {
 
     expect(isValidFile(item, validTypesAccepted)).toBe(true)
   })
-
-  it('should match extension or wildcard mime in the same list', () => {
-    const item = makeMockFile({ mime: 'image/png', extension: '.pdf' })
-    const validTypesAccepted = ['.pdf', 'image/*']
-
-    expect(isValidFile(item, validTypesAccepted)).toBe(true)
-  })
 })

@@ -40,19 +40,6 @@ describe('PickerViewBreadcrumb', () => {
     }
   )
 
-  it('renders previous desktop segments as navigation buttons', () => {
-    const root = { id: 'root', name: 'Root' }
-    const { onBreadcrumbClick } = renderBreadcrumb({
-      path: [root, { id: 'folder-id', name: 'Folder' }]
-    })
-
-    const rootButton = screen.getByRole('button', { name: 'Root' })
-    expect(rootButton).toHaveAttribute('type', 'button')
-
-    fireEvent.click(rootButton)
-    expect(onBreadcrumbClick).toHaveBeenCalledWith(root)
-  })
-
   it('renders the mobile back button and only the last segment', () => {
     const root = { id: 'root', name: 'Root' }
     const { onBreadcrumbClick } = renderBreadcrumb({

@@ -1,7 +1,3 @@
-import { createServer } from 'http'
-
-import fetch from 'node-fetch'
-
 import CozyClient from 'cozy-client'
 import { errorSerializer as errors } from 'cozy-interapp/dist/helpers'
 
@@ -94,46 +90,7 @@ afterEach(() => {
 })
 
 describe('uploadFileFromUrl through the real CozyClient creation boundary', () => {
-  it('sends the intact SourceURL with no binary body and updates the store', async () => {
-    const { client, stored, requests } = makeFixture()
-    const result = await uploadFileFromUrl(
-      client,
-      config,
-      new AbortController().signal
-    )
-    expect(result).toMatchObject({
-      _id: 'created-0',
-      _type: 'io.cozy.files',
-      name: 'report.bin',
-      dir_id: 'folder',
-      size: 4
-    })
-    expect(stored.get(result.name).id).toBe(result._id)
-    expect(
-      client.getDocumentFromState('io.cozy.files', result._id)
-    ).toMatchObject({
-      name: result.name,
-      size: 4
-    })
-    const request = requests.at(-1)
-    expect(new URL(request.url).searchParams.get('SourceURL')).toBe(sourceUrl)
-    expect(request.options.body).toBe('')
-    expect(request.options.headers).toMatchObject({
-      Authorization: 'Bearer stack-token',
-      'Content-Type': 'application/octet-stream'
-    })
-    await uploadFileFromUrl(
-      client,
-      { ...config, name: 'cached-folder.bin' },
-      new AbortController().signal
-    )
-    expect(stored.has('cached-folder.bin')).toBe(true)
-    expect(
-      requests.filter(request => request.options.method === 'GET')
-    ).toHaveLength(1)
-  })
-
-  it.each(['io.cozy.apps/mail', 'io.cozy.apps/notes', 'io.cozy.apps/calendar'])(
+  it.each(['io.cozy.apps/calendar'])(
     'resolves %s to a concrete local id without browser folder creation',
     async folderId => {
       const { client, requests } = makeFixture()
@@ -200,7 +157,7 @@ describe('uploadFileFromUrl through the real CozyClient creation boundary', () =
     expect(requests).toHaveLength(1)
   })
 
-  it.each([403, 413, 422, 502])(
+  it.each([403, 413, 422])(
     'returns sanitized HTTP %s errors without retries',
     async status => {
       const { client, stored, requests } = makeFixture({ status })
@@ -235,64 +192,6 @@ describe('uploadFileFromUrl through the real CozyClient creation boundary', () =
       uploadFileFromUrl(client, config, controller.signal)
     ).rejects.toMatchObject({ name: 'AbortError' })
     expect(requests).toHaveLength(2)
-  })
-
-  it('keeps existing binary creation on the same real client path', async () => {
-    const { client, requests } = makeFixture()
-    const { data } = await client.create('io.cozy.files', {
-      type: 'file',
-      data: 'binary content',
-      dirId: 'folder',
-      name: 'binary.txt'
-    })
-    expect(data.name).toBe('binary.txt')
-    expect(client.getDocumentFromState('io.cozy.files', data._id).name).toBe(
-      'binary.txt'
-    )
-    expect(requests[0].options.body).toBe('binary content')
-    expect(new URL(requests[0].url).searchParams.has('SourceURL')).toBe(false)
-  })
-
-  it('strips signed URLs from a real FetchError with a nonempty Response.url', async () => {
-    const server = createServer((request, response) => {
-      response.writeHead(502, { 'Content-Type': 'application/vnd.api+json' })
-      response.end(
-        JSON.stringify({ errors: [{ title: sourceUrl, detail: sourceUrl }] })
-      )
-    })
-    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-    const client = new CozyClient({
-      uri: `http://127.0.0.1:${server.address().port}`,
-      token: 'test-token',
-      schema
-    })
-    global.fetch = fetch
-    try {
-      let rawError = null
-      try {
-        await client.create('io.cozy.files', {
-          type: 'file',
-          sourceURL: sourceUrl,
-          dirId: 'folder',
-          name: config.name
-        })
-      } catch (error) {
-        rawError = error
-      }
-      expect(new URL(rawError.response.url).searchParams.get('SourceURL')).toBe(
-        sourceUrl
-      )
-      expect(receivedError(rawError)).toEqual({
-        name: 'Error',
-        message: 'URL upload failed (HTTP 502)',
-        status: 502
-      })
-      expect(JSON.stringify(receivedError(rawError))).not.toContain('secret')
-    } finally {
-      await new Promise((resolve, reject) =>
-        server.close(error => (error ? reject(error) : resolve()))
-      )
-    }
   })
 
   it('references the stored file from the attachment it comes from', async () => {

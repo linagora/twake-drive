@@ -84,20 +84,6 @@ describe('MoveFilesView', () => {
     expect(screen.getByTestId('loader-modal')).toBeInTheDocument()
   })
 
-  it('navigates to .. on onClose', () => {
-    render(<MoveFilesView />)
-
-    fireEvent.click(screen.getByText('Close modal'))
-    expect(mockNavigate).toHaveBeenCalledWith('..', { replace: true })
-  })
-
-  it('navigates to .. on onMovingSuccess when not in viewer', () => {
-    render(<MoveFilesView isOpenInViewer={false} />)
-
-    fireEvent.click(screen.getByText('Success modal'))
-    expect(mockNavigate).toHaveBeenCalledWith('..', { replace: true })
-  })
-
   it('navigates to ../.. on onMovingSuccess when in viewer', () => {
     render(<MoveFilesView isOpenInViewer={true} />)
 

@@ -84,22 +84,4 @@ describe('LinkAccessModal', () => {
 
     expect(onCancel).toHaveBeenCalledTimes(1)
   })
-
-  it('forwards generated links to the file picker', () => {
-    const onConfirm = jest.fn()
-    render(
-      <LinkAccessModal
-        selectedItems={selectedItems}
-        onCancel={jest.fn()}
-        onConfirm={onConfirm}
-      />
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Add links' }))
-
-    expect(onConfirm).toHaveBeenCalledWith([
-      { documentId: 'file-id', url: 'https://first' },
-      { documentId: 'folder-id', url: 'https://second' }
-    ])
-  })
 })

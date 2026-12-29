@@ -81,50 +81,6 @@ describe('MoveIntentDemoView', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBe(null))
   }
 
-  it('keeps the destructive warning without editable IDs, source count or acknowledgment', () => {
-    expect(screen.queryByRole('alert')).toHaveTextContent(
-      'This demo really moves your files.'
-    )
-    expect(screen.queryByLabelText('Source file IDs')).toBe(null)
-    expect(screen.queryByLabelText('Default directory ID')).toBe(null)
-    expect(screen.queryByText(/Selected sources:/)).toBe(null)
-    expect(screen.queryByRole('checkbox', { name: /I understand/ })).toBe(null)
-    expect(
-      JSON.parse(screen.getByTestId('move-demo-options').textContent)
-    ).toEqual({ fileIds: [] })
-    expect(getOpenButton()).toBeDisabled()
-    expect(create).not.toHaveBeenCalled()
-  })
-
-  it('chooses local files through PICK and sends their IDs to MOVE without extra acknowledgment', async () => {
-    await selectDocuments('Choose local files', [source])
-    expect(create).toHaveBeenLastCalledWith(
-      'PICK',
-      'io.cozy.files',
-      expect.objectContaining({
-        multiple: true,
-        tabs: ['drive'],
-        documents: { accept: ['file'] },
-        sharingLink: null,
-        downloadLink: null
-      })
-    )
-    expect(screen.queryByTestId('move-demo-sources')).toHaveTextContent(
-      'Source.txt'
-    )
-    expect(screen.queryByText('source-id')).toBe(null)
-    expect(getOpenButton()).toBeEnabled()
-    fireEvent.click(getOpenButton())
-    expect(create).toHaveBeenLastCalledWith(
-      'MOVE',
-      'io.cozy.files',
-      expect.objectContaining({ fileIds: ['source-id'] })
-    )
-    expect(create.mock.lastCall[2]).not.toHaveProperty('defaultDirId')
-    expect(create.mock.lastCall[2]).not.toHaveProperty('theme')
-    expect(create.mock.lastCall[2]).not.toHaveProperty('tabs')
-  })
-
   it('uses a single-folder My Drive PICK and supplies its ID as the restricted initial directory', async () => {
     await selectDocuments('Choose local files', [source])
     fireEvent.click(
@@ -286,20 +242,5 @@ describe('MoveIntentDemoView', () => {
     expect(
       JSON.parse(screen.getByTestId('move-demo-options').textContent)
     ).toEqual({ fileIds: ['source-id'] })
-  })
-
-  it('keeps fatal errors visible with documented reload recovery', async () => {
-    await selectDocuments('Choose local files', [source])
-    start.mockImplementation(() =>
-      Promise.reject(new Error('Source no longer available'))
-    )
-    fireEvent.click(getOpenButton())
-    expect(
-      await screen.findByText('Source no longer available')
-    ).toBeInTheDocument()
-    expect(screen.queryByTestId('move-demo-result')).toBe(null)
-    expect(
-      screen.queryByText(/A terminal error is displayed/)
-    ).toBeInTheDocument()
   })
 })

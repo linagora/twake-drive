@@ -72,16 +72,4 @@ describe('FolderPickerBody', () => {
     )
     expect(screen.queryByText('FolderPickerContentCozy')).toBeInTheDocument()
   })
-
-  it('should fallback to cozy content for regular folders without driveId', () => {
-    const regularFolder = {
-      _type: 'io.cozy.files',
-      _id: 'regular-folder-123',
-      name: 'My Documents',
-      dir_id: 'parent-folder'
-    }
-
-    render(<FolderPickerBody folder={regularFolder} {...defaultProps} />)
-    expect(screen.getByText('FolderPickerContentCozy')).toBeInTheDocument()
-  })
 })

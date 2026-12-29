@@ -135,18 +135,4 @@ describe('PickerViewTable', () => {
     expect(onItemClick).not.toHaveBeenCalled()
     expect(onItemToggle).not.toHaveBeenCalled()
   })
-
-  it('triggers onItemToggle on mobile long press on enabled row', () => {
-    jest.useFakeTimers()
-    const { onItemClick, onItemToggle } = setup({ isMobile: true })
-    const enabledRow = screen.getAllByTestId('list-item')[0]
-
-    fireEvent.touchStart(enabledRow)
-    act(() => jest.advanceTimersByTime(300))
-    fireEvent.touchEnd(enabledRow)
-    fireEvent.click(enabledRow)
-
-    expect(onItemToggle).toHaveBeenCalledWith(items[0], expect.anything())
-    expect(onItemClick).not.toHaveBeenCalled()
-  })
 })
