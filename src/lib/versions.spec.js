@@ -3,7 +3,7 @@ import { destroyFileVersion } from './versions'
 const makeFetchError = status =>
   Object.assign(new Error(`${status} error`), { status })
 
-const setup = ({ fetchJSON = jest.fn().mockResolvedValue(null) } = {}) => {
+const setup = ({ fetchJSON }) => {
   const client = {
     getStackClient: () => ({ fetchJSON }),
     collection: (doctype, options) => ({

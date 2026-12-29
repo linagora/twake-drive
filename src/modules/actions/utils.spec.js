@@ -126,7 +126,6 @@ describe('restoreFiles', () => {
 
 describe('downloadFiles', () => {
   const mockClient = createMockClient({})
-  mockClient.stackClient.uri = 'http://cozy.tools'
   const mockDownload = jest.fn()
   const mockCreateArchiveLinkByIds = jest.fn()
 
@@ -134,8 +133,7 @@ describe('downloadFiles', () => {
     jest.clearAllMocks()
     mockClient.collection = () => ({
       download: mockDownload,
-      createArchiveLinkByIds: mockCreateArchiveLinkByIds,
-      stackClient: { fullpath: path => `http://cozy.tools${path}` }
+      createArchiveLinkByIds: mockCreateArchiveLinkByIds
     })
   })
 
