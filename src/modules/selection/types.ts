@@ -11,7 +11,7 @@ export interface SelectionContextType {
   /** Hide the SelectionBar */
   hideSelectionBar: () => void
 
-  /** Clear all the selected items */
+  /** Clear all the selected items and hide the SelectionBar */
   clearSelection: () => void
 
   /** Whether the SelectionBar is visible or not */
