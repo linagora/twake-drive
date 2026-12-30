@@ -1053,6 +1053,44 @@ describe.each([
     expect(onConfirm).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['on the folder', { driveId: 'drive-1' }, {}],
+    ['from the route', {}, { driveId: 'drive-1' }]
+  ])(
+    'opens in the folder of a shared drive the entries come from, with the drive given %s',
+    (_, folderProps, props) => {
+      const driveFolder = {
+        _id: 'drive-folder',
+        _type: 'io.cozy.files',
+        type: 'directory',
+        name: 'Drive folder',
+        ...folderProps
+      }
+
+      setup({
+        currentFolder: driveFolder,
+        entries: [
+          {
+            _id: 'file-id',
+            dir_id: 'drive-folder',
+            driveId: 'drive-1',
+            name: 'File'
+          }
+        ],
+        ...props
+      })
+
+      expect(
+        screen.getByRole('tab', { name: 'Nav.item_sharings' })
+      ).toHaveAttribute('aria-selected', 'true')
+      expect(useSharedDriveFolder).toHaveBeenCalledWith({
+        driveId: 'drive-1',
+        folderId: 'drive-folder'
+      })
+      expect(screen.getByRole('button', { name: 'Move.action' })).toBeDisabled()
+    }
+  )
+
   it('opens My Drive root when source entries have different parents', () => {
     setup({
       entries: [

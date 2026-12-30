@@ -72,6 +72,7 @@ jest.mock('@/modules/move/MoveTo', () => ({
     onConfirm,
     onClose,
     currentFolder,
+    driveId,
     entries,
     isBusy,
     isDestinationLocked
@@ -86,6 +87,7 @@ jest.mock('@/modules/move/MoveTo', () => ({
         <span data-testid="move-entries">
           {entries.map(entry => entry.name).join(',')}
         </span>
+        <span data-testid="move-to-drive">{driveId ?? 'none'}</span>
         <span data-testid="destination-locked">
           {String(isDestinationLocked)}
         </span>
@@ -732,6 +734,12 @@ describe('MoveModal component', () => {
         expect(refreshSpy).toHaveBeenCalled()
       })
     })
+  })
+
+  it('gives the drive of the moved files to MoveTo, so it opens in their folder', () => {
+    setup({ driveId: 'drive-alpha' })
+
+    expect(screen.getByTestId('move-to-drive')).toHaveTextContent('drive-alpha')
   })
 
   describe('Shared Drive context', () => {

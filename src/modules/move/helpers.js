@@ -1,6 +1,7 @@
 import { models } from 'cozy-client'
 import { move } from 'cozy-client/dist/models/file'
 
+import { filePickerSections } from '@/components/FilePicker/constants'
 import { NEXTCLOUD_FILE_ID, ROOT_DIR_ID } from '@/constants/config'
 import { DOCTYPE_FILES } from '@/lib/doctypes'
 import logger from '@/lib/logger'
@@ -151,13 +152,31 @@ export function isDestinationAllowed(
   )
 }
 
-export function getInitialFolderId(currentFolder, entries) {
+/**
+ * Where the destination browser opens: the folder the entries come from, in
+ * My Drive or in its shared drive, or the root of My Drive.
+ */
+export function getInitialLocation({ currentFolder, entries, driveId = null }) {
+  const rootLocation = {
+    section: filePickerSections.DRIVE,
+    folderId: ROOT_DIR_ID,
+    driveId: null
+  }
   const sourceFolderIds = new Set(entries.map(getEntryParentId).filter(Boolean))
-  const isLocalFolder =
-    currentFolder?._type === 'io.cozy.files' && !currentFolder.driveId
+  const folderDriveId = currentFolder?.driveId ?? driveId
+  const isCozyFolder =
+    currentFolder?._type === 'io.cozy.files' ||
+    Boolean(folderDriveId && currentFolder?._id)
 
-  if (!isLocalFolder || sourceFolderIds.size > 1) return ROOT_DIR_ID
-  return currentFolder?._id ?? ROOT_DIR_ID
+  if (!isCozyFolder || sourceFolderIds.size > 1) return rootLocation
+  if (folderDriveId) {
+    return {
+      section: filePickerSections.SHARINGS,
+      folderId: currentFolder._id,
+      driveId: folderDriveId
+    }
+  }
+  return { ...rootLocation, folderId: currentFolder?._id ?? ROOT_DIR_ID }
 }
 
 /**

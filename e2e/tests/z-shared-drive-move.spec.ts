@@ -3,7 +3,6 @@ import path from 'path'
 
 import { USERS } from '../helpers/config'
 import { expect, safeUnlink, stamp, test } from '../helpers/fixtures'
-import { t } from '../helpers/i18n'
 import {
   createAndShareFolderWithBob,
   openSharedDrive
@@ -56,7 +55,9 @@ test.describe.serial('Move from a shared drive', () => {
 
     const moveTo = await viewer.openMoveTo()
     await viewer.expectFileName(MOVED_FILE)
-    await expect(moveTo.breadcrumb).toHaveText(t('Nav.item_drive'))
+    // It opens in the drive, where the file is
+    await expect(moveTo.breadcrumb).toContainText(DRIVE_NAME)
+    await moveTo.openMyDrive()
     await moveTo.openFolder(DESTINATION)
     await moveTo.clickMove()
 
