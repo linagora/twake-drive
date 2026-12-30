@@ -44,7 +44,7 @@ const replaceSelectedItems = (selection, items) => {
  * @property {boolean} isSelectAll Whether all the items are selected or not
  * @property {Function} toggleSelectAllItems Toggle selects all items
  * @property {Function} selectAll Select all items
- * @property {Function} clearSelection Clear all the selected items and hide the SelectionBar
+ * @property {Function} clearSelection Clear all the selected items
  * @property {Function} refreshSelectedItems Replace the selected items with their refreshed version among the given items
  */
 
@@ -130,8 +130,7 @@ const SelectionProvider = ({
 
     if (isItemSelected(item._id)) {
       const { [item._id]: _, ...stillSelected } = selectedItems
-      if (Object.keys(stillSelected).length === 0) hideSelectionBar()
-      else setSelectedItems(stillSelected)
+      setSelectedItems(stillSelected)
     } else {
       setSelectedItems({ ...selectedItems, [item._id]: item })
     }
@@ -148,8 +147,6 @@ const SelectionProvider = ({
   const clearSelection = useCallback(() => {
     setIsSelectAll(false)
     setSelectedItems({})
-    // An open bar outlives its selection and would read "0 items"
-    setSelectionBarOpen(false)
   }, [setSelectedItems])
 
   const toggleSelectAllItems = items => {
@@ -161,7 +158,10 @@ const SelectionProvider = ({
   }
 
   const showSelectionBar = () => setSelectionBarOpen(true)
-  const hideSelectionBar = clearSelection
+  const hideSelectionBar = useCallback(() => {
+    clearSelection()
+    setSelectionBarOpen(false)
+  }, [clearSelection])
 
   const isSelectionBarVisible = useMemo(() => {
     return Object.keys(selectedItems).length !== 0 || isSelectionBarOpen
