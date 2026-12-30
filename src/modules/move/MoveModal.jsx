@@ -69,6 +69,7 @@ const MoveModal = ({
       {isNewMoveToEnabled ? (
         <MoveTo
           currentFolder={currentFolder}
+          driveId={driveId}
           entries={operation.remainingEntries}
           onConfirm={operation.onConfirm}
           onClose={operation.onClose}

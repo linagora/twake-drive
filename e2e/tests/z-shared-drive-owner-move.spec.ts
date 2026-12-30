@@ -4,6 +4,7 @@ import { USERS } from '../helpers/config'
 import { expect, stamp, test } from '../helpers/fixtures'
 import {
   createAndShareFolderWithBob,
+  createOwnedDrive as createOwnedDriveOverHttp,
   holdFileSharings,
   openSharedDrive
 } from '../helpers/sharing'
@@ -11,6 +12,7 @@ import {
   createFile,
   createFolder,
   fetchFileMetadataByPath,
+  findDriveSharingIdForFile,
   trashByName
 } from '../helpers/stack'
 import type { DrivePage } from '../pages/DrivePage'
@@ -132,6 +134,58 @@ test('the owner moves a file back to the root of her shared drive, which keeps t
     path: `${drivePath}/${fileName}`
   })
   expect(stillThere?.id).toBe(kept?.id)
+})
+
+test('the owner who opens her drive by its shared drive link moves a file from a subfolder to its root', async ({
+  alicePage,
+  aliceDrive
+}) => {
+  const driveName = `Owner Link Drive ${stamp()}`
+  const fileName = `owner-link-${stamp()}.txt`
+  createdNames.push(driveName)
+  await createOwnedDriveOverHttp(ALICE.instance, driveName)
+  const { data: driveRoot } = await fetchFileMetadataByPath({
+    instance: ALICE.instance,
+    path: `/${driveName}`
+  })
+  if (!driveRoot) throw new Error(`${driveName} was not created`)
+  const driveId = driveRoot.id
+  const subfolderId = await createFolder({
+    instance: ALICE.instance,
+    name: 'Subfolder',
+    parentId: driveId
+  })
+  const movedName = `sub-${fileName}`
+  await createFile({
+    instance: ALICE.instance,
+    name: movedName,
+    content: movedName,
+    parentId: subfolderId
+  })
+  const sharingId = await findDriveSharingIdForFile({
+    instance: ALICE.instance,
+    fileId: driveId
+  })
+  await alicePage.goto(
+    `${ALICE.appUrl}/#/shareddrive/${sharingId}/${subfolderId}`
+  )
+
+  const moveTo = await aliceDrive.row(movedName).openMoveTo()
+  // It opens where the file is, in the drive
+  await expect(moveTo.breadcrumb).toContainText('Subfolder')
+  await moveTo.expectMoveDisabled()
+  await moveTo.openAncestor(driveName)
+  await moveTo.clickMove()
+  await expect(moveTo.dialogLocator).toBeHidden()
+
+  await aliceDrive.row(movedName).waitHidden()
+  await aliceDrive.openBreadcrumbItem('Owner Link Drive')
+  await aliceDrive.row(movedName).waitVisible()
+  const moved = await fetchFileMetadataByPath({
+    instance: ALICE.instance,
+    path: `/${driveName}/${movedName}`
+  })
+  expect(moved.data?.attributes.name).toBe(movedName)
 })
 
 test('the owner cuts a file out of her shared drive and pastes it in My Drive', async ({

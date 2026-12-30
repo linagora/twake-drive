@@ -31,7 +31,8 @@ const useStyles = makeStyles({
 
 export function MoveTo(props) {
   const classes = useStyles()
-  const { content, actions, isBrowserBusy } = useMoveDestinationPicker(props)
+  const { content, actions, isBrowserBusy, onDialogEntered } =
+    useMoveDestinationPicker(props)
 
   return (
     <FixedDialog
@@ -39,6 +40,7 @@ export function MoveTo(props) {
       onClose={isBrowserBusy ? undefined : props.onClose}
       size="large"
       classes={{ paper: classes.paper }}
+      TransitionProps={{ onEntered: onDialogEntered }}
       title={<FolderPickerHeader entries={props.entries} />}
       content={content}
       actions={actions}

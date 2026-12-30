@@ -5,7 +5,7 @@ import { useSharingContext } from 'cozy-sharing'
 import { useI18n } from 'twake-i18n'
 
 import {
-  getInitialFolderId,
+  getInitialLocation,
   getItemId,
   getMoveDestinationDisabledReason,
   isDestinationAllowed,
@@ -135,6 +135,7 @@ async function fetchCurrentDestination(client, location) {
 
 export function useMoveDestinationPicker({
   currentFolder,
+  driveId = null,
   entries,
   onConfirm,
   onClose,
@@ -155,13 +156,11 @@ export function useMoveDestinationPicker({
   const { allLoaded, hasWriteAccess } = useSharingContext()
   const [initialLocation] = useState(
     () =>
-      configuredInitialLocation || {
-        section: filePickerSections.DRIVE,
-        folderId: getInitialFolderId(currentFolder, entries),
-        driveId: null
-      }
+      configuredInitialLocation ||
+      getInitialLocation({ currentFolder, entries, driveId })
   )
   const initialFolderId = initialLocation.folderId
+  const tabsActions = useRef(null)
   const [isContentReady, setContentReady] = useState(false)
   const [isFolderCreationDisplayed, setFolderCreationDisplayed] =
     useState(false)
@@ -309,6 +308,8 @@ export function useMoveDestinationPicker({
   return {
     isBrowserBusy,
     fetchValidatedDestination,
+    // The tabs are measured while the dialog still grows
+    onDialogEntered: () => tabsActions.current?.updateIndicator(),
     content: (
       <div
         className="u-pos-relative u-h-100 u-flex u-flex-column u-flex-grow-1"
@@ -327,7 +328,7 @@ export function useMoveDestinationPicker({
           onReadyToUse={onReadyToUse ? handleContentReady : undefined}
           renderHeader={headerProps => (
             <header className="u-pl-1">
-              <FilePickerHeaderTabs {...headerProps} />
+              <FilePickerHeaderTabs {...headerProps} action={tabsActions} />
             </header>
           )}
           displayedTypes={MOVE_TO_DISPLAYED_TYPES}

@@ -109,10 +109,42 @@ export class MoveToPage {
     await expect(this.sharingsTab).toBeVisible()
   }
 
+  /** The line under the tabs spans the selected tab, to the pixel: its
+   * position is fractional. */
+  async expectTabIndicatorUnderSelectedTab(): Promise<void> {
+    const indicator = this.dialog.locator('.MuiTabs-indicator')
+    const tab = this.dialog.getByRole('tab', { selected: true })
+    await expect
+      .poll(async () => {
+        const [line, selected] = await Promise.all([
+          indicator.boundingBox(),
+          tab.boundingBox()
+        ])
+        if (!line || !selected) return Infinity
+        return Math.max(
+          Math.abs(line.x - selected.x),
+          Math.abs(line.width - selected.width)
+        )
+      })
+      .toBeLessThanOrEqual(1)
+  }
+
+  /** Opens the root of Sharings, also when the dialog opened inside a shared
+   * drive, under Sharings already. */
   async openSharings(): Promise<void> {
-    await this.sharingsTab.click()
+    if ((await this.sharingsTab.getAttribute('aria-selected')) === 'true')
+      await this.breadcrumb
+        .getByRole('button', { name: t('Nav.item_sharings') })
+        .click()
+    else await this.sharingsTab.click()
     await expect(this.sharingsTab).toHaveAttribute('aria-selected', 'true')
     await expect(this.breadcrumb).toHaveText(t('Nav.item_sharings'))
+  }
+
+  async openMyDrive(): Promise<void> {
+    await this.driveTab.click()
+    await expect(this.driveTab).toHaveAttribute('aria-selected', 'true')
+    await expect(this.breadcrumb).toHaveText(t('Nav.item_drive'))
   }
 
   async folderRow(name: string): Promise<Locator> {

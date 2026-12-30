@@ -34,6 +34,7 @@ const navigationItems = [
 ]
 
 export const FilePickerHeaderTabs = ({
+  action,
   activeSection,
   availableSections,
   onSectionChange
@@ -48,6 +49,7 @@ export const FilePickerHeaderTabs = ({
 
   return (
     <Tabs
+      action={action}
       value={activeSection}
       onChange={handleSectionChange}
       aria-label={t('Nav.item_file_picker')}
@@ -84,6 +86,10 @@ export const FilePickerHeaderTabs = ({
 }
 
 FilePickerHeaderTabs.propTypes = {
+  action: PropTypes.oneOfType([
+    PropTypes.func,
+    PropTypes.shape({ current: PropTypes.object })
+  ]),
   activeSection: PropTypes.oneOf(Object.values(filePickerSections)).isRequired,
   availableSections: PropTypes.arrayOf(
     PropTypes.oneOf(Object.values(filePickerSections))

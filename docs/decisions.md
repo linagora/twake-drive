@@ -381,3 +381,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-30, [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: with no organization drive among the destinations, a member cannot put a file into a drive of the organization from Drive, nor move a folder of such a drive to its root (QA cases MOV-01, MOV-05, MOV-08 and INH-03).
 - Scope: desktop and mobile, the MoveTo dialog and the MOVE intent; it replaces the exclusion of organization drives from the move destinations.
+
+## 2026-12-30, [UX] Move to opens in the folder of the shared drive the files come from
+
+- Decision: from a folder of a shared drive, the MoveTo dialog opens in that folder, under Sharings, with the breadcrumb back to the root of the drive. From My Drive it still opens in the current folder; with files from several folders, at the root of My Drive.
+- Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
+- Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
+- Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.

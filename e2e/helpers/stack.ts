@@ -418,6 +418,28 @@ export async function trashByPath(
   if (data) await trashById(instance, data.id)
 }
 
+/** The names in a folder, read on the instance that stores it. */
+export async function fetchFolderNames(
+  instance: string,
+  folderId: string
+): Promise<string[]> {
+  const res = await fetch(`http://${instance}/files/${folderId}`, {
+    headers: {
+      Authorization: `Bearer ${makeFilesToken(instance)}`,
+      Accept: 'application/json'
+    }
+  })
+  if (!res.ok) {
+    throw new Error(
+      `List folder ${folderId} on ${instance} failed (${res.status}): ${await res.text()}`
+    )
+  }
+  const body = (await res.json()) as {
+    included?: { attributes?: { name?: string } }[]
+  }
+  return (body.included ?? []).map(item => item.attributes?.name ?? '').sort()
+}
+
 /** Download a file from its owner instance to verify its stored bytes. */
 export async function fetchFileBytes({
   instance,
