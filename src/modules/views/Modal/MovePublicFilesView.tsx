@@ -1,6 +1,9 @@
 import React from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
+import { useI18n } from 'twake-i18n'
+
+import PublicFilesUnavailable from '../Public/PublicFilesUnavailable'
 import usePublicFileByIdsQuery from '../Public/usePublicFileByIdsQuery'
 
 import { LoaderModal } from '@/components/LoaderModal'
@@ -12,17 +15,18 @@ interface LocationState {
 }
 
 const MovePublicFilesView = (): React.ReactElement => {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const { state } = useLocation() as { state: LocationState | null }
-  const { displayedFolder } = useDisplayedFolder()
+  const { displayedFolder, isLoading: isFolderLoading } = useDisplayedFolder()
 
-  const hasFileIds = state?.fileIds !== undefined
+  const fileIds = state?.fileIds
 
   const { files, fetchStatus } = usePublicFileByIdsQuery(
-    state?.fileIds ?? ([] as string[])
+    fileIds ?? ([] as string[])
   )
 
-  if (!hasFileIds) {
+  if (fileIds === undefined) {
     return <Navigate to=".." replace={true} />
   }
 
@@ -47,7 +51,18 @@ const MovePublicFilesView = (): React.ReactElement => {
     )
   }
 
-  return <LoaderModal />
+  const isLoading =
+    isFolderLoading || fetchStatus === 'pending' || fetchStatus === 'loading'
+
+  if (isLoading) {
+    return <LoaderModal />
+  }
+
+  return (
+    <PublicFilesUnavailable
+      message={t('Move.error', { smart_count: fileIds.length })}
+    />
+  )
 }
 
 export { MovePublicFilesView }
