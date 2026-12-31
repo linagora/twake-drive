@@ -230,25 +230,17 @@ export const executeCopy = async (client, entry, destDirectory) => {
   return await copy(client, entry, destDirectory)
 }
 
-// The share a confirmation is about: the target is the same for every file
-const getConfirmedShare = (modalType, file, sharingContext) => {
-  if (modalType === 'moveOutside')
-    return file.driveId ?? sharingContext.getSharedParentPath?.(file.path)
-  if (modalType === 'moveSharedInside') return file._id
-  return 'target'
-}
-
 const askMoveConfirmation = (
   showMoveValidationModal,
   modalType,
-  file,
+  entries,
   targetFolder
 ) =>
   new Promise(resolve => {
     // A cancel after the confirmation, such as Escape, changes nothing
     showMoveValidationModal(
       modalType,
-      file,
+      entries,
       targetFolder,
       async () => resolve(true),
       () => resolve(false)
@@ -256,7 +248,7 @@ const askMoveConfirmation = (
   })
 
 /**
- * Asks each confirmation the files need, once per share, before any move.
+ * Collects the items for each confirmation before moving anything.
  *
  * @returns {Promise<boolean>} Whether every confirmation was accepted
  */
@@ -267,7 +259,7 @@ const confirmMoves = async (
   findOwnedDrive,
   showMoveValidationModal
 ) => {
-  const confirmedShares = new Set()
+  const warnings = new Map()
   for (const file of files) {
     const warning = await getMoveWarning(
       file,
@@ -277,13 +269,20 @@ const confirmMoves = async (
     )
     if (!warning) continue
     const { modalType, source } = warning
-    const share = `${modalType}:${getConfirmedShare(modalType, source, sharingContext)}`
-    if (confirmedShares.has(share)) continue
-    confirmedShares.add(share)
+    // Only the warnings about leaving a share depend on the source.
+    const key =
+      modalType === 'moveOutside'
+        ? `moveOutside:${source.driveId ?? sharingContext.getSharedParentPath(source.path)}`
+        : modalType
+    if (!warnings.has(key)) warnings.set(key, { modalType, entries: [] })
+    warnings.get(key).entries.push(source)
+  }
+
+  for (const { modalType, entries } of warnings.values()) {
     const isConfirmed = await askMoveConfirmation(
       showMoveValidationModal,
       modalType,
-      source,
+      entries,
       targetFolder
     )
     if (!isConfirmed) return false

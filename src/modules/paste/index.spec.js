@@ -334,7 +334,7 @@ describe('handlePasteOperation', () => {
 
       expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
         'moveInside',
-        sharedFile,
+        [sharedFile],
         sharedTarget,
         expect.any(Function),
         expect.any(Function)
@@ -540,7 +540,7 @@ describe('handlePasteOperation', () => {
 
       expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
         'moveInside',
-        ownedFile,
+        [ownedFile],
         expect.objectContaining({ _id: 'nested-root' }),
         expect.any(Function),
         expect.any(Function)
@@ -564,10 +564,12 @@ describe('handlePasteOperation', () => {
 
       expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
         'moveOutside',
-        expect.objectContaining({
-          _id: ownedFile._id,
-          driveId: 'drive-sharing'
-        }),
+        [
+          expect.objectContaining({
+            _id: ownedFile._id,
+            driveId: 'drive-sharing'
+          })
+        ],
         expect.anything(),
         expect.any(Function),
         expect.any(Function)
@@ -586,7 +588,7 @@ describe('handlePasteOperation', () => {
       const drives = []
       mockOptions.showMoveValidationModal = (
         _type,
-        file,
+        [file],
         _folder,
         confirm,
         cancel
@@ -637,18 +639,41 @@ describe('handlePasteOperation', () => {
         )
 
         expect(
-          mockOptions.showMoveValidationModal.mock.calls.map(([type, file]) => [
-            type,
-            file._id
-          ])
+          mockOptions.showMoveValidationModal.mock.calls.map(
+            ([type, entries]) => [type, entries.map(file => file._id)]
+          )
         ).toEqual([
-          ['moveOutside', 'file1'],
-          ['moveOutside', 'file3']
+          ['moveOutside', ['file1', 'file2']],
+          ['moveOutside', ['file3']]
         ])
         expect(results.map(result => result.success)).toEqual(moved)
         expect(move).toHaveBeenCalledTimes(moved.filter(Boolean).length)
       }
     )
+
+    it('lists all directly shared items in one confirmation for the destination', async () => {
+      const sharingContext = setupOwnedDrive(['/Team'])
+      const files = [
+        { ...mockFiles[0], path: '/Bills/test1.txt' },
+        { ...mockFiles[1], path: '/Notes/test2.txt' }
+      ]
+      hasOneOfEntriesShared.mockReturnValue(true)
+      mockOptions.showMoveValidationModal = jest.fn(
+        (_type, _files, _folder, confirm) => confirm()
+      )
+
+      await cut(files, { ...mockTargetFolder, path: '/Team' }, sharingContext)
+
+      expect(mockOptions.showMoveValidationModal).toHaveBeenCalledTimes(1)
+      expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
+        'moveSharedInside',
+        files,
+        expect.objectContaining({ path: '/Team' }),
+        expect.any(Function),
+        expect.any(Function)
+      )
+      expect(move).toHaveBeenCalledTimes(2)
+    })
 
     it.each(['received', 'owned'])(
       'leaves a name conflict to the stack when pasting from a %s drive',

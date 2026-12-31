@@ -32,16 +32,16 @@ const MoveValidationModals: React.FC = () => {
     case 'moveOutside':
       return (
         <MoveOutsideSharedFolderModal
-          entries={[moveValidationModal.file]}
+          entries={moveValidationModal.entries}
           onCancel={handleCancel}
           onConfirm={handleConfirm}
-          driveId={moveValidationModal.file?.driveId}
+          driveId={moveValidationModal.entries[0]?.driveId}
         />
       )
     case 'moveInside':
       return (
         <MoveInsideSharedFolderModal
-          entries={[moveValidationModal.file]}
+          entries={moveValidationModal.entries}
           folderId={moveValidationModal.targetFolder._id}
           onCancel={handleCancel}
           onConfirm={handleConfirm}
@@ -51,7 +51,7 @@ const MoveValidationModals: React.FC = () => {
     case 'moveSharedInside':
       return (
         <MoveSharedFolderInsideAnotherModal
-          entries={[moveValidationModal.file]}
+          entries={moveValidationModal.entries}
           folderId={moveValidationModal.targetFolder._id}
           onCancel={handleCancel}
           onConfirm={handleConfirm}

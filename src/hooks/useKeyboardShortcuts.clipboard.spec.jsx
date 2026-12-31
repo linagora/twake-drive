@@ -118,12 +118,8 @@ describe('useKeyboardShortcuts with the clipboard', () => {
     handlePasteOperation.mockImplementation(
       (_client, files, _operation, folder, { showMoveValidationModal }) =>
         new Promise((resolve, reject) => {
-          showMoveValidationModal(
-            'moveOutside',
-            files[0],
-            folder,
-            resolve,
-            () => reject(new Error('cancelled'))
+          showMoveValidationModal('moveOutside', files, folder, resolve, () =>
+            reject(new Error('cancelled'))
           )
         })
     )

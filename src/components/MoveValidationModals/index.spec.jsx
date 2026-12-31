@@ -22,14 +22,14 @@ const AskTwoShares = () => {
     const askTeam = () =>
       showMoveValidationModal(
         'moveOutside',
-        fileOf('Team'),
+        [fileOf('Team')],
         {},
         jest.fn(),
         jest.fn()
       )
     showMoveValidationModal(
       'moveOutside',
-      fileOf('Bills'),
+      [fileOf('Bills')],
       {},
       askTeam,
       jest.fn()
@@ -39,6 +39,42 @@ const AskTwoShares = () => {
 }
 
 describe('MoveValidationModals', () => {
+  it('lists both directly shared files in the same dialog', async () => {
+    const target = { _id: 'target', name: 'Team' }
+    const client = createMockClient({
+      queries: {
+        'io.cozy.files/target': { doctype: 'io.cozy.files', data: [target] }
+      }
+    })
+    const AskAboutSharedItems = () => {
+      const { showMoveValidationModal } = useClipboardContext()
+      useEffect(() => {
+        showMoveValidationModal(
+          'moveSharedInside',
+          [fileOf('Bills'), fileOf('Notes')],
+          target,
+          jest.fn(),
+          jest.fn()
+        )
+      }, [showMoveValidationModal])
+      return null
+    }
+
+    render(
+      <AppLike
+        client={client}
+        sharingContextValue={{ byDocId: { Bills: {}, Notes: {} } }}
+      >
+        <AskAboutSharedItems />
+        <MoveValidationModals />
+      </AppLike>
+    )
+
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('Bills.txt')
+    expect(dialog).toHaveTextContent('Notes.txt')
+  })
+
   it('keeps the confirmation of the next share open', async () => {
     render(
       <AppLike client={createMockClient({})}>
