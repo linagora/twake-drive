@@ -74,6 +74,9 @@ const getBreadcrumbPath = async ({
   return returnPath
 }
 
+const canWriteToFolder = (fetchStatus, hasWritePermissions) =>
+  fetchStatus !== 'failed' && hasWritePermissions
+
 const PublicFolderView = ({ sharedDocumentId }) => {
   const base = useFolderViewBase()
   const { navigate, pathname } = base
@@ -94,8 +97,10 @@ const PublicFolderView = ({ sharedDocumentId }) => {
 
   const filesResult = usePublicFilesQuery(currentFolderId)
   const files = filesResult.data
-  const canWriteToCurrentFolder =
-    filesResult.fetchStatus !== 'failed' && hasWritePermissions
+  const canWriteToCurrentFolder = canWriteToFolder(
+    filesResult.fetchStatus,
+    hasWritePermissions
+  )
 
   // The public token can't rely on realtime notifications, so refresh manually.
   const { refreshFolderContent, refreshAfterChange } = usePublicRefresh({
