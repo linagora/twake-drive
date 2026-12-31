@@ -19,6 +19,7 @@ import styles from '@/modules/viewer/barviewer.styl'
 import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import PublicToolbar from '@/modules/public/PublicToolbar'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
+import { usePublicPanelProps } from '@/modules/viewer/usePublicPanelProps'
 import {
   isOfficeEnabled,
   makeOnlyOfficeFileRoute
@@ -30,6 +31,8 @@ const LightFileViewer = ({ files, isPublic, canWritePdf }) => {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { loading, isSharingShortcutCreated, addSharingLink } = sharingInfos
+
+  const panel = usePublicPanelProps(files[0])
 
   const onlyOfficeOpener = useCallback(
     file => {
@@ -98,7 +101,8 @@ const LightFileViewer = ({ files, isPublic, canWritePdf }) => {
               showToolbar: isDesktop,
               showClose: false,
               hideSummarizeBtn: true
-            }
+            },
+            panel
           }}
         />
       </div>
