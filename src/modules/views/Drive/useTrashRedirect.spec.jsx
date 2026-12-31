@@ -38,7 +38,6 @@ describe('useTrashRedirect', () => {
     expect(renderAt('/folder/trashed-id', trashed)).toBe('/trash/trashed-id')
   })
 
-  // https://github.com/linagora/twake-drive/issues/4718
   it.each([
     [
       '/folder/trashed-id/file/file-id?from=mail',
@@ -48,7 +47,7 @@ describe('useTrashRedirect', () => {
       '/folder/trashed-id/file/file-id/revision',
       '/trash/trashed-id/file/file-id/revision'
     ]
-  ])('keeps the opened file of %s', (route, expected) => {
+  ])('keeps the opened file of %s (issue 4718)', (route, expected) => {
     expect(renderAt(route, trashed)).toBe(expected)
   })
 
