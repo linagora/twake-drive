@@ -5,13 +5,14 @@ import { createMockClient } from 'cozy-client'
 
 import usePublicFilesQuery from './usePublicFilesQuery'
 import AppLike from 'test/components/AppLike'
+import { generateFile } from 'test/generate'
 
 describe('usePublicFilesQuery', () => {
   const mockClient = createMockClient({})
   const statByIdMock = jest.fn()
 
   const mockFolderId = 'folder-id-1'
-  const mockData = [{ id: 1 }, { id: 2 }]
+  const mockData = [generateFile({ i: 1 }), generateFile({ i: 2 })]
 
   mockClient.collection = () => ({
     statById: statByIdMock
@@ -59,7 +60,7 @@ describe('usePublicFilesQuery', () => {
   })
 
   it('paginate results', async () => {
-    const nextPageData = [{ id: 3 }, { id: 4 }]
+    const nextPageData = [generateFile({ i: 3 }), generateFile({ i: 4 })]
     const cursor = '123abc'
     statByIdMock.mockResolvedValueOnce({
       included: mockData,
@@ -116,10 +117,29 @@ describe('usePublicFilesQuery', () => {
     expect(result.current.hasMore).toEqual(true)
   })
 
-  it('reports error', async () => {
-    statByIdMock.mockRejectedValue()
+  // Intent: linagora/twake-drive#4433, the folder views only show their error
+  // state for the 'failed' status
+  it('reports a failed first load as failed', async () => {
+    statByIdMock.mockRejectedValue(new Error('403 Forbidden'))
     const { result } = setup()
 
-    await waitFor(() => expect(result.current.fetchStatus).toEqual('error'))
+    await waitFor(() => expect(result.current.fetchStatus).toEqual('failed'))
+  })
+
+  // Intent: linagora/twake-drive#4433, a failed next page must not replace the
+  // listed files with an error state
+  it('keeps the listed files when the next page fails', async () => {
+    statByIdMock.mockResolvedValueOnce({
+      included: mockData,
+      links: { next: '/files/folder-id-1?page[cursor]=next-page' }
+    })
+    const { result } = setup()
+    await waitFor(() => expect(result.current.fetchStatus).toEqual('loaded'))
+
+    statByIdMock.mockRejectedValueOnce(new Error('502 Bad Gateway'))
+    await act(() => result.current.fetchMore())
+
+    expect(result.current.fetchStatus).toEqual('error')
+    expect(result.current.data).toEqual(mockData)
   })
 })

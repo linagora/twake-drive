@@ -46,7 +46,7 @@ export const usePublicFilesQuery = currentFolderId => {
         setHasMore(!!cursor)
         setFetchStatus('loaded')
       } catch (_error) {
-        setFetchStatus('error')
+        setFetchStatus('failed')
       }
     }
     initialFetch()
@@ -67,6 +67,7 @@ export const usePublicFilesQuery = currentFolderId => {
       nextCursor.current = cursor
       setFetchStatus('loaded')
     } catch (_error) {
+      // Not 'failed', which would replace the rows already listed with an error
       setFetchStatus('error')
     } finally {
       isFetching.current = false

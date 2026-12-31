@@ -94,6 +94,8 @@ const PublicFolderView = ({ sharedDocumentId }) => {
 
   const filesResult = usePublicFilesQuery(currentFolderId)
   const files = filesResult.data
+  const canWriteToCurrentFolder =
+    filesResult.fetchStatus !== 'failed' && hasWritePermissions
 
   // The public token can't rely on realtime notifications, so refresh manually.
   const { refreshFolderContent, refreshAfterChange } = usePublicRefresh({
@@ -103,13 +105,13 @@ const PublicFolderView = ({ sharedDocumentId }) => {
 
   useKeyboardShortcuts({
     onPaste: refreshAfterChange,
-    canPaste: hasWritePermissions && hasClipboardData,
+    canPaste: canWriteToCurrentFolder && hasClipboardData,
     client: base.client,
     items: filesResult.data,
     sharingContext: null,
-    allowCopy: hasWritePermissions,
-    allowCut: hasWritePermissions,
-    allowDelete: hasWritePermissions,
+    allowCopy: canWriteToCurrentFolder,
+    allowCut: canWriteToCurrentFolder,
+    allowDelete: canWriteToCurrentFolder,
     isPublic: true,
     pushModal: base.pushModal,
     popModal: base.popModal,
@@ -127,9 +129,9 @@ const PublicFolderView = ({ sharedDocumentId }) => {
   const actionOptions = {
     ...base,
     refresh: refreshAfterChange,
-    hasWriteAccess: hasWritePermissions,
-    canMove: hasWritePermissions,
-    canDuplicate: hasWritePermissions,
+    hasWriteAccess: canWriteToCurrentFolder,
+    canMove: canWriteToCurrentFolder,
+    canDuplicate: canWriteToCurrentFolder,
     isPublic: true,
     isOwner,
     byDocId,
@@ -163,7 +165,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
     name: 'Public'
   }
 
-  const isFabDisplayed = useFabOnMobile(hasWritePermissions)
+  const isFabDisplayed = useFabOnMobile(canWriteToCurrentFolder)
 
   const {
     isOldBreadcrumb,
@@ -184,7 +186,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
       {isSharingBannerPluginDisplayed && <SharingBannerPlugin />}
       <Content className={base.isMobile ? '' : 'u-ml-1 u-pt-1'}>
         <DropzoneComp
-          disabled={!hasWritePermissions}
+          disabled={!canWriteToCurrentFolder}
           displayedFolder={displayedFolder}
           refreshFolderContent={refreshFolderContent}
         >
@@ -204,7 +206,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
                 )}
                 <PublicToolbar
                   files={files}
-                  hasWriteAccess={hasWritePermissions}
+                  hasWriteAccess={canWriteToCurrentFolder}
                   refreshFolderContent={refreshFolderContent}
                   sharingInfos={sharingInfos}
                 />
@@ -217,8 +219,8 @@ const PublicFolderView = ({ sharedDocumentId }) => {
               queryResults={[filesResult]}
               currentFolderId={currentFolderId}
               displayedFolder={displayedFolder}
-              canDrag={hasWritePermissions}
-              canUpload={hasWritePermissions}
+              canDrag={canWriteToCurrentFolder}
+              canUpload={canWriteToCurrentFolder}
               refreshFolderContent={refreshFolderContent}
             />
           ) : (
@@ -228,7 +230,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
               canSort={false}
               currentFolderId={currentFolderId}
               refreshFolderContent={refreshFolderContent}
-              canUpload={hasWritePermissions}
+              canUpload={canWriteToCurrentFolder}
               isPublic={true}
             />
           )}
@@ -242,8 +244,8 @@ const PublicFolderView = ({ sharedDocumentId }) => {
                   }
                 }
               }}
-              canCreateFolder={hasWritePermissions}
-              canUpload={hasWritePermissions}
+              canCreateFolder={canWriteToCurrentFolder}
+              canUpload={canWriteToCurrentFolder}
               refreshFolderContent={refreshFolderContent}
               isPublic={true}
               displayedFolder={displayedFolder}
