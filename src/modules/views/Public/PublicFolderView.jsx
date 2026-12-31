@@ -17,10 +17,10 @@ import OldFolderViewBreadcrumb from '../Folder/OldFolderViewBreadcrumb'
 import { useFabOnMobile } from '../Folder/hooks/useFabOnMobile'
 import { useFolderViewBase } from '../Folder/hooks/useFolderViewBase'
 import FolderViewBodyVz from '../Folder/virtualized/FolderViewBody'
+import { useFolderWriteAccess } from './useFolderWriteAccess'
 import { usePublicDisplayFlags } from './usePublicDisplayFlags'
 import usePublicFilesQuery from './usePublicFilesQuery'
 import { usePublicRefresh } from './usePublicRefresh'
-import usePublicWritePermissions from './usePublicWritePermissions'
 
 import useHead from '@/components/useHead'
 import { ROOT_DIR_ID } from '@/constants/config'
@@ -74,9 +74,6 @@ const getBreadcrumbPath = async ({
   return returnPath
 }
 
-const canWriteToFolder = (fetchStatus, hasWritePermissions) =>
-  fetchStatus !== 'failed' && hasWritePermissions
-
 const PublicFolderView = ({ sharedDocumentId }) => {
   const base = useFolderViewBase()
   const { navigate, pathname } = base
@@ -84,7 +81,6 @@ const PublicFolderView = ({ sharedDocumentId }) => {
   const { state } = useLocation()
   const currentFolderId = useCurrentFolderId()
   const { displayedFolder } = useDisplayedFolder()
-  const { hasWritePermissions } = usePublicWritePermissions()
   const { refresh, isOwner, byDocId } = useSharingContext()
   const sharingInfos = useSharingInfos()
   const isOnSharedFolder =
@@ -97,10 +93,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
 
   const filesResult = usePublicFilesQuery(currentFolderId)
   const files = filesResult.data
-  const canWriteToCurrentFolder = canWriteToFolder(
-    filesResult.fetchStatus,
-    hasWritePermissions
-  )
+  const hasWritePermissions = useFolderWriteAccess(filesResult.fetchStatus)
 
   // The public token can't rely on realtime notifications, so refresh manually.
   const { refreshFolderContent, refreshAfterChange } = usePublicRefresh({
@@ -110,13 +103,13 @@ const PublicFolderView = ({ sharedDocumentId }) => {
 
   useKeyboardShortcuts({
     onPaste: refreshAfterChange,
-    canPaste: canWriteToCurrentFolder && hasClipboardData,
+    canPaste: hasWritePermissions && hasClipboardData,
     client: base.client,
     items: filesResult.data,
     sharingContext: null,
-    allowCopy: canWriteToCurrentFolder,
-    allowCut: canWriteToCurrentFolder,
-    allowDelete: canWriteToCurrentFolder,
+    allowCopy: hasWritePermissions,
+    allowCut: hasWritePermissions,
+    allowDelete: hasWritePermissions,
     isPublic: true,
     pushModal: base.pushModal,
     popModal: base.popModal,
@@ -134,9 +127,9 @@ const PublicFolderView = ({ sharedDocumentId }) => {
   const actionOptions = {
     ...base,
     refresh: refreshAfterChange,
-    hasWriteAccess: canWriteToCurrentFolder,
-    canMove: canWriteToCurrentFolder,
-    canDuplicate: canWriteToCurrentFolder,
+    hasWriteAccess: hasWritePermissions,
+    canMove: hasWritePermissions,
+    canDuplicate: hasWritePermissions,
     isPublic: true,
     isOwner,
     byDocId,
@@ -170,7 +163,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
     name: 'Public'
   }
 
-  const isFabDisplayed = useFabOnMobile(canWriteToCurrentFolder)
+  const isFabDisplayed = useFabOnMobile(hasWritePermissions)
 
   const {
     isOldBreadcrumb,
@@ -191,7 +184,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
       {isSharingBannerPluginDisplayed && <SharingBannerPlugin />}
       <Content className={base.isMobile ? '' : 'u-ml-1 u-pt-1'}>
         <DropzoneComp
-          disabled={!canWriteToCurrentFolder}
+          disabled={!hasWritePermissions}
           displayedFolder={displayedFolder}
           refreshFolderContent={refreshFolderContent}
         >
@@ -211,7 +204,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
                 )}
                 <PublicToolbar
                   files={files}
-                  hasWriteAccess={canWriteToCurrentFolder}
+                  hasWriteAccess={hasWritePermissions}
                   refreshFolderContent={refreshFolderContent}
                   sharingInfos={sharingInfos}
                 />
@@ -224,8 +217,8 @@ const PublicFolderView = ({ sharedDocumentId }) => {
               queryResults={[filesResult]}
               currentFolderId={currentFolderId}
               displayedFolder={displayedFolder}
-              canDrag={canWriteToCurrentFolder}
-              canUpload={canWriteToCurrentFolder}
+              canDrag={hasWritePermissions}
+              canUpload={hasWritePermissions}
               refreshFolderContent={refreshFolderContent}
             />
           ) : (
@@ -235,7 +228,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
               canSort={false}
               currentFolderId={currentFolderId}
               refreshFolderContent={refreshFolderContent}
-              canUpload={canWriteToCurrentFolder}
+              canUpload={hasWritePermissions}
               isPublic={true}
             />
           )}
@@ -249,8 +242,8 @@ const PublicFolderView = ({ sharedDocumentId }) => {
                   }
                 }
               }}
-              canCreateFolder={canWriteToCurrentFolder}
-              canUpload={canWriteToCurrentFolder}
+              canCreateFolder={hasWritePermissions}
+              canUpload={hasWritePermissions}
               refreshFolderContent={refreshFolderContent}
               isPublic={true}
               displayedFolder={displayedFolder}
