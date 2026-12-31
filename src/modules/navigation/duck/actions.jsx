@@ -471,7 +471,8 @@ export const createFolder = (
         notifyError(t('alert.folder_name', { folderName: name }))
       } else {
         notifyError(
-          getFileNameErrorMessage(err, name, t) ?? t('alert.folder_generic')
+          getFileNameErrorMessage({ error: err, fileName: name, t }) ??
+            t('alert.folder_generic')
         )
       }
       throw err

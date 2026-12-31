@@ -77,7 +77,7 @@ export const RenameInput = ({
           } else {
             showAlert({
               message:
-                getFileNameErrorMessage(error, newName, t) ??
+                getFileNameErrorMessage({ error, fileName: newName, t }) ??
                 t('alert.file_name', { fileName: newName }),
               severity: 'error',
               duration: 4000

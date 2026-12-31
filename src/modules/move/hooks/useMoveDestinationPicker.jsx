@@ -299,7 +299,7 @@ export function useMoveDestinationPicker({
       handleItemsAdded([folder])
       setFolderCreationDisplayed(false)
     } catch (error) {
-      setFolderNameError(getFileNameErrorMessage(error, name, t))
+      setFolderNameError(getFileNameErrorMessage({ error, fileName: name, t }))
       throw error
     } finally {
       setCreatingFolder(false)

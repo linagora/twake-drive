@@ -43,11 +43,15 @@ export const getErrorMessage = (error: unknown): string => {
  * Message naming why cozy-stack-client refused a file or folder name, or
  * `null` when the error is about something else.
  */
-export const getFileNameErrorMessage = (
-  error: unknown,
-  fileName: string,
+export const getFileNameErrorMessage = ({
+  error,
+  fileName,
+  t
+}: {
+  error: unknown
+  fileName: string
   t: (key: string, options?: Record<string, string>) => string
-): string | null => {
+}): string | null => {
   const message = getErrorMessage(error)
   const illegalCharactersPrefix =
     'Invalid filename containing illegal character(s): '

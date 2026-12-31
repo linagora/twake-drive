@@ -63,7 +63,7 @@ const FolderPickerAddFolderItem: FC<FolderPickerAddFolderItemProps> = ({
       showAlert({
         message: isConflict
           ? t('alert.folder_name', { folderName: name })
-          : (getFileNameErrorMessage(error, name, t) ??
+          : (getFileNameErrorMessage({ error, fileName: name, t }) ??
             t('alert.folder_generic')),
         severity: 'error'
       })

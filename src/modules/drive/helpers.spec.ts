@@ -27,8 +27,7 @@ const getRefusal = async (name: string): Promise<unknown> => {
   throw new Error(`cozy-stack-client accepted the name "${name}"`)
 }
 
-// Issue #4333: creating a folder with a refused name must name the problem
-describe('getFileNameErrorMessage', () => {
+describe('getFileNameErrorMessage (issue #4333)', () => {
   it.each([
     [
       'a/b',
@@ -39,12 +38,14 @@ describe('getFileNameErrorMessage', () => {
   ])('names why %j is refused', async (name, expected) => {
     const error = await getRefusal(name)
 
-    expect(getFileNameErrorMessage(error, name, t)).toBe(expected)
+    expect(getFileNameErrorMessage({ error, fileName: name, t })).toBe(expected)
   })
 
   it('leaves any other failure to the caller', () => {
     const error = new Error('Failed to fetch')
 
-    expect(getFileNameErrorMessage(error, 'Reports', t)).toBe(null)
+    expect(getFileNameErrorMessage({ error, fileName: 'Reports', t })).toBe(
+      null
+    )
   })
 })
