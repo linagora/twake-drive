@@ -200,6 +200,7 @@ export const executeMove = async (
       return await executeSharedDriveMoveOrCopy(client, source, destination)
     }
   }
+  await handleFileRename(client, entry)
   return await move(client, entry, destDirectory, {
     force
   })
@@ -549,7 +550,7 @@ const handleNextcloudRefresh = (client, file, targetFolder) => {
 }
 
 /**
- * Moves a file or folder, renamed first when its name is taken in the target.
+ * Moves a file or folder and refreshes the affected Nextcloud folders.
  *
  * @param {CozyClient} client - The cozy client instance
  * @param {import('@/components/FolderPicker/types').File} file - The file or folder to move
@@ -559,8 +560,6 @@ const handleNextcloudRefresh = (client, file, targetFolder) => {
  * @returns {Promise<Object>} The moved file/folder object
  */
 const handleMove = async (client, file, targetFolder, { findOwnedDrive }) => {
-  await handleFileRename(client, file)
-
   const result = await executeMove(client, file, targetFolder, {
     findOwnedDrive
   })

@@ -621,6 +621,42 @@ describe('handlePasteOperation', () => {
       }
     )
 
+    it.each(['received', 'owned'])(
+      'leaves a name conflict to the stack when pasting from a %s drive',
+      async origin => {
+        const sharingContext = setupOwnedDrive([driveRoot.path])
+        const file = {
+          ...mockFiles[0],
+          ...(origin === 'received' && {
+            driveId: 'received-drive',
+            cozyMetadata: { createdOn: 'https://bob.example' }
+          }),
+          path: '/Drive/test1.txt',
+          _rev: '1-a',
+          needsRename: true,
+          uniqueName: 'test1 (1).txt'
+        }
+        mockOptions.showMoveValidationModal = jest.fn(
+          (_type, _file, _folder, confirm) => confirm()
+        )
+
+        const [result] = await cut([file], mockTargetFolder, sharingContext)
+
+        expect(mockOptions.showMoveValidationModal).toHaveBeenCalledTimes(1)
+        expect(mockClient.collection).not.toHaveBeenCalled()
+        expect(moveRelateToSharedDrive).toHaveBeenCalledWith(
+          mockClient,
+          expect.objectContaining({
+            file_id: file._id,
+            sharing_id: file.driveId ?? 'drive-sharing'
+          }),
+          expect.objectContaining({ dir_id: mockTargetFolder._id }),
+          false
+        )
+        expect(result.success).toBe(true)
+      }
+    )
+
     it('renames a confirmed file whose name is taken in the target', async () => {
       const sharingContext = {
         ...setupOwnedDrive(['/Bills']),
