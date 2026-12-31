@@ -25,7 +25,7 @@ import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 import { TrashBreadcrumb } from '@/modules/trash/components/TrashBreadcrumb'
 import { TrashToolbar } from '@/modules/trash/components/TrashToolbar'
 import { destroy } from '@/modules/trash/components/actions/destroy'
-import { isInTrashDir } from '@/modules/trash/helpers'
+import { getFilePath, isInTrashDir } from '@/modules/trash/helpers'
 import { buildTrashQuery } from '@/queries'
 
 export const TrashFolderView = () => {
@@ -90,10 +90,7 @@ export const TrashFolderView = () => {
   })
 
   if (displayedFolder?.path && !isTrashFolder) {
-    const childPath = pathname.slice(`/trash/${currentFolderId}`.length)
-    const filePath = /^\/file\/[^/]+(?:\/revision)?\/?$/.test(childPath)
-      ? childPath
-      : ''
+    const filePath = getFilePath(pathname, `/trash/${currentFolderId}`)
     return (
       <Navigate
         to={{ pathname: `/folder/${displayedFolder.id}${filePath}`, search }}
