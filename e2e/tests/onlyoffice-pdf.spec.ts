@@ -74,4 +74,42 @@ test.describe('PDF in OnlyOffice', () => {
     await expect(alicePage).toHaveURL(viewerUrl)
     await viewer.expectPdfPage()
   })
+
+  test('opens the PDF in OnlyOffice from the list and returns to that list', async ({
+    alicePage,
+    aliceDrive
+  }) => {
+    const folderId = await createFolder({
+      instance: ALICE.instance,
+      name: `Direct PDF ${stamp()}`
+    })
+    const name = `direct-${stamp()}.pdf`
+    const fileId = await createFile({
+      instance: ALICE.instance,
+      name,
+      content: await readFile(PDF_FIXTURE),
+      contentType: 'application/pdf',
+      parentId: folderId
+    })
+    const folderUrl = `${ALICE.appUrl}/#/folder/${folderId}`
+    const office = new OnlyOfficePage(alicePage)
+    setFlags(ALICE.instance, {
+      'drive.onlyoffice.pdf-open-directly.enabled': true
+    })
+    try {
+      await alicePage.goto(folderUrl)
+      await aliceDrive.row(name).open()
+      await expect(alicePage).toHaveURL(
+        new RegExp(`/onlyoffice/${escapeRegExp(fileId)}\\?`)
+      )
+      await office.enterPdfEditingMode()
+      await office.backToViewer()
+      await expect(alicePage).toHaveURL(folderUrl)
+      await aliceDrive.row(name).waitVisible()
+    } finally {
+      setFlags(ALICE.instance, {
+        'drive.onlyoffice.pdf-open-directly.enabled': false
+      })
+    }
+  })
 })

@@ -1,6 +1,10 @@
 import React, { FC } from 'react'
 import { Outlet, useParams } from 'react-router-dom'
 
+import type { UseQueryReturnValue } from 'cozy-client/types/types'
+import { Content } from 'cozy-ui/transpiled/react/Layout'
+import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
+
 import { NextcloudBanner } from '@/modules/nextcloud/components/NextcloudBanner'
 import { NextcloudBreadcrumb } from '@/modules/nextcloud/components/NextcloudBreadcrumb'
 import { NextcloudTrashFolderBody } from '@/modules/nextcloud/components/NextcloudTrashFolderBody'
@@ -11,6 +15,7 @@ import FolderView from '@/modules/views/Folder/FolderView'
 import FolderViewHeader from '@/modules/views/Folder/FolderViewHeader'
 
 const NextcloudTrashView: FC = () => {
+  const { isMobile } = useBreakpoints()
   const { sourceAccount } = useParams()
   const path = useNextcloudPath({
     insideTrash: true
@@ -24,13 +29,18 @@ const NextcloudTrashView: FC = () => {
 
   return (
     <FolderView isNotFound={false}>
-      <FolderViewHeader>
-        <NextcloudBreadcrumb sourceAccount={sourceAccount} path={path} />
-        <TrashToolbar />
-      </FolderViewHeader>
-      <NextcloudBanner />
-      <NextcloudTrashFolderBody path={path} queryResults={[nextcloudResult]} />
-      <Outlet />
+      <Content className={isMobile ? '' : 'u-pt-1'}>
+        <FolderViewHeader>
+          <NextcloudBreadcrumb sourceAccount={sourceAccount} path={path} />
+          <TrashToolbar />
+        </FolderViewHeader>
+        <NextcloudBanner />
+        <NextcloudTrashFolderBody
+          path={path}
+          queryResults={[nextcloudResult as UseQueryReturnValue]}
+        />
+        <Outlet />
+      </Content>
     </FolderView>
   )
 }

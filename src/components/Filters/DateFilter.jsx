@@ -39,6 +39,12 @@ function findDateRangeOption(value) {
   return DATE_RANGE_OPTIONS.find(option => option.value === value) ?? null
 }
 
+/**
+ * @param {object} props
+ * @param {string | null} [props.value] - One of DATE_RANGE_VALUES
+ * @param {(value: string) => void} props.onChange
+ * @param {() => void} props.onClear
+ */
 function DateFilter({ value = null, onChange, onClear }) {
   const classes = useStyles()
   const { t } = useI18n()

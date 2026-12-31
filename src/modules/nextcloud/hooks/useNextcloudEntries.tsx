@@ -30,7 +30,8 @@ const useNextcloudEntries = ({
     insideTrash
   })
 
-  if (!state?.fileIds) {
+  const fileIds = state?.fileIds
+  if (!fileIds) {
     return {
       isLoading: false,
       hasEntries: false
@@ -39,7 +40,7 @@ const useNextcloudEntries = ({
 
   if (hasDataLoaded(nextcloudResult)) {
     const entries = nextcloudResult.data.filter(({ _id }) =>
-      state.fileIds.includes(_id)
+      fileIds.includes(_id)
     )
     return {
       isLoading: false,

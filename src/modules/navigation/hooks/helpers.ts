@@ -6,7 +6,7 @@ import {
   shouldBeOpenedByOnlyOffice,
   isDirectory
 } from 'cozy-client/dist/models/file'
-import { IOCozyFile } from 'cozy-client/types/types'
+import { IOCozyFile, NextcloudFile } from 'cozy-client/types/types'
 import flag from 'cozy-flags'
 
 import type { File } from '@/components/FolderPicker/types'
@@ -43,6 +43,13 @@ import {
   getSharingsSharedDriveViewerPath,
   getSharingsTabFromPath
 } from '@/modules/views/Sharings/routes'
+
+// cozy-client types the instance options as a bare `object`
+export interface InstanceOptionsClient {
+  getInstanceOptions(): { subdomain: string }
+}
+
+type ShortcutTarget = Record<string, unknown>
 
 interface ComputeFileTypeOptions {
   isOfficeEnabled?: boolean
@@ -107,10 +114,13 @@ export const computeFileType = (
     // The class alone is not enough: any text/* mime (.vcf, .ics, .txt) gets
     // class 'text', so the target mime goes through `shouldBeOpenedByOnlyOffice`.
     // `target` is typed as `{ title; category }` by cozy-client, so the
-    // extra `class` and `mime` fields are `unknown`; widen to `unknown`
-    // explicitly to avoid the `no-unsafe-assignment` lint on the access below.
-    const targetClass: unknown = file.metadata?.target?.['class']
-    const targetMime: unknown = file.metadata?.target?.['mime']
+    // extra `class` and `mime` fields are read as `unknown`.
+    const targetClass = (file.metadata?.target as ShortcutTarget | undefined)?.[
+      'class'
+    ]
+    const targetMime = (file.metadata?.target as ShortcutTarget | undefined)?.[
+      'mime'
+    ]
     const isOfficeTarget = shouldBeOpenedByOnlyOffice({
       ...file,
       class: targetClass as string,
@@ -175,8 +185,7 @@ const computeNextcloudPath = (
     case 'nextcloud-directory':
       return `${pathname}?path=${file.path ?? '/'}`
     default:
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access
-      return file.links?.self ?? ''
+      return (file as NextcloudFile).links?.self ?? ''
   }
 }
 
@@ -185,7 +194,7 @@ export const computePath = (
   { type, pathname, isPublic, client, isOwner = false }: ComputePathOptions
 ): string => {
   const paths = pathname.split('/').slice(1)
-  const driveId = file.driveId as string | undefined
+  const driveId = file.driveId
 
   if (type.startsWith('nextcloud')) {
     return computeNextcloudPath(type, file, pathname)
@@ -203,7 +212,7 @@ export const computePath = (
     case 'public-note':
       if (driveId) {
         const returnUrl = client
-          ? makeSharedDriveNoteReturnUrl(client, file as IOCozyFile, pathname)
+          ? makeSharedDriveNoteReturnUrl(client, file, pathname)
           : ''
 
         return `/note/${driveId}/${file._id}?returnUrl=${encodeURIComponent(

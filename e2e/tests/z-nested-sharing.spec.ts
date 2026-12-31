@@ -214,8 +214,6 @@ for (const combo of COMBOS) {
           await expect(bobDrive.breadcrumb).toContainText(childName)
           const childFolderUrl = bobPage.url()
 
-          // No Share trigger reaches a subfolder from here without
-          // drive.virtualization.enabled; go straight to its share route.
           await bobPage.goto(`${childFolderUrl}/share`)
           const modal = new ShareModalPage(bobPage)
           await modal.waitForOpen()

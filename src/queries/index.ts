@@ -387,7 +387,7 @@ export const buildFolderByPathQuery: QueryBuilder<string> = path => ({
 
 interface buildNextcloudFolderQueryParams {
   sourceAccount?: string
-  path: string
+  path?: string
 }
 
 export const buildNextcloudFolderQuery: QueryBuilder<
@@ -451,7 +451,11 @@ export const buildFavoritesQuery: QueryBuilder<buildFavoritesQueryParams> = ({
       .partialIndex({
         'cozyMetadata.favorite': true,
         path: {
-          $or: [{ $exists: false }, { $regex: '^(?!/\\.cozy_trash(/|$))' }]
+          // \x2F is a slash: cozy-client puts this filter in the index name, where CouchDB refuses a slash
+          $or: [
+            { $exists: false },
+            { $regex: '^(?!\\x2F\\.cozy_trash(\\x2F|$))' }
+          ]
         },
         trashed: { $or: [{ $exists: false }, { $eq: false }] },
         driveId: { $exists: false }
@@ -519,7 +523,7 @@ export const buildMagicFolderQuery: QueryBuilder<
 
 interface buildNextcloudTrashFolderQueryParams {
   sourceAccount?: string
-  path: string
+  path?: string
 }
 
 export const buildNextcloudTrashFolderQuery: QueryBuilder<

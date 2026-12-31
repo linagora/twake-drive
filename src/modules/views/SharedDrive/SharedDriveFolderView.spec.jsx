@@ -31,9 +31,13 @@ jest.mock('@/modules/shareddrives/hooks/useSharedDriveFolder', () => ({
 jest.mock('@/modules/shareddrives/components/SharedDriveBreadcrumb', () => ({
   SharedDriveBreadcrumb: () => null
 }))
-jest.mock('@/modules/shareddrives/components/SharedDriveFolderBody', () => ({
-  SharedDriveFolderBody: () => <div data-testid="shared-drive-content" />
-}))
+const mockFolderViewBody = jest.fn(() => (
+  <div data-testid="shared-drive-content" />
+))
+jest.mock(
+  '@/modules/views/Folder/virtualized/FolderViewBody',
+  () => props => mockFolderViewBody(props)
+)
 jest.mock('@/modules/drive/Toolbar', () => ({ showShareButton, canUpload }) => (
   <>
     {showShareButton ? <button>Share</button> : null}
@@ -41,7 +45,7 @@ jest.mock('@/modules/drive/Toolbar', () => ({ showShareButton, canUpload }) => (
   </>
 ))
 jest.mock(
-  '@/modules/upload/Dropzone',
+  '@/modules/upload/DropzoneDnD',
   () =>
     ({ children }) =>
       children
@@ -137,6 +141,13 @@ describe('SharedDriveFolderView', () => {
     render(<SharedDriveFolderView />, { wrapper: WriterWrapper })
 
     expect(screen.getAllByRole('button', { name: 'Upload' })).toHaveLength(1)
+  })
+
+  it('offers to summarise a file with AI on desktop', () => {
+    render(<SharedDriveFolderView />, { wrapper: Wrapper })
+
+    const { actions } = mockFolderViewBody.mock.lastCall[0]
+    expect(actions.some(action => 'summariseByAI' in action)).toBe(true)
   })
 
   it('does not show the root share button in a subfolder', () => {

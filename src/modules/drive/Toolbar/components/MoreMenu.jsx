@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react'
 
+import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 import ActionsMenu from 'cozy-ui/transpiled/react/ActionsMenu'
 import Divider from 'cozy-ui/transpiled/react/Divider'
@@ -17,6 +18,7 @@ import MoveItem from '@/modules/drive/Toolbar/move/MoveItem'
 import PersonalizeFolderItem from '@/modules/drive/Toolbar/personalizeFolder/PersonalizeFolderItem'
 import SelectableItem from '@/modules/drive/Toolbar/selectable/SelectableItem'
 import ShareItem from '@/modules/drive/Toolbar/share/ShareItem'
+import NotificationPreferencesItem from '@/modules/notificationPreferences/NotificationPreferencesItem'
 
 export const openMenu = setMenuVisible => {
   setMenuVisible(true)
@@ -114,6 +116,9 @@ const MoreMenu = ({
               >
                 <FavoritesItem displayedFolder={displayedFolder} />
               </InsideRegularFolder>
+            )}
+            {isMobile && flag('drive.sharing-activity.enabled') && (
+              <NotificationPreferencesItem />
             )}
             {hasWriteAccess && (
               <InsideRegularFolder

@@ -1,7 +1,7 @@
 import cx from 'classnames'
 import React, { useContext } from 'react'
 
-import { TableBody } from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableBody from 'cozy-ui/transpiled/react/TableBody'
 
 import styles from '@/styles/filelist.styl'
 
@@ -25,6 +25,7 @@ const FileListBody = ({ className, children }) => {
 
   return (
     <TableBody
+      component="div"
       ref={setElement}
       data-testid="fil-content-body"
       className={cx(className, styles['fil-content-body'], {

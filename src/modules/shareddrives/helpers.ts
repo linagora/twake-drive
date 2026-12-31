@@ -70,8 +70,8 @@ export const makeSharedDriveNoteReturnUrl = (
     searchParams: [],
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     cozyUrl: client.getStackClient().uri as string,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    subDomainType: client.getInstanceOptions().subdomain,
+    subDomainType: (client.getInstanceOptions() as { subdomain: string })
+      .subdomain,
     pathname: '',
     hash
   })

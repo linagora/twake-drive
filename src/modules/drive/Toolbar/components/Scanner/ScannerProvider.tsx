@@ -9,7 +9,7 @@ interface ScannerContextValue {
 
 interface ScannerProviderProps {
   children: React.ReactNode
-  displayedFolder: { id: string }
+  displayedFolder: { id: string; driveId?: string }
 }
 
 /**

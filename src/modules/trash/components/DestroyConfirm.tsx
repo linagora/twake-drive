@@ -109,6 +109,7 @@ const DestroyConfirm: React.FC<DestroyConfirmProps> = ({
           />
           <Button
             variant="primary"
+            // eslint-disable-next-line @typescript-eslint/no-misused-promises
             onClick={handleDestroy}
             label={t('DestroyConfirm.delete')}
             color="error"

@@ -16,7 +16,7 @@ import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
 
 import styles from '@/styles/filelist.styl'
 
-import type { File, FolderPickerEntry } from '@/components/FolderPicker/types'
+import type { File } from '@/components/FolderPicker/types'
 import { useViewSwitcherContext } from '@/lib/ViewSwitcherContext'
 import { DOCTYPE_KONNECTORS } from '@/lib/doctypes'
 import {
@@ -34,7 +34,7 @@ import {
 } from '@/modules/nextcloud/helpers'
 
 interface FileThumbnailProps {
-  file: File | FolderPickerEntry
+  file: File
   size?: number
   isInSyncFromSharing?: boolean
   showSharedBadge?: boolean

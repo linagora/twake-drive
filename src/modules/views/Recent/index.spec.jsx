@@ -1,13 +1,10 @@
-import { render, fireEvent, act } from '@testing-library/react'
+import { render, fireEvent, act, within } from '@testing-library/react'
 import React from 'react'
 
 import { useSharingContext } from 'cozy-sharing'
+import { VirtuosoMockContext } from 'cozy-ui/transpiled/react/Table/Virtualized'
 
-import {
-  generateFileFixtures,
-  getByTextWithMarkup,
-  removeNonASCII
-} from '../testUtils'
+import { generateFileFixtures, removeNonASCII } from '../testUtils'
 import RecentViewWithProvider from './index'
 import AppLike from 'test/components/AppLike'
 import { setupStoreAndClient } from 'test/setup'
@@ -79,7 +76,11 @@ const setup = ({ nbFiles, path, dir_id, updated_at }) => {
 
   const rendered = render(
     <AppLike client={client} store={store}>
-      <RecentViewWithProvider />
+      <VirtuosoMockContext.Provider
+        value={{ viewportHeight: 400, itemHeight: 48 }}
+      >
+        <RecentViewWithProvider />
+      </VirtuosoMockContext.Provider>
     </AppLike>
   )
   return { ...rendered, client }
@@ -96,7 +97,7 @@ describe('Recent View', () => {
     const dir_id = '123'
     const updated_at = '2020-05-14T10:33:31.365224+02:00'
 
-    const { getByText } = setup({
+    const { getByTitle, getByText } = setup({
       nbFiles,
       path,
       dir_id,
@@ -107,35 +108,19 @@ describe('Recent View', () => {
     await act(async () => {
       await sleep(100)
     })
-    // Get the HTMLElement containing the filename if exist. If not throw
-    const el0 = getByText(`foobar0`)
-    // Check if the filename is displayed with the extension. If not throw
-    getByTextWithMarkup(getByText, `foobar0.pdf`)
-    // get the FileRow element
-    const fileRow0 = el0.closest('.fil-content-row')
-    // check if the date is right
-    expect(fileRow0.getElementsByTagName('time')[0].dateTime).toEqual(
-      updated_at
-    )
-    // check the path to the parent's folder
-    const linkElement0 = fileRow0.getElementsByClassName('fil-file-path')[0]
+    const fileRow0 = getByTitle('foobar0.pdf').closest('tr')
+    expect(fileRow0.querySelector('time').dateTime).toEqual(updated_at)
+    const linkElement0 = fileRow0.querySelector('.fil-file-path')
     expect(removeNonASCII(linkElement0.textContent)).toEqual(path)
-
     expect(linkElement0.href.endsWith(`#/folder/${dir_id}`)).toBe(true)
 
-    // check if the ActionMenu is displayed
-    fireEvent.click(fileRow0.getElementsByTagName('button')[0])
-    const el1 = getByText(`foobar1`)
-    const parentDiv1 = el1.closest('.fil-file')
+    const fileRow1 = getByTitle('foobar1.pdf').closest('tr')
     expect(
-      removeNonASCII(
-        parentDiv1.getElementsByClassName('fil-file-path')[0].textContent
-      )
+      removeNonASCII(fileRow1.querySelector('.fil-file-path').textContent)
     ).toEqual(path)
 
-    // navigates  to the history view
-    const historyItem = getByText('History')
-    fireEvent.click(historyItem)
+    fireEvent.click(within(fileRow0).getByRole('button', { name: 'More' }))
+    fireEvent.click(getByText('History'))
     expect(mockNavigate).toHaveBeenCalledWith('/file/file-foobar0/revision')
   })
 })

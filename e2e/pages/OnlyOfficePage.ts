@@ -50,8 +50,10 @@ export class OnlyOfficePage {
     })
   }
 
-  async expectEditorOpen(): Promise<void> {
-    await expect(this.page.locator('iframe[name="frameEditor"]')).toBeVisible()
+  async expectEditorOpen(timeout?: number): Promise<void> {
+    await expect(this.page.locator('iframe[name="frameEditor"]')).toBeVisible({
+      timeout
+    })
   }
 
   /** Waits for the document itself, once watchDocumentReady is set. */

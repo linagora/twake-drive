@@ -251,8 +251,7 @@ export class ShareModalPage {
 
   /** Sends the invitations from the field, then closes the modal, which
    * stays open after sending. The field hides its placeholder while members
-   * are picked and shows it again once the invitations are sent. The name is
-   * anchored so it can't also match "Copy link" or "Send link". */
+   * are picked and shows it again once the invitations are sent. */
   async share(): Promise<void> {
     await this.shareButton.click()
     await expect(this.contactInput).toHaveAttribute('placeholder', /.+/, {

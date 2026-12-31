@@ -77,6 +77,7 @@ const EmptyTrashConfirm: React.FC<EmptyTrashConfirmProps> = ({
           />
           <Button
             variant="primary"
+            // eslint-disable-next-line @typescript-eslint/no-misused-promises
             onClick={handleConfirm}
             label={t('EmptyTrashConfirm.delete')}
             color="error"

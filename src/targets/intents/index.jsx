@@ -4,7 +4,6 @@ import 'cozy-ui/transpiled/react/stylesheet.css'
 import 'cozy-ui/dist/cozy-ui.utils.min.css'
 import 'cozy-sharing/dist/stylesheet.css'
 
-import 'whatwg-fetch'
 import React from 'react'
 import { getQueryParameter } from '@/lib/react-cozy-helpers'
 import { createRoot } from 'react-dom/client'

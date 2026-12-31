@@ -8,6 +8,7 @@ import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
 import Empty from 'cozy-ui/transpiled/react/Empty'
 import { useI18n } from 'twake-i18n'
 
+import { replaceLocation } from '@/hooks/helpers'
 import { joinPath } from '@/lib/path'
 import { DummyLayout } from '@/modules/layout/DummyLayout'
 
@@ -17,12 +18,13 @@ const PublicNoteRedirect: FC = () => {
   const { search } = useLocation()
   const client = useClient()
 
-  const [noteUrl, setNoteUrl] = useState<string | null>(null)
   const [fetchStatus, setFetchStatus] = useState<
     'failed' | 'loading' | 'pending' | 'loaded'
   >('pending')
 
   useEffect(() => {
+    // A response for a note the user already left must not replace the page
+    let isCurrent = true
     const fetchNoteUrl = async (fileId: string): Promise<void> => {
       setFetchStatus('loading')
 
@@ -46,22 +48,21 @@ const PublicNoteRedirect: FC = () => {
             returnUrl
           }
         )
-        setNoteUrl(url)
+        if (!isCurrent) return
         setFetchStatus('loaded')
+        replaceLocation(url)
       } catch (_error) {
-        setFetchStatus('failed')
+        if (isCurrent) setFetchStatus('failed')
       }
     }
 
     if (fileId) {
       void fetchNoteUrl(fileId)
     }
+    return (): void => {
+      isCurrent = false
+    }
   }, [search, fileId, driveId, client])
-
-  if (noteUrl) {
-    // eslint-disable-next-line react-hooks/immutability
-    window.location.href = noteUrl
-  }
 
   return (
     <DummyLayout>

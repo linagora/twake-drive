@@ -111,6 +111,28 @@ const useStyles = makeStyles(theme => ({
   }
 }))
 
+/**
+ * @typedef {object} FilterProps
+ * @property {boolean} [active]
+ * @property {boolean} [autoWidth]
+ * @property {React.ReactNode} [children]
+ * @property {string} [className]
+ * @property {string | null} [clearLabel]
+ * @property {boolean} [disabled]
+ * @property {object | null} [InputProps]
+ * @property {string} label
+ * @property {((event: React.ChangeEvent<HTMLInputElement>) => void) | null} [onChange]
+ * @property {(() => void) | null} [onClear]
+ * @property {{ label: string, value: string | number }[]} [options]
+ * @property {boolean} [select]
+ * @property {React.ReactNode} [startAdornment]
+ * @property {string | number} [value]
+ * @property {object} [inputProps] - Passed to the text field, like `onClick` and `type`
+ * @property {(() => void) | null} [onClick]
+ * @property {string} [type]
+ */
+
+/** @type {React.ForwardRefExoticComponent<FilterProps & React.RefAttributes<HTMLDivElement>>} */
 const Filter = forwardRef(function Filter(
   {
     active = false,

@@ -232,9 +232,12 @@ const useShiftSelection = (
       ref.current.focus()
     }
 
-    keyboardTarget.addEventListener('keydown', handleKeyDown)
+    keyboardTarget.addEventListener('keydown', handleKeyDown as EventListener)
     return (): void => {
-      keyboardTarget.removeEventListener('keydown', handleKeyDown)
+      keyboardTarget.removeEventListener(
+        'keydown',
+        handleKeyDown as EventListener
+      )
     }
   }, [isMobile, ref, handleKeyDown, keyboardEventTarget, items.length])
   return {

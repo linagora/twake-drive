@@ -4,7 +4,7 @@ export const webviewIntent = {
   call: (
     methodName: string,
     files?: FileFromNative[] | FileForQueue[]
-  ): Promise<FileFromNative[] | void> => {
+  ): Promise<unknown> => {
     if (methodName === 'getFilesToHandle') {
       return Promise.resolve([
         {

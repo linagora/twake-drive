@@ -60,8 +60,9 @@ const useSharedDriveFolder = ({
     [driveId, folderId]
   )
 
+  // Only called once the client is there: every caller below checks it first
   const statById = useMemo(
-    () => paginatedStatById(client, driveId),
+    () => paginatedStatById(client!, driveId),
     [client, driveId]
   )
 

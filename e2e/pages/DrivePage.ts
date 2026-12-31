@@ -112,7 +112,7 @@ export class DrivePage {
     )
   }
 
-  /** With drive.virtualization.enabled, a row of the virtualized table. */
+  /** On desktop, a row of the virtualized table. */
   virtualRow(name: string): Locator {
     return this.page
       .getByTestId('virtuoso-scroller')
@@ -120,7 +120,7 @@ export class DrivePage {
       .filter({ has: this.page.getByTitle(name, { exact: true }) })
   }
 
-  /** With drive.virtualization.enabled, drags the row of `name` onto the
+  /** On desktop, drags the row of `name` onto the
    * folder row `target`. react-dnd needs the intermediate moves of a real
    * pointer drag. Both rows must fit in the list without scrolling. */
   async dragRowOnto(name: string, target: string): Promise<void> {
@@ -135,7 +135,7 @@ export class DrivePage {
     await this.page.mouse.up()
   }
 
-  /** With drive.virtualization.enabled, scrolls the list down until the row
+  /** On desktop, scrolls the list down until the row
    * of `name` is mounted. */
   async scrollVirtualizedListTo(name: string): Promise<void> {
     const scroller = this.page.getByTestId('virtuoso-scroller')

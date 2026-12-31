@@ -4,13 +4,15 @@ import React from 'react'
 import AppLike from 'test/components/AppLike'
 import { setupStoreAndClient } from 'test/setup'
 
+import { loadLocales } from '@/locales'
+import enLocale from '@/locales/en.json'
 import AppRoute from '@/modules/navigation/AppRoute'
 
 jest.mock('modules/views/Drive/useTrashRedirect', () => ({
   useTrashRedirect: jest.fn()
 }))
 
-jest.mock('../../upload/Dropzone', () => ({ children }) => (
+jest.mock('../../upload/DropzoneDnD', () => ({ children }) => (
   <div>{children}</div>
 ))
 
@@ -46,6 +48,8 @@ jest.mock('@/modules/shareddrives/hooks/useSharedDriveFolder', () => ({
 }))
 
 describe('Drive View', () => {
+  beforeAll(() => loadLocales('en', async () => enLocale))
+
   const setup = () => {
     const { store, client } = setupStoreAndClient()
     client.plugins.realtime = {

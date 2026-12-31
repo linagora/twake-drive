@@ -312,6 +312,69 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: The existing asset endpoint uses the instance context and falls back to the `default` context. It lets Drive render on Stack versions that predate `I18nOverrides`. The browser revalidates the asset on each load and Drive uses its default wording when the asset returns 404.
 - Scope: Drive web app, public share and intent pages. [E2E failure on Stack #5594](https://github.com/linagora/cozy-stack/actions/runs/48586166682).
 
+## 2026-12-16, [UX] Notification preferences open under their button, full screen on mobile
+
+- Decision: on desktop, the notification preferences open from a gear button in the toolbar of every view that renders it, also during a selection, in a surface anchored under the button, right edges aligned, with a shadow and no backdrop. On mobile, they open from the "More" menu and are full screen, without the "Done" button, as the back arrow closes them. Each change applies at once, "Done" only closes.
+- Decided by: Julien Ficheux, in a session with an agent (Claude Code), 2026-12-16, [PR](https://github.com/linagora/twake-drive/pull/4732); by Bobpodvalnyi (product owner), full screen on mobile in a Figma comment on the [mockup](https://www.figma.com/design/NYgsH6s0LKkpo0aQRG9fAI/New-UI?node-id=39509-2194), and the role of "Done" in a [comment](https://github.com/linagora/twake-drive/issues/4706#issuecomment-7694122617).
+- Why: the mockup draws the panel under the button with no backdrop, changes are saved automatically, and a gear in the mobile bar truncates the name of the folder.
+- Scope: desktop and mobile, `src/modules/notificationPreferences`, behind `drive.sharing-activity.enabled`.
+
+## 2026-12-17, [UX] No selection checkbox on mobile
+
+- Decision: on mobile, the file list and the grid show no selection checkbox; a long press selects an item, then a tap adds or removes others, and a selected item keeps its selected background.
+- Decided by: Julien Ficheux, in a session with an agent (Claude Code), 2026-12-17, [PR](https://github.com/linagora/twake-drive/pull/4738).
+- Why: the virtualized grid already has none, and the long press covers selection on a touch screen.
+- Scope: mobile, the file list and grid of `src/modules/filelist`.
+
+## 2026-12-17, [Product] Desktop always uses the virtualized file list
+
+- Decision: Drive has no `drive.virtualization.enabled` flag any more: desktop always renders the virtualized file list, mobile keeps the legacy one. No action a view offered on desktop disappears in the switch.
+- Decided by: Zoé (product owner) and Julien Ficheux, in a session with an agent (Claude Code), 2026-12-17, [PR #4739](https://github.com/linagora/twake-drive/pull/4739).
+- Why: twake-mui does not port cozy-ui's `deprecated/Table`, on which the legacy list is built, and the legacy desktop list only served the instances without the flag.
+- Scope: desktop, the views of `src/modules/views` that read the flag; mobile is unchanged.
+
+## 2026-12-10, [Product] The UPLOAD and LOOKUP intents take references of Twake Chat
+
+- Decision: besides `io.cozy.mails.attachments`, the references of the UPLOAD and LOOKUP intents may be `io.cozy.chat.attachments`, whose id is the Matrix event id of the message that holds the attachment: `$` then URL-safe base64 (room versions 4 and later), 256 characters at most. An id with `:` or `/` (older room versions) is refused, as every id of another shape. Completes the reference decision of 2026-11-26.
+- Decided by: Clément Guyon, 2026-12-10, [#4708](https://github.com/linagora/twake-drive/pull/4708)
+- Why: Twake Chat saves attachments through the UPLOAD intent and shows "See in Drive" on those already saved through LOOKUP, as Twake Mail does, without calling the Stack itself. As for mail ids, the id is the capability: whoever knows an event id may add a file to its references, and LOOKUP answers the first one stored; an event id is hard to know before Chat saves the attachment, so it adds no exposure the mail type does not have.
+- Scope: the UPLOAD and LOOKUP intents (`docs/upload-intent.md`, `docs/lookup-intent.md`).
+
+## 2026-12-16, [Tech] Drive declares the props of the cozy-ui components whose declarations are unusable
+
+- Decision: when the declarations cozy-ui ships for a component cannot be used from TypeScript, Drive declares the module in `src/declarations.d.ts`, with the props cozy-ui lists in its `propTypes` and reads in its code, limited to what the TypeScript files of Drive import. A call site gets no cast and no `@ts-expect-error` to pass a prop the component accepts.
+- Decided by: agent in the Claude Code session of 2026-12-16, pending Drive maintainer review.
+- Why: cozy-ui generates its declarations from JavaScript: a `forwardRef` component comes out as taking no props (`Buttons`, `ListItem`, `ActionsMenuItem`), a destructured one as requiring every prop (`Badge`, `Avatar`, `Empty`), and the MUI v4 typings behind `IconButton` do not match `@types/react` 18. A declaration in one file is removed with the import at the switch to twake-mui, which ships its own.
+- Scope: Drive web, the TypeScript files that import a cozy-ui component.
+
+## 2026-12-16, [Tech] A JavaScript component rendered from TypeScript describes its props in JSDoc
+
+- Decision: when a TypeScript file renders a component written in JavaScript and TypeScript infers its props wrongly, the component file describes them in JSDoc: `@param` on a function component, `@typedef` and `@type` on a `forwardRef`. A prop that a caller leaves out is marked optional. The component code does not change.
+- Decided by: agent in the Claude Code session of 2026-12-16, pending Drive maintainer review.
+- Why: TypeScript infers every destructured prop of a JavaScript component as required, and no prop at all for a `forwardRef`. JSDoc sits next to the code it describes, becomes the prop types when the file moves to TypeScript, and leaves the built files unchanged.
+- Scope: Drive web, the JavaScript components that TypeScript files import (`Filter`, `FolderViewHeader`, `AddMenuProvider`, `MoveModal` to begin with).
+
+## 2026-12-16, [Tech] The type check is part of `yarn lint`
+
+- Decision: `lint:js` runs `rs lint --type-check`, so `yarn lint` fails on a TypeScript error anywhere in the project of `tsconfig.json`, the E2E helpers included. `yarn typecheck` stays as the types-only run. A type error is fixed at its cause, in the type that is wrong, not silenced with `@ts-expect-error` or `any`.
+- Decided by: the requester of the Claude Code session of 2026-12-16, who asked for the type check in `yarn lint`; wording by the agent, pending Drive maintainer review.
+- Why: the type check was a separate script, outside `yarn lint`, and the project had 140 type errors that nothing reported. Once at zero, only a check that fails with the lint keeps it there. Measured on the same machine, `rs lint` takes about 1.8 s without the type check and 3.3 s with it.
+- Scope: Drive web, `package.json` scripts and every TypeScript file under `src`, `test`, `plugins` and `e2e`.
+
+## 2026-12-23, [UX] Open editable PDFs directly from a Drive list on opt-in
+
+- Decision: with `drive.onlyoffice.pdf-open-directly.enabled` explicitly true, opening a PDF from a Drive list in the same tab takes the existing OnlyOffice Edit route when available. Back returns to the list. Otherwise the viewer-first rule of 2026-11-27 still applies.
+- Decided by: the requester of the 2026-12-23 Drive session, pending maintainer review.
+- Why: skip the manual Edit step without changing the existing editor or granting access.
+- Scope: Drive web file lists, excluding public, embedded and trash views. Preview links and manual Edit are unchanged.
+
+## 2026-12-11, [Tech] The tests run on jsdom 31
+
+- Decision: the tests run on jsdom 31 through the project environment `jestHelpers/jsdomEnvironment.js`, built on `@jest/environment-jsdom-abstract`, instead of `jest-environment-jsdom`, which carries jsdom 26. The `jsdom` devDependency follows the 31 line.
+- Decided by: Crash-- (CTO), 2026-12-11.
+- Why: the selector engine of jsdom 26 dominated the CPU of the Testing Library queries, and jsdom 31 drops it.
+- Scope: test environment, devDependencies, and the specs that relied on jsdom 26 behaviours.
+
 ## 2026-11-27, [UX] Keep sharing confirmations for cross-drive moves
 
-The Move dialog, MOVE intent, and cut-and-paste use the source and destination drive IDs to decide whether a move crosses drives. A matching folder path can suppress the sharing warning only within My Drive, and only when both sides resolve to the same shared drive the user owns, with the lookup the move uses. Two different shared drives can both contain a folder named `/Team`, and a drive the user owns can contain another one. Cut-and-paste asks its one confirmation before moving any file of the batch. [Decision by shepilov](https://github.com/linagora/cozy-stack/pull/5342#issuecomment-7220425626), [review of #4665](https://github.com/linagora/twake-drive/pull/4665)
+The Move dialog, MOVE intent, and cut-and-paste use the source and destination drive IDs to decide whether a move crosses drives. A matching folder path can suppress the sharing warning only within My Drive, and only when both sides resolve to the same shared drive the user owns, with the lookup the move uses. Two different shared drives can both contain a folder named `/Team`, and a drive the user owns can contain another one. Cut-and-paste asks once for each share the files leave for a private folder. All confirmations come before the first move. [Decision by shepilov](https://github.com/linagora/cozy-stack/pull/5342#issuecomment-7220425626), [review of #4665](https://github.com/linagora/twake-drive/pull/4665)

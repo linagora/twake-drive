@@ -32,6 +32,7 @@ const flagsList = () => {
   flag('drive.excalidraw.shortcut.enabled')
   flag('drive.pdf-editor.enabled')
   flag('drive.onlyoffice.pdf-editing.enabled')
+  flag('drive.onlyoffice.pdf-open-directly.enabled')
   flag('sharing.auto-open-settings.enabled')
   flag('sharing.contacts-suggest.enabled')
   flag('drive.sign.enabled')

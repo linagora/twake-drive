@@ -9,7 +9,6 @@ import { EmptyDrive } from '@/components/Error/Empty'
 import Oops from '@/components/Error/Oops'
 import RightClickFileMenu from '@/components/RightClick/RightClickFileMenu'
 import { useFolderSort } from '@/hooks'
-import { useThumbnailSizeContext } from '@/lib/ThumbnailSizeContext'
 import { useViewSwitcherContext } from '@/lib/ViewSwitcherContext'
 import AddFolder from '@/modules/filelist/AddFolder'
 import { FileWithSelection as File } from '@/modules/filelist/File'
@@ -69,7 +68,6 @@ const FolderBody = ({
   const isEmpty = !isError && !isLoading && !hasData
   const needsToWait = useNeedsToWait({ isLoading })
 
-  const { isBigThumbnail } = useThumbnailSizeContext()
   const { viewType, switchView } = useViewSwitcherContext()
 
   const changeSortOrder = useCallback(
@@ -91,7 +89,7 @@ const FolderBody = ({
             viewType={viewType}
           />
         ) : null}
-        <FileListBody selectionModeActive={false}>
+        <FileListBody>
           {!hasData && !needsToWait && (
             <div
               className={cx(
@@ -140,11 +138,9 @@ const FolderBody = ({
                           key={file._id}
                           attributes={file}
                           withFilePath={withFilePath}
-                          thumbnailSizeBig={isBigThumbnail}
                           actions={actions}
                           refreshFolderContent={refreshFolderContent}
                           isInSyncFromSharing={isInSyncFromSharing}
-                          withSelectionCheckbox
                           canInteractWith={canInteractWith}
                         />
                       </RightClickFileMenu>

@@ -10,7 +10,9 @@ const ThumbnailSizeContext = createContext<ThumbnailSizeContextProps>({
   toggleThumbnailSize: () => {}
 })
 
-const ThumbnailSizeContextProvider: React.FC = ({ children }) => {
+const ThumbnailSizeContextProvider: React.FC<React.PropsWithChildren> = ({
+  children
+}) => {
   const [isBigThumbnail, setIsBigThumbnail] = useState(false)
   const toggleThumbnailSize = useCallback(
     () => setIsBigThumbnail(!isBigThumbnail),

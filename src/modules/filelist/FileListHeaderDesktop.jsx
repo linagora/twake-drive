@@ -1,11 +1,9 @@
 import cx from 'classnames'
 import React from 'react'
 
-import {
-  TableHead,
-  TableHeader,
-  TableRow
-} from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableCell from 'cozy-ui/transpiled/react/TableCell'
+import TableHead from 'cozy-ui/transpiled/react/TableHead'
+import TableRow from 'cozy-ui/transpiled/react/TableRow'
 import { useI18n } from 'twake-i18n'
 
 import HeaderCell from './HeaderCell'
@@ -25,12 +23,14 @@ const FileListHeaderDesktop = ({
 
   return (
     <TableHead
+      component="div"
       className={cx(styles['fil-content-head'], {
         [styles['fil-content-head-grid-view']]: viewType === 'grid'
       })}
     >
-      <TableRow className={styles['fil-content-row-head']}>
-        <TableHeader
+      <TableRow component="div" className={styles['fil-content-row-head']}>
+        <TableCell
+          component="div"
           className={cx(
             styles['fil-content-header'],
             styles['fil-content-file-select'],
@@ -64,7 +64,8 @@ const FileListHeaderDesktop = ({
             )
           }
         )}
-        <TableHeader
+        <TableCell
+          component="div"
           className={cx(
             styles['fil-content-header'],
             styles['fil-content-size'],
@@ -72,8 +73,9 @@ const FileListHeaderDesktop = ({
           )}
         >
           {t('table.head_size')}
-        </TableHeader>
-        <TableHeader
+        </TableCell>
+        <TableCell
+          component="div"
           className={cx(
             styles['fil-content-header'],
             styles['fil-content-header-status'],
@@ -81,15 +83,17 @@ const FileListHeaderDesktop = ({
           )}
         >
           {t('table.head_status')}
-        </TableHeader>
-        <TableHeader
+        </TableCell>
+        <TableCell
+          component="div"
           className={cx(
             styles['fil-content-header'],
             styles['fil-content-header-sharing-shortcut'],
             styles['fil-content-header--capitalize']
           )}
         />
-        <TableHeader
+        <TableCell
+          component="div"
           className={cx(
             styles['fil-content-header'],
             styles['fil-content-header-action'],
@@ -97,7 +101,7 @@ const FileListHeaderDesktop = ({
           )}
         >
           {/** Empty header cell for actions column */}
-        </TableHeader>
+        </TableCell>
       </TableRow>
     </TableHead>
   )

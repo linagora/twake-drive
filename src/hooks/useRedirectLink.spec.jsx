@@ -19,8 +19,6 @@ jest.mock('react-router-dom', () => ({
   useLocation: () => ({ state: null })
 }))
 
-const originalHistory = window.history
-
 describe('useRedirectLink', () => {
   const mockClient = {
     collection: jest.fn().mockReturnValue({
@@ -46,9 +44,9 @@ describe('useRedirectLink', () => {
   })
 
   afterEach(() => {
-    window.history = originalHistory
     window.history.replaceState({}, '', '/')
     jest.clearAllMocks()
+    jest.restoreAllMocks()
   })
 
   it('should redirect with navigate when is not public', async () => {
@@ -137,18 +135,8 @@ describe('useRedirectLink', () => {
     expect(render.result.current.canRedirect).toBe(true)
   })
 
-  it('should redirect with navigate(-2) in public when the instance is unknown', async () => {
-    delete window.history
-    window.history = Object.defineProperties(
-      {},
-      {
-        ...Object.getOwnPropertyDescriptors(originalHistory),
-        length: {
-          configurable: true,
-          value: 3
-        }
-      }
-    )
+  it('should go back to the page before the redirect in public when the instance is unknown', async () => {
+    jest.spyOn(History.prototype, 'length', 'get').mockReturnValue(2)
     mockClient.collection().fetchOwnPermissions.mockResolvedValueOnce({
       included: [
         {
@@ -166,7 +154,7 @@ describe('useRedirectLink', () => {
 
     render.result.current.redirectBack()
 
-    expect(mockNavigate).toHaveBeenCalledWith(-2)
+    expect(mockNavigate).toHaveBeenCalledWith(-1)
     expect(render.result.current.redirectLink).toBe('drive#/folder/id123')
     expect(render.result.current.canRedirect).toBe(true)
   })

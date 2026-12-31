@@ -3,10 +3,9 @@ import { Link } from 'react-router-dom'
 
 import type { LinkResult } from '@/modules/navigation/hooks/useFileLink'
 
-interface FileLinkProps {
+interface FileLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   link: LinkResult
   children: React.ReactNode
-  [key: string]: unknown
 }
 
 const FileLink = forwardRef<HTMLAnchorElement, FileLinkProps>(

@@ -13,6 +13,7 @@ import { Route, Routes } from 'react-router-dom'
 import CozyClient from 'cozy-client'
 import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
+import { VirtuosoMockContext } from 'cozy-ui/transpiled/react/Table/Virtualized'
 
 import { removeNonASCII } from '../testUtils'
 import RecentNoAccessView from './RecentNoAccessView'
@@ -224,19 +225,26 @@ const setup = ({ pages = [firstPage] } = {}) => {
       store={store}
       modalContextValue={modalContextValue}
     >
-      <Routes>
-        <Route path="recent/*" element={<RecentView />} />
-        <Route path="recent/no-access/:type" element={<RecentNoAccessView />} />
-      </Routes>
+      <VirtuosoMockContext.Provider
+        value={{ viewportHeight: 400, itemHeight: 48 }}
+      >
+        <Routes>
+          <Route path="recent/*" element={<RecentView />} />
+          <Route
+            path="recent/no-access/:type"
+            element={<RecentNoAccessView />}
+          />
+        </Routes>
+      </VirtuosoMockContext.Provider>
     </AppLike>
   )
   return { client, pushModal: modalContextValue.pushModal }
 }
 
-const linkOf = name => screen.getByText(name).closest('a')
+const linkOf = name => screen.getByTitle(name).closest('a')
 
-const expectInOrder = names => {
-  const nodes = names.map(name => screen.getByText(name))
+const expectInOrder = (names, getByName = screen.getByTitle) => {
+  const nodes = names.map(name => getByName(name))
   nodes.slice(1).forEach((node, index) => {
     expect(
       nodes[index].compareDocumentPosition(node) &
@@ -273,15 +281,15 @@ describe('Recent view with the personal recents of the stack', () => {
   it('shows the files of the recents in the order of the stack', async () => {
     setup()
 
-    await screen.findByText('photo')
-    expectInOrder(['photo', 'Projects', 'spec', 'meeting'])
-    expect(screen.queryByText('old-photo')).toBe(null)
+    await screen.findByTitle('photo.jpg')
+    expectInOrder(['photo.jpg', 'Projects', 'spec.txt', 'meeting.cozy-note'])
+    expect(screen.queryByTitle('old-photo')).toBe(null)
   })
 
   it('shows only the name of the parent folder', async () => {
     setup()
 
-    await screen.findByText('photo')
+    await screen.findByTitle('photo.jpg')
     await waitFor(() =>
       expect(
         [...document.querySelectorAll('.fil-file-path')].map(node =>
@@ -294,23 +302,27 @@ describe('Recent view with the personal recents of the stack', () => {
   it('opens each kind of item where the folder views open it', async () => {
     setup()
 
-    await screen.findByText('photo')
+    await screen.findByTitle('photo.jpg')
     expect(linkOf('Projects').getAttribute('href')).toBe('#/folder/folder-1')
-    expect(linkOf('spec').getAttribute('href')).toBe('#/recent/file/drive-file')
-    expect(linkOf('meeting').getAttribute('href')).toContain('/n/note')
-    expect(linkOf('plan').getAttribute('href')).toContain(
+    expect(linkOf('spec.txt').getAttribute('href')).toBe(
+      '#/recent/file/drive-file'
+    )
+    expect(linkOf('meeting.cozy-note').getAttribute('href')).toContain(
+      '/n/note'
+    )
+    expect(linkOf('plan.docs-note').getAttribute('href')).toContain(
       '/bridge/docs/docs-ext'
     )
-    expect(linkOf('table').getAttribute('href')).toContain(
+    expect(linkOf('table.grist').getAttribute('href')).toContain(
       '/bridge/grist/grist-ext'
     )
-    expect(linkOf('site').getAttribute('href')).toBe('#/external/shortcut')
+    expect(linkOf('site.url').getAttribute('href')).toBe('#/external/shortcut')
   })
 
   it('shows thumbnails and badges from the files, without a request per item', async () => {
     const { client } = setup()
 
-    await screen.findByText('photo')
+    await screen.findByTitle('photo.jpg')
     expect(
       screen
         .getAllByTestId('FileImageLoader')
@@ -330,7 +342,7 @@ describe('Recent view with the personal recents of the stack', () => {
   })
 
   it.each([
-    ['secret', 'You no longer have access to this file'],
+    ['secret.jpg', 'You no longer have access to this file'],
     ['Archives', 'You no longer have access to this folder']
   ])('opens the no-access page from the unreadable %s', async (name, title) => {
     setup({
@@ -349,32 +361,30 @@ describe('Recent view with the personal recents of the stack', () => {
       ]
     })
 
-    await screen.findByText(name)
+    await screen.findByTitle(name)
     fireEvent.click(linkOf(name))
     fireEvent.click(linkOf(name))
     await screen.findByText(title)
 
     fireEvent.click(screen.getByText('Recent'))
-    expect(await screen.findByText(name)).toBeInTheDocument()
+    expect(await screen.findByTitle(name)).toBeInTheDocument()
   })
 
   it('offers item actions on readable items only', async () => {
     setup()
 
-    await screen.findByText('secret')
+    await screen.findByTitle('secret.jpg')
     const rowActionOf = name =>
-      within(
-        screen.getByText(name).closest('.fil-content-row')
-      ).queryByLabelText('More')
-    expect(rowActionOf('photo')).toBeInTheDocument()
-    expect(rowActionOf('spec')).toBeInTheDocument()
-    expect(rowActionOf('secret')).toBe(null)
+      within(screen.getByTitle(name).closest('tr')).queryByLabelText('More')
+    expect(rowActionOf('photo.jpg')).toBeInTheDocument()
+    expect(rowActionOf('spec.txt')).toBeInTheDocument()
+    expect(rowActionOf('secret.jpg')).toBe(null)
   })
 
   it('leaves unreadable items out when selecting all', async () => {
     const { pushModal } = setup()
 
-    await screen.findByText('secret')
+    await screen.findByTitle('secret.jpg')
     fireEvent.keyDown(document.body, { key: 'a', ctrlKey: true })
     fireEvent.keyDown(document.body, { key: 'Delete' })
 
@@ -394,11 +404,9 @@ describe('Recent view with the personal recents of the stack', () => {
     })
     const { pushModal } = setup()
 
-    await screen.findByText('spec')
+    await screen.findByTitle('spec.txt')
     fireEvent.click(
-      within(
-        screen.getByText('spec').closest('.fil-content-row')
-      ).getByLabelText('More')
+      within(screen.getByTitle('spec.txt').closest('tr')).getByLabelText('More')
     )
     await screen.findByText('Download')
     expect(screen.queryByText('Rename')).toBe(null)
@@ -414,7 +422,7 @@ describe('Recent view with the personal recents of the stack', () => {
   it('downloads the selected items after selecting all', async () => {
     const { client } = setup({ pages: [page(['one', 'two'])] })
 
-    await screen.findByText('two')
+    await screen.findByTitle('two.txt')
     fireEvent.keyDown(document.body, { key: 'a', ctrlKey: true })
     fireEvent.click(await screen.findByText('Download'))
 
@@ -441,13 +449,13 @@ describe('Recent view with the personal recents of the stack', () => {
       pages: [page(['one', 'two']), unreadableTwo]
     })
 
-    await screen.findByText('two')
+    await screen.findByTitle('two.txt')
     fireEvent.keyDown(document.body, { key: 'a', ctrlKey: true })
     const { definition, options } = buildPersonalRecentsQuery()
     await act(() =>
       client.query(definition(), { ...options, fetchPolicy: null })
     )
-    await screen.findByText('old-two')
+    await screen.findByTitle('old-two')
     fireEvent.keyDown(document.body, { key: 'Delete' })
 
     await waitFor(() => expect(pushModal).toHaveBeenCalled())
@@ -460,13 +468,13 @@ describe('Recent view with the personal recents of the stack', () => {
       pages: [page(['one']), page(['new', 'one'])]
     })
 
-    await screen.findByText('one')
+    await screen.findByTitle('one.txt')
     fireEvent.keyDown(document.body, { key: 'a', ctrlKey: true })
     const { definition, options } = buildPersonalRecentsQuery()
     await act(() =>
       client.query(definition(), { ...options, fetchPolicy: null })
     )
-    await screen.findByText('new')
+    await screen.findByTitle('new.txt')
     fireEvent.keyDown(document.body, { key: 'a', ctrlKey: true })
     fireEvent.keyDown(document.body, { key: 'Delete' })
 
@@ -481,8 +489,8 @@ describe('Recent view with the personal recents of the stack', () => {
   it('adds the file of a recent to favorites, not the recent', async () => {
     const { client } = setup()
 
-    await screen.findByText('photo')
-    const photoRow = screen.getByText('photo').closest('.fil-content-row')
+    await screen.findByTitle('photo.jpg')
+    const photoRow = screen.getByTitle('photo.jpg').closest('tr')
     fireEvent.click(within(photoRow).getByLabelText('More'))
     fireEvent.click(await screen.findByText('Add to favorites'))
 
@@ -515,110 +523,13 @@ describe('Recent view with the personal recents of the stack', () => {
         expect.stringContaining('next-cursor')
       )
     )
-    await screen.findByText('photo')
-  })
-
-  it('appends the next page after the loaded recents', async () => {
-    const { client } = setup({
-      pages: [page(['one', 'two'], 'cursor-2'), page(['three', 'four'])]
-    })
-
-    await screen.findByText('two')
-    fireEvent.click(screen.getByText('Load More'))
-
-    await screen.findByText('four')
-    expectInOrder(['one', 'two', 'three', 'four'])
-    expect(requestedPaths(client)).toContainEqual(
-      expect.stringContaining('cursor-2')
-    )
-  })
-
-  it('loads past an empty page that has a next one', async () => {
-    const { client } = setup({
-      pages: [page(['one'], 'cursor-2'), page([], 'cursor-3'), page(['three'])]
-    })
-
-    await screen.findByText('one')
-    fireEvent.click(screen.getByText('Load More'))
-
-    await screen.findByText('three')
-    expect(requestedPaths(client)).toContainEqual(
-      expect.stringContaining('cursor-3')
-    )
-  })
-
-  it('starts again from the first page on a refresh', async () => {
-    const { client } = setup({
-      pages: [page(['one'], 'cursor-2'), page(['two']), page(['zero', 'one'])]
-    })
-
-    await screen.findByText('one')
-    fireEvent.click(screen.getByText('Load More'))
-    await screen.findByText('two')
-
-    const { definition, options } = buildPersonalRecentsQuery()
-    await act(() =>
-      client.query(definition(), { ...options, fetchPolicy: null })
-    )
-
-    await screen.findByText('zero')
-    expectInOrder(['zero', 'one'])
-    expect(screen.queryByText('two')).toBe(null)
-  })
-
-  it('loads more from the cursor of a refresh running when asked', async () => {
-    const { client } = setup({
-      pages: [
-        page(['one'], 'old-cursor'),
-        page(['zero', 'one'], 'new-cursor'),
-        page(['two'])
-      ]
-    })
-    await screen.findByText('one')
-
-    // The refresh answers only once "Load More" has been clicked.
-    const fetchJSON = client.stackClient.fetchJSON.getMockImplementation()
-    let answerRefresh
-    const refreshAnswered = new Promise(resolve => {
-      answerRefresh = resolve
-    })
-    client.stackClient.fetchJSON.mockImplementationOnce(async (...args) => {
-      const response = await fetchJSON(...args)
-      await refreshAnswered
-      return response
-    })
-
-    const { definition, options } = buildPersonalRecentsQuery()
-    let refresh
-    act(() => {
-      refresh = client.query(definition(), { ...options, fetchPolicy: null })
-    })
-    await waitFor(() =>
-      expect(
-        requestedPaths(client).filter(path => path.startsWith('/files/recents'))
-      ).toHaveLength(2)
-    )
-
-    fireEvent.click(screen.getByText('Load More'))
-    await act(async () => {
-      answerRefresh()
-      await refresh
-    })
-
-    await screen.findByText('two')
-    expectInOrder(['zero', 'one', 'two'])
-    expect(requestedPaths(client)).toContainEqual(
-      expect.stringContaining('new-cursor')
-    )
-    expect(requestedPaths(client)).not.toContainEqual(
-      expect.stringContaining('old-cursor')
-    )
+    await screen.findByTitle('photo.jpg')
   })
 
   it('shows the Bin as the parent folder of trashed items', async () => {
     setup({ pages: [trashPage] })
 
-    await screen.findByText('hello')
+    await screen.findByTitle('hello.txt')
     await waitFor(() =>
       expect(
         [...document.querySelectorAll('.fil-file-path')].map(node =>
@@ -631,20 +542,20 @@ describe('Recent view with the personal recents of the stack', () => {
   it('opens a local trashed item as the Bin view does, and not a drive one', async () => {
     setup({ pages: [trashPage] })
 
-    await screen.findByText('hello')
-    expect(linkOf('report').getAttribute('href')).toMatch(/file\/old-file$/)
+    await screen.findByTitle('hello.txt')
+    expect(linkOf('report.txt').getAttribute('href')).toMatch(/file\/old-file$/)
     expect(linkOf('Old').getAttribute('href')).toBe('#/trash/old-folder')
-    expect(linkOf('hello')).toBe(null)
+    expect(linkOf('hello.txt')).toBe(null)
   })
 
   it.each([
-    ['report', '/files/trash/old-file'],
-    ['hello', '/sharings/drives/drive-1/trash/drive-trashed']
+    ['report.txt', '/files/trash/old-file'],
+    ['hello.txt', '/sharings/drives/drive-1/trash/drive-trashed']
   ])('restores the trashed %s through its own route', async (name, route) => {
     const { client } = setup({ pages: [trashPage] })
 
-    await screen.findByText(name)
-    const row = screen.getByText(name).closest('.fil-content-row')
+    await screen.findByTitle(name)
+    const row = screen.getByTitle(name).closest('tr')
     const parentFolderOf = () => row.querySelector('.fil-file-path')
     expect(removeNonASCII(parentFolderOf().textContent)).toBe('Bin')
     fireEvent.click(within(row).getByLabelText('More'))
@@ -674,8 +585,8 @@ describe('Recent view with the personal recents of the stack', () => {
         : fetchJSON(method, path, ...args)
     )
 
-    await screen.findByText('Old')
-    const row = screen.getByText('Old').closest('.fil-content-row')
+    await screen.findByTitle('Old')
+    const row = screen.getByTitle('Old').closest('tr')
     fireEvent.click(within(row).getByLabelText('More'))
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Restore' }))
 
@@ -684,5 +595,118 @@ describe('Recent view with the personal recents of the stack', () => {
         removeNonASCII(row.querySelector('.fil-file-path').textContent)
       ).toBe('Work')
     )
+  })
+
+  describe('on mobile, with the "Load More" button', () => {
+    beforeEach(() => {
+      window.innerWidth = 500
+    })
+
+    afterEach(() => {
+      window.innerWidth = 1024
+    })
+
+    it('appends the next page after the loaded recents', async () => {
+      const { client } = setup({
+        pages: [page(['one', 'two'], 'cursor-2'), page(['three', 'four'])]
+      })
+
+      await screen.findByText('two')
+      fireEvent.click(screen.getByText('Load More'))
+
+      await screen.findByText('four')
+      expectInOrder(['one', 'two', 'three', 'four'], screen.getByText)
+      expect(requestedPaths(client)).toContainEqual(
+        expect.stringContaining('cursor-2')
+      )
+    })
+
+    it('loads past an empty page that has a next one', async () => {
+      const { client } = setup({
+        pages: [
+          page(['one'], 'cursor-2'),
+          page([], 'cursor-3'),
+          page(['three'])
+        ]
+      })
+
+      await screen.findByText('one')
+      fireEvent.click(screen.getByText('Load More'))
+
+      await screen.findByText('three')
+      expect(requestedPaths(client)).toContainEqual(
+        expect.stringContaining('cursor-3')
+      )
+    })
+
+    it('starts again from the first page on a refresh', async () => {
+      const { client } = setup({
+        pages: [page(['one'], 'cursor-2'), page(['two']), page(['zero', 'one'])]
+      })
+
+      await screen.findByText('one')
+      fireEvent.click(screen.getByText('Load More'))
+      await screen.findByText('two')
+
+      const { definition, options } = buildPersonalRecentsQuery()
+      await act(() =>
+        client.query(definition(), { ...options, fetchPolicy: null })
+      )
+
+      await screen.findByText('zero')
+      expectInOrder(['zero', 'one'], screen.getByText)
+      expect(screen.queryByText('two')).toBe(null)
+    })
+
+    it('loads more from the cursor of a refresh running when asked', async () => {
+      const { client } = setup({
+        pages: [
+          page(['one'], 'old-cursor'),
+          page(['zero', 'one'], 'new-cursor'),
+          page(['two'])
+        ]
+      })
+      await screen.findByText('one')
+
+      // The refresh answers only once "Load More" has been clicked.
+      const fetchJSON = client.stackClient.fetchJSON.getMockImplementation()
+      let answerRefresh
+      const refreshAnswered = new Promise(resolve => {
+        answerRefresh = resolve
+      })
+      client.stackClient.fetchJSON.mockImplementationOnce(async (...args) => {
+        const response = await fetchJSON(...args)
+        await refreshAnswered
+        return response
+      })
+
+      const { definition, options } = buildPersonalRecentsQuery()
+      let refresh
+      act(() => {
+        refresh = client.query(definition(), { ...options, fetchPolicy: null })
+      })
+      await waitFor(() =>
+        expect(
+          requestedPaths(client).filter(path =>
+            path.startsWith('/files/recents')
+          )
+        ).toHaveLength(2)
+      )
+
+      fireEvent.click(screen.getByText('Load More'))
+      await act(async () => {
+        answerRefresh()
+        await refresh
+      })
+
+      await screen.findByText('two')
+      expectInOrder(['zero', 'one', 'two'], screen.getByText)
+      expect(requestedPaths(client)).toContainEqual(
+        expect.stringContaining('new-cursor')
+      )
+      expect(requestedPaths(client)).not.toContainEqual(
+        expect.stringContaining('old-cursor')
+      )
+    })
   })
 })

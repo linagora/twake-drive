@@ -47,10 +47,11 @@ const Table = forwardRef(
         sortOrder: {},
         setOrder: () => {}
       },
-      onInteractWithFile,
       refreshFolderContent,
+      canInteractWith,
       virtuosoRef: parentVirtuosoRef,
-      scrollerRef
+      scrollerRef,
+      onInteractWithFile
     },
     ref
   ) => {
@@ -106,9 +107,10 @@ const Table = forwardRef(
               currentFolderId={currentFolderId}
               withFilePath={withFilePath}
               actions={actions}
-              onInteractWithFile={onInteractWithFile}
               refreshFolderContent={refreshFolderContent}
               driveId={driveId}
+              canInteractWith={canInteractWith}
+              onInteractWithFile={onInteractWithFile}
             />
           )
         }
@@ -120,7 +122,8 @@ const Table = forwardRef(
         actions,
         onInteractWithFile,
         refreshFolderContent,
-        driveId
+        driveId,
+        canInteractWith
       ]
     )
 

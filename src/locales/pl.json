@@ -265,5 +265,40 @@
   "FileOpenerExternal": {
     "unavailable": "Ten plik jest niedostępny",
     "unavailableReason": "Mógł zostać przeniesiony lub usunięty albo nie masz już do niego dostępu."
+  },
+  "NotificationPreferences": {
+    "title": "Preferencje powiadomień",
+    "introduction": "Wybierz, o jakiej aktywności w Drive chcesz otrzymywać e-maile i jak często.",
+    "frequency": {
+      "title": "Częstotliwość e-maili",
+      "instant": "Na bieżąco",
+      "daily": "Podsumowanie dzienne",
+      "weekly": "Podsumowanie tygodniowe"
+    },
+    "activity": {
+      "title": "Aktywność plików i folderów",
+      "fileUpdated": {
+        "label": "Zmodyfikowano moje pliki",
+        "description": "Gdy ktoś edytuje plik, którego jesteś właścicielem."
+      },
+      "fileCreated": {
+        "label": "Przesłano pliki do moich folderów",
+        "description": "Gdy ktoś prześle plik na jeden z Twoich dysków zespołu lub do folderu udostępnionego przez Ciebie linkiem."
+      },
+      "folderCreated": {
+        "label": "Utworzono podfoldery",
+        "description": "Gdy ktoś utworzy podfolder w jednym z Twoich folderów."
+      },
+      "itemOpened": {
+        "label": "Otwarto plik lub folder",
+        "description": "Gdy ktoś otworzy udostępniony przez Ciebie plik lub folder."
+      },
+      "itemDownloaded": {
+        "label": "Pobrano plik lub folder",
+        "description": "Gdy ktoś pobierze udostępniony przez Ciebie plik lub folder."
+      }
+    },
+    "note": "Powiadomienia dotyczą linków publicznych i dysków zespołu.",
+    "done": "Gotowe"
   }
 }

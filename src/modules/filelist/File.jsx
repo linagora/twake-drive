@@ -7,12 +7,12 @@ import { useSelector } from 'react-redux'
 
 import { isDirectory } from 'cozy-client/dist/models/file'
 import Box from 'cozy-ui/transpiled/react/Box'
-import { TableRow, TableCell } from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableCell from 'cozy-ui/transpiled/react/TableCell'
+import TableRow from 'cozy-ui/transpiled/react/TableRow'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
 import {
-  SelectBox,
   FileName,
   LastUpdate,
   Size,
@@ -40,7 +40,11 @@ import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 
 const FileWrapper = ({ children, viewType, className, onContextMenu }) =>
   viewType === 'list' ? (
-    <TableRow className={className} onContextMenu={onContextMenu}>
+    <TableRow
+      component="div"
+      className={className}
+      onContextMenu={onContextMenu}
+    >
       {children}
     </TableRow>
   ) : (
@@ -57,7 +61,9 @@ const FileWrapper = ({ children, viewType, className, onContextMenu }) =>
 
 const ThumbnailWrapper = ({ children, viewType, className }) =>
   viewType === 'list' ? (
-    <TableCell className={className}>{children}</TableCell>
+    <TableCell component="div" className={className}>
+      {children}
+    </TableCell>
   ) : (
     <div className={className}>{children}</div>
   )
@@ -67,14 +73,12 @@ const File = ({
   attributes,
   actions,
   isRenaming,
-  withSelectionCheckbox,
   withFilePath,
   disabled,
   styleDisabled,
   refreshFolderContent,
   isInSyncFromSharing,
   breakpoints: { isMobile },
-  disableSelection = false,
   canInteractWith,
   onContextMenu,
   onToggleSelect
@@ -146,20 +150,15 @@ const File = ({
       }
       onContextMenu={onContextMenu}
     >
-      <SelectBox
-        viewType={viewType}
-        withSelectionCheckbox={
-          withSelectionCheckbox && contextMenuActions?.length > 0
-        }
-        selected={selected}
-        onClick={toggle}
-        disabled={
-          !canInteractWithFile ||
-          isRowDisabledOrInSyncFromSharing ||
-          disableSelection ||
-          isCut
-        }
-      />
+      {viewType === 'list' && (
+        <TableCell
+          component="div"
+          className={cx(
+            styles['fil-content-cell'],
+            styles['fil-content-file-select']
+          )}
+        />
+      )}
       <FileOpener
         file={attributes}
         disabled={
@@ -175,12 +174,9 @@ const File = ({
             styles['fil-content-cell'],
             styles['fil-file-thumbnail'],
             {
-              'u-pl-0': !isMobile,
               [styles['fil-content-grid-view']]: viewType === 'grid',
               'u-ml-half':
-                !canInteractWithFile ||
-                isRowDisabledOrInSyncFromSharing ||
-                disableSelection
+                !canInteractWithFile || isRowDisabledOrInSyncFromSharing
             }
           )}
         >
@@ -265,7 +261,6 @@ File.propTypes = {
   attributes: PropTypes.object.isRequired,
   actions: PropTypes.array,
   isRenaming: PropTypes.bool,
-  withSelectionCheckbox: PropTypes.bool.isRequired,
   withFilePath: PropTypes.bool,
   /** Disables row actions */
   disabled: PropTypes.bool,
@@ -274,8 +269,6 @@ File.propTypes = {
   breakpoints: PropTypes.object.isRequired,
   refreshFolderContent: PropTypes.func,
   isInSyncFromSharing: PropTypes.bool,
-  /** Disables the ability to select a file */
-  disableSelection: PropTypes.bool,
   onToggleSelect: PropTypes.func
 }
 

@@ -264,5 +264,40 @@
   "FileOpenerExternal": {
     "unavailable": "이 파일을 사용할 수 없습니다",
     "unavailableReason": "파일이 이동되었거나 삭제되었거나 더 이상 접근 권한이 없을 수 있습니다."
+  },
+  "NotificationPreferences": {
+    "title": "알림 설정",
+    "introduction": "이메일로 받을 Drive 활동과 빈도를 선택하세요.",
+    "frequency": {
+      "title": "이메일 빈도",
+      "instant": "실시간",
+      "daily": "일간 요약",
+      "weekly": "주간 요약"
+    },
+    "activity": {
+      "title": "파일 및 폴더 활동",
+      "fileUpdated": {
+        "label": "내 파일 수정됨",
+        "description": "누군가 내가 소유한 파일을 편집할 때."
+      },
+      "fileCreated": {
+        "label": "내 폴더에 파일 업로드됨",
+        "description": "내 팀 드라이브 또는 링크로 공유한 폴더에 누군가 파일을 업로드할 때."
+      },
+      "folderCreated": {
+        "label": "하위 폴더 생성됨",
+        "description": "누군가 내 폴더에 하위 폴더를 만들 때."
+      },
+      "itemOpened": {
+        "label": "파일 또는 폴더 열람됨",
+        "description": "누군가 내가 공유한 파일이나 폴더를 열 때."
+      },
+      "itemDownloaded": {
+        "label": "파일 또는 폴더 다운로드됨",
+        "description": "누군가 내가 공유한 파일이나 폴더를 다운로드할 때."
+      }
+    },
+    "note": "알림은 공개 링크와 팀 드라이브에 적용됩니다.",
+    "done": "완료"
   }
 }

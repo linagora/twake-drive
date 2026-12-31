@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useClient } from 'cozy-client'
 import useFetchJSON from 'cozy-client/dist/hooks/useFetchJSON'
 
-import { changeLocation } from '@/hooks/helpers'
+import { replaceLocation } from '@/hooks/helpers'
 import logger from '@/lib/logger'
 import {
   makePublicEditorUrl,
@@ -75,7 +75,7 @@ export const useEditorOpen = ({ fileId, slug, driveId }) => {
     if (redirectedTo.current === url) return
     redirectedTo.current = url
 
-    changeLocation(url)
+    replaceLocation(url)
   }, [status, data, searchParams, slug])
 
   return status

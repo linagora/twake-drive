@@ -5,7 +5,7 @@ import useFetchJSON from 'cozy-client/dist/hooks/useFetchJSON'
 
 import { useEditorOpen } from './useEditorOpen'
 
-import { changeLocation } from '@/hooks/helpers'
+import { replaceLocation } from '@/hooks/helpers'
 
 jest.mock('cozy-client', () => ({
   ...jest.requireActual('cozy-client'),
@@ -21,7 +21,7 @@ jest.mock('react-router-dom', () => ({
 jest.mock('@/lib/logger', () => ({ warn: jest.fn(), error: jest.fn() }))
 jest.mock('@/hooks/helpers', () => ({
   ...jest.requireActual('@/hooks/helpers'),
-  changeLocation: jest.fn()
+  replaceLocation: jest.fn()
 }))
 
 let mockSearch = ''
@@ -80,7 +80,7 @@ describe('useEditorOpen', () => {
     const { result } = renderEditorOpen()
 
     expect(result.current).toBe('loading')
-    expect(changeLocation).not.toHaveBeenCalled()
+    expect(replaceLocation).not.toHaveBeenCalled()
   })
 
   it('opens locally when the file lives on this instance', () => {
@@ -92,7 +92,7 @@ describe('useEditorOpen', () => {
     const { result } = renderEditorOpen()
 
     expect(result.current).toBe('local')
-    expect(changeLocation).not.toHaveBeenCalled()
+    expect(replaceLocation).not.toHaveBeenCalled()
   })
 
   it("redirects to the owner's instance when the file lives there", () => {
@@ -104,7 +104,7 @@ describe('useEditorOpen', () => {
     const { result } = renderEditorOpen()
 
     expect(result.current).toBe('redirecting')
-    expect(changeLocation).toHaveBeenCalledWith(
+    expect(replaceLocation).toHaveBeenCalledWith(
       'https://alice-drive.cozy.example/public/?sharecode=abc123&username=Bob#/excalidraw/owner-file-id'
     )
   })
@@ -118,7 +118,7 @@ describe('useEditorOpen', () => {
 
     renderEditorOpen()
 
-    expect(changeLocation.mock.calls[0][0]).toContain(
+    expect(replaceLocation.mock.calls[0][0]).toContain(
       'redirectLink=drive%23%2Ffolder%2Fabc'
     )
   })
@@ -132,7 +132,7 @@ describe('useEditorOpen', () => {
     const { rerender } = renderEditorOpen()
     rerender()
 
-    expect(changeLocation).toHaveBeenCalledTimes(1)
+    expect(replaceLocation).toHaveBeenCalledTimes(1)
   })
 
   it('redirects again when the route switches to another remote file', () => {
@@ -149,8 +149,8 @@ describe('useEditorOpen', () => {
     })
     rerender()
 
-    expect(changeLocation).toHaveBeenCalledTimes(2)
-    expect(changeLocation.mock.calls[1][0]).toContain(
+    expect(replaceLocation).toHaveBeenCalledTimes(2)
+    expect(replaceLocation.mock.calls[1][0]).toContain(
       'carol-drive.cozy.example'
     )
   })
@@ -161,6 +161,6 @@ describe('useEditorOpen', () => {
     const { result } = renderEditorOpen()
 
     expect(result.current).toBe('local')
-    expect(changeLocation).not.toHaveBeenCalled()
+    expect(replaceLocation).not.toHaveBeenCalled()
   })
 })

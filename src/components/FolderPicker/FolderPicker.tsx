@@ -81,6 +81,7 @@ const FolderPicker: React.FC<FolderPickerProps> = ({
   return (
     <FixedDialog
       open
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       onClose={onClose}
       size="large"
       classes={{

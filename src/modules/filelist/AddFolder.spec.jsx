@@ -13,7 +13,6 @@ jest.mock('lib/logger', () => ({
   error: jest.fn()
 }))
 
-jest.mock('cozy-flags', () => jest.fn())
 describe('AddFolder', () => {
   const setup = () => {
     const { client, store } = setupStoreAndClient({})

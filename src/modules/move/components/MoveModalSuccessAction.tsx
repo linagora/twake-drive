@@ -52,6 +52,7 @@ const MoveModalSuccessAction: React.FC<MoveModalSuccessActionProps> = ({
       {canCancel ? (
         <Button
           label={t('Move.cancel')}
+          // eslint-disable-next-line @typescript-eslint/no-misused-promises
           onClick={handleCancel}
           size="small"
           variant="text"

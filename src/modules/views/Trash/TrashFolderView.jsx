@@ -2,7 +2,6 @@ import React from 'react'
 import { useNavigate, Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { useQuery, useClient } from 'cozy-client'
-import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 import { makeActions } from 'cozy-ui/transpiled/react/ActionsMenu/Actions'
 import { Content } from 'cozy-ui/transpiled/react/Layout'
@@ -118,7 +117,7 @@ export const TrashFolderView = () => {
           <TrashBreadcrumb currentFolderId={currentFolderId} />
           <TrashToolbar />
         </FolderViewHeader>
-        {flag('drive.virtualization.enabled') && !isMobile ? (
+        {!isMobile ? (
           <FolderViewBodyVz
             actions={actions}
             queryResults={[foldersResult, filesResult]}

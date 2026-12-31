@@ -14,7 +14,6 @@ import '@/lib/pdfjsWorker'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
-import 'whatwg-fetch'
 
 import CozyClient, { models } from 'cozy-client'
 import getSharedDocument from 'cozy-sharing/dist/getSharedDocument'
@@ -25,6 +24,7 @@ import AppRouter from './components/AppRouter'
 
 import App from '@/components/App/App'
 import ErrorShare from '@/components/Error/ErrorShare'
+import { replaceLocation } from '@/hooks/helpers'
 import appMetadata from '@/lib/appMetadata'
 import { schema } from '@/lib/doctypes'
 import { getI18nOverrides, makePolyglot } from '@/lib/i18nOverrides'
@@ -91,9 +91,11 @@ const init = async () => {
     const isNote = models.file.isNote(data)
 
     if (isNote) {
-      window.location.href = await models.note.fetchURL(client, data, {
-        pathname: joinPath(location.pathname, '')
-      })
+      replaceLocation(
+        await models.note.fetchURL(client, data, {
+          pathname: joinPath(location.pathname, '')
+        })
+      )
     } else {
       createRoot(root).render(
         <App

@@ -353,5 +353,40 @@
   "FileOpenerExternal": {
     "unavailable": "此檔案無法使用",
     "unavailableReason": "檔案可能已被移動或刪除，或者您已無權存取。"
+  },
+  "NotificationPreferences": {
+    "title": "通知偏好設定",
+    "introduction": "選擇您希望透過電子郵件接收哪些 Drive 動態以及接收頻率。",
+    "frequency": {
+      "title": "電子郵件頻率",
+      "instant": "即時",
+      "daily": "每日摘要",
+      "weekly": "每週摘要"
+    },
+    "activity": {
+      "title": "檔案和資料夾動態",
+      "fileUpdated": {
+        "label": "我的檔案遭修改",
+        "description": "當有人編輯您擁有的檔案時。"
+      },
+      "fileCreated": {
+        "label": "檔案上傳至我的資料夾",
+        "description": "當有人將檔案上傳至您的團隊磁碟機或您透過連結分享的資料夾時。"
+      },
+      "folderCreated": {
+        "label": "子資料夾已建立",
+        "description": "當有人在您的某個資料夾中建立子資料夾時。"
+      },
+      "itemOpened": {
+        "label": "檔案或資料夾遭存取",
+        "description": "當有人開啟您分享的檔案或資料夾時。"
+      },
+      "itemDownloaded": {
+        "label": "檔案或資料夾遭下載",
+        "description": "當有人下載您分享的檔案或資料夾時。"
+      }
+    },
+    "note": "通知適用於公開連結和團隊磁碟機。",
+    "done": "完成"
   }
 }

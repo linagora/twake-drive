@@ -39,7 +39,7 @@ export const MIME_TYPE_ICONS = {
  * @param {boolean} isDirectory
  * @param {string} name
  * @param {string} mime
- * @returns {import('react').ReactNode}
+ * @returns {import('react').ComponentType<import('react').SVGAttributes<SVGSVGElement>>}
  */
 const getMimeTypeIcon = (isDirectory, name, mime) => {
   if (isDirectory) {

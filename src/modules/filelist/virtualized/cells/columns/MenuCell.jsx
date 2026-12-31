@@ -7,7 +7,7 @@ import { getItemContextMenuActions } from '@/modules/actions/helpers'
 import { canInteractWithItem } from '@/modules/filelist/helpers'
 import FileAction from '@/modules/filelist/virtualized/cells/FileAction'
 
-const MenuCell = ({ row, actions }) => {
+const MenuCell = ({ row, actions, canInteractWith }) => {
   const filerowMenuToggleRef = useRef()
   const [showActionMenu, toggleShowActionMenu] = useReducer(
     state => !state,
@@ -15,7 +15,12 @@ const MenuCell = ({ row, actions }) => {
   )
   const isInSyncFromSharing = useIsInSyncFromSharing(row)
 
-  if (!actions?.length || !canInteractWithItem(row)) return null
+  if (
+    !actions?.length ||
+    !canInteractWithItem(row) ||
+    canInteractWith?.(row) === false
+  )
+    return null
 
   const contextMenuActions = getItemContextMenuActions(actions, row)
   if (contextMenuActions.length === 0) return null

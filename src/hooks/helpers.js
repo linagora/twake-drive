@@ -10,6 +10,15 @@ export const changeLocation = url => {
 }
 
 /**
+ * Goes to the url in place of the current page in the history, so that Back
+ * does not come back to a page that redirects again
+ * @param {string} url - The url to go to
+ */
+export const replaceLocation = url => {
+  window.location.replace(url)
+}
+
+/**
  * Returns displayed folder or root folder if no display folder (like in recent or sharing)
  * or if trash folder
  * @param {object} displayedFolder

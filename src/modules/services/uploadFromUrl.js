@@ -84,6 +84,9 @@ function getHttpErrorStatus(error) {
 }
 
 export function normalizeUrlUploadError(error) {
+  // Refused before anything is stored: the caller may send it again without
+  // the reference, so the message stays
+  if (error?.message === 'Unsupported reference') return error
   const status = getHttpErrorStatus(error)
   // FetchError's URL, reason and message can contain the signed SourceURL.
   const safeError = new Error(

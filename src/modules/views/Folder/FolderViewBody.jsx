@@ -16,7 +16,6 @@ import Oops from '@/components/Error/Oops'
 import RightClickFileMenu from '@/components/RightClick/RightClickFileMenu'
 import { useShiftSelection } from '@/hooks/useShiftSelection'
 import AcceptingSharingContext from '@/lib/AcceptingSharingContext'
-import { useThumbnailSizeContext } from '@/lib/ThumbnailSizeContext'
 import { useViewSwitcherContext } from '@/lib/ViewSwitcherContext'
 import AddFolder from '@/modules/filelist/AddFolder'
 import { FileWithSelection as File } from '@/modules/filelist/File'
@@ -68,7 +67,6 @@ const FolderViewBody = ({
 
   useScrollToTop(currentFolderId)
 
-  const { isBigThumbnail } = useThumbnailSizeContext()
   const { sharingsValue } = useContext(AcceptingSharingContext)
 
   const { isInError, isLoading, isEmpty, hasDataToShow } = getFolderViewState({
@@ -101,7 +99,7 @@ const FolderViewBody = ({
             switchViewType={switchView}
           />
         )}
-        <FileListBody selectionModeActive={false}>
+        <FileListBody>
           {!hasDataToShow && !needsToWait && (
             <FileListBodyWrapper viewType={viewType} isDesktop={isDesktop}>
               <AddFolder
@@ -129,10 +127,8 @@ const FolderViewBody = ({
                 {syncingFakeFile && (
                   <File
                     attributes={syncingFakeFile}
-                    withSelectionCheckbox={false}
                     actions={[]}
                     isInSyncFromSharing={true}
-                    disableSelection={true}
                   />
                 )}
                 <AddFolder
@@ -149,9 +145,7 @@ const FolderViewBody = ({
                       <File
                         key={file._id}
                         attributes={file}
-                        withSelectionCheckbox
                         withFilePath={withFilePath}
-                        thumbnailSizeBig={isBigThumbnail}
                         actions={actions}
                         refreshFolderContent={refreshFolderContent}
                         isInSyncFromSharing={

@@ -2,6 +2,7 @@ import React, { FC, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useClient } from 'cozy-client'
+import type { NextcloudFile } from 'cozy-client/types/types'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
 
@@ -82,7 +83,7 @@ const DuplicateModal: FC<DuplicateModalProps> = ({
    * The content from nextcloud queries must be refreshed when coping files
    * This is only a proxy to Nextcloud queries so we don't have real-time or mutations updates
    */
-  const refreshNextcloudQueries = (folder: File): void => {
+  const refreshNextcloudQueries = (folder: NextcloudFile): void => {
     const queryId = computeNextcloudFolderQueryId({
       sourceAccount: folder.cozyMetadata?.sourceAccount,
       path: folder.path

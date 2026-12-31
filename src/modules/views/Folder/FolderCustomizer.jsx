@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { lazy, Suspense, useState, useRef } from 'react'
 
 import { useClient, useQuery } from 'cozy-client'
 import Backdrop from 'cozy-ui/transpiled/react/Backdrop'
@@ -18,7 +18,6 @@ import { CustomizedIcon } from './CustomizedIcon'
 
 import styles from '@/styles/folder-customizer.styl'
 
-import { IconPicker } from '@/components/IconPicker/index.jsx'
 import { addRecentIcon } from '@/hooks'
 import logger from '@/lib/logger'
 import FolderCustomColorPicker from '@/modules/views/Folder/FolderCustomColorPicker'
@@ -26,6 +25,21 @@ import {
   buildFileOrFolderByIdQuery,
   buildSharedDriveFileOrFolderByIdQuery
 } from '@/queries'
+
+// The icon picker holds its index of ~280 icons: loaded when its tab is opened,
+// not with every screen that offers to personalize a folder. A chunk that does
+// not load would unmount the app: the dialog stays, without its icons.
+const IconPicker = lazy(async () => {
+  try {
+    const { IconPicker } = await import(
+      /* webpackChunkName: "icon-index" */ '@/components/IconPicker/index.jsx'
+    )
+    return { default: IconPicker }
+  } catch (error) {
+    logger.warn('The icon picker did not load', error)
+    return { default: () => null }
+  }
+})
 
 export const FolderCustomizerModal = ({ folderId, driveId, onClose }) => {
   const folderQuery = driveId
@@ -199,12 +213,14 @@ const DumbFolderCustomizer = ({ folder, driveId, onClose }) => {
                 ref={iconContainerRef}
                 className={styles['foldercustomizer-icons-container']}
               >
-                <IconPicker
-                  selectedIcon={selectedIcon}
-                  onIconSelect={iconName => setSelectedIcon(iconName)}
-                  onIconColorSelect={color => setSelectedIconColor(color)}
-                  scrollContainerRef={iconContainerRef}
-                />
+                <Suspense fallback={null}>
+                  <IconPicker
+                    selectedIcon={selectedIcon}
+                    onIconSelect={iconName => setSelectedIcon(iconName)}
+                    onIconColorSelect={color => setSelectedIconColor(color)}
+                    scrollContainerRef={iconContainerRef}
+                  />
+                </Suspense>
               </Grid>
             )}
           </Grid>

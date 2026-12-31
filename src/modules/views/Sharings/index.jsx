@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 
-import flag from 'cozy-flags'
 import {
   useSharingContext,
   useNativeFileSharing,
@@ -188,7 +187,7 @@ export const SharingsView = ({ sharedDocumentIds = [] }) => {
               entries={filteredResult.data}
               sortOrder={sortOrder}
             >
-              {flag('drive.virtualization.enabled') && !base.isMobile ? (
+              {!base.isMobile ? (
                 <FolderViewBodyVz
                   actions={actions}
                   queryResults={[filteredResult]}

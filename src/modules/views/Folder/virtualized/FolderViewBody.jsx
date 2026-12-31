@@ -16,6 +16,20 @@ import { useScrollToTop } from '@/modules/folder/hooks/useScrollToTop'
 import { useNewItemHighlightContext } from '@/modules/upload/NewItemHighlightProvider'
 import AddFolderWrapper from '@/modules/views/Folder/virtualized/AddFolderWrapper'
 
+/**
+ * @param {object} props
+ * @param {string} props.currentFolderId
+ * @param {object | null} [props.displayedFolder]
+ * @param {object[]} props.queryResults
+ * @param {object[]} props.actions
+ * @param {boolean} [props.canUpload]
+ * @param {boolean} [props.canDrag]
+ * @param {boolean} [props.withFilePath]
+ * @param {(() => void) | null} [props.refreshFolderContent]
+ * @param {string} [props.driveId] - Only for a shared drive
+ * @param {object} props.orderProps
+ * @param {(file: any) => boolean} [props.canInteractWith]
+ */
 const FolderViewBody = ({
   currentFolderId,
   displayedFolder,
@@ -26,7 +40,8 @@ const FolderViewBody = ({
   withFilePath = false,
   refreshFolderContent = null,
   driveId,
-  orderProps
+  orderProps,
+  canInteractWith
 }) => {
   const { isDesktop } = useBreakpoints()
   const IsAddingFolder = useSelector(isTypingNewFolderName)
@@ -101,6 +116,7 @@ const FolderViewBody = ({
         keepQueryOrder
       }}
       refreshFolderContent={refreshFolderContent}
+      canInteractWith={canInteractWith}
     />
   )
 }

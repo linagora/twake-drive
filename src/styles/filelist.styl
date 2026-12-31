@@ -1,4 +1,5 @@
 @require 'breakpoints.styl'
+@require 'filelist-table.styl'
 
 // Stays above .fil-content-column:hover, which must win on a hovered selected grid tile
 .fil-content-row-selected, .fil-content-column-selected, .fil-content-row-selected:hover, .fil-content-column-selected:hover
@@ -12,10 +13,6 @@
     display flex
 
 .fil-content-row
-    &:hover
-        .fil-content-file-select
-            opacity .5
-
     &--center
         justify-content center
 
@@ -29,9 +26,6 @@
     &:hover
         background inherit
 
-.fil-content-row-bigger
-    height 8rem
-
 .fil-content-head-grid-view
     display none
 
@@ -43,21 +37,12 @@
     text-align center
     &:hover
         background-color var(--contrastBackgroundColor)
-        .fil-content-file-select
-            opacity 1
-
         .fil-content-file-action
             opacity 1
 
     &.fil-content-column-virtualized
         box-sizing border-box
         height 100%
-
-    .fil-content-file-select
-        position absolute
-        top 0
-        left 0
-        z-index var(--zIndex-popover)
 
     .fil-content-file-action
         position absolute
@@ -69,15 +54,8 @@
         transform-origin top right
         opacity 0
 
-    &--center
-        align-items center
-
 .fil-content-grid-item
     height 12rem
-
-.fil-content-column-selected
-    .fil-content-file-select
-        opacity 1
 
 .fil-content-column-disabled
     opacity .4
@@ -140,7 +118,6 @@ column-width-large = 40%
 column-width-medium = 20%
 column-width-small = 15%
 column-width-thumbnail = 3rem
-column-width-thumbnail-bigger = 7rem
 
 .fil-content-file
     flex 0 1 column-width-large
@@ -159,8 +136,7 @@ column-width-thumbnail-bigger = 7rem
 .fil-content-cell
     &.fil-content-file
         // The other columns don't shrink: the name gives way when the list is
-        // narrower than they need, beside the assistant for instance. The row
-        // of a new folder has the same cells, so its input stays aligned
+        // narrower than they need, beside the assistant for instance
         flex 0 1 "calc(%s - %s)" % (column-width-large column-width-thumbnail)
         display flex
         align-items center
@@ -171,16 +147,6 @@ column-width-thumbnail-bigger = 7rem
         overflow       hidden
         color var(--primaryTextColor)
         height 100%
-
-    &.fil-content-file-select
-        padding 0
-
-.fil-content-row-bigger
-    .fil-content-cell.fil-content-file
-        flex 0 1 "calc(%s - %s)" % (column-width-large column-width-thumbnail-bigger)
-
-    .fil-content-file-action
-        margin-right 0
 
 .fil-content-grid-view.fil-content-cell
     white-space normal
@@ -246,10 +212,6 @@ column-width-thumbnail-bigger = 7rem
 .fil-content-size
     flex 0 0 column-width-small
 
-.fil-content-narrow
-    flex 0 0 column-width-thumbnail
-    text-align center
-
 .fil-content-status
 .fil-content-header-status
     flex 0 0 column-width-medium
@@ -275,31 +237,10 @@ column-width-thumbnail-bigger = 7rem
         color var(--actionColorActive)
 
 .fil-content-file-select
-    flex       0 0 2rem
-    opacity    0
-    padding    0
-    text-align center
-    font-size  .875rem
-    cursor     default
-
-    [data-input="checkbox"] label
-        cursor default
-        padding 0
+    flex 0 0 2rem
 
 .fil-content-file-action
     opacity     0
-
-.fil-content-body--selectable
-    .fil-content-file-select
-        opacity .5
-
-.fil-content-row-selected
-    &:hover
-        .fil-content-file-select
-            opacity 1
-
-    .fil-content-file-select
-        opacity 1
 
 .fil-content-row-actioned
     .fil-content-file-action
@@ -325,10 +266,6 @@ column-width-thumbnail-bigger = 7rem
         width 100%
         overflow hidden
         text-overflow ellipsis
-        white-space nowrap
-
-    .fil-file-filename-spinner
-        display table-cell
         white-space nowrap
 
 .fil-file-description
@@ -367,13 +304,6 @@ column-width-thumbnail-bigger = 7rem
 
 .fil-file-infos
     display none
-
-.fil-file-shared
-    color var(--actionColorActive)
-    font-size .75rem
-
-.fil-file-shared-icon
-    margin-right .2rem
 
 @keyframes placeHolderShimmer
     0%
@@ -463,10 +393,6 @@ column-width-thumbnail-bigger = 7rem
 // -- responsive
 
 +medium-screen()
-    .fil-content-table-selection
-        .fil-content-body
-            margin-bottom 3rem
-
     .fil-content-body--withFabActive
         padding-bottom calc(56px + 2rem) // Fab size + margins around
 
@@ -477,9 +403,6 @@ column-width-thumbnail-bigger = 7rem
 
     .fil-content-row
         height 4rem
-
-    .fil-content-row-bigger
-        height 8rem
 
     .fil-content-head
     .fil-content-date
@@ -503,7 +426,6 @@ column-width-thumbnail-bigger = 7rem
         width 100%
 
     .fil-content-cell.fil-content-file
-    .fil-content-row-bigger .fil-content-cell.fil-content-file
         flex 1 1 auto
 
     .fil-content-status
@@ -523,18 +445,10 @@ column-width-thumbnail-bigger = 7rem
 
         &.fil-content-file-select
             display none
-            padding 0 0 0 .25rem
 
     .fil-content-body--selectable
-        .fil-content-file-select
-            display  block
-            flex     0 0 5%
-
         .fil-content-file-action
             opacity 0
-
-        .fil-file-thumbnail:not(.fil-content-grid-view)
-            padding .875rem 1rem .875rem .25rem
 
     .fil-file-infos
         display flex
@@ -548,10 +462,6 @@ column-width-thumbnail-bigger = 7rem
         display flex
         flex-direction column
         align-items center
-
-        .fil-content-file-select
-            top 0
-            left 0
 
         .fil-content-file-action
             opacity 1

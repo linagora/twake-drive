@@ -4,13 +4,14 @@ import React from 'react'
 
 import Buttons from 'cozy-ui/transpiled/react/Buttons'
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'
-import { TableRow } from 'cozy-ui/transpiled/react/deprecated/Table'
+import TableRow from 'cozy-ui/transpiled/react/TableRow'
 import { translate } from 'twake-i18n'
 
 import styles from '@/styles/filelist.styl'
 
 const LoadMore = ({ onClick, isLoading, text }) => (
   <TableRow
+    component="div"
     className={cx(styles['fil-content-row'], styles['fil-content-row--center'])}
   >
     <Buttons

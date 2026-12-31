@@ -1,9 +1,6 @@
 {
-  "extends": "cozy-tsconfig",
-  "exclude": ["node_modules", "build"],
+  "extends": "cozy-tsconfig/app",
   "compilerOptions": {
-    "emitDeclarationOnly": false,
-    "noEmit": true,
     "paths": {
       "@/*": ["./src/*"]
     }

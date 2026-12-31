@@ -14,6 +14,17 @@ import {
   isSharedDriveMove
 } from '@/modules/move/helpers'
 
+/**
+ * @param {object} props
+ * @param {() => void} props.onClose
+ * @param {import('@/components/FolderPicker/types').File} props.currentFolder
+ * @param {import('@/components/FolderPicker/types').File[]} props.entries - Files or folders to move
+ * @param {boolean} [props.showNextcloudFolder]
+ * @param {() => void} [props.onMovingSuccess]
+ * @param {boolean} [props.isPublic]
+ * @param {boolean} [props.showSharedDriveFolder]
+ * @param {string} [props.driveId]
+ */
 const MoveModal = ({
   onClose,
   currentFolder,

@@ -3,7 +3,6 @@ import { useDispatch } from 'react-redux'
 import { Outlet, useParams, useNavigate, useLocation } from 'react-router-dom'
 
 import { hasQueryBeenLoaded, useClient, useQuery } from 'cozy-client'
-import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 import { makeActions } from 'cozy-ui/transpiled/react/ActionsMenu/Actions'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
@@ -24,7 +23,8 @@ import {
   rename,
   trash,
   hr,
-  share
+  share,
+  summariseByAI
 } from '@/modules/actions'
 import { duplicateTo } from '@/modules/actions/components/duplicateTo'
 import { moveTo } from '@/modules/actions/components/moveTo'
@@ -48,6 +48,23 @@ import FolderViewHeader from '@/modules/views/Folder/FolderViewHeader'
 import FolderViewBodyVz from '@/modules/views/Folder/virtualized/FolderViewBody'
 import { useReportSpaceFiles } from '@/modules/views/Space/useReportSpaceFiles'
 import { buildSharedDriveIdQuery } from '@/queries'
+
+const FOLDER_ACTIONS = [
+  share,
+  download,
+  hr,
+  summariseByAI,
+  hr,
+  rename,
+  moveTo,
+  duplicateTo,
+  personalizeFolder,
+  infos,
+  hr,
+  versions,
+  hr,
+  trash
+]
 
 function SharedDriveFolderActions({
   driveId,
@@ -249,28 +266,11 @@ function SharedDriveFolderViewContent({ sharing, driveId, folderId }) {
   )
 
   const actions = useMemo(
-    () =>
-      makeActions(
-        [
-          share,
-          download,
-          hr,
-          rename,
-          moveTo,
-          duplicateTo,
-          personalizeFolder,
-          infos,
-          hr,
-          versions,
-          hr,
-          trash
-        ],
-        actionsOptions
-      ),
+    () => makeActions(FOLDER_ACTIONS, actionsOptions),
     [actionsOptions]
   )
 
-  const isVirtualized = flag('drive.virtualization.enabled') && !isMobile
+  const isVirtualized = !isMobile
   const DropzoneComp = isVirtualized ? DropzoneDnD : Dropzone
 
   return (
@@ -292,7 +292,7 @@ function SharedDriveFolderViewContent({ sharing, driveId, folderId }) {
             queryResults={queryResults}
             currentFolderId={folderId}
             displayedFolder={displayedFolder}
-            canDrag
+            canDrag={canWriteToCurrentFolder}
             canUpload={canWriteToCurrentFolder}
             withFilePath={false}
             driveId={driveId}

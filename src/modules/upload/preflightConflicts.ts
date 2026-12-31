@@ -71,7 +71,7 @@ export const getUploadFirstLevelEntries = (
 ): UploadFirstLevelEntry[] => {
   return entries
     .filter(entry => entry.root)
-    .map(entry => {
+    .map((entry): UploadFirstLevelEntry => {
       if (entry.isDirectory && entry.entry?.name) {
         return { name: entry.entry.name, type: DIRECTORY_TYPE }
       }
