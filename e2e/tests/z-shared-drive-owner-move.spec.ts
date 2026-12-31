@@ -134,6 +134,52 @@ test('the owner moves a file back to the root of her shared drive, which keeps t
   expect(stillThere?.id).toBe(kept?.id)
 })
 
+test('a recipient pasting into My Drive keeps both files when the name is taken', async ({
+  alicePage,
+  aliceDrive,
+  bobPage,
+  bobDrive
+}) => {
+  const { driveName, drivePath, fileName } = await createOwnedDrive(
+    alicePage,
+    aliceDrive
+  )
+  const instance = USERS.bob.instance
+  const target = `Paste target ${stamp()}`
+  const parentId = await createFolder({ instance, name: target })
+  try {
+    const originalId = await createFile({
+      instance,
+      parentId,
+      name: fileName,
+      content: 'original'
+    })
+    await openSharedDrive(bobPage, USERS.bob, bobDrive, driveName)
+    await bobDrive.row(fileName).select()
+    await bobDrive.cutSelection()
+    await new SidebarPage(bobPage).goToMyDrive()
+    await bobDrive.openFolder(target)
+    await bobDrive.row(fileName).waitVisible()
+    await bobDrive.startPaste()
+    await new MoveToPage(bobPage).confirmMovingOutsideSharedFolder(driveName)
+    await bobDrive.expectPasted()
+
+    await expect(bobDrive.matching(fileName.replace('.txt', ''))).toHaveCount(2)
+    const original = await fetchFileMetadataByPath({
+      instance,
+      path: `/${target}/${fileName}`
+    })
+    expect(original.data?.id).toBe(originalId)
+    const source = await fetchFileMetadataByPath({
+      instance: ALICE.instance,
+      path: `${drivePath}/${fileName}`
+    })
+    expect(source.status).toBe(404)
+  } finally {
+    await trashByName(instance, target)
+  }
+})
+
 test('the owner cuts a file out of her shared drive and pastes it in My Drive', async ({
   alicePage,
   aliceDrive

@@ -124,6 +124,31 @@ export const makeOwnedDriveLookup = (client, sharingContext) => {
   }
 }
 
+/**
+ * The warning needs the source drive for its title and both IDs to decide
+ * whether a matching path can suppress it.
+ *
+ * @param {Function} findOwnedDrive - A lookup of makeOwnedDriveLookup
+ * @param {import('@/components/FolderPicker/types').File} file - The moved file
+ * @param {import('@/components/FolderPicker/types').File} targetFolder - The destination folder
+ */
+export const getMoveDriveContext = async (
+  findOwnedDrive,
+  file,
+  targetFolder
+) => {
+  try {
+    const [source, destination] = await Promise.all([
+      findOwnedDrive(file, file.path),
+      findOwnedDrive(targetFolder, joinPath(targetFolder.path, file.name))
+    ])
+    return { source, sameOwnedDrive: source.driveId === destination.driveId }
+  } catch (error) {
+    logger.error('Failed to look up the shared drives of a move:', error)
+    return { source: file, sameOwnedDrive: false }
+  }
+}
+
 class MoveCancelledError extends Error {
   constructor() {
     super('Move cancelled by user')
@@ -177,6 +202,7 @@ export const executeMove = async (
       return await executeSharedDriveMoveOrCopy(client, source, destination)
     }
   }
+  await handleFileRename(client, entry)
   return await move(client, entry, destDirectory, {
     force
   })
@@ -202,6 +228,66 @@ export const executeCopy = async (client, entry, destDirectory) => {
     )
   }
   return await copy(client, entry, destDirectory)
+}
+
+const askMoveConfirmation = (
+  showMoveValidationModal,
+  modalType,
+  entries,
+  targetFolder
+) =>
+  new Promise(resolve => {
+    // A cancel after the confirmation, such as Escape, changes nothing
+    showMoveValidationModal(
+      modalType,
+      entries,
+      targetFolder,
+      async () => resolve(true),
+      () => resolve(false)
+    )
+  })
+
+/**
+ * Collects the items for each confirmation before moving anything.
+ *
+ * @returns {Promise<boolean>} Whether every confirmation was accepted
+ */
+const confirmMoves = async (
+  files,
+  targetFolder,
+  sharingContext,
+  findOwnedDrive,
+  showMoveValidationModal
+) => {
+  const warnings = new Map()
+  for (const file of files) {
+    const warning = await getMoveWarning(
+      file,
+      targetFolder,
+      sharingContext,
+      findOwnedDrive
+    )
+    if (!warning) continue
+    const { modalType, source } = warning
+    // Only the warnings about leaving a share depend on the source.
+    const key =
+      modalType === 'moveOutside'
+        ? `moveOutside:${source.driveId ?? sharingContext.getSharedParentPath(source.path)}`
+        : modalType
+    if (!warnings.has(key)) warnings.set(key, { modalType, entries: [] })
+    warnings.get(key).entries.push(source)
+  }
+
+  for (const { modalType, entries } of warnings.values()) {
+    const isConfirmed = await askMoveConfirmation(
+      showMoveValidationModal,
+      modalType,
+      entries,
+      targetFolder
+    )
+    if (!isConfirmed) return false
+  }
+  return true
 }
 
 /**
@@ -244,8 +330,26 @@ export const handlePasteOperation = async (
   const isCopyOperation = operation === 'copy'
   const isCutOperation = operation === 'cut'
 
-  let hasValidatedMove = false
   const findOwnedDrive = makeOwnedDriveLookup(client, sharingContext)
+
+  if (isCutOperation && options.showMoveValidationModal) {
+    const isConfirmed = await confirmMoves(
+      processedFiles,
+      targetFolder,
+      sharingContext,
+      findOwnedDrive,
+      options.showMoveValidationModal
+    )
+    if (!isConfirmed) {
+      const error = new MoveCancelledError()
+      return processedFiles.map(file => ({
+        success: false,
+        file,
+        error,
+        operation
+      }))
+    }
+  }
 
   for (const file of processedFiles) {
     try {
@@ -260,39 +364,12 @@ export const handlePasteOperation = async (
         )
         results.push({ success: true, file: result, operation: 'copy' })
       } else if (isCutOperation) {
-        const shouldValidateMove = !hasValidatedMove
-        if (shouldValidateMove) {
-          hasValidatedMove = true
-        }
-
-        const result = await handleMoveWithValidation(
-          client,
-          file,
-          targetFolder,
-          {
-            sharingContext: shouldValidateMove ? sharingContext : null,
-            findOwnedDrive,
-            showMoveValidationModal: shouldValidateMove
-              ? options.showMoveValidationModal
-              : null
-          }
-        )
+        const result = await handleMove(client, file, targetFolder, {
+          findOwnedDrive
+        })
         results.push({ success: true, file: result, operation: 'move' })
       }
     } catch (error) {
-      if (error instanceof MoveCancelledError) {
-        // One confirmation covers all the files
-        const cancelledFiles = processedFiles.slice(results.length)
-        return [
-          ...results,
-          ...cancelledFiles.map(cancelledFile => ({
-            success: false,
-            file: cancelledFile,
-            error,
-            operation
-          }))
-        ]
-      }
       results.push({ success: false, file, error, operation })
     }
   }
@@ -345,63 +422,20 @@ const handleDuplicateWithValidation = async (
 }
 
 /**
- * Creates a promisified move operation with user confirmation modal.
- *
- * @param {Function} showMoveValidationModal - Function to show validation modal
- * @param {string} modalType - Type of modal to show
- * @param {import('@/components/FolderPicker/types').File} file - File to move
- * @param {import('@/components/FolderPicker/types').File} targetFolder - Target folder
- * @param {CozyClient} client - Cozy client instance
- * @param {Function} findOwnedDrive - Lookup of the shared drives the user owns
- * @returns {Promise<Object>} Promise that resolves with move result
- */
-const createMoveWithConfirmation = (
-  showMoveValidationModal,
-  modalType,
-  file,
-  targetFolder,
-  client,
-  findOwnedDrive
-) => {
-  return new Promise((resolve, reject) => {
-    let isConfirmed = false
-    const executeConfirmedMove = async () => {
-      isConfirmed = true
-      try {
-        const result = await executeMove(client, file, targetFolder, {
-          force: true,
-          findOwnedDrive
-        })
-        resolve(result)
-      } catch (error) {
-        reject(error)
-      }
-    }
-
-    // Escape can close the confirmation while the confirmed move runs
-    const cancelMove = () => {
-      if (!isConfirmed) reject(new MoveCancelledError())
-    }
-
-    showMoveValidationModal(
-      modalType,
-      file,
-      targetFolder,
-      executeConfirmedMove,
-      cancelMove
-    )
-  })
-}
-
-/**
  * Determines the sharing context for a file and target folder.
  *
  * @param {import('@/components/FolderPicker/types').File} file - File to analyze
  * @param {import('@/components/FolderPicker/types').File} targetFolder - Target folder
  * @param {Object} sharingContext - Sharing context with helper functions
+ * @param {boolean} sameOwnedDrive - Whether both sides are in the same shared drive the user owns
  * @returns {Object} Sharing analysis result
  */
-const analyzeSharingContext = (file, targetFolder, sharingContext) => {
+const analyzeSharingContext = (
+  file,
+  targetFolder,
+  sharingContext,
+  sameOwnedDrive
+) => {
   const { getSharedParentPath, hasSharedParent, byDocId } = sharingContext
 
   const sharedParentPath = file.path ? getSharedParentPath(file.path) : ''
@@ -414,7 +448,11 @@ const analyzeSharingContext = (file, targetFolder, sharingContext) => {
     hasSharedParent(targetPath || '') ||
     (!!targetFolder.driveId && targetFolder.driveId !== file.driveId)
   const isInsideSameSharedFolder =
-    (sharedParentPath && targetPath.startsWith(sharedParentPath)) ||
+    (!file.driveId &&
+      !targetFolder.driveId &&
+      sharedParentPath &&
+      sameOwnedDrive &&
+      targetPath.startsWith(joinPath(sharedParentPath, ''))) ||
     (!!file.driveId &&
       !!targetFolder.driveId &&
       file.driveId === targetFolder.driveId)
@@ -428,24 +466,21 @@ const analyzeSharingContext = (file, targetFolder, sharingContext) => {
 }
 
 /**
- * Handles sharing validation and shows appropriate modals if needed.
+ * Returns the confirmation a move needs because of its sharings, if any.
  *
  * @param {import('@/components/FolderPicker/types').File} file - File to move
  * @param {import('@/components/FolderPicker/types').File} targetFolder - Target folder
- * @param {Object} sharingContext - Sharing context
- * @param {Function} showMoveValidationModal - Modal function
- * @param {CozyClient} client - Cozy client
+ * @param {Object} [sharingContext] - Sharing context
  * @param {Function} findOwnedDrive - Lookup of the shared drives the user owns
- * @returns {Promise<Object>|null} Move result or null if no validation needed
  */
-const handleSharingValidation = async (
+const getMoveWarning = async (
   file,
   targetFolder,
   sharingContext,
-  showMoveValidationModal,
-  client,
   findOwnedDrive
 ) => {
+  if (!sharingContext || !(file.path || file.driveId) || !targetFolder.path)
+    return null
   const { getSharedParentPath, hasSharedParent, byDocId } = sharingContext
 
   const needsSharingValidation =
@@ -456,52 +491,31 @@ const handleSharingValidation = async (
   if (!needsSharingValidation) return null
 
   try {
-    const sharingAnalysis = analyzeSharingContext(
+    const { source, sameOwnedDrive } = await getMoveDriveContext(
+      findOwnedDrive,
       file,
-      targetFolder,
-      sharingContext
+      targetFolder
     )
     const {
       areMovedFilesShared,
       isOriginParentShared,
       isTargetShared,
       isInsideSameSharedFolder
-    } = sharingAnalysis
+    } = analyzeSharingContext(
+      file,
+      targetFolder,
+      sharingContext,
+      sameOwnedDrive
+    )
 
     if (isInsideSameSharedFolder) return null
-
-    if (isOriginParentShared && !isTargetShared) {
-      return createMoveWithConfirmation(
-        showMoveValidationModal,
-        'moveOutside',
-        file,
-        targetFolder,
-        client,
-        findOwnedDrive
-      )
-    }
-
-    if (!areMovedFilesShared && isTargetShared) {
-      return createMoveWithConfirmation(
-        showMoveValidationModal,
-        'moveInside',
-        file,
-        targetFolder,
-        client,
-        findOwnedDrive
-      )
-    }
-
-    if (areMovedFilesShared && isTargetShared) {
-      return createMoveWithConfirmation(
-        showMoveValidationModal,
-        'moveSharedInside',
-        file,
-        targetFolder,
-        client,
-        findOwnedDrive
-      )
-    }
+    if (isOriginParentShared && !isTargetShared)
+      return { modalType: 'moveOutside', source }
+    if (isTargetShared)
+      return {
+        modalType: areMovedFilesShared ? 'moveSharedInside' : 'moveInside',
+        source: file
+      }
   } catch (error) {
     logger.error('Failed to validate sharing context:', error)
   }
@@ -546,50 +560,16 @@ const handleNextcloudRefresh = (client, file, targetFolder) => {
 }
 
 /**
- * Handles file/folder move operations with comprehensive sharing validation.
- * Checks for shared folder boundaries and shows appropriate validation modals.
- * Handles name conflicts and Nextcloud integration.
+ * Moves a file or folder and refreshes the affected Nextcloud folders.
  *
  * @param {CozyClient} client - The cozy client instance
  * @param {import('@/components/FolderPicker/types').File} file - The file or folder to move
  * @param {import('@/components/FolderPicker/types').File} targetFolder - The target folder for the move
  * @param {Object} [options={}] - Additional options
- * @param {Object} [options.sharingContext] - Sharing context for validation
  * @param {Function} [options.findOwnedDrive] - Lookup of the shared drives the user owns
- * @param {Function} [options.showMoveValidationModal] - Function to show move validation modals
  * @returns {Promise<Object>} The moved file/folder object
  */
-const handleMoveWithValidation = async (
-  client,
-  file,
-  targetFolder,
-  options = {}
-) => {
-  const { sharingContext, findOwnedDrive, showMoveValidationModal } = options
-
-  const canValidateSharing =
-    sharingContext &&
-    (file.path || file.driveId) &&
-    targetFolder.path &&
-    showMoveValidationModal
-
-  if (canValidateSharing) {
-    const validationResult = await handleSharingValidation(
-      file,
-      targetFolder,
-      sharingContext,
-      showMoveValidationModal,
-      client,
-      findOwnedDrive
-    )
-
-    if (validationResult !== null) {
-      return validationResult
-    }
-  }
-
-  await handleFileRename(client, file)
-
+const handleMove = async (client, file, targetFolder, { findOwnedDrive }) => {
   const result = await executeMove(client, file, targetFolder, {
     findOwnedDrive
   })

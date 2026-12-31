@@ -22,7 +22,7 @@ const MoveOutsideSharedFolderModal = ({
   onConfirm
 }) => {
   const { t } = useI18n()
-  const { getSharedParentPath } = useSharingContext()
+  const { getSharedParentPath, getSharingById } = useSharingContext()
 
   const sharedParentPath = getSharedParentPath(entries[0]?.path || '')
   const shouldQuery = !driveId && Boolean(sharedParentPath)
@@ -38,7 +38,9 @@ const MoveOutsideSharedFolderModal = ({
     const sharedDrivePath = entries[0]?.path?.split('/').filter(Boolean) ?? []
     const sharedFolderName = !driveId
       ? data?.[0]?.name
-      : (sharedDrivePath[sharedDrivePath[0] === 'Shared drives' ? 1 : 0] ?? '')
+      : (getSharingById?.(driveId)?.attributes?.description ??
+        sharedDrivePath[sharedDrivePath[0] === 'Shared drives' ? 1 : 0] ??
+        '')
 
     return (
       <ConfirmDialog

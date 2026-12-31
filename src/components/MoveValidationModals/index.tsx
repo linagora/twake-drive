@@ -20,10 +20,9 @@ const MoveValidationModals: React.FC = () => {
   }
 
   const handleConfirm = async (): Promise<void> => {
-    if (moveValidationModal.onConfirm) {
-      await moveValidationModal.onConfirm()
-    }
+    // Hide first: confirming may show the confirmation of the next share
     hideMoveValidationModal()
+    await moveValidationModal.onConfirm?.()
   }
 
   /** This component renders move validation modals (MoveOutside/Inside/SharedInside)
@@ -33,16 +32,16 @@ const MoveValidationModals: React.FC = () => {
     case 'moveOutside':
       return (
         <MoveOutsideSharedFolderModal
-          entries={[moveValidationModal.file]}
+          entries={moveValidationModal.entries}
           onCancel={handleCancel}
           onConfirm={handleConfirm}
-          driveId={moveValidationModal.file?.driveId}
+          driveId={moveValidationModal.entries[0]?.driveId}
         />
       )
     case 'moveInside':
       return (
         <MoveInsideSharedFolderModal
-          entries={[moveValidationModal.file]}
+          entries={moveValidationModal.entries}
           folderId={moveValidationModal.targetFolder._id}
           onCancel={handleCancel}
           onConfirm={handleConfirm}
@@ -52,7 +51,7 @@ const MoveValidationModals: React.FC = () => {
     case 'moveSharedInside':
       return (
         <MoveSharedFolderInsideAnotherModal
-          entries={[moveValidationModal.file]}
+          entries={moveValidationModal.entries}
           folderId={moveValidationModal.targetFolder._id}
           onCancel={handleCancel}
           onConfirm={handleConfirm}

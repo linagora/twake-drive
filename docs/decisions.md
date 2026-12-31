@@ -374,3 +374,14 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-11.
 - Why: the selector engine of jsdom 26 dominated the CPU of the Testing Library queries, and jsdom 31 drops it.
 - Scope: test environment, devDependencies, and the specs that relied on jsdom 26 behaviours.
+
+## 2026-11-27, [UX] Keep sharing confirmations for cross-drive moves
+
+The Move dialog, MOVE intent, and cut-and-paste use the source and destination drive IDs to decide whether a move crosses drives. A matching folder path can suppress the sharing warning only within My Drive, and only when both sides resolve to the same shared drive the user owns, with the lookup the move uses. Two different shared drives can both contain a folder named `/Team`, and a drive the user owns can contain another one. Cut-and-paste asks once for each share the files leave for a private folder. All confirmations come before the first move. [Decision by shepilov](https://github.com/linagora/cozy-stack/pull/5342#issuecomment-7220425626), [review of #4665](https://github.com/linagora/twake-drive/pull/4665)
+
+## 2026-12-31, [UX] List directly shared items in one paste confirmation
+
+- Decision: When several directly shared items are pasted into a shared folder, one dialog lists them all.
+- Decided by: shepilov in the Codex session of 2026-12-31, answering [question 5 on #4665](https://github.com/linagora/twake-drive/pull/4665#pullrequestreview-6571920652).
+- Why: The user can review all affected items together and answer once for the destination.
+- Scope: Cut and paste in Drive web. Moving out of several shares into a private folder still requires a confirmation for each source share.
