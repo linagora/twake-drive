@@ -17,7 +17,10 @@ import { NavItem } from '@/modules/navigation/NavItem'
 import { SharedDriveList } from '@/modules/navigation/SharedDriveList'
 import { SharingsNavItem } from '@/modules/navigation/SharingsNavItem'
 import { ExternalDrives } from '@/modules/navigation/components/ExternalDrivesList'
-import { makeDriveNavRegExp } from '@/modules/navigation/helpers'
+import {
+  makeDriveNavRegExp,
+  trashNavRegExp
+} from '@/modules/navigation/helpers'
 
 export const Nav = ({
   downloadsFolderId = null,
@@ -69,7 +72,7 @@ export const Nav = ({
         to="/trash"
         icon={<Icon icon={Trash} />}
         label="trash"
-        rx={/\/trash(\/.*)?/}
+        rx={trashNavRegExp}
         clickState={clickState}
       />
       {flag('settings.migration.enabled') && (
