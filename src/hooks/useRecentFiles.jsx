@@ -4,8 +4,16 @@ import { useClient } from 'cozy-client'
 import { isSharingShortcut } from 'cozy-client/dist/models/file'
 import { useDataProxy } from 'cozy-dataproxy-lib'
 
+import { useSettingsFolderIds } from '@/hooks/useSettingsFolderIds'
 import logger from '@/lib/logger'
+import { isInFolders } from '@/lib/settingsFolder'
 import { buildRecentQuery } from '@/queries'
+
+const computeFetchStatus = ({ folderIds, foldersError, fetchStatus }) => {
+  if (foldersError) return 'failed'
+  if (folderIds === null) return 'loading'
+  return fetchStatus
+}
 
 const useDataProxyRecents = () => {
   const [recents, setRecents] = useState([])
@@ -62,12 +70,20 @@ const useDataProxyRecents = () => {
     }
   }, [dataProxy, client, recentQuery])
 
-  const data = useMemo(
-    () => recents.filter(file => !isSharingShortcut(file)),
-    [recents]
-  )
+  const { folderIds, error: foldersError } = useSettingsFolderIds()
 
-  return { data, fetchStatus, error }
+  const data = useMemo(() => {
+    if (folderIds === null) return []
+    return recents.filter(
+      file => !isSharingShortcut(file) && !isInFolders(folderIds, file)
+    )
+  }, [recents, folderIds])
+
+  return {
+    data,
+    fetchStatus: computeFetchStatus({ folderIds, foldersError, fetchStatus }),
+    error: foldersError ?? error
+  }
 }
 
 export default useDataProxyRecents

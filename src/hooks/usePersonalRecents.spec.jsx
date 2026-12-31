@@ -3,12 +3,15 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { useClient, useQuery } from 'cozy-client'
 
 import { usePersonalRecents } from './usePersonalRecents'
+import { useSettingsFolderIds } from './useSettingsFolderIds'
 
 jest.mock('cozy-client', () => ({
   ...jest.requireActual('cozy-client'),
   useClient: jest.fn(),
   useQuery: jest.fn()
 }))
+
+jest.mock('./useSettingsFolderIds', () => ({ useSettingsFolderIds: jest.fn() }))
 
 jest.mock('@/lib/logger', () => ({ warn: jest.fn() }))
 
@@ -44,6 +47,7 @@ const mockQueryResult = result => {
 describe('usePersonalRecents', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    useSettingsFolderIds.mockReturnValue({ folderIds: new Set(), error: null })
   })
 
   it('reads io.cozy.files.recents only when enabled', () => {
@@ -295,6 +299,71 @@ describe('usePersonalRecents', () => {
       const { result } = renderHook(() => usePersonalRecents({ isVisible }))
       await act(() => result.current.fetchMore())
       await act(() => Promise.resolve())
+
+      expect(fetchMore).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('when the Drive root hides /Settings', () => {
+    const makeFileIn = (id, dirId) => ({ ...makeFile(id), dir_id: dirId })
+    const shortcut = makeFileIn('shortcut', 'settings-home')
+    const document = makeFileIn('document', 'documents')
+
+    it('leaves out the files of the Settings folders', () => {
+      useSettingsFolderIds.mockReturnValue({
+        folderIds: new Set(['settings', 'settings-home']),
+        error: null
+      })
+      mockQueryResult({
+        data: [
+          makeRecent('shortcut', { file: shortcut }),
+          makeRecent('document', { file: document })
+        ]
+      })
+
+      const { result } = renderHook(() =>
+        usePersonalRecents({ isVisible: file => file._id !== 'other' })
+      )
+
+      expect(result.current.data).toEqual([document])
+    })
+
+    it('stays loading, with no row, until the Settings folders are known', () => {
+      useSettingsFolderIds.mockReturnValue({ folderIds: null, error: null })
+      mockQueryResult({ data: [makeRecent('shortcut', { file: shortcut })] })
+
+      const { result } = renderHook(() => usePersonalRecents())
+
+      expect(result.current.data).toEqual([])
+      expect(result.current.fetchStatus).toBe('loading')
+      expect(result.current.lastUpdate).toBe(null)
+    })
+
+    it('fails, with no row, when the Settings folders cannot be loaded', () => {
+      const error = new Error('boom')
+      useSettingsFolderIds.mockReturnValue({ folderIds: null, error })
+      mockQueryResult({ data: [makeRecent('shortcut', { file: shortcut })] })
+
+      const { result } = renderHook(() => usePersonalRecents())
+
+      expect(result.current.data).toEqual([])
+      expect(result.current.fetchStatus).toBe('failed')
+      expect(result.current.error).toBe(error)
+    })
+
+    it('loads the next page while the loaded rows are all in Settings', () => {
+      useSettingsFolderIds.mockReturnValue({
+        folderIds: new Set(['settings-home']),
+        error: null
+      })
+      const fetchMore = jest.fn().mockResolvedValue({ data: [], next: false })
+      mockQueryResult({
+        data: [makeRecent('shortcut', { file: shortcut })],
+        hasMore: true,
+        fetchMore
+      })
+
+      renderHook(() => usePersonalRecents())
 
       expect(fetchMore).toHaveBeenCalledTimes(1)
     })

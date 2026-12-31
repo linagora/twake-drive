@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useClient, useQuery } from 'cozy-client'
 
+import { useSettingsFolderIds } from '@/hooks/useSettingsFolderIds'
 import logger from '@/lib/logger'
+import { isInFolders } from '@/lib/settingsFolder'
 import { buildPersonalRecentsQuery } from '@/queries'
 
 const recentsQuery = buildPersonalRecentsQuery()
@@ -111,11 +113,18 @@ const useFetchMoreRecents = ({
   }
 }
 
+const computeFetchStatus = ({ hasFailed, isLoading, fetchStatus }) => {
+  if (hasFailed) return 'failed'
+  if (isLoading) return 'loading'
+  return fetchStatus
+}
+
 /**
  * Personal recents of the stack, in their order (last activity first).
  *
  * Each row is the io.cozy.files document of a recent, read from the store.
- * A recent whose file the user can no longer read is returned as is.
+ * A recent whose file the user can no longer read is returned as is. The
+ * files of /Settings are left out when the Drive root hides that folder.
  *
  * `isVisible` keeps only the rows it accepts, and more pages are loaded while
  * they bring none. Pass a stable function: it is a dependency of the rows.
@@ -134,21 +143,34 @@ export const usePersonalRecents = ({
     fetchMore
   } = useQuery(recentsQuery.definition, { ...recentsQuery.options, enabled })
 
+  const { folderIds: settingsFolderIds, error: settingsFoldersError } =
+    useSettingsFolderIds()
+  const areSettingsFoldersKnown = settingsFolderIds !== null
+
   const recents = useMemo(() => data ?? [], [data])
 
+  const isVisibleRow = useMemo(() => {
+    if (!settingsFolderIds?.size) return isVisible
+    return file =>
+      !isInFolders(settingsFolderIds, file) && (!isVisible || isVisible(file))
+  }, [settingsFolderIds, isVisible])
+
   const rows = useMemo(() => {
+    if (!areSettingsFoldersKnown) return []
     const files = recents.map(recent => recent.file?.data ?? recent)
-    return isVisible ? files.filter(isVisible) : files
-  }, [recents, isVisible])
+    return isVisibleRow ? files.filter(isVisibleRow) : files
+  }, [areSettingsFoldersKnown, recents, isVisibleRow])
 
   const { isWaitingForNextPage, fetchMoreRecents } = useFetchMoreRecents({
     visibleCount: rows.length,
-    hasHiddenRows: Boolean(isVisible),
+    hasHiddenRows: Boolean(isVisibleRow),
     hasMore,
-    fetchStatus,
+    fetchStatus: areSettingsFoldersKnown ? fetchStatus : 'loading',
     isFetching,
     fetchMore
   })
+  const isLoading =
+    (!areSettingsFoldersKnown && !settingsFoldersError) || isWaitingForNextPage
 
   const lastActivityAtById = useMemo(
     () => new Map(recents.map(recent => [recent._id, recent.last_activity_at])),
@@ -162,9 +184,13 @@ export const usePersonalRecents = ({
 
   return {
     data: rows,
-    fetchStatus: isWaitingForNextPage ? 'loading' : fetchStatus,
-    error: lastError ?? null,
-    lastUpdate: isWaitingForNextPage ? null : lastUpdate,
+    fetchStatus: computeFetchStatus({
+      hasFailed: Boolean(settingsFoldersError),
+      isLoading,
+      fetchStatus
+    }),
+    error: settingsFoldersError ?? lastError ?? null,
+    lastUpdate: areSettingsFoldersKnown && !isLoading ? lastUpdate : null,
     hasMore,
     fetchMore: fetchMoreRecents,
     getLastActivityAt

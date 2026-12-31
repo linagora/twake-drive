@@ -4,6 +4,7 @@ import { useClient } from 'cozy-client'
 import { useDataProxy } from 'cozy-dataproxy-lib'
 
 import useDataProxyRecents from './useRecentFiles'
+import { useSettingsFolderIds } from './useSettingsFolderIds'
 
 import logger from '@/lib/logger'
 import { buildRecentQuery } from '@/queries'
@@ -15,6 +16,13 @@ jest.mock('cozy-client', () => ({
 jest.mock('cozy-dataproxy-lib', () => ({
   useDataProxy: jest.fn()
 }))
+
+jest.mock('cozy-flags', () => ({
+  __esModule: true,
+  default: name => name === 'home.wallpaper-personalization.enabled'
+}))
+
+jest.mock('./useSettingsFolderIds', () => ({ useSettingsFolderIds: jest.fn() }))
 
 jest.mock('@/lib/logger', () => ({
   warn: jest.fn(),
@@ -34,6 +42,7 @@ describe('useDataProxyRecents', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    useSettingsFolderIds.mockReturnValue({ folderIds: new Set(), error: null })
     mockClient = {
       fetchQueryAndGetFromState: jest.fn()
     }
@@ -236,6 +245,90 @@ describe('useDataProxyRecents', () => {
       expect(result.current.error).toEqual(new Error('Client not available'))
       expect(result.current.data).toEqual([])
       expect(mockClient.fetchQueryAndGetFromState).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('when the Drive root hides /Settings', () => {
+    const shortcut = { _id: 'shortcut', dir_id: 'settings-home' }
+    const document = { _id: 'document', dir_id: 'documents' }
+
+    beforeEach(() => {
+      useSettingsFolderIds.mockReturnValue({
+        folderIds: new Set(['settings', 'settings-home']),
+        error: null
+      })
+    })
+
+    it('leaves out the files of the Settings folders from the dataproxy', async () => {
+      mockUseDataProxy.mockReturnValue({
+        dataProxyServicesAvailable: true,
+        recents: jest.fn().mockResolvedValue([shortcut, document])
+      })
+
+      const { result } = renderHook(() => useDataProxyRecents())
+
+      await waitFor(() => expect(result.current.fetchStatus).toBe('loaded'))
+      expect(result.current.data).toEqual([document])
+    })
+
+    it('leaves out the files of the Settings folders from the fallback query', async () => {
+      mockUseDataProxy.mockReturnValue({ dataProxyServicesAvailable: false })
+      mockClient.fetchQueryAndGetFromState.mockResolvedValue({
+        data: [shortcut, document]
+      })
+
+      const { result } = renderHook(() => useDataProxyRecents())
+
+      await waitFor(() => expect(result.current.fetchStatus).toBe('loaded'))
+      expect(result.current.data).toEqual([document])
+    })
+
+    it('keeps the rows of the fallback query while the dataproxy loads', async () => {
+      mockUseDataProxy.mockReturnValue({ dataProxyServicesAvailable: false })
+      mockClient.fetchQueryAndGetFromState.mockResolvedValue({
+        data: [document]
+      })
+      const { result, rerender } = renderHook(() => useDataProxyRecents())
+      await waitFor(() => expect(result.current.data).toEqual([document]))
+
+      mockUseDataProxy.mockReturnValue({
+        dataProxyServicesAvailable: true,
+        recents: () => new Promise(() => {})
+      })
+      rerender()
+
+      expect(result.current.fetchStatus).toBe('loading')
+      expect(result.current.data).toEqual([document])
+    })
+
+    it('stays loading, with no file, until the Settings folders are known', async () => {
+      useSettingsFolderIds.mockReturnValue({ folderIds: null, error: null })
+      mockUseDataProxy.mockReturnValue({
+        dataProxyServicesAvailable: true,
+        recents: jest.fn().mockResolvedValue([shortcut, document])
+      })
+
+      const { result } = renderHook(() => useDataProxyRecents())
+
+      await act(() => Promise.resolve())
+      expect(result.current.fetchStatus).toBe('loading')
+      expect(result.current.data).toEqual([])
+    })
+
+    it('fails, with no file, when the Settings folders cannot be loaded', async () => {
+      const error = new Error('boom')
+      useSettingsFolderIds.mockReturnValue({ folderIds: null, error })
+      mockUseDataProxy.mockReturnValue({
+        dataProxyServicesAvailable: true,
+        recents: jest.fn().mockResolvedValue([shortcut, document])
+      })
+
+      const { result } = renderHook(() => useDataProxyRecents())
+
+      await act(() => Promise.resolve())
+      expect(result.current.fetchStatus).toBe('failed')
+      expect(result.current.error).toBe(error)
+      expect(result.current.data).toEqual([])
     })
   })
 })

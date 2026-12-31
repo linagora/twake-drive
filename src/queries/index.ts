@@ -5,7 +5,11 @@ import flag from 'cozy-flags'
 import { getFolderContentPartialFilter } from './getFolderContentPartialFilter'
 
 import { DEFAULT_SORT } from '@/config/sort'
-import { ROOT_DIR_ID, TRASH_DIR_ID } from '@/constants/config'
+import {
+  ROOT_DIR_ID,
+  SETTINGS_DIR_PATH,
+  TRASH_DIR_ID
+} from '@/constants/config'
 import {
   DOCTYPE_AI_CHAT_ASSISTANTS,
   DOCTYPE_ALBUMS,
@@ -107,6 +111,23 @@ export const buildRecentQuery: QueryBuilder = () => ({
       .limitBy(50),
   options: {
     as: 'recent-view-query',
+    fetchPolicy: defaultFetchPolicy
+  }
+})
+
+// The range also matches siblings such as "/Settings 2": keep the result with
+// isSettingsFolder. Trashed folders live under /.cozy_trash, out of the range.
+export const buildSettingsFoldersQuery: QueryBuilder = () => ({
+  definition: () =>
+    Q('io.cozy.files')
+      .where({
+        path: { $gte: SETTINGS_DIR_PATH, $lte: `${SETTINGS_DIR_PATH}/\uffff` }
+      })
+      .partialIndex({ type: 'directory' })
+      .indexFields(['path'])
+      .limitBy(1000),
+  options: {
+    as: `io.cozy.files/directories${SETTINGS_DIR_PATH}`,
     fetchPolicy: defaultFetchPolicy
   }
 })

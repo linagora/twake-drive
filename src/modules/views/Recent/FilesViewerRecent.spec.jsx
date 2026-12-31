@@ -6,6 +6,8 @@ import flag from 'cozy-flags'
 
 import FilesViewerRecent from './FilesViewerRecent'
 
+import useRecentFiles from '@/hooks/useRecentFiles'
+
 const mockFilesViewer = jest.fn(() => <div>files-viewer</div>)
 const mockNavigate = jest.fn()
 const mockHasWriteAccess = jest.fn()
@@ -30,6 +32,11 @@ jest.mock('cozy-client', () => ({
 }))
 
 jest.mock('cozy-flags', () => ({ __esModule: true, default: jest.fn() }))
+
+jest.mock('@/hooks/useRecentFiles', () => ({
+  __esModule: true,
+  default: jest.fn()
+}))
 
 jest.mock('@/components/useHead', () => ({
   __esModule: true,
@@ -84,13 +91,12 @@ const mockQueries = ({
   fetchStatus = 'loaded',
   lastUpdate = 1,
   hasMore = false,
-  fetchMore = jest.fn(),
-  localRecents = []
+  fetchMore = jest.fn()
 } = {}) => {
   useQuery.mockImplementation((definition, { as }) =>
     as === 'io.cozy.files.recents'
       ? { data: recents, fetchStatus, lastUpdate, hasMore, fetchMore }
-      : { data: localRecents, fetchStatus: 'loaded' }
+      : { data: [], fetchStatus: 'pending' }
   )
   useClient.mockReturnValue({ getQueryFromState: () => null })
 }
@@ -232,13 +238,32 @@ describe('FilesViewerRecent', () => {
     })
   })
 
+  describe('with the personal recents, a failed load', () => {
+    beforeEach(() => {
+      flag.mockImplementation(name => name === 'drive.recents.enabled')
+    })
+
+    it('goes back to the Recent view, which shows the failure', () => {
+      mockQueries({ fetchStatus: 'failed', lastUpdate: null, hasMore: true })
+
+      render(<FilesViewerRecent />)
+
+      expect(mockNavigate).toHaveBeenCalledWith('/recent', { replace: true })
+      expect(mockFilesViewer).not.toHaveBeenCalled()
+    })
+  })
+
   describe('without the personal recents', () => {
     beforeEach(() => {
       flag.mockReturnValue(false)
     })
 
-    it('browses the local recent files', () => {
-      mockQueries({ recents: [recentOf(driveFile)], localRecents: [localFile] })
+    it('browses the files of the Recent view', () => {
+      mockQueries({ recents: [recentOf(driveFile)] })
+      useRecentFiles.mockReturnValue({
+        data: [localFile],
+        fetchStatus: 'loaded'
+      })
 
       render(<FilesViewerRecent />)
 
@@ -246,6 +271,37 @@ describe('FilesViewerRecent', () => {
       expect(
         useQuery.mock.calls.some(([, { as }]) => as === 'io.cozy.files.recents')
       ).toBe(false)
+    })
+
+    it('hides sharing on a shared drive file the user cannot write', () => {
+      mockFileId = 'drive'
+      mockHasWriteAccess.mockReturnValue(false)
+      useRecentFiles.mockReturnValue({
+        data: [driveFile],
+        fetchStatus: 'loaded'
+      })
+
+      render(<FilesViewerRecent />)
+
+      expect(mockHasWriteAccess).toHaveBeenCalledWith('dir-1', 'drive-1')
+      expect(viewerProps().viewerProps.panel.sharing.disabled).toBe(true)
+    })
+
+    it('keeps the viewer open while the list reloads', () => {
+      useRecentFiles.mockReturnValue({
+        data: [localFile],
+        fetchStatus: 'loaded'
+      })
+      const { rerender } = render(<FilesViewerRecent />)
+
+      useRecentFiles.mockReturnValue({
+        data: [localFile],
+        fetchStatus: 'loading'
+      })
+      rerender(<FilesViewerRecent />)
+
+      expect(screen.getByText('files-viewer')).toBeInTheDocument()
+      expect(screen.queryByText('viewer-loading')).toBe(null)
     })
   })
 })
