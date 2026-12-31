@@ -9,6 +9,7 @@ import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
+import { EmptyDrive } from '@/components/Error/Empty'
 import { useModalContext } from '@/lib/ModalContext'
 import {
   download,
@@ -85,6 +86,9 @@ const SharedDriveFolderBody = ({
       withFilePath={false}
       driveId={driveId}
       refreshFolderContent={refreshFolderContent}
+      renderEmptyComponent={() => (
+        <EmptyDrive canUpload={canWriteToCurrentFolder} />
+      )}
     />
   )
 }
