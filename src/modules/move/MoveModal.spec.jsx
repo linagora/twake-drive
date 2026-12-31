@@ -506,6 +506,35 @@ describe('MoveModal component', () => {
   })
 
   describe('move outside shared folder', () => {
+    it('names the nested owned drive instead of its outer shared folder', async () => {
+      const fetchRoot = jest
+        .spyOn(mockClient, 'fetchQueryAndGetFromState')
+        .mockResolvedValue({ data: [{ _id: 'nested', path: '/bills/Nested' }] })
+      setup({
+        entries: [
+          { ...defaultEntries[0], path: '/bills/Nested/bill_201901.pdf' }
+        ],
+        sharedPaths: ['/bills', '/bills/Nested'],
+        getSharedParentPath: () => '/bills',
+        sharingContext: {
+          getSharingForSelf: () => ({
+            id: 'nested-drive',
+            attributes: { drive: true, owner: true }
+          }),
+          getSharingById: id =>
+            id === 'nested-drive'
+              ? { attributes: { description: 'Nested' } }
+              : null
+        }
+      })
+
+      fireEvent.click(await screen.findByText('Move'))
+      expect(
+        await screen.findByText('Moving outside the Nested folder')
+      ).toBeInTheDocument()
+      fetchRoot.mockRestore()
+    })
+
     it('checks a shared file after a private file selected in Recents', async () => {
       const privateFile = {
         ...defaultEntries[0],

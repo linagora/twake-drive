@@ -125,25 +125,27 @@ export const makeOwnedDriveLookup = (client, sharingContext) => {
 }
 
 /**
- * Tells whether a move stays in the same shared drive the user owns, with the
- * lookup the move itself uses. A failed lookup counts as a change of drive, so
- * that the user is asked.
+ * The warning needs the source drive for its title and both IDs to decide
+ * whether a matching path can suppress it.
  *
  * @param {Function} findOwnedDrive - A lookup of makeOwnedDriveLookup
  * @param {import('@/components/FolderPicker/types').File} file - The moved file
  * @param {import('@/components/FolderPicker/types').File} targetFolder - The destination folder
- * @returns {Promise<boolean>}
  */
-export const isSameOwnedDrive = async (findOwnedDrive, file, targetFolder) => {
+export const getMoveDriveContext = async (
+  findOwnedDrive,
+  file,
+  targetFolder
+) => {
   try {
     const [source, destination] = await Promise.all([
       findOwnedDrive(file, file.path),
       findOwnedDrive(targetFolder, joinPath(targetFolder.path, file.name))
     ])
-    return source.driveId === destination.driveId
+    return { source, sameOwnedDrive: source.driveId === destination.driveId }
   } catch (error) {
     logger.error('Failed to look up the shared drives of a move:', error)
-    return false
+    return { source: file, sameOwnedDrive: false }
   }
 }
 
@@ -267,20 +269,21 @@ const confirmMoves = async (
 ) => {
   const confirmedShares = new Set()
   for (const file of files) {
-    const modalType = await getMoveValidationType(
+    const warning = await getMoveWarning(
       file,
       targetFolder,
       sharingContext,
       findOwnedDrive
     )
-    if (!modalType) continue
-    const share = `${modalType}:${getConfirmedShare(modalType, file, sharingContext)}`
+    if (!warning) continue
+    const { modalType, source } = warning
+    const share = `${modalType}:${getConfirmedShare(modalType, source, sharingContext)}`
     if (confirmedShares.has(share)) continue
     confirmedShares.add(share)
     const isConfirmed = await askMoveConfirmation(
       showMoveValidationModal,
       modalType,
-      file,
+      source,
       targetFolder
     )
     if (!isConfirmed) return false
@@ -470,9 +473,8 @@ const analyzeSharingContext = (
  * @param {import('@/components/FolderPicker/types').File} targetFolder - Target folder
  * @param {Object} [sharingContext] - Sharing context
  * @param {Function} findOwnedDrive - Lookup of the shared drives the user owns
- * @returns {Promise<'moveOutside'|'moveInside'|'moveSharedInside'|null>} The modal type
  */
-const getMoveValidationType = async (
+const getMoveWarning = async (
   file,
   targetFolder,
   sharingContext,
@@ -490,6 +492,11 @@ const getMoveValidationType = async (
   if (!needsSharingValidation) return null
 
   try {
+    const { source, sameOwnedDrive } = await getMoveDriveContext(
+      findOwnedDrive,
+      file,
+      targetFolder
+    )
     const {
       areMovedFilesShared,
       isOriginParentShared,
@@ -499,13 +506,17 @@ const getMoveValidationType = async (
       file,
       targetFolder,
       sharingContext,
-      await isSameOwnedDrive(findOwnedDrive, file, targetFolder)
+      sameOwnedDrive
     )
 
     if (isInsideSameSharedFolder) return null
-    if (isOriginParentShared && !isTargetShared) return 'moveOutside'
-    if (!areMovedFilesShared && isTargetShared) return 'moveInside'
-    if (areMovedFilesShared && isTargetShared) return 'moveSharedInside'
+    if (isOriginParentShared && !isTargetShared)
+      return { modalType: 'moveOutside', source }
+    if (isTargetShared)
+      return {
+        modalType: areMovedFilesShared ? 'moveSharedInside' : 'moveInside',
+        source: file
+      }
   } catch (error) {
     logger.error('Failed to validate sharing context:', error)
   }

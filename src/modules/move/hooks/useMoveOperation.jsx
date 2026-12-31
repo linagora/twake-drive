@@ -19,7 +19,7 @@ import {
 import { computeNextcloudFolderQueryId } from '@/modules/nextcloud/helpers'
 import {
   executeMove,
-  isSameOwnedDrive,
+  getMoveDriveContext,
   makeOwnedDriveLookup
 } from '@/modules/paste'
 
@@ -56,7 +56,7 @@ function getMoveWarning({
   folder,
   entries,
   sourceDriveId,
-  sameOwnedDrive,
+  driveContext,
   sharingContext,
   isPublic
 }) {
@@ -77,7 +77,7 @@ function getMoveWarning({
       sourceDriveId,
       sharedParentPath,
       targetPath,
-      sameOwnedDrive,
+      sameOwnedDrive: driveContext.sameOwnedDrive,
       isPublic
     })
   )
@@ -87,7 +87,9 @@ function getMoveWarning({
     isTargetShared,
     areMovedFilesShared
   })
-  return type ? { type, entries, driveId: sourceDriveId } : null
+  return type
+    ? { type, entries, driveId: sourceDriveId ?? driveContext.source.driveId }
+    : null
 }
 
 function groupMoveSourcesByParent(entries) {
@@ -195,7 +197,7 @@ export function useMoveOperation({
               folder: picked,
               entries: group,
               sourceDriveId: group[0].driveId ?? driveId,
-              sameOwnedDrive: await isSameOwnedDrive(
+              driveContext: await getMoveDriveContext(
                 findOwnedDrive,
                 group[0],
                 picked

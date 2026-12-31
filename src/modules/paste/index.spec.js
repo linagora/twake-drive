@@ -564,13 +564,42 @@ describe('handlePasteOperation', () => {
 
       expect(mockOptions.showMoveValidationModal).toHaveBeenCalledWith(
         'moveOutside',
-        ownedFile,
+        expect.objectContaining({
+          _id: ownedFile._id,
+          driveId: 'drive-sharing'
+        }),
         expect.anything(),
         expect.any(Function),
         expect.any(Function)
       )
       expect(results.map(result => result.success)).toEqual([false, false])
       expect(move).not.toHaveBeenCalled()
+      expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
+    })
+
+    it('asks about both owned drives even if the outer shared path matches first', async () => {
+      const sharingContext = setupOwnedDrive(['/Drive', '/Drive/Nested'])
+      const files = [
+        { ...mockFiles[0], path: '/Drive/test1.txt' },
+        { ...mockFiles[1], path: '/Drive/Nested/test2.txt' }
+      ]
+      const drives = []
+      mockOptions.showMoveValidationModal = (
+        _type,
+        file,
+        _folder,
+        confirm,
+        cancel
+      ) => {
+        drives.push(file.driveId)
+        if (drives.length === 1) confirm()
+        else cancel()
+      }
+
+      const results = await cut(files, mockTargetFolder, sharingContext)
+
+      expect(drives).toEqual(['drive-sharing', 'nested-sharing'])
+      expect(results.map(result => result.success)).toEqual([false, false])
       expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
     })
 
