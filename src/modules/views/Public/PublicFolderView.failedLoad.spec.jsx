@@ -23,7 +23,6 @@ jest.mock('@/hooks', () => ({
 }))
 jest.mock('@/modules/views/Folder/FolderViewBreadcrumb', () => () => null)
 
-// Intent: linagora/twake-drive#4433
 describe('PublicFolderView when the folder cannot be loaded', () => {
   const setup = () => {
     const { store, client } = setupStoreAndClient()

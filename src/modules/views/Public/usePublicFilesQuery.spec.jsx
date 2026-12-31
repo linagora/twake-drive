@@ -117,8 +117,7 @@ describe('usePublicFilesQuery', () => {
     expect(result.current.hasMore).toEqual(true)
   })
 
-  // Intent: linagora/twake-drive#4433, the folder views only show their error
-  // state for the 'failed' status
+  // The folder views only show their error state for the 'failed' status
   it('reports a failed first load as failed', async () => {
     statByIdMock.mockRejectedValue(new Error('403 Forbidden'))
     const { result } = setup()
@@ -126,8 +125,7 @@ describe('usePublicFilesQuery', () => {
     await waitFor(() => expect(result.current.fetchStatus).toEqual('failed'))
   })
 
-  // Intent: linagora/twake-drive#4433, a failed next page must not replace the
-  // listed files with an error state
+  // 'failed' would replace the listed files with an error state
   it('keeps the listed files when the next page fails', async () => {
     statByIdMock.mockResolvedValueOnce({
       included: mockData,
@@ -141,5 +139,76 @@ describe('usePublicFilesQuery', () => {
 
     expect(result.current.fetchStatus).toEqual('error')
     expect(result.current.data).toEqual(mockData)
+  })
+
+  describe('when an earlier folder answers last', () => {
+    const parentFiles = [generateFile({ i: 5 })]
+    const childAnswers = []
+
+    // The parent answers at once, the child folder when the test says so
+    const openChildThenParent = async childFirstPage => {
+      childAnswers.length = 0
+      const later = () =>
+        new Promise((resolve, reject) => {
+          childAnswers.push({ resolve, reject })
+        })
+      statByIdMock.mockImplementation(
+        (folderId, { 'page[cursor]': cursor }) => {
+          if (folderId === 'parent-id') {
+            return Promise.resolve({ included: parentFiles, links: {} })
+          }
+          return !cursor && childFirstPage
+            ? Promise.resolve(childFirstPage)
+            : later()
+        }
+      )
+      const hook = renderHook(({ id }) => usePublicFilesQuery(id), {
+        initialProps: { id: 'child-id' },
+        wrapper: ({ children }) => (
+          <AppLike client={mockClient}>{children}</AppLike>
+        )
+      })
+      if (childFirstPage) {
+        await waitFor(() =>
+          expect(hook.result.current.fetchStatus).toEqual('loaded')
+        )
+        act(() => {
+          hook.result.current.fetchMore()
+        })
+      }
+      hook.rerender({ id: 'parent-id' })
+      await waitFor(() => expect(hook.result.current.data).toEqual(parentFiles))
+      return hook.result
+    }
+
+    const firstPage = {
+      included: mockData,
+      links: { next: '/files/child-id?page[cursor]=next-page' }
+    }
+
+    it.each([
+      ['first load', null],
+      ['next page', firstPage]
+    ])('keeps the parent when the %s fails late', async (_, page) => {
+      const result = await openChildThenParent(page)
+
+      await act(async () => childAnswers[0].reject(new Error('403 Forbidden')))
+
+      expect(result.current.fetchStatus).toEqual('loaded')
+      expect(result.current.data).toEqual(parentFiles)
+    })
+
+    it.each([
+      ['first load', null],
+      ['next page', firstPage]
+    ])('keeps the parent when the %s succeeds late', async (_, page) => {
+      const result = await openChildThenParent(page)
+
+      await act(async () =>
+        childAnswers[0].resolve({ included: mockData, links: {} })
+      )
+
+      expect(result.current.data).toEqual(parentFiles)
+    })
   })
 })
