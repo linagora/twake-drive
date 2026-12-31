@@ -57,8 +57,7 @@ describe('makeDriveNavRegExp', () => {
     expect(driveRegExp.test('/folder/abcd')).toBe(true)
   })
 
-  // Issue 4583: one active sidebar entry per route
-  it('should not match a folder shown under another section', () => {
+  it('should not match a folder opened from Sharings', () => {
     const paths = [
       '/sharings/by-me/folder/abc',
       '/sharings/with-me/folder/abc/file/ghi'
@@ -85,7 +84,7 @@ describe('makeFoldersNavRegExp', () => {
     expect(foldersRegExp.test('/folder')).toBe(false)
   })
 
-  it('should not match the folders shown under another section', () => {
+  it('should not match the folders opened from Sharings', () => {
     const foldersRegExp = makeFoldersNavRegExp(['abc'])
 
     expect(foldersRegExp.test('/sharings/by-me/folder/abc')).toBe(false)

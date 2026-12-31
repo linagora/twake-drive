@@ -30,7 +30,7 @@ export const trashNavRegExp = /^\/trash(\/.*)?/
  * their own navigation item.
  */
 export const makeDriveNavRegExp = excludedFolderIds => {
-  // Anchored: other sections have `folder` and `trash` segments in their paths
+  // Anchored: other sections have `folder` segments in their paths
   if (excludedFolderIds.length === 0) return /^\/(folder|nextcloud)(\/.*)?/
 
   const excludedIdsPattern = makeFolderIdsPattern(excludedFolderIds)
