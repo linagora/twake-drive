@@ -388,3 +388,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
 - Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.
+
+## 2026-12-31, [Product] Public folder links do not offer History
+
+- Decision: the file menu of a public folder link offers no History, on read-only and editable links alike.
+- Decided by: doubleface, in a session with an agent (Claude Code), 2026-12-31, [#4352](https://github.com/linagora/twake-drive/issues/4352)
+- Why: the share code gives no access to `io.cozy.files.versions` (the stack answers 403), so the dialog could only show the current version.
+- Scope: the public folder view on desktop and mobile; signed-in views keep History.

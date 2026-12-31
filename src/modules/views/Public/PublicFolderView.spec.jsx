@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import React from 'react'
 
 import { useSharingContext } from 'cozy-sharing'
@@ -6,6 +6,7 @@ import { useSharingContext } from 'cozy-sharing'
 import { generateFileFixtures, getByTextWithMarkup } from '../testUtils'
 import { PublicFolderView } from './PublicFolderView'
 import usePublicFilesQuery from './usePublicFilesQuery'
+import usePublicWritePermissions from './usePublicWritePermissions'
 import AppLike from 'test/components/AppLike'
 import { setupStoreAndClient } from 'test/setup'
 
@@ -20,6 +21,15 @@ jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => mockNavigate,
   useLocation: () => mockUseLocation()
+}))
+
+const mockUseBreakpoints = jest.fn()
+
+jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => ({
+  ...jest.requireActual('cozy-ui/transpiled/react/providers/Breakpoints'),
+  __esModule: true,
+  default: () => mockUseBreakpoints(),
+  useBreakpoints: () => mockUseBreakpoints()
 }))
 
 jest.mock('cozy-intent', () => ({
@@ -77,7 +87,9 @@ jest.mock('hooks', () => ({
 jest.mock('./usePublicFilesQuery', () => {
   return jest.fn()
 })
-jest.mock('./usePublicWritePermissions', () => jest.fn().mockReturnValue(false))
+jest.mock('./usePublicWritePermissions', () =>
+  jest.fn().mockReturnValue({ hasWritePermissions: false })
+)
 jest.mock('components/pushClient', () => ({
   isMacOS: jest.fn(() => false),
   isIOS: jest.fn(() => false),
@@ -105,6 +117,8 @@ describe('Public View', () => {
 
   // Set default mock return value for useLocation
   beforeEach(() => {
+    mockUseBreakpoints.mockReturnValue({ isMobile: false, isDesktop: true })
+
     mockUseLocation.mockReturnValue({
       pathname: '/folder/123',
       search: '',
@@ -136,7 +150,8 @@ describe('Public View', () => {
       byDocId: filesFixture.reduce((acc, file) => {
         acc[file._id] = []
         return acc
-      }, {})
+      }, {}),
+      isOwner: () => false
     })
   })
 
@@ -175,6 +190,35 @@ describe('Public View', () => {
     expect(
       screen.getByTestId('FolderViewBreadcrumb').getAttribute('data-folder-id')
     ).toEqual('1234')
+  })
+
+  // https://github.com/linagora/twake-drive/issues/4352
+  describe('File menu of a link visitor', () => {
+    beforeEach(() => {
+      // The mobile list renders the rows and their menu without virtualization
+      mockUseBreakpoints.mockReturnValue({ isMobile: true, isDesktop: false })
+    })
+
+    it.each([
+      ['read-only', false, 'Download'],
+      ['editable', true, 'Rename']
+    ])(
+      'does not offer History (%s link)',
+      async (_kind, hasWritePermissions, offeredAction) => {
+        usePublicWritePermissions.mockReturnValue({ hasWritePermissions })
+        setup()
+
+        const fileName = await screen.findByText(/foobar0/)
+        fireEvent.click(
+          within(fileName.closest('.fil-content-row')).getByRole('button', {
+            name: /more/i
+          })
+        )
+
+        expect(await screen.findByText(offeredAction)).toBeInTheDocument()
+        expect(screen.queryByText('History')).toBe(null)
+      }
+    )
   })
 
   describe('Refresh functionality after move/copy operations', () => {

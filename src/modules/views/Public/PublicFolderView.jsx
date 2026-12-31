@@ -33,7 +33,6 @@ import {
   download,
   trash,
   rename,
-  versions,
   selectAllItems,
   hr,
   summariseByAI
@@ -151,7 +150,6 @@ const PublicFolderView = ({ sharedDocumentId }) => {
       hr,
       rename,
       personalizeFolder,
-      versions,
       hr,
       trash
     ],
