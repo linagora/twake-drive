@@ -55,9 +55,9 @@ describe('PublicFolderView when the folder cannot be loaded', () => {
     expect(
       screen.queryByRole('button', { name: enLocale.toolbar.menu_create })
     ).toBe(null)
-    expect(
-      screen.queryByRole('button', { name: enLocale.upload.label })
-    ).toBe(null)
+    expect(screen.queryByRole('button', { name: enLocale.upload.label })).toBe(
+      null
+    )
     expect(
       screen.queryByRole('button', { name: enLocale.toolbar.menu_upload })
     ).toBe(null)
