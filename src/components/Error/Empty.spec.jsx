@@ -62,12 +62,11 @@ describe('Empty', () => {
     mockBreakpoints.isDesktop = true
   })
 
-  // Issues #4372 and #4368: a folder that refuses files does not ask for them
   it.each([
     ['a computer', true],
     ['a phone', false]
   ])(
-    'only says the folder is empty when nothing can be added, on %s',
+    'only says the folder is empty when nothing can be added, on %s (#4372)',
     (device, isDesktop) => {
       mockBreakpoints.isDesktop = isDesktop
 

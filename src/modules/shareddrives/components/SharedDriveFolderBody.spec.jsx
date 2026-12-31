@@ -1,73 +1,61 @@
 import { render, screen } from '@testing-library/react'
 import React from 'react'
-import { MemoryRouter } from 'react-router-dom'
+
+import { createMockClient } from 'cozy-client'
 
 import { SharedDriveFolderBody } from './SharedDriveFolderBody'
 
-import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
+import AppLike from 'test/components/AppLike'
 
-const mockHasWriteAccess = jest.fn()
+import en from '@/locales/en.json'
 
-jest.mock('cozy-client', () => ({
-  useClient: () => null
-}))
-jest.mock('cozy-sharing', () => ({
-  useSharingContext: () => ({ hasWriteAccess: mockHasWriteAccess })
-}))
-jest.mock('cozy-ui/transpiled/react/ActionsMenu/Actions', () => ({
-  makeActions: () => []
-}))
-jest.mock('cozy-ui/transpiled/react/providers/Alert', () => ({
-  useAlert: () => ({})
-}))
 jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => ({
   __esModule: true,
+  ...jest.requireActual('cozy-ui/transpiled/react/providers/Breakpoints'),
   default: () => ({ isDesktop: false, isMobile: true })
 }))
-jest.mock('twake-i18n', () => ({ useI18n: () => ({ t: key => key }) }))
-jest.mock('react-redux', () => ({ useDispatch: () => jest.fn() }))
-jest.mock('@/lib/ModalContext', () => ({ useModalContext: () => ({}) }))
-jest.mock('@/modules/actions', () => ({}))
-jest.mock('@/modules/actions/components/duplicateTo', () => ({}))
-jest.mock('@/modules/actions/components/moveTo', () => ({}))
-jest.mock('@/modules/folder/components/FolderBody', () => ({
-  FolderBody: ({ renderEmptyComponent }) => renderEmptyComponent()
-}))
-jest.mock('@linagora/twake-icons', () => ({ Icon: () => null }))
-jest.mock('@/hooks', () => ({
-  useCurrentFolderId: () => 'folder-id',
-  useDisplayedFolder: () => ({ displayedFolder: null })
-}))
-jest.mock('@/modules/shareddrives/hooks/useSharedDriveFolder', () => ({
-  useSharedDriveFolder: () => ({ sharedDriveResult: null })
-}))
-jest.mock('@/modules/upload/UploadButton', () => ({
-  UploadButton: ({ label }) => <button>{label}</button>
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useParams: () => ({ driveId: 'drive-id', folderId: 'folder-id' })
 }))
 
-const renderEmptyFolder = () =>
+const renderEmptyFolder = ({ canWrite }) =>
   render(
-    <MemoryRouter future={ROUTER_FUTURE_FLAGS}>
+    <AppLike
+      client={createMockClient({})}
+      sharingContextValue={{
+        hasWriteAccess: (folderId, driveId) =>
+          canWrite && folderId === 'folder-id' && driveId === 'drive-id',
+        getRecipients: () => [],
+        isOwner: () => false,
+        hasSharedParent: () => false,
+        getSharedParentPath: () => null,
+        refresh: () => {}
+      }}
+    >
       <SharedDriveFolderBody folderId="folder-id" queryResults={[]} />
-    </MemoryRouter>
+    </AppLike>
   )
 
-// Issue #4368: a read-only member of a shared drive saw an import button
-describe('SharedDriveFolderBody on a phone, empty folder', () => {
-  it('offers no import to a read-only member', () => {
-    mockHasWriteAccess.mockReturnValue(false)
+const getUploadButton = () =>
+  screen.queryByRole('button', { name: en.toolbar.menu_upload })
 
-    renderEmptyFolder()
-
-    expect(screen.getByText('empty.title')).toBeInTheDocument()
-    expect(screen.queryByRole('button')).toBe(null)
+describe('SharedDriveFolderBody on a phone, empty folder (#4368)', () => {
+  beforeEach(() => {
+    jest.spyOn(window, 'scroll').mockImplementation()
   })
 
-  it('offers the import to a member who can write', () => {
-    mockHasWriteAccess.mockReturnValue(true)
+  it('offers no import to a read-only member', async () => {
+    renderEmptyFolder({ canWrite: false })
 
-    renderEmptyFolder()
+    expect(await screen.findByText(en.empty.title)).toBeInTheDocument()
+    expect(getUploadButton()).toBe(null)
+  })
 
-    expect(screen.getByRole('button')).toHaveTextContent('toolbar.menu_upload')
+  it('offers the import to a member who can write', async () => {
+    renderEmptyFolder({ canWrite: true })
+
+    expect(await screen.findByText(en.empty.mobile_text)).toBeInTheDocument()
+    expect(getUploadButton()).toBeInTheDocument()
   })
 })

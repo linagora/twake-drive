@@ -161,6 +161,7 @@ const SharingsFolderView = ({ sharedDocumentIds }) => {
             queryResults={allResults}
             canSort
             currentFolderId={currentFolderId}
+            canUpload={hasWrite}
           />
         )}
         <Outlet />

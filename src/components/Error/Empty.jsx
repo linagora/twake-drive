@@ -48,12 +48,12 @@ const EmptyCanvas = ({
   const showUploadLayout = type === 'drive'
   const title = localeKey ? t(`empty.${type}_title`) : undefined
   const isUploadRefused = showUploadLayout && canUpload === false
-  const text =
-    (isUploadRefused && t('empty.title')) ||
-    (hasTextMobileVersion && !isDesktop && t(`empty.mobile_text`)) ||
-    (localeKey && t(`empty.${localeKey}_text`)) ||
-    (showUploadLayout && t('empty.text')) ||
-    (type === 'sharing' && t('empty.sharing_text'))
+  const text = isUploadRefused
+    ? t('empty.title')
+    : (hasTextMobileVersion && !isDesktop && t(`empty.mobile_text`)) ||
+      (localeKey && t(`empty.${localeKey}_text`)) ||
+      (showUploadLayout && t('empty.text')) ||
+      (type === 'sharing' && t('empty.sharing_text'))
 
   return (
     <Empty
