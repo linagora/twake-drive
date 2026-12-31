@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Outlet } from 'react-router-dom'
@@ -9,8 +9,6 @@ import getSharedDocument from 'cozy-sharing/dist/getSharedDocument'
 import { BreakpointsProvider } from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import CozyTheme from 'cozy-ui-plus/dist/providers/CozyTheme'
 import { I18n } from 'twake-i18n'
-
-import './index'
 
 import { replaceLocation } from '@/hooks/helpers'
 
@@ -84,6 +82,11 @@ const openPublicFile = async (file, { protectionEnabled = true } = {}) => {
     })
   })
   await act(async () => document.dispatchEvent(new Event('DOMContentLoaded')))
+  // init ends either by rendering a root or by redirecting to a note: count both
+  const initRuns = () =>
+    createRoot.mock.calls.length + replaceLocation.mock.calls.length
+  await waitFor(() => expect(initRuns()).toBeGreaterThan(0))
+  expect(initRuns()).toBe(1)
 }
 
 const gristPointer = {
@@ -96,6 +99,24 @@ const gristPointer = {
 }
 
 describe('public file entry point', () => {
+  beforeAll(async () => {
+    // The entry point listens for DOMContentLoaded when it is imported. jsdom fires
+    // the page's own DOMContentLoaded after the file loads, so wait for the window's
+    // load (which comes after it) before importing: otherwise the import also gets
+    // that event and init runs twice per test.
+    if (document.readyState !== 'complete') {
+      await new Promise(resolve =>
+        window.addEventListener('load', resolve, { once: true })
+      )
+    }
+    await import('./index')
+  })
+
+  beforeEach(() => {
+    createRoot.mockClear()
+    replaceLocation.mockClear()
+  })
+
   afterEach(() => {
     act(() => {
       for (const { value: root } of createRoot.mock.results) root.unmount()
