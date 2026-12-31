@@ -287,13 +287,21 @@ describe('FilesViewerRecent', () => {
       expect(viewerProps().viewerProps.panel.sharing.disabled).toBe(true)
     })
 
-    it('shows the loading viewer until the recent files are loaded', () => {
-      useRecentFiles.mockReturnValue({ data: [], fetchStatus: 'loading' })
+    it('keeps the viewer open while the list reloads', () => {
+      useRecentFiles.mockReturnValue({
+        data: [localFile],
+        fetchStatus: 'loaded'
+      })
+      const { rerender } = render(<FilesViewerRecent />)
 
-      render(<FilesViewerRecent />)
+      useRecentFiles.mockReturnValue({
+        data: [localFile],
+        fetchStatus: 'loading'
+      })
+      rerender(<FilesViewerRecent />)
 
-      expect(screen.getByText('viewer-loading')).toBeInTheDocument()
-      expect(mockFilesViewer).not.toHaveBeenCalled()
+      expect(screen.getByText('files-viewer')).toBeInTheDocument()
+      expect(screen.queryByText('viewer-loading')).toBe(null)
     })
   })
 })

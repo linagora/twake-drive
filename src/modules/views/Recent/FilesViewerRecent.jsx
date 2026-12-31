@@ -75,8 +75,6 @@ const PersonalFilesViewerRecent = () => {
 const LocalFilesViewerRecent = () => {
   const recents = useRecentFiles()
 
-  if (recents.fetchStatus === 'loading') return <FilesViewerLoading />
-
   return <RecentFilesViewer files={recents.data} filesQuery={recents} />
 }
 
