@@ -180,9 +180,7 @@ export function useMoveOperation({
     const picked = successfulEntries.length > 0 ? pickedFolder : folder
     setFolderSelected(destination)
     setPickedFolder(picked)
-    const sourceGroups = onComplete
-      ? groupMoveSourcesByParent(remainingEntries)
-      : [remainingEntries]
+    const sourceGroups = groupMoveSourcesByParent(remainingEntries)
     // The same lookup as the move, so that both see the same drives
     const findOwnedDrive = makeOwnedDriveLookup(client, {
       sharedPaths,
@@ -196,9 +194,7 @@ export function useMoveOperation({
             getMoveWarning({
               folder: picked,
               entries: group,
-              sourceDriveId: onComplete
-                ? (group[0].driveId ?? driveId)
-                : driveId,
+              sourceDriveId: group[0].driveId ?? driveId,
               sameOwnedDrive: await isSameOwnedDrive(
                 findOwnedDrive,
                 group[0],

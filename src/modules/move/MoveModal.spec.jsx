@@ -506,6 +506,30 @@ describe('MoveModal component', () => {
   })
 
   describe('move outside shared folder', () => {
+    it('checks a shared file after a private file selected in Recents', async () => {
+      const privateFile = {
+        ...defaultEntries[0],
+        dir_id: 'private',
+        path: '/private/bill_201901.pdf'
+      }
+      setup({
+        entries: [privateFile, defaultEntries[1]],
+        sharedPaths: ['/bills'],
+        getSharedParentPath: path =>
+          path.startsWith('/bills/') ? '/bills' : null,
+        queryResult: { fetchStatus: 'loaded', data: [{ name: 'Bills' }] }
+      })
+
+      fireEvent.click(await screen.findByText('Move'))
+
+      expect(
+        await screen.findByText(/move bill_201902.pdf out/)
+      ).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(move).not.toHaveBeenCalled()
+      expect(moveRelateToSharedDrive).not.toHaveBeenCalled()
+    })
+
     it('should display an alert when moving files outside a shared folder', async () => {
       setup({
         sharedPaths: ['/bills'],
