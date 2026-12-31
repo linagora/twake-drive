@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
@@ -308,6 +308,7 @@ describe('CreatePointerItems', () => {
       ]
     }
     const sharingContextValue = {
+      allLoaded: true,
       sharedPaths: ['/Drive'],
       byDocId: {
         'drive-root': { sharings: ['drive-sharing'], permissions: [] }
@@ -347,8 +348,10 @@ describe('CreatePointerItems', () => {
 
       fireEvent.click(await screen.findByText('Boards'))
 
-      expect(window.location.hash).toBe(
-        `#/b/new/?dir_id=${displayedFolder._id}&instance=${host}&drive_id=drive-sharing`
+      await waitFor(() =>
+        expect(window.location.hash).toBe(
+          `#/b/new/?dir_id=${displayedFolder._id}&instance=${host}&drive_id=drive-sharing`
+        )
       )
     })
 
@@ -367,8 +370,10 @@ describe('CreatePointerItems', () => {
 
       fireEvent.click(await screen.findByText('Boards'))
 
-      expect(window.location.hash).toBe(
-        `#/b/new/?dir_id=folder-7&instance=${host}&drive_id=`
+      await waitFor(() =>
+        expect(window.location.hash).toBe(
+          `#/b/new/?dir_id=folder-7&instance=${host}&drive_id=`
+        )
       )
     })
 
@@ -381,29 +386,38 @@ describe('CreatePointerItems', () => {
 
       fireEvent.click(await screen.findByText('Boards'))
 
-      expect(window.location.hash).toBe(
-        `#/b/new/?dir_id=folder-42&instance=${host}&drive_id=`
+      await waitFor(() =>
+        expect(window.location.hash).toBe(
+          `#/b/new/?dir_id=folder-42&instance=${host}&drive_id=`
+        )
       )
     })
 
-    it('looks for the drive again once the sharings are loaded', async () => {
+    it('offers creation once the sharings are loaded, and names the drive', async () => {
       const { rerenderWith } = setup([withDrive], drivePlans, [], {
-        sharingContext: { ...sharingContextValue, sharedPaths: [] },
+        sharingContext: {
+          ...sharingContextValue,
+          sharedPaths: [],
+          allLoaded: false,
+          refresh: async () => {}
+        },
         folders: [driveRoot],
         folderByPath: driveRoot
       })
-      await screen.findByText('Boards')
+      expect(screen.queryByText('Boards')).toBe(null)
 
       rerenderWith(sharingContextValue)
       fireEvent.click(await screen.findByText('Boards'))
 
-      expect(window.location.hash).toBe(
-        `#/b/new/?dir_id=folder-42&instance=${host}&drive_id=drive-sharing`
+      await waitFor(() =>
+        expect(window.location.hash).toBe(
+          `#/b/new/?dir_id=folder-42&instance=${host}&drive_id=drive-sharing`
+        )
       )
     })
   })
 
-  it('leaves the drive of a creation empty outside a shared drive', () => {
+  it('leaves the drive of a creation empty outside a shared drive', async () => {
     setup([
       {
         ...boards,
@@ -418,8 +432,10 @@ describe('CreatePointerItems', () => {
 
     fireEvent.click(screen.getByText('Boards'))
 
-    expect(window.location.hash).toBe(
-      `#/b/new/?dir_id=${ROOT_DIR_ID}&drive_id=`
+    await waitFor(() =>
+      expect(window.location.hash).toBe(
+        `#/b/new/?dir_id=${ROOT_DIR_ID}&drive_id=`
+      )
     )
   })
 
