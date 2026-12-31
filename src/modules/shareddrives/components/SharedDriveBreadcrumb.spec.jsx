@@ -32,7 +32,6 @@ const CurrentPathname = () => (
 )
 
 describe('SharedDriveBreadcrumb', () => {
-  // https://github.com/linagora/twake-drive/issues/4358
   it.each([
     [
       '/sharings/with-me/shareddrive/drive-id/sub-id',
@@ -47,16 +46,19 @@ describe('SharedDriveBreadcrumb', () => {
       '/sharings/drives/shareddrive/drive-id/root-id'
     ],
     ['/shareddrive/drive-id/sub-id', '/shareddrive/drive-id/root-id']
-  ])('should go from %s to %s on a folder click', (from, to) => {
-    render(
-      <MemoryRouter future={ROUTER_FUTURE_FLAGS} initialEntries={[from]}>
-        <SharedDriveBreadcrumb driveId="drive-id" folderId="sub-id" />
-        <CurrentPathname />
-      </MemoryRouter>
-    )
+  ])(
+    'should keep the current view from %s to %s on a folder click',
+    (from, to) => {
+      render(
+        <MemoryRouter future={ROUTER_FUTURE_FLAGS} initialEntries={[from]}>
+          <SharedDriveBreadcrumb driveId="drive-id" folderId="sub-id" />
+          <CurrentPathname />
+        </MemoryRouter>
+      )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Drive' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Drive' }))
 
-    expect(screen.getByTestId('pathname').textContent).toBe(to)
-  })
+      expect(screen.getByTestId('pathname').textContent).toBe(to)
+    }
+  )
 })
