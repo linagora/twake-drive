@@ -32,14 +32,15 @@ const useAllSettingsFolders = isHidden => {
     ...settingsFoldersQuery.options,
     enabled: isHidden
   })
-  const { fetchStatus, hasMore, fetchMore } = result
+  const { fetchStatus, hasMore, fetchMore, lastUpdate } = result
   const isLoaded = isHidden && fetchStatus === 'loaded'
 
   useEffect(() => {
     if (isLoaded && hasMore) fetchMoreAndForget(fetchMore)
   }, [isLoaded, hasMore, fetchMore])
 
-  return { ...result, isComplete: isLoaded && !hasMore }
+  // A refresh keeps lastUpdate: the folders already known stay in use.
+  return { ...result, isComplete: isHidden && Boolean(lastUpdate) && !hasMore }
 }
 
 /**
@@ -58,5 +59,8 @@ export const useSettingsFolderIds = () => {
     return isComplete ? makeSettingsFolderIds(data ?? []) : null
   }, [isHidden, isComplete, data])
 
-  return { folderIds, error: isHidden ? findLookupError(folders) : null }
+  return {
+    folderIds,
+    error: isHidden && !isComplete ? findLookupError(folders) : null
+  }
 }

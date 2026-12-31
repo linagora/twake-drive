@@ -27,6 +27,7 @@ const mockQueryResult = result => {
   useQuery.mockReturnValue({
     data: folders,
     fetchStatus: 'loaded',
+    lastUpdate: 1,
     hasMore: false,
     fetchMore: jest.fn(),
     ...result
@@ -41,7 +42,7 @@ describe('useSettingsFolderIds', () => {
 
   it('hides nothing and queries nothing when the Drive root shows /Settings', () => {
     flag.mockReturnValue(false)
-    mockQueryResult({ fetchStatus: 'pending', data: null })
+    mockQueryResult({ fetchStatus: 'pending', data: null, lastUpdate: null })
 
     const { result } = renderHook(() => useSettingsFolderIds())
 
@@ -59,7 +60,7 @@ describe('useSettingsFolderIds', () => {
   })
 
   it('gives no ids while the folders are loading', () => {
-    mockQueryResult({ fetchStatus: 'loading', data: null })
+    mockQueryResult({ fetchStatus: 'loading', data: null, lastUpdate: null })
 
     const { result } = renderHook(() => useSettingsFolderIds())
 
@@ -76,9 +77,35 @@ describe('useSettingsFolderIds', () => {
     expect(result.current.folderIds).toBe(null)
   })
 
+  it('keeps the known ids while a refresh loads', () => {
+    mockQueryResult({ fetchStatus: 'loading', lastUpdate: 1 })
+
+    const { result } = renderHook(() => useSettingsFolderIds())
+
+    expect(result.current.folderIds).toEqual(new Set(['settings', 'home']))
+  })
+
+  it('keeps the known ids, with no error, when a refresh fails', () => {
+    mockQueryResult({
+      fetchStatus: 'failed',
+      lastUpdate: 1,
+      lastError: new Error('boom')
+    })
+
+    const { result } = renderHook(() => useSettingsFolderIds())
+
+    expect(result.current.folderIds).toEqual(new Set(['settings', 'home']))
+    expect(result.current.error).toBe(null)
+  })
+
   it('reports a failed load without giving ids', () => {
     const lastError = new Error('boom')
-    mockQueryResult({ fetchStatus: 'failed', data: null, lastError })
+    mockQueryResult({
+      fetchStatus: 'failed',
+      data: null,
+      lastUpdate: null,
+      lastError
+    })
 
     const { result } = renderHook(() => useSettingsFolderIds())
 
