@@ -14,7 +14,8 @@ import { CustomizedIcon } from '@/modules/views/Folder/CustomizedIcon'
 const FolderIcon = ({ file, size }) => {
   const { apps } = usePointerApps({ isUnfiltered: true })
   const app = findManifestAppFolder(file, apps)
-  return app ? (
+  const isAppFolder = app !== null
+  return isAppFolder ? (
     <CustomizedIcon
       appIcon={<AppIcon app={app} className="u-w-1 u-h-1" />}
       size={size}
