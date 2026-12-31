@@ -15,6 +15,7 @@ import {
 import { getEntriesTypeTranslated } from '@/lib/entries'
 import logger from '@/lib/logger'
 import { showModal } from '@/lib/react-cozy-helpers'
+import { getFileNameErrorMessage } from '@/modules/drive/helpers'
 import { getFolderContent, getFolderContentQueries } from '@/modules/selectors'
 import {
   addToUploadQueue,
@@ -469,7 +470,9 @@ export const createFolder = (
       if (err.response && err.response.status === HTTP_CODE_CONFLICT) {
         notifyError(t('alert.folder_name', { folderName: name }))
       } else {
-        notifyError(t('alert.folder_generic'))
+        notifyError(
+          getFileNameErrorMessage(err, name, t) ?? t('alert.folder_generic')
+        )
       }
       throw err
     }

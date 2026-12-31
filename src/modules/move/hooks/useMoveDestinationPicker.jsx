@@ -24,6 +24,7 @@ import {
 import { buildCurrentFolderQuery } from '@/components/FilePicker/queries'
 import { FolderPickerAddFolderItem } from '@/components/FolderPicker/FolderPickerAddFolderItem'
 import { SHARING_TAB_DRIVES, SHARING_TAB_WITH_ME } from '@/constants/config'
+import { getFileNameErrorMessage } from '@/modules/drive/helpers'
 import { MoveDestinationActions } from '@/modules/move/components/MoveDestinationActions'
 
 const MOVE_TO_SECTIONS = [filePickerSections.DRIVE, filePickerSections.SHARINGS]
@@ -165,6 +166,7 @@ export function useMoveDestinationPicker({
   const [isFolderCreationDisplayed, setFolderCreationDisplayed] =
     useState(false)
   const [isCreatingFolder, setCreatingFolder] = useState(false)
+  const [folderNameError, setFolderNameError] = useState(null)
   const [isValidatingDestination, setValidatingDestination] = useState(false)
   const validatingDestinationRef = useRef(false)
   const [confirmationError, setConfirmationError] = useState(null)
@@ -296,6 +298,9 @@ export function useMoveDestinationPicker({
       )
       handleItemsAdded([folder])
       setFolderCreationDisplayed(false)
+    } catch (error) {
+      setFolderNameError(getFileNameErrorMessage(error, name, t))
+      throw error
     } finally {
       setCreatingFolder(false)
     }
@@ -350,7 +355,7 @@ export function useMoveDestinationPicker({
                 afterAbort={handleAbortCreation}
                 onSubmit={handleFolderCreation}
                 inputAriaLabel={t('Move.folderName')}
-                errorMessage={t('Move.folderCreationError')}
+                errorMessage={folderNameError ?? t('Move.folderCreationError')}
                 disableGutters
               />
             ) : null

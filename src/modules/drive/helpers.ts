@@ -39,6 +39,34 @@ export const getErrorMessage = (error: unknown): string => {
   return toErrorWithMessage(error).message
 }
 
+/**
+ * Message naming why cozy-stack-client refused a file or folder name, or
+ * `null` when the error is about something else.
+ */
+export const getFileNameErrorMessage = (
+  error: unknown,
+  fileName: string,
+  t: (key: string, options?: Record<string, string>) => string
+): string | null => {
+  const message = getErrorMessage(error)
+  const illegalCharactersPrefix =
+    'Invalid filename containing illegal character(s): '
+
+  if (message.includes(illegalCharactersPrefix)) {
+    return t('alert.file_name_illegal_characters', {
+      fileName,
+      characters: message.split(illegalCharactersPrefix)[1]
+    })
+  }
+  if (message.includes('Invalid filename:')) {
+    return t('alert.file_name_illegal_name', { fileName })
+  }
+  if (message.includes('Missing name argument')) {
+    return t('alert.file_name_missing')
+  }
+  return null
+}
+
 export const getBlobFromBase64 = (base64: string, mimeString: string): Blob => {
   const byteString = atob(base64)
   const byteNumbers = new Array(byteString.length)
