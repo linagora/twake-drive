@@ -87,9 +87,7 @@ jest.mock('hooks', () => ({
 jest.mock('./usePublicFilesQuery', () => {
   return jest.fn()
 })
-jest.mock('./usePublicWritePermissions', () =>
-  jest.fn().mockReturnValue({ hasWritePermissions: false })
-)
+jest.mock('./usePublicWritePermissions', () => jest.fn())
 jest.mock('components/pushClient', () => ({
   isMacOS: jest.fn(() => false),
   isIOS: jest.fn(() => false),
@@ -118,6 +116,7 @@ describe('Public View', () => {
   // Set default mock return value for useLocation
   beforeEach(() => {
     mockUseBreakpoints.mockReturnValue({ isMobile: false, isDesktop: true })
+    usePublicWritePermissions.mockReturnValue({ hasWritePermissions: false })
 
     mockUseLocation.mockReturnValue({
       pathname: '/folder/123',
@@ -192,7 +191,6 @@ describe('Public View', () => {
     ).toEqual('1234')
   })
 
-  // https://github.com/linagora/twake-drive/issues/4352
   describe('File menu of a link visitor', () => {
     beforeEach(() => {
       // The mobile list renders the rows and their menu without virtualization
