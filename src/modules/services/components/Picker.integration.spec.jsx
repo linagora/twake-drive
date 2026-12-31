@@ -1021,7 +1021,7 @@ describe('PICK intent integration', () => {
     await waitForRow('invoice')
     const breadcrumb = within(screen.getByTestId('file-picker-breadcrumb'))
     expect(
-      breadcrumb.queryByRole('button', { name: 'My Drive' })
+      await breadcrumb.findByRole('button', { name: 'My Drive' })
     ).toBeInTheDocument()
     fireEvent.click(breadcrumb.getByRole('button', { name: 'My Drive' }))
     await waitForRow('projects')
