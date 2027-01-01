@@ -21,9 +21,6 @@ jest.mock(
   'cozy-sharing/dist/hoc/withSharingState',
   () => component => component
 )
-jest.mock('cozy-ui/transpiled/react/Buttons', () => ({ label }) => (
-  <span>{label}</span>
-))
 jest.mock(
   'cozy-ui/transpiled/react/FileInput',
   () =>
@@ -112,5 +109,16 @@ describe('UploadButton', () => {
       'document-drive',
       addItems
     )
+  })
+
+  // https://github.com/linagora/twake-drive/issues/4394
+  it('leaves a disabled button to the disabled colours of the design system', () => {
+    const { getByRole } = setup({ disabled: true })
+
+    const button = getByRole('button', { name: 'Upload' })
+
+    expect(button).toHaveClass('Mui-disabled')
+    expect(button.style.color).toBe('')
+    expect(button.style.backgroundColor).toBe('')
   })
 })
