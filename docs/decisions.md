@@ -478,7 +478,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 ## 2026-12-24, [UX] A click made before the app catalogue loads waits for it
 
 - Decision: with `drive.docs-v2.enabled`, a Docs file or protected pointer clicked while the installed apps are still loading is neither opened nor reported as unavailable. It opens, or tells why it cannot, once the catalogue answers. The click is dropped if the user has moved elsewhere. Every link that goes through `openLink`, favourites included, then shows the same unavailability message as a row of the file list.
-- Decided by: the project owner in the follow-up to Drive #4752, who chose to add the protected pointer fix to this pull request.
+- Decided by: doubleface, [#4752](https://github.com/linagora/twake-drive/pull/4752)
 - Why: before the catalogue answers, "no app opens this document" cannot be told from "not known yet", and reporting it as unavailable was wrong.
 - Scope: `useFileLink`, `FileOpener`, `FileLink`, `FavoriteListItem`. A catalogue that failed to load is treated as before. A protected pointer clicked on a folder row before the sharing data has loaded waits the same way, and nothing is handed over before that data is there; if it fails to load, the click reports the entry as unavailable.
 
@@ -488,6 +488,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-11.
 - Why: the selector engine of jsdom 26 dominated the CPU of the Testing Library queries, and jsdom 31 drops it.
 - Scope: test environment, devDependencies, and the specs that relied on jsdom 26 behaviours.
+
+## 2026-12-24, [Product] Offer Docs creation inside a shared drive
+
+- Decision: Replaces the decision of 2026-12-22, "Hide app document creation in shared drive folders". With `drive.docs-v2.enabled`, a writable folder of a shared drive offers the creation entry of an app. Drive opens the creation URL with the host of the instance that owns the drive as `instance` and the displayed folder as `dirId`. The entry waits for the owner of the drive to be known and for a displayed folder.
+- Decided by: Crash-- (CTO), in the step 5 scoping of the pointer files (linagora/cozy-stack#5750), including a drive owned by another instance than the person's.
+- Why: the app writes the pointer in that folder for the person's own instance, with a fallback to its own folder when the person cannot write there. Drive only says where the document is wanted.
+- Scope: flag off, Drive offers no pointer creation entries in shared drives. The other Add actions are unchanged.
 
 ## 2026-12-30, [UX] Offer organization drives as move destinations
 
@@ -502,3 +509,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
 - Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.
+
+## 2027-01-01, [Product] Offer no app document creation in a shared folder
+
+- Decision: with `drive.docs-v2.enabled`, outside a drive, Drive offers the creation entry of an app only in a folder that no sharing, link, Shared with me or No longer shared exposes, itself or through a parent, and only once the sharings are loaded. A folder received, a folder left in No longer shared, a folder the person shares, a subfolder of any of them and a folder shared by link get no entry. A folder of a drive, a drive the person owns shown in My Drive included, keeps it, as decided on 2026-12-24.
+- Decided by: doubleface, 2027-01-01, [#4752](https://github.com/linagora/twake-drive/pull/4752#issuecomment-8280934272).
+- Why: the stack files the pointer of such a folder in the folder of the app ([`privateFolder`](https://github.com/linagora/cozy-stack/blob/a7bd45d63547f202474ad946eb5a708883477de3/model/pointer/folder.go#L160-L201)), so the document would not be where the person asked for it.
+- Scope: `CreatePointerItems`. A parent that is not in Drive's cache yet counts as unknown, and the entry shows once it is. If the sharings never load, no entry shows outside a drive. The other Add actions are unchanged.

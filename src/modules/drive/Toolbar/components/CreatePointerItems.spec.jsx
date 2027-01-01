@@ -2,13 +2,17 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
-import { createMockClient } from 'cozy-client'
+import { Q, createMockClient } from 'cozy-client'
 import flag from 'cozy-flags'
 
 import CreatePointerItems from './CreatePointerItems'
 import AppLike from 'test/components/AppLike'
 
-import { ROOT_DIR_ID } from '@/constants/config'
+import {
+  NOLONGERSHARED_DIR_ID,
+  ROOT_DIR_ID,
+  SHAREDWITHME_DIR_ID
+} from '@/constants/config'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
 
 jest.mock('@/modules/externalApps/usePointerApps', () => ({
@@ -28,13 +32,67 @@ const boards = {
   ]
 }
 
-const setup = (apps, displayedFolder = null) => {
+const sharing = {
+  _id: 'shared-drive',
+  _type: 'io.cozy.sharings',
+  members: [
+    { status: 'owner', instance: 'https://alice.example.com/' },
+    { status: 'ready', instance: 'https://bob.example.com/' }
+  ]
+}
+
+const boardsOnOwner = {
+  ...boards,
+  pointers: [
+    {
+      ...boards.pointers[0],
+      create: '/#/b/new/?dir_id={dirId}&instance={instance}'
+    }
+  ]
+}
+
+const personalFolder = {
+  _id: 'folder-42',
+  type: 'directory',
+  dir_id: ROOT_DIR_ID
+}
+
+const setup = (
+  apps,
+  displayedFolder = null,
+  sharings = [],
+  { sharingContext = {}, folders = [] } = {}
+) => {
   usePointerApps.mockReturnValue({ apps, loaded: true, failed: false })
+  const client = createMockClient({
+    clientOptions: { uri: window.location.origin },
+    queries: {
+      ...(sharings.length && {
+        'io.cozy.sharings/driveId/shared-drive': {
+          doctype: 'io.cozy.sharings',
+          definition: Q('io.cozy.sharings').getById('shared-drive'),
+          data: sharings
+        }
+      }),
+      ...(folders.length && {
+        folders: {
+          doctype: 'io.cozy.files',
+          definition: Q('io.cozy.files'),
+          data: folders
+        }
+      })
+    }
+  })
+  jest.spyOn(client, 'query')
   render(
     <AppLike
-      client={createMockClient({
-        clientOptions: { uri: window.location.origin }
-      })}
+      client={client}
+      sharingContextValue={{
+        allLoaded: true,
+        byDocId: {},
+        isSharedDrive: () => false,
+        ...sharingContext
+      }}
     >
       <Routes>
         {['/:space?/:driveId?', '/folder/:folderId'].map(path => (
@@ -53,6 +111,7 @@ const setup = (apps, displayedFolder = null) => {
       </Routes>
     </AppLike>
   )
+  return client
 }
 
 describe('CreatePointerItems', () => {
@@ -69,7 +128,7 @@ describe('CreatePointerItems', () => {
 
   it.each([
     ['the root when no folder is displayed', null, ROOT_DIR_ID],
-    ['the displayed subfolder', { _id: 'folder-42' }, 'folder-42']
+    ['the displayed subfolder', personalFolder, 'folder-42']
   ])('opens the creation URL for %s', (_, displayedFolder, expectedDirId) => {
     setup([boards], displayedFolder)
 
@@ -101,6 +160,84 @@ describe('CreatePointerItems', () => {
       expect(window.location.hash).toBe(`#/b/new/?dir_id=${expectedDirId}`)
     }
   )
+
+  // The stack files the pointer of a folder that a sharing or a link exposes in
+  // the folder of the app, not in that folder
+  const sharedBy = kind => ({
+    'folder-42': {
+      sharings: kind === 'link' ? [] : ['sharing-1'],
+      permissions: kind === 'link' ? ['link-1'] : []
+    }
+  })
+  const subfolder = { _id: 'child', type: 'directory', dir_id: 'folder-42' }
+  const topFolder = _id => ({ _id, type: 'directory', dir_id: ROOT_DIR_ID })
+
+  it.each([
+    [
+      'a folder received in Shared with me',
+      { ...personalFolder, dir_id: SHAREDWITHME_DIR_ID },
+      {}
+    ],
+    [
+      'a folder left in No longer shared',
+      { ...personalFolder, dir_id: 'io.cozy.files.no-longer-shared-dir' },
+      {}
+    ],
+    [
+      'a received folder moved out of Shared with me',
+      {
+        ...personalFolder,
+        relationships: {
+          referenced_by: {
+            data: [{ type: 'io.cozy.sharings', id: 'sharing-1' }]
+          }
+        }
+      },
+      {}
+    ],
+    ['a folder the user shares', personalFolder, sharedBy('sharing')],
+    ['a subfolder of a shared folder', subfolder, sharedBy('sharing')],
+    ['a folder shared by link', personalFolder, sharedBy('link')]
+  ])('offers no creation in %s', (_, displayedFolder, byDocId) => {
+    setup([boards], displayedFolder, [], {
+      sharingContext: { byDocId },
+      folders: [
+        personalFolder,
+        topFolder(SHAREDWITHME_DIR_ID),
+        topFolder(NOLONGERSHARED_DIR_ID)
+      ]
+    })
+
+    expect(screen.queryByText('Boards')).toBe(null)
+  })
+
+  it('offers no creation while the sharings load', () => {
+    setup([boards], personalFolder, [], {
+      sharingContext: { allLoaded: false }
+    })
+
+    expect(screen.queryByText('Boards')).toBe(null)
+  })
+
+  it('offers creation in a subfolder that nothing shares', () => {
+    setup([boards], subfolder, [], { folders: [personalFolder] })
+
+    fireEvent.click(screen.getByText('Boards'))
+
+    expect(window.location.hash).toBe('#/b/new/?dir_id=child')
+  })
+
+  it('offers creation in a folder of a drive the user owns, shown in My Drive', () => {
+    setup([boards], subfolder, [], {
+      sharingContext: {
+        byDocId: sharedBy('sharing'),
+        isSharedDrive: id => id === 'folder-42'
+      },
+      folders: [personalFolder]
+    })
+
+    expect(screen.getByText('Boards')).toBeInTheDocument()
+  })
 
   it('hides a creation route outside the configured prefix without hiding valid entries', () => {
     flag.mockReturnValue(window.location.origin + '/workspace/')
@@ -136,22 +273,96 @@ describe('CreatePointerItems', () => {
     expect(screen.getByText('Lists')).toBeInTheDocument()
   })
 
-  it('does not offer document creation in a writable shared drive folder', () => {
+  it('creates in a shared drive folder on the instance that owns the drive', () => {
+    window.location.hash = '#/shareddrive/shared-drive'
+    const [owner, recipient] = sharing.members
+    setup([boardsOnOwner], { _id: 'folder-42' }, [
+      { ...sharing, members: [recipient, owner] }
+    ])
+
+    fireEvent.click(screen.getByText('Boards'))
+
+    expect(window.location.hash).toBe(
+      '#/b/new/?dir_id=folder-42&instance=alice.example.com'
+    )
+  })
+
+  // The folder view shares the query: a refetch failing here would replace it
+  // with an error page
+  it('reads the owner the folder view loaded without fetching the drive again', () => {
+    const client = setup(
+      [boards],
+      { _id: 'folder-42', driveId: 'shared-drive' },
+      [sharing]
+    )
+
+    expect(screen.getByText('Boards')).toBeInTheDocument()
+    expect(
+      client.query.mock.calls.map(([query]) => query.doctype)
+    ).not.toContain('io.cozy.sharings')
+  })
+
+  it.each(['alice.example.com', 'localhost:8080', 'https://'])(
+    'offers no creation in a shared drive whose owner URL is %s',
+    instance => {
+      setup([boards], { _id: 'folder-42', driveId: 'shared-drive' }, [
+        { ...sharing, members: [{ status: 'owner', instance }] }
+      ])
+
+      expect(screen.queryByText('Boards')).toBe(null)
+    }
+  )
+
+  it('does not offer document creation while the shared drive folder is loading', () => {
+    window.location.hash = '#/shareddrive/shared-drive'
+    setup([boards], null, [sharing])
+
+    expect(screen.queryByText('Boards')).toBe(null)
+  })
+
+  it('does not offer creation in a shared drive whose owner is not known yet', () => {
     setup([boards], { _id: 'folder-42', driveId: 'shared-drive' })
 
     expect(screen.queryByText('Boards')).toBe(null)
   })
 
-  it('does not offer document creation while the shared drive folder is loading', () => {
-    window.location.hash = '#/shareddrive/drive-42'
-    setup([boards])
+  it.each([
+    [true, 1],
+    [false, 0]
+  ])(
+    'with drive.docs-v2.enabled %s, offers %s entry of the installed app',
+    (isEnabled, count) => {
+      flag.mockImplementation(name => {
+        if (name === 'boards.client-url') return window.location.origin
+        return name === 'drive.docs-v2.enabled' && isEnabled
+      })
+      const { usePointerApps: useInstalledPointerApps } = jest.requireActual(
+        '@/modules/externalApps/usePointerApps'
+      )
+      usePointerApps.mockImplementation(useInstalledPointerApps)
+      render(
+        <AppLike
+          client={createMockClient({
+            clientOptions: { uri: window.location.origin },
+            queries: {
+              'io.cozy.apps': {
+                doctype: 'io.cozy.apps',
+                definition: Q('io.cozy.apps'),
+                data: [{ ...boards, _id: 'boards', _type: 'io.cozy.apps' }]
+              }
+            }
+          })}
+          sharingContextValue={{ allLoaded: true, byDocId: {} }}
+        >
+          <CreatePointerItems
+            displayedFolder={personalFolder}
+            isReadOnly={false}
+            onClick={jest.fn()}
+          />
+        </AppLike>
+      )
 
-    expect(screen.queryByText('Boards')).toBe(null)
-  })
-
-  it('offers nothing when Drive knows no pointer, as with drive.docs-v2.enabled off', () => {
-    setup([])
-
-    expect(screen.queryByText('Boards')).toBe(null)
-  })
+      expect(screen.queryAllByText('Boards')).toHaveLength(count)
+    }
+  )
 })
