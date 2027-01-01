@@ -73,4 +73,16 @@ describe('parseMarkdown', () => {
       }
     ])
   })
+
+  it('reads deeply nested quotes in a bounded time', () => {
+    const markdown = [80, 70, 60, 50, 40, 30, 20]
+      .map((depth, index) => `${'>'.repeat(depth)} ${'abcdefg'[index]}`)
+      .join('\n')
+
+    const start = performance.now()
+    const blocks = parseMarkdown(markdown)
+
+    expect(performance.now() - start).toBeLessThan(500)
+    expect(blocks).toEqual([paragraph('a b c d e f g')])
+  })
 })
