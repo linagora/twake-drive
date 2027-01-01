@@ -22,6 +22,7 @@ import { joinPath } from '@/lib/path'
 import { isDocsWithoutApp } from '@/modules/externalApps/docsWithoutApp'
 import {
   getProtectedPointerId,
+  isPendingPointerCopy,
   isProtectedPointer,
   pointerAppOf,
   pointerOpenURLOf
@@ -144,6 +145,7 @@ const useFileLink = (
   const cozyUrl = client?.getStackClient().uri as string
 
   const protectedPointer = isProtectedPointer(file)
+  const isPendingCopy = isPendingPointerCopy(file)
   const folderId = matchPath('/folder/:folderId', pathname)?.params.folderId
   const personalFolderId = useContext(PersonalFolderContext)
   const isOwnFolderRow =
@@ -164,12 +166,13 @@ const useFileLink = (
     driveRoute?.driveId === file.driveId &&
     driveRoute?.folderId === file.dir_id
   const canOpenProtectedPointer =
-    isDriveFolderRow ||
-    (isOwnFolderRow &&
-      folderId === personalFolderId &&
-      sharingContext?.allLoaded === true &&
-      sharingContext.isOwner?.(folderId) === true &&
-      sharingContext.isOwner?.(file._id) === true)
+    !isPendingCopy &&
+    (isDriveFolderRow ||
+      (isOwnFolderRow &&
+        folderId === personalFolderId &&
+        sharingContext?.allLoaded === true &&
+        sharingContext.isOwner?.(folderId) === true &&
+        sharingContext.isOwner?.(file._id) === true))
   const type = protectedPointer
     ? null
     : computeFileType(file, {
@@ -201,6 +204,7 @@ const useFileLink = (
   // Until the sharing data is there, nothing says whether the folder is owned
   const isAwaitingSharing =
     protectedPointer &&
+    !isPendingCopy &&
     isOwnFolderRow &&
     Boolean(flag('drive.docs-v2.enabled')) &&
     sharingContext?.allLoaded === false
@@ -315,9 +319,11 @@ const useFileLink = (
       if (unavailable) {
         showAlert({
           message: t(
-            hasGenericUnavailability
-              ? 'FileOpenerExternal.unavailable'
-              : 'Files.pointer.unavailable'
+            isPendingCopy
+              ? 'Files.pointer.copying'
+              : hasGenericUnavailability
+                ? 'FileOpenerExternal.unavailable'
+                : 'Files.pointer.unavailable'
           ),
           severity: 'secondary'
         })
@@ -345,6 +351,7 @@ const useFileLink = (
       pathname,
       search,
       unavailable,
+      isPendingCopy,
       hasGenericUnavailability,
       showAlert,
       t

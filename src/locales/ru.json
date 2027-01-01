@@ -151,6 +151,7 @@
   },
   "Files": {
     "pointer": {
+      "copying": "Идёт копирование",
       "unavailable": "Этот документ открывается в Twake Docs с учётной записью Twake Workplace."
     },
     "share": {
