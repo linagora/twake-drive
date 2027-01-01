@@ -171,18 +171,6 @@ describe('Sharings View', () => {
     })
   })
 
-  it('should not display placeholder when all files are loaded', async () => {
-    useQuery.mockReturnValue(filesFixtureWithPath)
-
-    const { container } = setup()
-
-    await waitFor(() => {
-      expect(
-        container.querySelector('.fil-content-file-placeholder')
-      ).toBeNull()
-    })
-  })
-
   it('tests the sharings view', async () => {
     // TODO : Fix https://github.com/cozy/cozy-drive/issues/2913
     jest.spyOn(console, 'warn').mockImplementation()

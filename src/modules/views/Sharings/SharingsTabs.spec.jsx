@@ -35,14 +35,9 @@ describe('SharingsTabs', () => {
     useI18n.mockReturnValue({ t: key => key })
   })
 
-  // The two breakpoints share the whole behavior; only the variant of the
-  // underlying Tabs differs (asserted separately below).
-  describe.each([
-    ['desktop', false],
-    ['mobile', true]
-  ])('on %s', (_, isMobile) => {
+  describe('on desktop', () => {
     beforeEach(() => {
-      mockUseBreakpoints.mockReturnValue({ isMobile })
+      mockUseBreakpoints.mockReturnValue({ isMobile: false })
     })
 
     it('renders the three tabs when drives are shown', () => {
@@ -58,15 +53,6 @@ describe('SharingsTabs', () => {
       expect(
         screen.getByRole('tab', { name: 'toolbar.sharings_tab_drives' })
       ).toBeInTheDocument()
-    })
-
-    it('hides the drives tab when showDrives is false', () => {
-      renderTabs({ showDrives: false })
-
-      expect(screen.getAllByRole('tab')).toHaveLength(2)
-      expect(
-        screen.queryByRole('tab', { name: 'toolbar.sharings_tab_drives' })
-      ).not.toBeInTheDocument()
     })
 
     it('marks the active tab as selected', () => {

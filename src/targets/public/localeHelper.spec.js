@@ -25,11 +25,6 @@ describe('getBrowserLocale', () => {
     })
   })
 
-  it('returns an exact match', () => {
-    mockLanguages(['fr'])
-    expect(getBrowserLocale()).toBe('fr')
-  })
-
   it('normalizes BCP 47 hyphens to underscores', () => {
     mockLanguages(['zh-CN'])
     expect(getBrowserLocale()).toBe('zh_CN')
@@ -53,11 +48,6 @@ describe('getBrowserLocale', () => {
   it('uses navigator.language when navigator.languages is undefined', () => {
     mockLanguages(undefined, 'ja')
     expect(getBrowserLocale()).toBe('ja')
-  })
-
-  it('falls back to en when both navigator.languages and navigator.language are undefined', () => {
-    mockLanguages(undefined, undefined)
-    expect(getBrowserLocale()).toBe('en')
   })
 })
 

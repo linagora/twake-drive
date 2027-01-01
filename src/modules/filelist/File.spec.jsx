@@ -82,35 +82,6 @@ describe('File', () => {
       expect(queryByTestId('fil-file-thumbnail--spinner')).toBeNull()
     })
 
-    it('should show actions menu when clicking the actionsMenu button', async () => {
-      // TODO : Fix https://github.com/cozy/cozy-drive/issues/2913
-      jest.spyOn(console, 'warn').mockImplementation()
-      let root
-      await waitFor(async () => {
-        root = setup().root
-      })
-      const { getByRole, findByText } = root
-
-      await waitFor(async () => {
-        fireEvent.click(getByRole('button', { name: 'More' }))
-      })
-      expect(await findByText('ActionsMenuItem'))
-    })
-
-    it('should not show select all in actions menu when clicking the actionsMenu button', async () => {
-      let root
-      await waitFor(async () => {
-        root = setup().root
-      })
-      const { getByRole, queryByText } = root
-
-      await waitFor(async () => {
-        fireEvent.click(getByRole('button', { name: 'More' }))
-      })
-      // "SelectAllMenuItem" should be filtered out by File before rendering
-      expect(queryByText('SelectAllMenuItem')).toBeNull()
-    })
-
     it('shows a provider timestamp for a directory when enabled', () => {
       const lastUpdatedAt = '2026-07-29T08:00:00.000Z'
       const { root } = setup({

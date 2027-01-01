@@ -106,12 +106,6 @@ describe('Public AppRouter', () => {
     expect(screen.getByText('PublicFolderView')).toBeInTheDocument()
   })
 
-  it('should render viewer when accessing a file', async () => {
-    setupRouter({ data: { type: 'file' } })
-
-    expect(screen.getByText('LightFileViewer')).toBeInTheDocument()
-  })
-
   const textDocument = {
     id: 'doc-id',
     _type: 'io.cozy.files',

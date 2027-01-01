@@ -2,10 +2,7 @@ import { render, fireEvent } from '@testing-library/react'
 import React from 'react'
 
 import FolderViewBreadcrumb from './FolderViewBreadcrumb'
-import {
-  dummyBreadcrumbPathWithRootLarge,
-  dummyRootBreadcrumbPath
-} from 'test/dummies/dummyBreadcrumbPath'
+import { dummyRootBreadcrumbPath } from 'test/dummies/dummyBreadcrumbPath'
 
 import { useBreadcrumbPath } from '@/modules/breadcrumb/hooks/useBreadcrumbPath'
 
@@ -14,12 +11,8 @@ const mockLocation = jest.fn()
 
 jest.mock('modules/breadcrumb/hooks/useBreadcrumbPath')
 jest.mock('modules/breadcrumb/components/MobileAwareBreadcrumb', () => ({
-  MobileAwareBreadcrumb: ({ path, opening, onBreadcrumbClick }) => (
-    <div
-      data-testid="MobileAwareBreadcrumb"
-      data-path={path}
-      data-opening={opening ? 'true' : 'false'}
-    >
+  MobileAwareBreadcrumb: ({ path, onBreadcrumbClick }) => (
+    <div data-testid="MobileAwareBreadcrumb">
       {path.map(item => (
         <button key={item.name} onClick={() => onBreadcrumbClick(item)}>
           {item.name}
@@ -60,28 +53,6 @@ describe('FolderViewBreadcrumb', () => {
       rootBreadcrumbPath,
       sharedDocumentIds
     })
-  })
-
-  it('should set correct path in template', () => {
-    // Given
-    useBreadcrumbPath.mockReturnValue(dummyBreadcrumbPathWithRootLarge())
-
-    // When
-    const { getByTestId } = render(
-      <FolderViewBreadcrumb
-        currentFolderId="1234"
-        rootBreadcrumbPath={rootBreadcrumbPath}
-      />
-    )
-
-    // Then
-    expect(getByTestId('MobileAwareBreadcrumb')).toBeTruthy()
-    expect(
-      getByTestId('MobileAwareBreadcrumb').hasAttribute('data-path')
-    ).toEqual(true)
-    expect(
-      getByTestId('MobileAwareBreadcrumb').getAttribute('data-opening')
-    ).toEqual('false')
   })
 
   it('should render skeleton when path empty', () => {

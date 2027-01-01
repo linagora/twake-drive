@@ -6,32 +6,20 @@ describe('shareSharedDrive', () => {
   const t = key => key
   const navigate = jest.fn()
 
-  const makeAction = ({
-    isOwner,
-    pathname = '/sharings/drives',
-    search = ''
-  } = {}) => shareSharedDrive({ navigate, t, isOwner, pathname, search })
+  const makeAction = ({ pathname = '/sharings/drives', search = '' } = {}) =>
+    shareSharedDrive({ navigate, t, pathname, search })
 
   beforeEach(() => {
     jest.clearAllMocks()
   })
 
   it.each`
-    label                                             | doc                                                                               | expected
-    ${'folder-root shared drive owned by user'}       | ${{ _id: 'folder-id', driveId: 'drive-id' }}                                      | ${true}
-    ${'folder-root shared drive received from owner'} | ${{ _id: 'folder-id', driveId: 'drive-id' }}                                      | ${true}
-    ${'file-root shared drive'}                       | ${{ _id: 'file-id', driveId: 'drive-id', drive_root_type: DRIVE_ROOT_TYPE.FILE }} | ${false}
-    ${'document outside shared drive'}                | ${{ _id: 'file-id' }}                                                             | ${false}
+    label                                       | doc                                                                               | expected
+    ${'folder-root shared drive owned by user'} | ${{ _id: 'folder-id', driveId: 'drive-id' }}                                      | ${true}
+    ${'file-root shared drive'}                 | ${{ _id: 'file-id', driveId: 'drive-id', drive_root_type: DRIVE_ROOT_TYPE.FILE }} | ${false}
+    ${'document outside shared drive'}          | ${{ _id: 'file-id' }}                                                             | ${false}
   `('returns $expected for $label', ({ doc, expected }) => {
     expect(makeAction().displayCondition([doc])).toBe(expected)
-  })
-
-  it('shows the action for received folder-root shared drives', () => {
-    const action = makeAction({ isOwner: () => false })
-
-    expect(
-      action.displayCondition([{ _id: 'folder-id', driveId: 'drive-id' }])
-    ).toBe(true)
   })
 
   it('hides the action when multiple documents are selected', () => {

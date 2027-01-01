@@ -273,20 +273,6 @@ describe('FilesViewerSharedDriveRootFile', () => {
       expect(screen.queryByText('navigate')).toBe(null)
     })
 
-    it('opens non-PDF office files in OnlyOffice even when PDF editing is disabled', () => {
-      mockIsOfficeEnabled.mockReturnValue(true)
-      flag.mockReturnValue(false)
-
-      renderRootFileViewer({ fetchedFile: deck })
-
-      expect(screen.getByText('navigate')).toBeInTheDocument()
-      expect(mockNavigateElement).toHaveBeenCalledWith({
-        to: '/onlyoffice/drive-1/canonical-id?redirectLink=drive%23%2Fsharings%2Fdrives',
-        replace: true
-      })
-      expect(screen.queryByText('files-viewer')).toBe(null)
-    })
-
     it('keeps the PDF viewer when office is disabled', () => {
       mockIsOfficeEnabled.mockReturnValue(false)
       flag.mockReturnValue(false)

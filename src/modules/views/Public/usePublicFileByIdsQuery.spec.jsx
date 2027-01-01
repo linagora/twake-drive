@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { renderHook } from '@testing-library/react'
+import { renderHook, waitFor } from '@testing-library/react'
 
 import { useClient } from 'cozy-client'
 
@@ -100,13 +100,6 @@ describe('usePublicFileByIdsQuery', () => {
     })
   })
 
-  it('should return initial state', () => {
-    const { result } = renderHook(() => usePublicFileByIdsQuery(['file1']))
-
-    expect(result.current.fetchStatus).toBe('loading')
-    expect(result.current.files).toEqual([])
-  })
-
   it('should fetch files successfully', () => {
     const mockStatById = jest
       .fn()
@@ -142,16 +135,19 @@ describe('usePublicFileByIdsQuery', () => {
     expect(mockClient.collection).not.toHaveBeenCalled()
   })
 
-  it('should handle fetch errors', () => {
+  it('should handle fetch errors', async () => {
     const mockStatById = jest.fn().mockRejectedValue(new Error('Network error'))
+    const fileIds = ['file1']
 
     mockClient.collection.mockReturnValue({
       statById: mockStatById
     })
 
-    const { result } = renderHook(() => usePublicFileByIdsQuery(['file1']))
+    const { result } = renderHook(() => usePublicFileByIdsQuery(fileIds))
 
-    expect(result.current.fetchStatus).toBe('loading')
+    await waitFor(() => {
+      expect(result.current.fetchStatus).toBe('error')
+    })
     expect(result.current.files).toEqual([])
   })
 

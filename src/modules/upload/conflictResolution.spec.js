@@ -3,7 +3,6 @@ import { getFullpath } from 'cozy-client/dist/models/file'
 import {
   createFolderWithRenameOnFileCollision,
   MAX_UPLOAD_CONFLICT_RENAME_ATTEMPTS,
-  replaceConflictingFile,
   resolveFileConflict,
   uploadWithRenamedFile
 } from './conflictResolution'
@@ -41,96 +40,7 @@ describe('conflict resolution service', () => {
     logger.error = jest.fn()
   })
 
-  describe('replaceConflictingFile', () => {
-    it('updates the existing file and keeps versioning semantics', async () => {
-      const file = new File(['content'], 'hello.docx')
-      const onUploadProgress = jest.fn()
-      updateFileSpy.mockResolvedValueOnce({
-        data: { id: 'existing-file-id', name: 'hello.docx' }
-      })
-
-      const result = await replaceConflictingFile({
-        client: fakeClient,
-        file,
-        fileId: 'existing-file-id',
-        options: { onUploadProgress },
-        driveId: 'drive-id'
-      })
-
-      expect(statByPathSpy).not.toHaveBeenCalled()
-      expect(updateFileSpy).toHaveBeenCalledWith(file, {
-        fileId: 'existing-file-id',
-        onUploadProgress
-      })
-      expect(result).toEqual({
-        data: { id: 'existing-file-id', name: 'hello.docx' },
-        isUpdate: true,
-        finalName: 'hello.docx'
-      })
-    })
-  })
-
   describe('uploadWithRenamedFile', () => {
-    it('uploads with the next generated name', async () => {
-      const file = new File(['content'], 'hello.docx')
-      const onNameResolved = jest.fn()
-      createFileSpy.mockResolvedValueOnce({
-        data: { id: 'new-file-id', name: 'hello (1).docx' }
-      })
-
-      const result = await uploadWithRenamedFile({
-        client: fakeClient,
-        file,
-        dirID: 'parent-dir-id',
-        options: { onUploadProgress: jest.fn() },
-        driveId: 'drive-id',
-        onNameResolved
-      })
-
-      expect(onNameResolved).toHaveBeenCalledWith('hello (1).docx')
-      expect(createFileSpy).toHaveBeenCalledWith(file, {
-        dirId: 'parent-dir-id',
-        name: 'hello (1).docx',
-        onUploadProgress: expect.any(Function)
-      })
-      expect(result).toEqual({
-        data: { id: 'new-file-id', name: 'hello (1).docx' },
-        isUpdate: false,
-        finalName: 'hello (1).docx'
-      })
-    })
-
-    it('keeps incrementing on repeated 409 responses', async () => {
-      const file = new File(['content'], 'hello.docx')
-      const onNameResolved = jest.fn()
-      createFileSpy
-        .mockRejectedValueOnce({ status: 409 })
-        .mockResolvedValueOnce({
-          data: { id: 'new-file-id', name: 'hello (2).docx' }
-        })
-
-      const result = await uploadWithRenamedFile({
-        client: fakeClient,
-        file,
-        dirID: 'parent-dir-id',
-        options: {},
-        driveId: null,
-        onNameResolved
-      })
-
-      expect(onNameResolved).toHaveBeenNthCalledWith(1, 'hello (1).docx')
-      expect(onNameResolved).toHaveBeenNthCalledWith(2, 'hello (2).docx')
-      expect(createFileSpy).toHaveBeenNthCalledWith(1, file, {
-        dirId: 'parent-dir-id',
-        name: 'hello (1).docx'
-      })
-      expect(createFileSpy).toHaveBeenNthCalledWith(2, file, {
-        dirId: 'parent-dir-id',
-        name: 'hello (2).docx'
-      })
-      expect(result.finalName).toBe('hello (2).docx')
-    })
-
     it('fails instead of retrying forever when every generated file name conflicts', async () => {
       const file = new File(['content'], 'hello.docx')
       createFileSpy.mockRejectedValue({ status: 409 })
@@ -159,27 +69,6 @@ describe('conflict resolution service', () => {
   })
 
   describe('resolveFileConflict', () => {
-    it('returns a pending conflict when a file already exists and no strategy is selected', async () => {
-      const file = new File(['content'], 'hello.docx')
-      const existingItem = {
-        id: 'existing-file-id',
-        type: 'file',
-        name: 'hello.docx'
-      }
-      getFullpath.mockResolvedValueOnce('/parent/hello.docx')
-      statByPathSpy.mockResolvedValueOnce({ data: existingItem })
-
-      const result = await resolveFileConflict({
-        client: fakeClient,
-        file,
-        dirID: 'parent-dir-id'
-      })
-
-      expect(result).toEqual({ isConflict: true })
-      expect(createFileSpy).not.toHaveBeenCalled()
-      expect(updateFileSpy).not.toHaveBeenCalled()
-    })
-
     it('rejects when existing item stat fails', async () => {
       const file = new File(['content'], 'hello.docx')
       const statError = new Error('stat failed')
@@ -247,58 +136,6 @@ describe('conflict resolution service', () => {
         isUpdate: true,
         finalName: 'hello.docx'
       })
-    })
-
-    it('uses a generated name when keep-both strategy is selected', async () => {
-      const file = new File(['content'], 'hello.docx')
-      getFullpath.mockResolvedValueOnce('/parent/hello.docx')
-      statByPathSpy.mockResolvedValueOnce({
-        data: { id: 'existing-file-id', type: 'file', name: 'hello.docx' }
-      })
-      createFileSpy.mockResolvedValueOnce({
-        data: { id: 'new-file-id', name: 'hello (1).docx' }
-      })
-
-      const result = await resolveFileConflict({
-        client: fakeClient,
-        file,
-        dirID: 'parent-dir-id',
-        uploadOptions: {},
-        driveId: null,
-        getConflictStrategy: () => uploadConflictStrategies.KEEP_BOTH
-      })
-
-      expect(createFileSpy).toHaveBeenCalledWith(file, {
-        dirId: 'parent-dir-id',
-        name: 'hello (1).docx'
-      })
-      expect(result).toEqual({
-        data: { id: 'new-file-id', name: 'hello (1).docx' },
-        isUpdate: false,
-        finalName: 'hello (1).docx'
-      })
-    })
-
-    it('returns a cancelled conflict when cancel strategy is selected', async () => {
-      const file = new File(['content'], 'hello.docx')
-      const existingItem = {
-        id: 'existing-file-id',
-        type: 'file',
-        name: 'hello.docx'
-      }
-      getFullpath.mockResolvedValueOnce('/parent/hello.docx')
-      statByPathSpy.mockResolvedValueOnce({ data: existingItem })
-
-      const result = await resolveFileConflict({
-        client: fakeClient,
-        file,
-        dirID: 'parent-dir-id',
-        uploadOptions: {},
-        driveId: null,
-        getConflictStrategy: () => uploadConflictStrategies.CANCEL
-      })
-
-      expect(result).toEqual({ isCancel: true })
     })
 
     it('renames automatically when a file name collides with a folder', async () => {

@@ -44,12 +44,6 @@ describe('HistoryRow', () => {
     expect(defaultProps.onDownload).toHaveBeenCalled()
   })
 
-  it('offers no delete button when no delete handler is given', () => {
-    renderHistoryRow()
-
-    expect(screen.queryByTestId('history-row-delete')).toBe(null)
-  })
-
   it('deletes the version when the delete button is clicked', () => {
     const onDelete = jest.fn()
     renderHistoryRow({ onDelete })

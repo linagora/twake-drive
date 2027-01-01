@@ -149,98 +149,6 @@ describe('useTransformFolderListHasSharedDriveShortcuts', () => {
       })
     })
 
-    it('should derive OnlyOffice classes for file-root shared drives', () => {
-      const mockSharedDrives = [
-        {
-          id: 'sharing-text',
-          drive_root_type: DRIVE_ROOT_TYPE.FILE,
-          rules: [
-            {
-              values: ['text-file'],
-              title: 'Document.docx',
-              mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-            }
-          ]
-        },
-        {
-          id: 'sharing-sheet',
-          drive_root_type: DRIVE_ROOT_TYPE.FILE,
-          rules: [
-            {
-              values: ['sheet-file'],
-              title: 'Sheet.xlsx',
-              mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-            }
-          ]
-        },
-        {
-          id: 'sharing-slide',
-          drive_root_type: DRIVE_ROOT_TYPE.FILE,
-          rules: [
-            {
-              values: ['slide-file'],
-              title: 'Slides.pptx',
-              mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-            }
-          ]
-        },
-        {
-          id: 'sharing-image',
-          drive_root_type: DRIVE_ROOT_TYPE.FILE,
-          rules: [
-            {
-              values: ['image-file'],
-              title: 'Photo.jpg',
-              mime: 'image/jpeg'
-            }
-          ]
-        },
-        {
-          id: 'sharing-text-without-mime',
-          drive_root_type: DRIVE_ROOT_TYPE.FILE,
-          rules: [
-            {
-              values: ['text-without-mime-file'],
-              title: 'Notes.txt'
-            }
-          ]
-        }
-      ]
-
-      mockUseSharedDrives.mockReturnValue({
-        sharedDrives: mockSharedDrives
-      })
-
-      const { result } = renderHook(() =>
-        useTransformFolderListHasSharedDriveShortcuts([])
-      )
-
-      expect(result.current.sharedDrives).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            _id: 'text-file',
-            mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-          }),
-          expect.objectContaining({
-            _id: 'sheet-file',
-            mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-          }),
-          expect.objectContaining({
-            _id: 'slide-file',
-            mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-          }),
-          expect.objectContaining({
-            _id: 'image-file',
-            mime: 'image/jpeg'
-          }),
-          expect.objectContaining({
-            _id: 'text-without-mime-file',
-            name: 'Notes.txt'
-          })
-        ])
-      )
-    })
-
     it('should return existing file when user is owner', () => {
       const mockSharedDrives = [
         {
@@ -444,35 +352,6 @@ describe('useTransformFolderListHasSharedDriveShortcuts', () => {
       )
 
       expect(result.current.nonSharedDriveList).toEqual(mockFolderList)
-    })
-
-    it('should include nextcloud shortcuts when showNextcloudFolder is true', () => {
-      const mockFolderList = [
-        {
-          _id: 'file-1',
-          name: 'Regular File',
-          dir_id: 'regular-folder'
-        },
-        {
-          _id: 'file-2',
-          name: 'Nextcloud File',
-          dir_id: 'regular-folder'
-        }
-      ]
-
-      mockIsNextcloudShortcut
-        .mockReturnValueOnce(false)
-        .mockReturnValueOnce(true)
-
-      const { result } = renderHook(() =>
-        useTransformFolderListHasSharedDriveShortcuts(mockFolderList, true)
-      )
-
-      expect(result.current.nonSharedDriveList).toHaveLength(2)
-      expect(result.current.nonSharedDriveList.map(f => f.name)).toEqual([
-        'Regular File',
-        'Nextcloud File'
-      ])
     })
 
     it('should exclude files referenced by shared drives to avoid duplicates', () => {

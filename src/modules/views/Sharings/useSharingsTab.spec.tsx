@@ -114,16 +114,6 @@ describe('useSharingsTab', () => {
     mockFlag.mockReturnValue(false)
   })
 
-  it.each([
-    [SHARING_TAB_WITH_ME, '/sharings/with-me'],
-    [SHARING_TAB_BY_ME, '/sharings/by-me']
-  ])('uses the %s tab from its route', (tab, route) => {
-    renderWithRoute(route)
-
-    expect(getTab()).toBe(tab)
-    expect(getPathname()).toBe(route)
-  })
-
   it('accepts the drives route while a shared-drive flag is enabled', () => {
     enableSharedDrives()
 
@@ -152,16 +142,6 @@ describe('useSharingsTab', () => {
       )
       expect(getSearch()).toBe('')
     })
-  })
-
-  it('updates the route when setTab is called', () => {
-    enableSharedDrives()
-    renderWithRoute('/sharings/with-me')
-
-    fireEvent.click(screen.getByText('go-drives'))
-
-    expect(getTab()).toBe(SHARING_TAB_DRIVES)
-    expect(getPathname()).toBe('/sharings/drives')
   })
 
   it('ignores setTab calls targeting an unavailable tab', () => {

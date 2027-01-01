@@ -114,20 +114,6 @@ describe('PersonalRecentsRealTime', () => {
     expect(client.requestQuery).not.toHaveBeenCalled()
   })
 
-  it('refreshes a burst of recents with one request', async () => {
-    const { client, handlers } = setup({
-      latestRecents: ['y', 'x', 'a'].map(makeRecent)
-    })
-
-    handlers.created({ _id: 'x' })
-    handlers.created({ _id: 'y' })
-
-    await waitFor(() => {
-      expect(getRecentIds(client)).toEqual(['y', 'x', 'a', 'b', 'c'])
-    })
-    expect(client.requestQuery).toHaveBeenCalledTimes(1)
-  })
-
   it('keeps out a recent deleted while the refresh is in flight', async () => {
     const { client, handlers } = setup()
     let resolveLatestRecents

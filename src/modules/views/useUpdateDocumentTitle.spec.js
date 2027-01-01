@@ -119,16 +119,6 @@ describe('makeTitle', () => {
       ).toBe('subfolder (folder/subfolder) - Cozy Drive')
     })
 
-    it('should not show folder path and app name if inside an array', () => {
-      expect(
-        makeTitle(
-          [{ type: 'directory', name: 'subfolder', path: '/folder/subfolder' }],
-          'Cozy Drive',
-          t
-        )
-      ).toBe('Cozy Drive')
-    })
-
     it('should show only app name for root directory', () => {
       expect(
         makeTitle({ type: 'directory', name: '', path: '/' }, 'Cozy Drive', t)

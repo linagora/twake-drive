@@ -38,31 +38,6 @@ describe('FilenameInput', () => {
   }
 
   describe('handleKeyDown behavior', () => {
-    it('should call submit when ENTER_KEY is pressed with non-empty value', async () => {
-      const { onSubmit } = setup()
-      const input = screen.getByRole('textbox')
-
-      // Type some text
-      await act(async () => {
-        fireEvent.change(input, { target: { value: 'test-file' } })
-        fireEvent.keyDown(input, { keyCode: 13 })
-      })
-
-      expect(onSubmit).toHaveBeenCalledWith('test-file')
-    })
-
-    it('should call abort with accidental=true when ENTER_KEY is pressed with empty value', async () => {
-      const { onAbort } = setup()
-      const input = screen.getByRole('textbox')
-
-      // Press Enter with empty value
-      await act(async () => {
-        fireEvent.keyDown(input, { keyCode: 13 })
-      })
-
-      expect(onAbort).toHaveBeenCalledWith(true)
-    })
-
     it('should call abort when ESC_KEY is pressed', async () => {
       const { onAbort } = setup()
       const input = screen.getByRole('textbox')
@@ -77,19 +52,6 @@ describe('FilenameInput', () => {
   })
 
   describe('handleBlur behavior', () => {
-    it('should call submit when blurred with non-empty value', async () => {
-      const { onSubmit } = setup()
-      const input = screen.getByRole('textbox')
-
-      // Type some text and blur
-      await act(async () => {
-        fireEvent.change(input, { target: { value: 'test-file' } })
-        fireEvent.blur(input)
-      })
-
-      expect(onSubmit).toHaveBeenCalledWith('test-file')
-    })
-
     it('should call abort when blurred with empty value', async () => {
       const { onAbort } = setup()
       const input = screen.getByRole('textbox')

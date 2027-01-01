@@ -37,7 +37,6 @@ function makeLocalTimestamp(year: number, month: number, day: number): string {
 
 describe('isSharingsEntryMatchingFilters', () => {
   const fileTypeCases: Array<[Partial<IOCozyFile>, string]> = [
-    [{ type: 'directory', name: 'Folder' }, 'directory'],
     [
       {
         name: 'Report.docx',

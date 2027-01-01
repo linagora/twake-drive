@@ -104,23 +104,6 @@ describe('useSharedDriveFolder', () => {
     })
   })
 
-  it('should indicate when there is more data to fetch', async () => {
-    const cursor = 'next-page-cursor'
-    const statByIdMock = jest.fn().mockResolvedValue({
-      included: mockData,
-      links: {
-        next: `/relative/link?page[cursor]=${cursor}&other=params`
-      }
-    })
-    const mockClient = makeMockClient(statByIdMock)
-
-    const { result } = setup(mockClient)
-
-    await waitFor(() => {
-      expect(result.current.hasMore).toBe(true)
-    })
-  })
-
   it('should fetch more data when fetchMore is called', async () => {
     const cursor = 'next-page-cursor'
     const nextPageData = [

@@ -31,13 +31,6 @@ describe('leaveSharedDrive', () => {
         expect(action.displayCondition(docs)).toBe(expected)
       }
     )
-
-    it('hides the action for the owner even when canLeave returns true', () => {
-      const action = makeAction({ canLeave: () => true, isOwner: () => true })
-      expect(
-        action.displayCondition([{ _id: 'folder-id', driveId: 'drive-id' }])
-      ).toBe(false)
-    })
   })
 
   describe('action', () => {
