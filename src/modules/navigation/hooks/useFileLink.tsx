@@ -34,13 +34,21 @@ import {
   type InstanceOptionsClient
 } from '@/modules/navigation/hooks/helpers'
 import { usePublicContext } from '@/modules/public/PublicProvider'
-import { getFolderPath } from '@/modules/routeUtils'
+import { getFolderPath, isSpacePath } from '@/modules/routeUtils'
 import { isExcalidrawEnabled as computeExcalidrawEnabled } from '@/modules/views/Excalidraw/helpers'
 import {
   isOfficeEnabled as computeOfficeEnabled,
   isDirectPdfOpenEnabled
 } from '@/modules/views/OnlyOffice/helpers'
 import { isPdf } from '@/modules/views/Pdf/helpers'
+
+// The routes of AppRoute that list a shared drive folder, anchored at the root so
+// that a modal route nested under another view (/recent/shareddrive/…/move) is not one
+const SHARED_DRIVE_FOLDER_ROUTES = [
+  '/shareddrive/:driveId/:folderId',
+  '/sharings/:tab/shareddrive/:driveId/:folderId',
+  '/embed/sharings/:driveId/:folderId'
+]
 
 export interface LinkResult {
   app: string
@@ -144,12 +152,24 @@ const useFileLink = (
     !file.driveId &&
     folderId != null &&
     folderId === file.dir_id
+  // A row of the shared drive folder being browsed: its members open it, the
+  // app of the document decides what they may do
+  const driveRoute = SHARED_DRIVE_FOLDER_ROUTES.map(
+    path => matchPath({ path, end: false }, pathname)?.params
+  ).find(Boolean)
+  const isDriveFolderRow =
+    fromFolderRow &&
+    !isPublic &&
+    Boolean(file.driveId) &&
+    driveRoute?.driveId === file.driveId &&
+    driveRoute?.folderId === file.dir_id
   const canOpenProtectedPointer =
-    isOwnFolderRow &&
-    folderId === personalFolderId &&
-    sharingContext?.allLoaded === true &&
-    sharingContext.isOwner?.(folderId) === true &&
-    sharingContext.isOwner?.(file._id) === true
+    isDriveFolderRow ||
+    (isOwnFolderRow &&
+      folderId === personalFolderId &&
+      sharingContext?.allLoaded === true &&
+      sharingContext.isOwner?.(folderId) === true &&
+      sharingContext.isOwner?.(file._id) === true)
   const type = protectedPointer
     ? null
     : computeFileType(file, {
@@ -218,10 +238,13 @@ const useFileLink = (
           isOwner: isSharingsOwner
         })
 
+  // In the Space frame, twake-embed opens a link to another origin in a new tab
+  // before the row handler runs, unless the link already targets one
+  const isLeavingSpace = pointerHref !== null && Boolean(isSpacePath(pathname))
   const shouldBeOpenedInNewTab =
     !isPointerAmbiguous &&
     !isPending &&
-    (type === 'shortcut' || type === 'nextcloud-file')
+    (type === 'shortcut' || type === 'nextcloud-file' || isLeavingSpace)
 
   const currentURL = new URL(window.location.href)
   const currentPathname = currentURL.pathname
