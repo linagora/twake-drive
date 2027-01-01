@@ -1,8 +1,8 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
-import { createMockClient } from 'cozy-client'
+import CozyClient, { createMockClient } from 'cozy-client'
 
 import { TrashFolderView } from './TrashFolderView'
 import AppLike from 'test/components/AppLike'
@@ -43,7 +43,9 @@ jest.mock('@/modules/trash/components/TrashBreadcrumb', () => ({
   TrashBreadcrumb: () => null
 }))
 jest.mock('@/modules/trash/components/TrashToolbar', () => ({
-  TrashToolbar: () => <div data-testid="trash-toolbar" />
+  TrashToolbar: ({ isTrashEmpty }) => (
+    <div data-testid="trash-toolbar" data-empty={String(isTrashEmpty)} />
+  )
 }))
 jest.mock('@/modules/filelist/FileListRowsPlaceholder', () => () => (
   <div data-testid="trash-loading" />
@@ -99,7 +101,8 @@ describe('TrashFolderView redirection', () => {
       folderId = displayedFolder?.id ?? 'pending-id',
       childPath = '',
       isLoading = false,
-      isNotFound = false
+      isNotFound = false,
+      isQueryStubbed = true
     } = {}
   ) => {
     useCurrentFolderId.mockReturnValue(folderId)
@@ -111,7 +114,9 @@ describe('TrashFolderView redirection', () => {
     window.location.hash = `#/trash/${folderId}${childPath}`
     const { store, client } = setupStoreAndClient()
     client.plugins.realtime = { subscribe: jest.fn(), unsubscribe: jest.fn() }
-    client.query = jest.fn().mockReturnValue({ data: [] })
+    if (isQueryStubbed) {
+      client.query = jest.fn().mockReturnValue({ data: [] })
+    }
     await act(async () => {
       render(
         <AppLike client={client} store={store}>
@@ -144,6 +149,37 @@ describe('TrashFolderView redirection', () => {
       expect(window.location.hash).toBe('#/trash/trashed-id')
       expect(screen.getByTestId('trash-content')).toHaveTextContent('destroy')
       expect(getFileQueries(client)).toHaveLength(2)
+    }
+  )
+
+  // Intent: https://github.com/linagora/twake-drive/issues/4373
+  it.each([
+    ['the empty Bin', 'io.cozy.files.trash-dir', [], 'true'],
+    [
+      'a Bin holding a file',
+      'io.cozy.files.trash-dir',
+      [{ _id: 'file-id', id: 'file-id', _type: 'io.cozy.files', type: 'file' }],
+      'false'
+    ],
+    ['an empty folder of the Bin', 'trashed-id', [], 'false']
+  ])(
+    'tells the toolbar whether %s can be emptied',
+    async (_, id, files, isTrashEmpty) => {
+      jest
+        .spyOn(CozyClient.prototype, 'requestQuery')
+        .mockImplementation(async definition => ({
+          data: definition.selector?.type === 'file' ? files : []
+        }))
+
+      await setup({ id, path: '/.cozy_trash' }, { isQueryStubbed: false })
+
+      await waitFor(() =>
+        expect(screen.getByTestId('trash-toolbar')).toHaveAttribute(
+          'data-empty',
+          isTrashEmpty
+        )
+      )
+      CozyClient.prototype.requestQuery.mockRestore()
     }
   )
 

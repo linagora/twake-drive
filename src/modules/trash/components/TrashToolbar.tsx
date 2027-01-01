@@ -16,7 +16,11 @@ import ViewSwitcher from '@/modules/drive/Toolbar/components/ViewSwitcher'
 import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 import { emptyTrash } from '@/modules/trash/components/actions/emptyTrash'
 
-const TrashToolbar: FC = () => {
+interface TrashToolbarProps {
+  isTrashEmpty?: boolean
+}
+
+const TrashToolbar: FC<TrashToolbarProps> = ({ isTrashEmpty = false }) => {
   const { t } = useI18n()
   const { isMobile } = useBreakpoints()
   const navigate = useNavigate()
@@ -27,7 +31,11 @@ const TrashToolbar: FC = () => {
     navigate('empty')
   }
 
-  const actions = makeActions([selectable, emptyTrash], {
+  const availableActions = isTrashEmpty
+    ? [selectable]
+    : [selectable, emptyTrash]
+
+  const actions = makeActions(availableActions, {
     t,
     showSelectionBar,
     navigate
@@ -52,7 +60,7 @@ const TrashToolbar: FC = () => {
         variant="secondary"
         color="error"
         onClick={handleEmptyTrash}
-        disabled={isSelectionBarVisible}
+        disabled={isSelectionBarVisible || isTrashEmpty}
         startIcon={<Icon icon={Trash} />}
         label={t('TrashToolbar.emptyTrash')}
       />

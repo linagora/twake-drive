@@ -15,6 +15,11 @@ jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => ({
   useBreakpoints: jest.fn()
 }))
 
+// The real sheet warns in jsdom, which fails the run
+jest.mock('cozy-ui/transpiled/react/BottomSheet', () => ({ children }) => (
+  <>{children}</>
+))
+
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: jest.fn()
@@ -30,7 +35,7 @@ describe('TrashToolbar', () => {
 
     render(
       <AppLike client={mockClient}>
-        <TrashToolbar disabled={false} emptyTrash={jest.fn()} />
+        <TrashToolbar />
       </AppLike>
     )
 
@@ -42,4 +47,37 @@ describe('TrashToolbar', () => {
     expect(navigateMock).toHaveBeenCalledTimes(1)
     expect(navigateMock).toHaveBeenCalledWith('empty')
   })
+
+  // Intent: https://github.com/linagora/twake-drive/issues/4373
+  const setup = ({ isMobile, isTrashEmpty }) => {
+    useBreakpoints.mockReturnValue({ isMobile })
+    useNavigate.mockReturnValue(jest.fn())
+
+    render(
+      <AppLike client={createMockClient({})}>
+        <TrashToolbar isTrashEmpty={isTrashEmpty} />
+      </AppLike>
+    )
+  }
+
+  it('disables the button when the Bin is empty', () => {
+    setup({ isMobile: false, isTrashEmpty: true })
+
+    expect(screen.getByRole('button', { name: 'Empty trash' })).toBeDisabled()
+  })
+
+  it.each([
+    [false, 1],
+    [true, 0]
+  ])(
+    'on mobile with an empty Bin %s, offers %i Empty trash entries',
+    (isTrashEmpty, count) => {
+      setup({ isMobile: true, isTrashEmpty })
+
+      fireEvent.click(screen.getByTestId('more-button'))
+
+      expect(screen.getByText('Select items')).toBeInTheDocument()
+      expect(screen.queryAllByText('Empty trash')).toHaveLength(count)
+    }
+  )
 })
