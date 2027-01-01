@@ -23,6 +23,13 @@ const formatDate = (date, f) => {
   return f(date, 'dd LLLL - HH:mm')
 }
 
+// Ignores the format cozy-client asks for: it is a moment.js one that
+// date-fns rejects. No colon, which file names cannot hold on Windows.
+const makeRevisionFileName = (file, revision, f) =>
+  generateFileNameForRevision(file, revision, date =>
+    f(date, "dd LLLL - HH'h'mm")
+  )
+
 const VersioningCaption = ({ fetchStatus, isFileVersioningEnabled, t }) => {
   if (fetchStatus === 'loading') return <span>{t('History.loading')}</span>
   if (fetchStatus === 'loaded' && isFileVersioningEnabled) {
@@ -87,7 +94,7 @@ export const HistoryModal = ({ file, revisions, revisionsFetchStatus }) => {
                       download(
                         file,
                         revision.id,
-                        generateFileNameForRevision(file, revision, f)
+                        makeRevisionFileName(file, revision, f)
                       )
                     }
                     onDelete={

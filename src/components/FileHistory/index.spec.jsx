@@ -99,6 +99,9 @@ const renderFileHistory = ({
       if (method === 'DELETE') {
         return deleteVersion(url)
       }
+      if (url.startsWith('/files/downloads')) {
+        return { links: { related: '/files/downloads/secret/file' } }
+      }
       if (url === fileUrl) {
         return fetchFile()
       }
@@ -427,5 +430,31 @@ describe('FileHistory', () => {
     const [, firstVersionRow, secondVersionRow] = findRowTexts()
     expect(firstVersionRow).toContain(formatHistoryDate(LATER_UTC_DATE))
     expect(secondVersionRow).toContain(formatHistoryDate(EARLIER_OFFSET_DATE))
+  })
+
+  // Issue #4335: the download was named "report_undefined.pdf"
+  it('names a downloaded old version after the file and the version date', async () => {
+    const { fetchJSON } = renderFileHistory({
+      path: INSTANCE_PATH,
+      fileResponse: makeFileResponse(),
+      // No UTC offset, so the expected name holds in every time zone
+      instanceVersions: [
+        makeInstanceVersion('file-id/1-older', '2026-07-05T09:05:00')
+      ]
+    })
+    await waitFor(() => {
+      expect(screen.getAllByTestId('history-row-download')).toHaveLength(2)
+    })
+
+    fireEvent.click(screen.getAllByTestId('history-row-download')[1])
+
+    const downloadUrl = fetchJSON.mock.calls
+      .map(([, url]) => url)
+      .find(url => url.startsWith('/files/downloads'))
+    const sentName = new URL(downloadUrl, 'http://test.cloud').searchParams.get(
+      'Filename'
+    )
+    // cozy-client encodes the name twice; the stack decodes it twice
+    expect(decodeURIComponent(sentName)).toBe('report_05 July - 09h05.pdf')
   })
 })
