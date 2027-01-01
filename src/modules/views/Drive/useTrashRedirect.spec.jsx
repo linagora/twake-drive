@@ -1,34 +1,68 @@
-import { renderHook } from '@testing-library/react'
-import { useNavigate } from 'react-router-dom'
+import { render } from '@testing-library/react'
+import React from 'react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 import { useTrashRedirect } from './useTrashRedirect'
 
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
-  useNavigate: jest.fn()
-}))
+import { ROUTER_FUTURE_FLAGS } from '@/constants/config'
+
+const trashed = { id: 'trashed-id', path: '/.cozy_trash/Projects' }
+
+// The hook lives in the Drive folder route, so leaving that route unmounts it
+const renderAt = (route, folder) => {
+  let location
+  const DriveFolder = () => {
+    useTrashRedirect(folder)
+    return null
+  }
+  const LocationProbe = () => {
+    location = useLocation()
+    return null
+  }
+
+  render(
+    <MemoryRouter future={ROUTER_FUTURE_FLAGS} initialEntries={[route]}>
+      <Routes>
+        <Route path="folder/:folderId/*" element={<DriveFolder />} />
+        <Route path="*" element={null} />
+      </Routes>
+      <LocationProbe />
+    </MemoryRouter>
+  )
+
+  return location.pathname + location.search
+}
 
 describe('useTrashRedirect', () => {
-  const navigate = jest.fn()
-
-  beforeEach(() => {
-    navigate.mockClear()
-    useNavigate.mockReturnValue(navigate)
+  it('opens a trashed folder in the trash', () => {
+    expect(renderAt('/folder/trashed-id', trashed)).toBe('/trash/trashed-id')
   })
 
-  it('opens a trashed folder in the trash', () => {
-    renderHook(() =>
-      useTrashRedirect({ id: 'trashed-id', path: '/.cozy_trash/Projects' })
-    )
+  it.each([
+    [
+      '/folder/trashed-id/file/file-id?from=mail',
+      '/trash/trashed-id/file/file-id?from=mail'
+    ],
+    [
+      '/folder/trashed-id/file/file-id/revision',
+      '/trash/trashed-id/file/file-id/revision'
+    ]
+  ])('keeps the opened file of %s (issue 4718)', (route, expected) => {
+    expect(renderAt(route, trashed)).toBe(expected)
+  })
 
-    expect(navigate).toHaveBeenCalledWith('/trash/trashed-id')
+  it('drops an ending that the trash has no route for', () => {
+    expect(renderAt('/folder/trashed-id/file/file-id/share', trashed)).toBe(
+      '/trash/trashed-id'
+    )
   })
 
   it('keeps a live folder whose name starts like the trash in the drive', () => {
-    renderHook(() =>
-      useTrashRedirect({ id: 'live-id', path: '/.cozy_trash_backup' })
-    )
-
-    expect(navigate).not.toHaveBeenCalled()
+    expect(
+      renderAt('/folder/live-id/file/file-id', {
+        id: 'live-id',
+        path: '/.cozy_trash_backup'
+      })
+    ).toBe('/folder/live-id/file/file-id')
   })
 })
