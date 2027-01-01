@@ -143,7 +143,7 @@ services:
       retries: 30
 
   onlyoffice:
-    # the Document Server of docker-compose.e2e.yml
+    # Match the Document Server base image in e2e/onlyoffice.Dockerfile.
     image: onlyoffice/documentserver:9.4@sha256:e3da62a847b9a5d51a11f73cfea1d9c13c3be3809614490d4edddcf01dcf919b
     hostname: onlyoffice
     mem_limit: 2560m

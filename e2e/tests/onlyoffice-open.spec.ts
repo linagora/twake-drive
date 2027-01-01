@@ -14,7 +14,7 @@ test('ships OnlyOffice fonts and themes before the server starts', () => {
   const docker = (...args: string[]): string =>
     execFileSync('docker', args, { encoding: 'utf-8' }).trim()
   const container = docker(...composeArgs('ps', '--quiet', 'onlyoffice'))
-  const image = docker('inspect', '--format', '{{.Image}}', container)
+  const image = docker('inspect', '--format', '{{.Config.Image}}', container)
   const generateFonts = docker(
     'run',
     '--rm',

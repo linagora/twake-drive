@@ -117,11 +117,11 @@ JavaScript cache generation during the build, before Compose starts waiting for
 healthy containers. Later starts reuse those build layers, even after
 `yarn stack down`, unless the image inputs change or the Docker cache is removed.
 
-An already running development stack keeps its existing OnlyOffice container.
-To switch it to the new image, run `yarn stack down` and then `yarn stack up`.
-This keeps the CouchDB volume, but discards file contents stored only in the
-Stack container. To switch an existing `yarn e2e:persist` runtime, use
-`yarn e2e:reset`, which also discards its volumes.
+On an already running development stack, the first `yarn stack up` builds the
+new image but keeps the existing OnlyOffice container. To use the new image,
+run `yarn stack down` and then `yarn stack up`. This starts fresh instances:
+previous CouchDB data and uploaded files are not reused. To replace an existing
+`yarn e2e:persist` runtime, `yarn e2e:reset` also discards its data.
 
 ## Reuse a local runtime
 

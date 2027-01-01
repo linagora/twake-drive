@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Builds the production bundle of Drive (build/) that start.sh installs in the instances, from the
-# working tree. The backend images are pulled by start.sh.
+# working tree. The start.sh script builds the OnlyOffice image and pulls the other backend images.
 #
 #   scripts/qa-environment/build.sh    # once, and whenever the code under test changes
 #
