@@ -126,6 +126,14 @@ export class FileRow {
     })
   }
 
+  /** The parent folder a list with paths (Recents) shows under the name. */
+  async expectParentFolder(name: string): Promise<void> {
+    // MidEllipsis puts invisible U+200E marks in the text
+    await expect
+      .poll(async () => (await this.cell.textContent())?.replace(/\u200e/g, ''))
+      .toContain(name)
+  }
+
   /** Check all list pages: unmounted rows can still contain the file. */
   async waitHidden(opts?: { timeout?: number }): Promise<void> {
     const timeout: number = opts?.timeout ?? 10_000

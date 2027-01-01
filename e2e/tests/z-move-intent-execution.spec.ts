@@ -416,51 +416,62 @@ test.describe('MOVE intent execution', () => {
     })
   }
 
-  test('moves a local recipient file into a received shared destination and returns its owner-side path and identity', async ({
+  test('moves a local recipient file into a received shared destination and returns its path from the drive root and identity', async ({
     alicePage,
     aliceDrive,
     bobPage,
     bobDrive
   }) => {
     const shareName = `Intent received destination ${stamp()}`
-    const bobParent = await createFolder({
-      instance: USERS.bob.instance,
-      name: `Bob MOVE sources ${stamp()}`
-    })
-    const bobName = `Bob MOVE ${stamp()}.txt`
-    const bobId = await createFile({
-      instance: USERS.bob.instance,
-      parentId: bobParent,
-      name: bobName,
-      content: 'Recipient source content'
+    // The drive is not at the root of Alice, so the path from the root of the
+    // drive differs from the path of Alice
+    const aliceParent = await createFolder({
+      instance: USERS.alice.instance,
+      name: `Alice MOVE parent ${stamp()}`
     })
     try {
-      await createAndShareFolderWithBob(alicePage, aliceDrive, shareName)
-      await openSharedDrive(bobPage, USERS.bob, bobDrive, shareName)
-      const picker = new MoveIntentPage(bobPage, USERS.bob)
-      await picker.open({ fileIds: [bobId] })
-      await picker.waitReady()
-      await picker.selectSharings()
-      await picker.navigateToFolder(shareName)
-      await picker.confirmMove()
-      await picker.confirmInsideSharing()
-      const result = await picker.waitResult()
-      expect(result).toHaveLength(1)
-      expect(result[0].name).toBe(bobName)
-      expect(result[0].path).toBe(`/${shareName}/${bobName}`)
-      expect(picker.crossDriveMoveRequestCount()).toBe(1)
-      await aliceDrive.row(bobName).waitVisible()
-      expect(
-        await fetchFileContent({
-          instance: USERS.alice.instance,
-          fileId: result[0]._id
+      const bobParent = await createFolder({
+        instance: USERS.bob.instance,
+        name: `Bob MOVE sources ${stamp()}`
+      })
+      try {
+        const bobName = `Bob MOVE ${stamp()}.txt`
+        const bobId = await createFile({
+          instance: USERS.bob.instance,
+          parentId: bobParent,
+          name: bobName,
+          content: 'Recipient source content'
         })
-      ).toBe('Recipient source content')
-      await bobPage.goto(`${USERS.bob.appUrl}/#/folder/${bobParent}`)
-      await bobDrive.row(bobName).waitHidden()
+        await createAndShareFolderWithBob(alicePage, aliceDrive, shareName, {
+          parentId: aliceParent
+        })
+        await openSharedDrive(bobPage, USERS.bob, bobDrive, shareName)
+        const picker = new MoveIntentPage(bobPage, USERS.bob)
+        await picker.open({ fileIds: [bobId] })
+        await picker.waitReady()
+        await picker.selectSharings()
+        await picker.navigateToFolder(shareName)
+        await picker.confirmMove()
+        await picker.confirmInsideSharing()
+        const result = await picker.waitResult()
+        expect(result).toHaveLength(1)
+        expect(result[0].name).toBe(bobName)
+        expect(result[0].path).toBe(`/${shareName}/${bobName}`)
+        expect(picker.crossDriveMoveRequestCount()).toBe(1)
+        await aliceDrive.row(bobName).waitVisible()
+        expect(
+          await fetchFileContent({
+            instance: USERS.alice.instance,
+            fileId: result[0]._id
+          })
+        ).toBe('Recipient source content')
+        await bobPage.goto(`${USERS.bob.appUrl}/#/folder/${bobParent}`)
+        await bobDrive.row(bobName).waitHidden()
+      } finally {
+        await trashById(USERS.bob.instance, bobParent)
+      }
     } finally {
-      await trashById(USERS.bob.instance, bobParent)
-      await trashByName(USERS.alice.instance, shareName)
+      await trashById(USERS.alice.instance, aliceParent)
     }
   })
 

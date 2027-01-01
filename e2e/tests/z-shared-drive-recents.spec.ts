@@ -104,6 +104,7 @@ test.describe.serial('Shared drive files in Recents (recipient)', () => {
       await sidebar.goToRecent()
       await bobPage.waitForURL(/\/recent/)
       await bobDrive.row(BOB_DRIVE_FILE_NAME).waitVisible({ timeout: 25_000 })
+      await bobDrive.row(BOB_DRIVE_FILE_NAME).expectParentFolder(DRIVE_NAME)
       await bobDrive.row(BOB_LOCAL_FILE_NAME).open()
 
       const viewer = new FileViewerPage(bobPage)
