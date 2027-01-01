@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { Outlet, useParams } from 'react-router-dom'
 
 import type { UseQueryReturnValue } from 'cozy-client/types/types'

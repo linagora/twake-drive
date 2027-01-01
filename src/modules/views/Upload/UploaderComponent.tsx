@@ -1,5 +1,3 @@
-import React from 'react'
-
 import { useQuery } from 'cozy-client'
 import { IOCozyFile } from 'cozy-client/types/types'
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'

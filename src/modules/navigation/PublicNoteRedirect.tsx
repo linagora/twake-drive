@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from 'react'
+import { FC, useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 
 import { Icon, SadCozy } from '@linagora/twake-icons'

@@ -1,5 +1,5 @@
 import cx from 'classnames'
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { Icon, Trash } from '@linagora/twake-icons'

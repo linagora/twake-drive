@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react'
+import { forwardRef } from 'react'
 
 import { Icon, CheckSquare } from '@linagora/twake-icons'
 import { Action } from 'cozy-ui/transpiled/react/ActionsMenu/Actions'

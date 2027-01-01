@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, RefObject, FC } from 'react'
+import { useState, useCallback, useRef, RefObject, FC } from 'react'
 
 import ActionsMenu from 'cozy-ui/transpiled/react/ActionsMenu'
 import { Action } from 'cozy-ui/transpiled/react/ActionsMenu/Actions'

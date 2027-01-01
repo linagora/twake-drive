@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 
 import { NavDesktopDropdown } from 'cozy-ui/transpiled/react/Nav'
 import { useI18n } from 'twake-i18n'
