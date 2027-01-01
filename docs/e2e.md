@@ -109,6 +109,20 @@ the file opts in with `test.describe.configure({ mode: 'parallel' })`, as
 Each worktree gets its own Compose project and available host ports, so
 suites from different worktrees can run concurrently.
 
+## Build and update the local OnlyOffice image
+
+The first `yarn stack up` or E2E run builds a local OnlyOffice image from the
+pinned Document Server image. Docker shows the font, presentation theme and
+JavaScript cache generation during the build, before Compose starts waiting for
+healthy containers. Later starts reuse those build layers, even after
+`yarn stack down`, unless the image inputs change or the Docker cache is removed.
+
+An already running development stack keeps its existing OnlyOffice container.
+To switch it to the new image, run `yarn stack down` and then `yarn stack up`.
+This keeps the CouchDB volume, but discards file contents stored only in the
+Stack container. To switch an existing `yarn e2e:persist` runtime, use
+`yarn e2e:reset`, which also discards its volumes.
+
 ## Reuse a local runtime
 
 Set `E2E_PERSIST=1` to leave the runtime running and reuse it on the next run:

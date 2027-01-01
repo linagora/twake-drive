@@ -309,10 +309,13 @@ export async function setupStack(
     stdio: 'inherit'
   })
 
-  console.log('[e2e] Starting Docker containers...')
+  console.log(
+    '[e2e] Starting Docker containers (the first OnlyOffice image build can take a few minutes)...'
+  )
   compose(
     'up',
     '--detach',
+    '--build',
     ...(PERSIST && !RESET ? ['--no-recreate'] : []),
     '--wait',
     '--wait-timeout',

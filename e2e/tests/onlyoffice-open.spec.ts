@@ -1,13 +1,37 @@
+import { execFileSync } from 'child_process'
 import { readFile } from 'fs/promises'
 import path from 'path'
 
-import { USERS } from '../helpers/config'
-import { test, stamp } from '../helpers/fixtures'
+import { composeArgs, USERS } from '../helpers/config'
+import { expect, test, stamp } from '../helpers/fixtures'
 import { createFile } from '../helpers/stack'
 import { OnlyOfficePage } from '../pages/OnlyOfficePage'
 
 const FIXTURE_DIR = path.resolve(__dirname, '..', 'fixtures')
 const DOCX_FIXTURE = path.join(FIXTURE_DIR, 'office-sample.docx')
+
+test('ships OnlyOffice fonts and themes before the server starts', () => {
+  const docker = (...args: string[]): string =>
+    execFileSync('docker', args, { encoding: 'utf-8' }).trim()
+  const container = docker(...composeArgs('ps', '--quiet', 'onlyoffice'))
+  const image = docker('inspect', '--format', '{{.Image}}', container)
+  const generateFonts = docker(
+    'run',
+    '--rm',
+    '--network=none',
+    '--entrypoint',
+    'sh',
+    image,
+    '-ec',
+    [
+      'cd /var/www/onlyoffice/documentserver/sdkjs',
+      'test -s common/AllFonts.js',
+      'test -s slide/themes/themes.js',
+      'printenv GENERATE_FONTS'
+    ].join(' && ')
+  )
+  expect(generateFonts).toBe('false')
+})
 
 test('opens a personal Word document in OnlyOffice', async ({
   alicePage,
