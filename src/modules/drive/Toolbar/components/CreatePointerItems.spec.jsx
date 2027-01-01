@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 
@@ -46,7 +46,7 @@ const boardsOnOwner = {
   pointers: [
     {
       ...boards.pointers[0],
-      create: '/#/b/new/?dir_id={dirId}&instance={instance}'
+      create: '/#/b/new/?dir_id={dirId}&instance={instance}&drive_id={driveId}'
     }
   ]
 }
@@ -61,7 +61,7 @@ const setup = (
   apps,
   displayedFolder = null,
   sharings = [],
-  { sharingContext = {}, folders = [] } = {}
+  { sharingContext = {}, folders = [], folderByPath } = {}
 ) => {
   usePointerApps.mockReturnValue({ apps, loaded: true, failed: false })
   const client = createMockClient({
@@ -84,14 +84,22 @@ const setup = (
     }
   })
   jest.spyOn(client, 'query')
-  render(
+  if (folderByPath) {
+    jest
+      .spyOn(client, 'fetchQueryAndGetFromState')
+      .mockImplementation(async () => {
+        if (folderByPath instanceof Error) throw folderByPath
+        return { data: [folderByPath] }
+      })
+  }
+  const tree = context => (
     <AppLike
       client={client}
       sharingContextValue={{
         allLoaded: true,
         byDocId: {},
         isSharedDrive: () => false,
-        ...sharingContext
+        ...context
       }}
     >
       <Routes>
@@ -111,7 +119,8 @@ const setup = (
       </Routes>
     </AppLike>
   )
-  return client
+  const { rerender } = render(tree(sharingContext))
+  return { client, rerenderWith: context => rerender(tree(context)) }
 }
 
 describe('CreatePointerItems', () => {
@@ -283,14 +292,157 @@ describe('CreatePointerItems', () => {
     fireEvent.click(screen.getByText('Boards'))
 
     expect(window.location.hash).toBe(
-      '#/b/new/?dir_id=folder-42&instance=alice.example.com'
+      '#/b/new/?dir_id=folder-42&instance=alice.example.com&drive_id=shared-drive'
+    )
+  })
+
+  describe('in My Drive, where the folders of an owned drive carry no driveId', () => {
+    const withDrive = {
+      ...boards,
+      pointers: [
+        {
+          ...boards.pointers[0],
+          create:
+            '/#/b/new/?dir_id={dirId}&instance={instance}&drive_id={driveId}'
+        }
+      ]
+    }
+    const sharingContextValue = {
+      allLoaded: true,
+      sharedPaths: ['/Drive'],
+      byDocId: {
+        'drive-root': { sharings: ['drive-sharing'], permissions: [] }
+      },
+      isSharedDrive: id => id === 'drive-root',
+      getSharingForSelf: id =>
+        ({
+          'drive-root': {
+            id: 'drive-sharing',
+            attributes: { drive: true, owner: true }
+          }
+        })[id] ?? null
+    }
+    const driveRoot = {
+      _id: 'drive-root',
+      type: 'directory',
+      path: '/Drive',
+      dir_id: ROOT_DIR_ID
+    }
+    const drivePlans = {
+      _id: 'folder-42',
+      type: 'directory',
+      path: '/Drive/Plans',
+      dir_id: 'drive-root'
+    }
+    const host = encodeURIComponent(window.location.host)
+
+    it.each([
+      ['the root of a drive the user owns', driveRoot],
+      ['a subfolder of a drive the user owns', drivePlans]
+    ])('names the drive when creating in %s', async (_, displayedFolder) => {
+      setup([withDrive], displayedFolder, [], {
+        sharingContext: sharingContextValue,
+        folders: [driveRoot],
+        folderByPath: driveRoot
+      })
+
+      fireEvent.click(await screen.findByText('Boards'))
+
+      await waitFor(() =>
+        expect(window.location.hash).toBe(
+          `#/b/new/?dir_id=${displayedFolder._id}&instance=${host}&drive_id=drive-sharing`
+        )
+      )
+    })
+
+    it('leaves the drive empty in a personal folder', async () => {
+      setup(
+        [withDrive],
+        {
+          _id: 'folder-7',
+          type: 'directory',
+          path: '/Photos',
+          dir_id: ROOT_DIR_ID
+        },
+        [],
+        { sharingContext: sharingContextValue }
+      )
+
+      fireEvent.click(await screen.findByText('Boards'))
+
+      await waitFor(() =>
+        expect(window.location.hash).toBe(
+          `#/b/new/?dir_id=folder-7&instance=${host}&drive_id=`
+        )
+      )
+    })
+
+    it('offers creation without a drive when the lookup fails', async () => {
+      setup([withDrive], drivePlans, [], {
+        sharingContext: sharingContextValue,
+        folders: [driveRoot],
+        folderByPath: new Error('offline')
+      })
+
+      fireEvent.click(await screen.findByText('Boards'))
+
+      await waitFor(() =>
+        expect(window.location.hash).toBe(
+          `#/b/new/?dir_id=folder-42&instance=${host}&drive_id=`
+        )
+      )
+    })
+
+    it('offers creation once the sharings are loaded, and names the drive', async () => {
+      const { rerenderWith } = setup([withDrive], drivePlans, [], {
+        sharingContext: {
+          ...sharingContextValue,
+          sharedPaths: [],
+          allLoaded: false,
+          refresh: async () => {}
+        },
+        folders: [driveRoot],
+        folderByPath: driveRoot
+      })
+      expect(screen.queryByText('Boards')).toBe(null)
+
+      rerenderWith(sharingContextValue)
+      fireEvent.click(await screen.findByText('Boards'))
+
+      await waitFor(() =>
+        expect(window.location.hash).toBe(
+          `#/b/new/?dir_id=folder-42&instance=${host}&drive_id=drive-sharing`
+        )
+      )
+    })
+  })
+
+  it('leaves the drive of a creation empty outside a shared drive', async () => {
+    setup([
+      {
+        ...boards,
+        pointers: [
+          {
+            ...boards.pointers[0],
+            create: '/#/b/new/?dir_id={dirId}&drive_id={driveId}'
+          }
+        ]
+      }
+    ])
+
+    fireEvent.click(screen.getByText('Boards'))
+
+    await waitFor(() =>
+      expect(window.location.hash).toBe(
+        `#/b/new/?dir_id=${ROOT_DIR_ID}&drive_id=`
+      )
     )
   })
 
   // The folder view shares the query: a refetch failing here would replace it
   // with an error page
   it('reads the owner the folder view loaded without fetching the drive again', () => {
-    const client = setup(
+    const { client } = setup(
       [boards],
       { _id: 'folder-42', driveId: 'shared-drive' },
       [sharing]

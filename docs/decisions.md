@@ -496,6 +496,27 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: the app writes the pointer in that folder for the person's own instance, with a fallback to its own folder when the person cannot write there. Drive only says where the document is wanted.
 - Scope: flag off, Drive offers no pointer creation entries in shared drives. The other Add actions are unchanged.
 
+## 2026-12-24, [Product] Grist pointers get their own icon, flag and app folder, and one creation entry
+
+- Decision: Grist pointers behave as the pointers of Docs, with four changes. (1) With `drive.grist-v2.enabled`, a `.grist` file shows the Grist icon (the icon of the `gristng` manifest, already in Drive as `icon-grist.svg`; `@linagora/twake-icons` 3.5.0 has none). (2) Drive no longer offers the creation entry `CreateGristItem` behind `drive.grist.enabled`: the entry of the manifest (`CreatePointerItems`) is the only one, so `drive.grist.enabled` alone offers no creation entry. (3) Drive recognizes a folder referenced by `io.cozy.apps/<slug>` as the folder of an installed app whose manifest declares `magic_folder`, and draws it with the icon of that app; the four folders written in `magicFolders.ts` stay. (4) The pointers of the Grist MIME type are read only with `drive.grist-v2.enabled`, and every other kind of pointer stays on `drive.docs-v2.enabled`.
+- Decided by: Crash-- (CTO), 2026-12-24.
+- Why: the creation entry of the manifest made the legacy one a duplicate. `drive.docs-v2.enabled` covered every app, so Docs could not ship without Grist. `drive.grist-v2.enabled` follows `drive.docs-v2.enabled`. The legacy creation entry is removed, not kept behind its flag.
+- Scope: with only `drive.docs-v2.enabled`, a Grist pointer with the protected `pointer` field stays unavailable and Drive reads no Grist route (no open, no creation, no icon); it never falls back to the legacy Grist opening. With both flags off, the rest of Drive behaves as before. The folder recognition needs the stack to reference the folder: [linagora/cozy-stack#5747](https://github.com/linagora/cozy-stack/commit/378fad746bdec65dcefaa8c7504b8aff603a52c0) writes `io.cozy.apps/<slug>` when it creates a pointer folder, and adds it to an existing bound folder on the next successful ensure. The reference is for display, not placement, and older folders may still lack it.
+
+## 2026-12-25, [Product] A creation URL names the shared drive it is made in
+
+- Decision: the creation URL of an app also gets `driveId`, the id of the shared drive of the displayed folder, and an empty value outside a shared drive.
+- Decided by: Crash-- (CTO), 2026-12-25.
+- Why: Grist creates a document made from a folder of a shared drive directly in the workspace of that drive, from a subfolder too; without the drive, it creates it in the person's site and its address changes when the document is moved.
+- Scope: a manifest that does not use `{driveId}` sees no change.
+
+## 2026-12-28, [UI] The badge of an app folder depends on the installed apps
+
+- Decision: Replaces the "no icon" part of the decision of 2026-12-24, "Grist pointers get their own icon, flag and app folder, and one creation entry", for the badge of the folder. With `drive.docs-v2.enabled` or `drive.grist-v2.enabled`, the folder of an installed app gets its badge, a Grist folder with only Docs on included. With both flags off, no folder gets one. A `.grist` file and its pointer still follow `drive.grist-v2.enabled`.
+- Decided by: an agent session (Claude Code), 2026-12-28, to be confirmed by Crash-- (CTO).
+- Why: the badge says which app a folder belongs to and opens nothing, so it does not depend on the routes Drive is allowed to use.
+- Scope: `usePointerApps` (`isUnfiltered`), `FileIconMime`.
+
 ## 2026-12-30, [UX] Offer organization drives as move destinations
 
 - Decision: the Sharings tab of the MoveTo dialog and of the MOVE intent lists the organization drives the user is a member of, next to what is shared with them. A drive the user can only read stays listed and disabled, like a read-only received sharing. Drives the user owns stay out, as they are reachable from My Drive. The PICK picker is unchanged.
@@ -512,7 +533,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2027-01-01, [Product] Offer no app document creation in a shared folder
 
-- Decision: with `drive.docs-v2.enabled`, outside a drive, Drive offers the creation entry of an app only in a folder that no sharing, link, Shared with me or No longer shared exposes, itself or through a parent, and only once the sharings are loaded. A folder received, a folder left in No longer shared, a folder the person shares, a subfolder of any of them and a folder shared by link get no entry. A folder of a drive, a drive the person owns shown in My Drive included, keeps it, as decided on 2026-12-24.
+- Decision: with `drive.docs-v2.enabled` or `drive.grist-v2.enabled`, outside a drive, Drive offers the creation entry of an app only in a folder that no sharing, link, Shared with me or No longer shared exposes, itself or through a parent, and only once the sharings are loaded. A folder received, a folder left in No longer shared, a folder the person shares, a subfolder of any of them and a folder shared by link get no entry. A folder of a drive, a drive the person owns shown in My Drive included, keeps it, as decided on 2026-12-24.
 - Decided by: doubleface, 2027-01-01, [#4752](https://github.com/linagora/twake-drive/pull/4752#issuecomment-8280934272).
 - Why: the stack files the pointer of such a folder in the folder of the app ([`privateFolder`](https://github.com/linagora/cozy-stack/blob/a7bd45d63547f202474ad946eb5a708883477de3/model/pointer/folder.go#L160-L201)), so the document would not be where the person asked for it.
 - Scope: `CreatePointerItems`. A parent that is not in Drive's cache yet counts as unknown, and the entry shows once it is. If the sharings never load, no entry shows outside a drive. The other Add actions are unchanged.

@@ -20,11 +20,13 @@ import {
 } from '@/constants/config'
 import { displayedFolderOrRootFolder } from '@/hooks/helpers'
 import useCurrentFolderId from '@/hooks/useCurrentFolderId'
+import { useFetchLoadedSharingContext } from '@/lib/LoadedSharingContext'
 import {
   buildPointerURL,
   creatablePointerApps
 } from '@/modules/externalApps/pointerApps'
 import { usePointerApps } from '@/modules/externalApps/usePointerApps'
+import { makeOwnedDriveLookup } from '@/modules/paste'
 import { isSharedDriveDoc } from '@/modules/shareddrives/helpers'
 import { buildSharedDriveIdQuery } from '@/queries'
 
@@ -113,10 +115,10 @@ const useIsCreationPlace = ({ displayedFolder, isSharedDrive }) => {
 }
 
 /**
- * The host of the instance where an app creates a document from the displayed
- * folder, or null when creation is not offered there.
+ * Where an app creates a document from the displayed folder: the host of the
+ * instance, null when creation is not offered there, and the shared drive.
  */
-const useCreationInstance = displayedFolder => {
+const useCreationTarget = displayedFolder => {
   const { driveId } = useParams()
   const client = useClient()
   const sharedDriveId = driveId ?? displayedFolder?.driveId
@@ -129,14 +131,37 @@ const useCreationInstance = displayedFolder => {
     ...sharingQuery.options,
     enabled: false
   })
-  const isCreationPlace = useIsCreationPlace({ displayedFolder, isSharedDrive })
+  const isCreationPlace = useIsCreationPlace({
+    displayedFolder,
+    isSharedDrive
+  })
 
   // The document and its pointer go to the instance that owns the drive, in
   // the folder shown: not known yet, nothing to offer
-  if (!isCreationPlace) return null
-  return hostOf(
-    isSharedDrive ? ownerInstance(sharing) : client.getStackClient().uri
-  )
+  const instance = isCreationPlace
+    ? hostOf(
+        isSharedDrive ? ownerInstance(sharing) : client.getStackClient().uri
+      )
+    : null
+  return { instance, isSharedDrive, sharedDriveId }
+}
+
+/**
+ * The drive the user owns around the folder, which My Drive shows without its
+ * driveId, once the sharings are loaded: null outside an owned drive, or when
+ * they cannot be loaded.
+ */
+const findOwnedDriveId = async ({ client, folder, fetchSharingContext }) => {
+  if (!folder?.path) return null
+  try {
+    const sharingContext = await fetchSharingContext()
+    const findOwnedDrive = makeOwnedDriveLookup(client, sharingContext)
+    // The document goes inside the folder, so the folder itself can be the root
+    const item = await findOwnedDrive(folder, `${folder.path}/`)
+    return item.driveId ?? null
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -149,7 +174,10 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
   const { showAlert } = useAlert()
   const folderId = useCurrentFolderId()
   const { apps } = usePointerApps()
-  const instance = useCreationInstance(displayedFolder)
+  const client = useClient()
+  const { instance, isSharedDrive, sharedDriveId } =
+    useCreationTarget(displayedFolder)
+  const fetchSharingContext = useFetchLoadedSharingContext()
   // Until the folder of the address is read, its fallback is the root: the
   // document would be filed there instead. The root and the trash file at the
   // root anyway.
@@ -160,16 +188,15 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
 
   return creatablePointerApps(apps).map(({ app, route }) => {
     const folder = displayedFolderOrRootFolder(displayedFolder)
-    const href = buildPointerURL({
-      app,
-      path: route.create,
-      values: {
-        instance,
-        dirId: folder._id ?? folder.id
-      }
-    })
+    const hrefWith = driveId =>
+      buildPointerURL({
+        app,
+        path: route.create,
+        values: { instance, dirId: folder._id ?? folder.id, driveId }
+      })
+    const href = hrefWith(isSharedDrive ? sharedDriveId : '')
     if (!href) return null
-    const handleClick = () => {
+    const handleClick = async () => {
       if (isReadOnly) {
         showAlert({
           message: t(
@@ -182,7 +209,16 @@ const CreatePointerItems = ({ displayedFolder, isReadOnly, onClick }) => {
         onClick()
         return
       }
-      window.location.href = href
+      // Only an app that asks for the drive waits for the sharings
+      const ownedDriveId =
+        !isSharedDrive && route.create.includes('{driveId}')
+          ? await findOwnedDriveId({
+              client,
+              folder: displayedFolder,
+              fetchSharingContext
+            })
+          : null
+      window.location.href = (ownedDriveId && hrefWith(ownedDriveId)) || href
     }
 
     return (

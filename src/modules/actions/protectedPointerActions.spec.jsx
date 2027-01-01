@@ -27,7 +27,7 @@ const file = {
 const pointer = {
   ...file,
   _id: 'pointer',
-  mime: 'application/vnd.twake.grist',
+  mime: 'application/vnd.twake.docs',
   pointer: { externalId: 'external' }
 }
 const pointerActionLabels = [

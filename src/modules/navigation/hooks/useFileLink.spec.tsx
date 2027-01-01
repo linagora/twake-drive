@@ -331,8 +331,8 @@ describe('useFileLink on a Docs file whose app is not known', () => {
     ],
     ['no installed app opens it', { apps: [], loaded: true, failed: false }]
   ])('never links to the docs app when %s', (_, pointerApps) => {
-    flagMock.mockImplementation(
-      (name: string) => name === 'drive.docs-v2.enabled'
+    flagMock.mockImplementation((name: string) =>
+      ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
     )
     usePointerAppsMock.mockReturnValue(pointerApps)
 
@@ -427,7 +427,7 @@ describe('useFileLink on a protected pointer', () => {
     flagMock.mockImplementation((name: string) => {
       if (name === docsng.client_url_flag) return clientUrl
       if (name === gristng.client_url_flag) return gristUrl
-      return name === 'drive.docs-v2.enabled'
+      return ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
     })
     usePointerAppsMock.mockReturnValue({
       apps: [docsng, gristng],
@@ -501,7 +501,7 @@ describe('useFileLink on a protected pointer', () => {
     flagMock.mockImplementation((name: string) =>
       name === docsng.client_url_flag
         ? 'not a URL'
-        : name === 'drive.docs-v2.enabled'
+        : ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
     )
 
     expectUnavailableInDrive(renderLink())
@@ -629,6 +629,26 @@ describe('useFileLink on a protected pointer', () => {
     expect(link.to.pathname).toBe(`${folderPath}/file/${cozyFile._id}`)
     expect(link.unavailable).toBe(false)
   })
+
+  it.each([
+    ['with', gristFile],
+    ['without', { ...gristFile, metadata: {} }]
+  ])(
+    'keeps a Grist pointer unavailable with only Docs on, %s legacy metadata',
+    (_, file) => {
+      flagMock.mockImplementation((name: string) => {
+        if (name === docsng.client_url_flag) return clientUrl
+        return name === 'drive.docs-v2.enabled'
+      })
+      usePointerAppsMock.mockReturnValue({
+        apps: [docsng],
+        loaded: true,
+        failed: false
+      })
+
+      expectUnavailableInDrive(renderLink({ file }))
+    }
+  )
 
   it('keeps the historical Grist bridge with the flag off', () => {
     flagMock.mockImplementation(() => false)
@@ -841,6 +861,24 @@ describe('useFileLink while the app catalogue loads', () => {
       '_blank',
       'noopener,noreferrer'
     )
+  })
+
+  it('waits for the sharing data with only the Grist flag on', () => {
+    flagMock.mockImplementation(
+      (name: string) => name === 'drive.grist-v2.enabled'
+    )
+    ;(useSharingContext as jest.Mock).mockReturnValue({
+      allLoaded: false,
+      isOwner: () => false
+    })
+
+    const { result } = renderLink({
+      ...protectedDocs,
+      mime: gristng.pointers[0].mime
+    })
+
+    expect(result.current.link.isPending).toBe(true)
+    expect(result.current.link.unavailable).toBe(false)
   })
 
   it('says a protected pointer is unavailable when the sharing data fails to load', async () => {

@@ -7,7 +7,9 @@ describe('share action', () => {
     'only hides a protected pointer with the feature flag enabled (%p)',
     enabled => {
       flag.mockImplementation(
-        name => name === 'drive.docs-v2.enabled' && enabled
+        name =>
+          ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name) &&
+          enabled
       )
       const action = share({
         allLoaded: true,

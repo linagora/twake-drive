@@ -8,7 +8,6 @@ import {
 import type { Path } from 'react-router-dom'
 
 import { useClient, generateWebLink } from 'cozy-client'
-import flag from 'cozy-flags'
 import { useSharingContext } from 'cozy-sharing'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -180,10 +179,7 @@ const useFileLink = (
   const isPointerAmbiguous = pointer === 'ambiguous'
   // Until the sharing data is there, nothing says whether the folder is owned
   const isAwaitingSharing =
-    protectedPointer &&
-    isOwnFolderRow &&
-    Boolean(flag('drive.docs-v2.enabled')) &&
-    sharingContext?.allLoaded === false
+    protectedPointer && isOwnFolderRow && sharingContext?.allLoaded === false
   const fetchLoadedSharingContext = useFetchLoadedSharingContext() as
     (() => Promise<unknown>) | undefined
   // Before the catalogue answers, "no app" cannot be told from "not known yet"

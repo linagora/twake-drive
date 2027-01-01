@@ -1,6 +1,7 @@
 import type { IOCozyFile } from 'cozy-client/types/types'
 
 import { DOCTYPE_APPS } from '@/lib/doctypes'
+import type { PointerAppManifest } from '@/modules/externalApps/pointerApps'
 
 export const DOWNLOADS_FOLDER_ID = 'io.cozy.apps/downloads'
 
@@ -38,4 +39,24 @@ export const findAppFolderIcon = (folder: IOCozyFile): string | null => {
     .map(reference => reference.id)
     .find(isAppFolderId)
   return appFolderId ? APP_FOLDER_ICONS[appFolderId] : null
+}
+
+/**
+ * The installed app whose `magic_folder` the folder is: the folder is
+ * referenced by `io.cozy.apps/<slug>` and the manifest declares a magic folder.
+ */
+export const findManifestAppFolder = (
+  folder: IOCozyFile,
+  apps: PointerAppManifest[]
+): PointerAppManifest | null => {
+  const referencedIds = (folder.referenced_by ?? [])
+    .filter(reference => reference.type === DOCTYPE_APPS)
+    .map(reference => reference.id)
+  return (
+    apps.find(
+      app =>
+        app.magic_folder &&
+        referencedIds.includes(`${DOCTYPE_APPS}/${app.slug}`)
+    ) ?? null
+  )
 }

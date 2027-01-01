@@ -175,7 +175,9 @@ describe('ShareFileView', () => {
   ])(
     'does not open a sharing flow for a protected %s file',
     (mime, metadata, loaded) => {
-      flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+      flag.mockImplementation(name =>
+        ['drive.docs-v2.enabled', 'drive.grist-v2.enabled'].includes(name)
+      )
       mockUseParams.mockReturnValue({ fileId: 'file-id' })
       mockUsePointerApps.mockReturnValue({
         apps: loaded ? [{ slug: 'gristng', pointers: [{ mime }] }] : [],
