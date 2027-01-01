@@ -8,6 +8,7 @@ import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
 import { useI18n } from 'twake-i18n'
 
+import { getFileNameErrorMessage } from '@/modules/drive/helpers'
 import FilenameInput from '@/modules/filelist/FilenameInput'
 
 interface FolderPickerAddFolderItemProps {
@@ -62,7 +63,8 @@ const FolderPickerAddFolderItem: FC<FolderPickerAddFolderItemProps> = ({
       showAlert({
         message: isConflict
           ? t('alert.folder_name', { folderName: name })
-          : t('alert.folder_generic'),
+          : (getFileNameErrorMessage({ error, fileName: name, t }) ??
+            t('alert.folder_generic')),
         severity: 'error'
       })
       throw error

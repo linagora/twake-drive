@@ -10,6 +10,7 @@ import { useI18n } from 'twake-i18n'
 
 import { abortRenaming } from './rename'
 
+import { getFileNameErrorMessage } from '@/modules/drive/helpers'
 import FilenameInput from '@/modules/filelist/FilenameInput'
 
 // If we set the _rev then CozyClient tries to update. Else
@@ -73,36 +74,11 @@ export const RenameInput = ({
               severity: 'error',
               duration: 4000
             })
-          } else if (
-            error.message.includes(
-              'Invalid filename containing illegal character(s):'
-            )
-          ) {
-            showAlert({
-              message: t('alert.file_name_illegal_characters', {
-                fileName: newName,
-                characters: error.message.split(
-                  'Invalid filename containing illegal character(s): '
-                )[1]
-              }),
-              severity: 'error',
-              duration: 4000
-            })
-          } else if (error.message.includes('Invalid filename:')) {
-            showAlert({
-              message: t('alert.file_name_illegal_name', { fileName: newName }),
-              severity: 'error',
-              duration: 4000
-            })
-          } else if (error.message.includes('Missing name argument')) {
-            showAlert({
-              message: t('alert.file_name_missing'),
-              severity: 'error',
-              duration: 4000
-            })
           } else {
             showAlert({
-              message: t('alert.file_name', { fileName: newName }),
+              message:
+                getFileNameErrorMessage({ error, fileName: newName, t }) ??
+                t('alert.file_name', { fileName: newName }),
               severity: 'error',
               duration: 4000
             })
