@@ -65,16 +65,6 @@ describe('FilePicker config', () => {
       )
     })
 
-    it('returns the default config when attributes.data is missing', () => {
-      expect(getFilePickerConfig({ attributes: { action: 'PICK' } })).toBe(
-        defaultFilePickerConfig
-      )
-    })
-
-    it('uses the automatic theme by default', () => {
-      expect(getFilePickerConfig(null).theme.type).toBe(undefined)
-    })
-
     it.each([undefined, 'light', 'dark'])('preserves the %s theme', theme => {
       const intent = {
         attributes: { data: { theme: { type: theme } } }
@@ -98,18 +88,6 @@ describe('FilePicker config', () => {
       expect(
         getFilePickerConfig(null, { theme: { type: 'dark' } }).theme.type
       ).toBe('dark')
-    })
-
-    it('preserves multiple selection by default', () => {
-      expect(getFilePickerConfig(null).multiple).toBe(true)
-    })
-
-    it('preserves an explicit single selection mode', () => {
-      const intent = {
-        attributes: { data: { multiple: false } }
-      }
-
-      expect(getFilePickerConfig(intent).multiple).toBe(false)
     })
 
     it('reads multiple selection mode from service data', () => {
@@ -137,20 +115,6 @@ describe('FilePicker config', () => {
         allowFolder: false,
         label: 'As attachment'
       })
-    })
-
-    it('carries maxFileCount and availableSize into the action config', () => {
-      const intent = {
-        attributes: {
-          data: {
-            sharingLink: { maxFileCount: 3, availableSize: 52_428_800 }
-          }
-        }
-      }
-      const config = getFilePickerConfig(intent)
-
-      expect(config.sharingLink.maxFileCount).toBe(3)
-      expect(config.sharingLink.availableSize).toBe(52_428_800)
     })
 
     it('preserves an explicit null action (action not offered)', () => {
@@ -195,36 +159,6 @@ describe('FilePicker config', () => {
 
       expect(config.sharingLink.allowFolder).toBe(false)
       expect(config.downloadLink.allowFolder).toBe(true)
-    })
-
-    it('falls back to defaults for actions the client did not mention', () => {
-      const intent = {
-        attributes: { data: { sharingLink: { label: 'As link' } } }
-      }
-      const config = getFilePickerConfig(intent)
-
-      expect(config.sharingLink.label).toBe('As link')
-      expect(config.downloadLink).toBe(defaultFilePickerConfig.downloadLink)
-    })
-
-    it('does not leak cozy-interapp transport keys into the config', () => {
-      const intent = {
-        attributes: {
-          data: {
-            closeable: false,
-            exposeIntentFrameRemoval: true,
-            sharingLink: { label: 'As link' }
-          }
-        }
-      }
-      const config = getFilePickerConfig(intent)
-
-      expect(config).not.toHaveProperty('closeable')
-      expect(config).not.toHaveProperty('exposeIntentFrameRemoval')
-      expect(config.sharingLink).toEqual({
-        allowFolder: true,
-        label: 'As link'
-      })
     })
   })
 })

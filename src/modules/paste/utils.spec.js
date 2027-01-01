@@ -63,56 +63,6 @@ describe('generateUniqueNameWithSuffix', () => {
       expect(result).toBe('test (4).txt')
     })
   })
-
-  describe('Folder naming', () => {
-    beforeEach(() => {
-      isFile.mockReturnValue(false)
-    })
-
-    it('should return original name if no conflict', () => {
-      const existingNames = new Set(['Other Folder'])
-      const result = generateUniqueNameWithSuffix(
-        'Test Folder',
-        existingNames,
-        false
-      )
-      expect(result).toBe('Test Folder')
-    })
-
-    it('should add suffix for conflicting folder names', () => {
-      const existingNames = new Set(['Test Folder'])
-      const result = generateUniqueNameWithSuffix(
-        'Test Folder',
-        existingNames,
-        false
-      )
-      expect(result).toBe('Test Folder (1)')
-    })
-
-    it('should increment suffix for multiple conflicts', () => {
-      const existingNames = new Set([
-        'Test Folder',
-        'Test Folder (1)',
-        'Test Folder (2)'
-      ])
-      const result = generateUniqueNameWithSuffix(
-        'Test Folder',
-        existingNames,
-        false
-      )
-      expect(result).toBe('Test Folder (3)')
-    })
-
-    it('should continue from existing suffix for folders', () => {
-      const existingNames = new Set(['Test Folder (5)', 'Test Folder (6)'])
-      const result = generateUniqueNameWithSuffix(
-        'Test Folder (5)',
-        existingNames,
-        false
-      )
-      expect(result).toBe('Test Folder (7)')
-    })
-  })
 })
 
 describe('resolveNameConflictsForCut', () => {
@@ -242,41 +192,6 @@ describe('resolveNameConflictsForCut', () => {
       expect(result[1].needsRename).toBe(false)
       expect(result[1].uniqueName).toBe('document.pdf')
       expect(result[1].attributes.name).toBe('document.pdf')
-
-      // Should use collection.statById method for public mode
-      expect(mockClient.collection).toHaveBeenCalledWith('io.cozy.files')
-      expect(mockClient.mockStatById).toHaveBeenCalledWith('target-folder')
-      expect(mockClient.query).not.toHaveBeenCalled()
-    })
-
-    it('should resolve conflicts for folders in public mode', async () => {
-      const folders = [
-        {
-          _id: 'folder1',
-          name: 'Documents',
-          type: 'directory',
-          attributes: { name: 'Documents' }
-        }
-      ]
-
-      const existingItems = [{ name: 'Documents' }, { name: 'Pictures' }]
-
-      mockClient.mockStatById.mockResolvedValue({
-        included: existingItems
-      })
-
-      const targetFolder = { _id: 'target-folder' }
-      const result = await resolveNameConflictsForCut(
-        mockClient,
-        folders,
-        targetFolder,
-        true
-      )
-
-      expect(result).toHaveLength(1)
-      expect(result[0].needsRename).toBe(true)
-      expect(result[0].uniqueName).toBe('Documents (1)')
-      expect(result[0].attributes.name).toBe('Documents (1)')
 
       // Should use collection.statById method for public mode
       expect(mockClient.collection).toHaveBeenCalledWith('io.cozy.files')

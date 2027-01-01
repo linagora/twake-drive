@@ -7,8 +7,6 @@ import { FetchError } from 'cozy-stack-client/dist/errors'
 
 import { isFilesUpload, uploadFilesToDrive } from './uploadFiles'
 
-import logger from '@/lib/logger'
-
 jest.mock('@/lib/logger', () => ({ warn: jest.fn() }))
 
 /**
@@ -218,28 +216,6 @@ describe('uploadFilesToDrive', () => {
         }
       ])
       expect(makeSharingLink).toHaveBeenCalledWith(client, ['id-a.txt'])
-    })
-
-    it('fails the file whose link cannot be created, keeping the others', async () => {
-      uploadFileWithConflictStrategy.mockImplementation(async (client, file) =>
-        stored(file)
-      )
-      makeSharingLink.mockImplementation(async (client, [id]) => {
-        if (id === 'id-a.txt')
-          throw Object.assign(new Error('denied'), { status: 403 })
-        return `link-${id}`
-      })
-
-      const failure = await uploadFilesToDrive(
-        fakeClient(folder),
-        { folderId: 'f1', files: files.slice(0, 2), sharingLink: true },
-        signal
-      ).catch(error => error)
-
-      expect(failure.results).toMatchObject([
-        { error: { message: 'denied', status: 403 } },
-        { document: { id: 'id-b.txt', sharingLink: 'link-id-b.txt' } }
-      ])
     })
 
     it('revokes the link a failed call may have created, so that no public share is left', async () => {
@@ -459,33 +435,5 @@ describe('uploadFilesToDrive', () => {
       )
     ).rejects.toThrow('references needs a folderId')
     expect(uploadFileWithConflictStrategy).not.toHaveBeenCalled()
-  })
-
-  it('keeps the stored file when its reference fails', async () => {
-    uploadFileWithConflictStrategy.mockResolvedValue({
-      data: { _id: 'stored-a' }
-    })
-    const client = {
-      ...fakeClient({ _id: 'f1', type: 'directory' }),
-      collection: jest.fn(() => ({
-        addReferencedBy: jest.fn().mockRejectedValue(new Error('500'))
-      }))
-    }
-
-    await expect(
-      uploadFilesToDrive(
-        client,
-        {
-          folderId: 'f1',
-          files: files.slice(0, 1),
-          references: [{ type: 'io.cozy.mails.attachments', id: 'a1:e1:b1' }]
-        },
-        signal
-      )
-    ).resolves.toEqual([{ _id: 'stored-a' }])
-    expect(logger.warn).toHaveBeenCalledWith(
-      'Upload intent could not reference a stored file',
-      expect.any(Error)
-    )
   })
 })

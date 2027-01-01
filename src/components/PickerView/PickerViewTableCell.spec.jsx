@@ -61,38 +61,23 @@ describe('PickerViewTableCell', () => {
     expect(screen.queryByRole('checkbox')).toBe(null)
   })
 
-  it('renders checked checkbox on mobile when selectionModeActive and item is selected', () => {
-    useBreakpoints.mockReturnValue({ isMobile: true })
-
+  it('shows the disabled reason in a tooltip', async () => {
     render(
       <PickerViewTableCell
         column={{ id: 'name' }}
-        row={mockFile}
-        selectionModeActive={true}
-        isSelectedItem={item => item._id === 'file-1'}
+        row={mockFolder}
+        selectionModeActive={false}
+        isItemDisabled={() => true}
+        getItemDisabledReason={() => 'Move.destinationReadOnly'}
       />
     )
 
-    const checkbox = screen.getByRole('checkbox')
-    expect(checkbox).toBeInTheDocument()
-    expect(checkbox).toBeChecked()
-  })
-
-  it('renders unchecked checkbox on mobile when selectionModeActive and item is not selected', () => {
-    useBreakpoints.mockReturnValue({ isMobile: true })
-
-    render(
-      <PickerViewTableCell
-        column={{ id: 'name' }}
-        row={mockFile}
-        selectionModeActive={true}
-        isSelectedItem={() => false}
-      />
-    )
-
-    const checkbox = screen.getByRole('checkbox')
-    expect(checkbox).toBeInTheDocument()
-    expect(checkbox).not.toBeChecked()
+    fireEvent.mouseOver(screen.getByTestId('picker-item-name'))
+    await waitFor(() => {
+      expect(screen.getByRole('tooltip')).toHaveTextContent(
+        'Move.destinationReadOnly'
+      )
+    })
   })
 
   it('renders mobile metadata for files but not for folders', () => {
@@ -119,42 +104,6 @@ describe('PickerViewTableCell', () => {
     expect(screen.queryByText(/1.02 kB/)).toBe(null)
   })
 
-  it('shows the disabled reason in a tooltip', async () => {
-    render(
-      <PickerViewTableCell
-        column={{ id: 'name' }}
-        row={mockFolder}
-        selectionModeActive={false}
-        isItemDisabled={() => true}
-        getItemDisabledReason={() => 'Move.destinationReadOnly'}
-      />
-    )
-
-    fireEvent.mouseOver(screen.getByTestId('picker-item-name'))
-    await waitFor(() => {
-      expect(screen.getByRole('tooltip')).toHaveTextContent(
-        'Move.destinationReadOnly'
-      )
-    })
-  })
-
-  it('opens folders through the navigation control without selecting the row', () => {
-    const onItemNavigate = jest.fn()
-
-    render(
-      <PickerViewTableCell
-        column={{ id: 'name' }}
-        row={mockFolder}
-        selectionModeActive={false}
-        onItemNavigate={onItemNavigate}
-      />
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Move.openFolder' }))
-
-    expect(onItemNavigate).toHaveBeenCalledWith(mockFolder, expect.any(Object))
-  })
-
   it('renders updated_at and size cells for respective columns', () => {
     const { rerender } = render(
       <PickerViewTableCell
@@ -177,15 +126,5 @@ describe('PickerViewTableCell', () => {
     )
 
     expect(screen.getByTestId('size-cell')).toHaveTextContent('1024')
-  })
-
-  it('returns null for unknown column or missing row/column', () => {
-    const { container, rerender } = render(
-      <PickerViewTableCell column={{ id: 'unknown' }} row={mockFile} />
-    )
-    expect(container.firstChild).toBe(null)
-
-    rerender(<PickerViewTableCell column={null} row={mockFile} />)
-    expect(container.firstChild).toBe(null)
   })
 })

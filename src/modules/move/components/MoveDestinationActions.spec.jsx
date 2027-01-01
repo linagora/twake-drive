@@ -30,14 +30,6 @@ describe('MoveDestinationActions', () => {
     expect(screen.queryByRole('button', { name: 'Move.action' })).toBe(null)
   })
 
-  it('confirms with Move without a label of the caller', () => {
-    render(<MoveDestinationActions {...props} />)
-
-    expect(
-      screen.getByRole('button', { name: 'Move.action' })
-    ).toBeInTheDocument()
-  })
-
   it('offers to retry rather than the label of the caller after a failure', () => {
     render(
       <MoveDestinationActions

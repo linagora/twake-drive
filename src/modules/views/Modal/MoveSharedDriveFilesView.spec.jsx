@@ -85,15 +85,6 @@ describe('MoveSharedDriveFilesView', () => {
     expect(screen.getByTestId('loader-modal')).toBeInTheDocument()
   })
 
-  it('queries entries with the route driveId', () => {
-    render(<MoveSharedDriveFilesView />)
-
-    expect(useQueryMultipleSharedDriveFolders).toHaveBeenCalledWith({
-      driveId: 'drive-abc',
-      folderIds: ['shared-file-1', 'shared-file-2']
-    })
-  })
-
   it('uses the displayed folder path for entries', () => {
     render(<MoveSharedDriveFilesView />)
 
@@ -110,13 +101,6 @@ describe('MoveSharedDriveFilesView', () => {
 
     fireEvent.click(screen.getByText('Close modal'))
     expect(mockNavigate).toHaveBeenCalledWith('..', { replace: true })
-  })
-
-  it('navigates to ../.. on onMovingSuccess when in viewer (exiting viewer after move)', () => {
-    render(<MoveSharedDriveFilesView isOpenInViewer={true} />)
-
-    fireEvent.click(screen.getByText('Success modal'))
-    expect(mockNavigate).toHaveBeenCalledWith('../..', { replace: true })
   })
 
   it('navigates to .. on onMovingSuccess when not in viewer', () => {

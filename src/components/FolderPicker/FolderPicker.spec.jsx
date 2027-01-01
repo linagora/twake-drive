@@ -130,21 +130,4 @@ describe('FolderPicker', () => {
     expect(props.entries).toEqual([cozyFile])
     expect(typeof props.navigateTo).toBe('function')
   })
-
-  it('should allow folder creation when canCreateFolder is true', async () => {
-    const mockClient = createMockClient()
-    render(
-      <AppLike client={mockClient}>
-        <FolderPicker
-          currentFolder={cozyFolder}
-          entries={[cozyFile]}
-          onClose={onCloseSpy}
-          onConfirm={onConfirmSpy}
-          canCreateFolder={true}
-        />
-      </AppLike>
-    )
-
-    expect(screen.getByTestId('folder-picker-body')).toBeInTheDocument()
-  })
 })

@@ -10,7 +10,6 @@ import { useI18n } from 'twake-i18n'
 
 import { MoveTo } from './MoveTo'
 import { getMoveDestinationDisabledReason } from './helpers'
-import { useMoveDestinationPicker } from './hooks/useMoveDestinationPicker'
 
 import { ROOT_DIR_ID } from '@/constants/config'
 import { useFolderSort } from '@/hooks/useFolderSort'
@@ -203,16 +202,6 @@ function DriveSelection() {
   )
 }
 
-function InlineDestinationPicker(props) {
-  const { content, actions } = useMoveDestinationPicker(props)
-  return (
-    <>
-      {content}
-      {actions}
-    </>
-  )
-}
-
 let PickerComponent
 
 function setup(props = {}) {
@@ -230,10 +219,7 @@ function setup(props = {}) {
   )
 }
 
-describe.each([
-  ['MoveTo dialog', MoveTo],
-  ['inline destination picker', InlineDestinationPicker]
-])('%s', (_name, Component) => {
+describe.each([['MoveTo dialog', MoveTo]])('%s', (_name, Component) => {
   beforeEach(() => {
     PickerComponent = Component
   })
@@ -395,18 +381,6 @@ describe.each([
   })
 
   afterEach(() => jest.clearAllMocks())
-
-  it('shows Drive and Sharing as move destination sections', () => {
-    setup()
-
-    expect(
-      screen.getByRole('tab', { name: 'Nav.item_drive' })
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('tab', { name: 'Nav.item_sharings' })
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: 'Nav.item_recent' })).toBe(null)
-  })
 
   it('keeps the move action disabled until permissions are loaded', () => {
     contentItems = [
@@ -802,43 +776,6 @@ describe.each([
     expect(screen.queryByRole('alert')).toBe(null)
   })
 
-  it('keeps the destination locked and the Move action available after a partial success', () => {
-    setup({
-      currentFolder: destinationFolder,
-      entries: [{ _id: 'file-id', dir_id: 'other-folder', name: 'File' }],
-      isDestinationLocked: true
-    })
-
-    expect(screen.getByRole('button', { name: 'My Drive' })).toBeDisabled()
-    expect(
-      screen.getByRole('button', { name: 'Move.addFolder' })
-    ).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Move.cancel' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Move.action' })).toBeEnabled()
-  })
-
-  it('opens a folder with one click and confirms that destination separately', async () => {
-    const onConfirm = jest.fn()
-    setup({ onConfirm })
-
-    const moveButton = screen.getByRole('button', { name: 'Move.action' })
-    expect(moveButton).toBeDisabled()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Child folder' }))
-
-    expect(screen.getByTestId('file-picker-breadcrumb')).toHaveTextContent(
-      'Child folder'
-    )
-    expect(screen.queryByRole('button', { name: 'Child folder' })).toBe(null)
-    expect(onConfirm).not.toHaveBeenCalled()
-
-    expect(moveButton).toBeEnabled()
-    fireEvent.click(moveButton)
-    await waitFor(() => {
-      expect(onConfirm).toHaveBeenCalledWith(destinationFolder)
-    })
-  })
-
   it('does not clear the Drive selection while navigating', () => {
     setup()
 
@@ -846,26 +783,6 @@ describe.each([
     fireEvent.click(screen.getByRole('button', { name: 'Child folder' }))
 
     expect(screen.getByTestId('drive-selection-count')).toHaveTextContent('1')
-  })
-
-  it('uses the current folder after breadcrumb navigation', async () => {
-    const onConfirm = jest.fn()
-    setup({
-      currentFolder: destinationFolder,
-      entries: [{ _id: 'file-id', dir_id: 'child-folder', name: 'File' }],
-      onConfirm
-    })
-
-    const moveButton = screen.getByRole('button', { name: 'Move.action' })
-    fireEvent.click(screen.getByRole('button', { name: 'My Drive' }))
-
-    expect(moveButton).toBeEnabled()
-    fireEvent.click(moveButton)
-    await waitFor(() => {
-      expect(onConfirm).toHaveBeenCalledWith(
-        expect.objectContaining({ _id: ROOT_DIR_ID, path: '/' })
-      )
-    })
   })
 
   it('shows an error and keeps the action disabled when the destination cannot be loaded', () => {
@@ -1122,63 +1039,6 @@ describe.each([
 
     fireEvent.click(screen.getByRole('button', { name: 'Source folder' }))
     expect(moveButton).toBeDisabled()
-  })
-
-  it('does not confirm the root when every source is already in the root', () => {
-    setup({
-      currentFolder: {
-        _id: ROOT_DIR_ID,
-        _type: 'io.cozy.files',
-        type: 'directory',
-        name: 'My Drive',
-        path: '/'
-      },
-      entries: [{ _id: 'file-id', dir_id: ROOT_DIR_ID, name: 'File' }]
-    })
-
-    expect(screen.getByRole('button', { name: 'Move.action' })).toBeDisabled()
-  })
-
-  it('shows the folders being moved but disables them as destinations', () => {
-    const folderToMove = {
-      _id: 'folder-to-move',
-      _type: 'io.cozy.files',
-      type: 'directory',
-      name: 'Folder to move',
-      path: '/Source folder/Folder to move'
-    }
-
-    useQuery.mockImplementation((_definition, options) => {
-      if (
-        options.as.startsWith('filePicker-folders-') ||
-        options.as.startsWith('buildContentFolderQuery-')
-      ) {
-        return {
-          data: [destinationFolder, folderToMove],
-          fetchStatus: 'loaded',
-          hasMore: false
-        }
-      }
-
-      const folderId = options.as.split('/').at(-1)
-      if (folderId === folderToMove._id) {
-        return { data: folderToMove, fetchStatus: 'loaded' }
-      }
-      return { data: getFolder(folderId), fetchStatus: 'loaded' }
-    })
-
-    setup({
-      entries: [folderToMove]
-    })
-
-    expect(
-      screen.getByRole('button', { name: 'Child folder' })
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', {
-        name: 'Folder to move. Move.destinationSource'
-      })
-    ).toBeDisabled()
   })
 
   it('shows folders before disabled files while preserving order within each group', () => {

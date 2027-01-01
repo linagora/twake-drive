@@ -131,21 +131,6 @@ describe('useFilePickerSelection', () => {
     ])
   })
 
-  it('should select all items with Ctrl+A', () => {
-    const { result } = setup()
-
-    act(() => {
-      fireEvent.keyDown(document, { key: 'a', ctrlKey: true })
-    })
-
-    expect(result.current.selectedItemIds).toEqual([
-      'file-1',
-      'file-2',
-      'file-3',
-      'file-4'
-    ])
-  })
-
   it('should exclude disabled items from select all', () => {
     const selectItem = item => item._id !== 'file-2'
     const { result } = setup({ selectItem })

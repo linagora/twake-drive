@@ -25,17 +25,6 @@ describe('FilePicker payload', () => {
       })
     })
 
-    it('should expose a numeric size for files', () => {
-      const file = {
-        _id: '1',
-        name: 'a.txt',
-        type: 'file',
-        size: '42',
-        mime: 'text/plain'
-      }
-      expect(makeFilePickerFileEntry(file).size).toBe(42)
-    })
-
     it('should not expose a mime type for folders', () => {
       const folder = { _id: '1', name: 'docs', type: 'directory' }
       const entry = makeFilePickerFileEntry(folder, {

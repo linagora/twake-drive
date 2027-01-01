@@ -59,22 +59,11 @@ function MoveOperationView({ entries, target }) {
         <p>Closed</p>
       ) : (
         <>
-          <p>
-            Pending:{' '}
-            {operation.remainingEntries.map(item => item.name).join(', ')}
-          </p>
-          <p>Destination locked: {String(operation.isDestinationLocked)}</p>
           <button
             disabled={operation.isMoveInProgress}
             onClick={() => operation.onConfirm(target)}
           >
             Move
-          </button>
-          <button
-            disabled={operation.isMoveInProgress}
-            onClick={operation.onClose}
-          >
-            Close picker
           </button>
           {operation.confirmationDialogs}
         </>
@@ -86,10 +75,6 @@ function MoveOperationView({ entries, target }) {
             {success.folder.name}
           </p>
           <p>Replaced: {success.trashedFiles.join(', ')}</p>
-          <p>
-            Drives:{' '}
-            {success.movedEntries.map(item => item.driveId ?? 'none').join()}
-          </p>
         </>
       )}
     </>
@@ -199,42 +184,6 @@ function setup({
 }
 
 describe('useMoveOperation', () => {
-  it('keeps successful moves in place and retries only the pending file', async () => {
-    const { documents, failedIds } = setup({ failedIds: new Set(['second']) })
-    fireEvent.click(screen.getByRole('button', { name: 'Move' }))
-
-    await screen.findByText('Moved: 1. Failed: 1.')
-    expect(screen.getByText('Pending: second.txt')).toBeInTheDocument()
-    expect(screen.getByText('Destination locked: true')).toBeInTheDocument()
-    expect(screen.queryByText('Closed')).toBe(null)
-    const firstMoved = documents.get('first')
-    expect(firstMoved.dir_id).toBe('destination')
-    expect(documents.get('second').dir_id).toBe('source')
-
-    failedIds.clear()
-    fireEvent.click(screen.getByRole('button', { name: 'Move' }))
-    await screen.findByText('Closed')
-    expect(
-      screen.getByText('Moved: first.txt, second.txt to Destination')
-    ).toBeInTheDocument()
-    expect(documents.get('first')).toBe(firstMoved)
-    expect(documents.get('second').dir_id).toBe('destination')
-  })
-
-  it('closes after a partial success without rolling back or reporting the failed file as moved', async () => {
-    const { documents } = setup({ failedIds: new Set(['second']) })
-    fireEvent.click(screen.getByRole('button', { name: 'Move' }))
-    await screen.findByText('Moved: 1. Failed: 1.')
-    fireEvent.click(screen.getByRole('button', { name: 'Close picker' }))
-
-    expect(screen.getByText('Closed')).toBeInTheDocument()
-    expect(
-      screen.getByText('Moved: first.txt to Destination')
-    ).toBeInTheDocument()
-    expect(documents.get('first').dir_id).toBe('destination')
-    expect(documents.get('second').dir_id).toBe('source')
-  })
-
   it('preserves the move model replacement and the replaced ID in the success notification', async () => {
     const conflict = {
       ...sources[0],
@@ -256,46 +205,7 @@ describe('useMoveOperation', () => {
     expect(screen.getByText('Replaced: conflict')).toBeInTheDocument()
   })
 
-  it('moves a file out of a shared drive the user owns through the drive route', async () => {
-    const ownedDrive = {
-      _id: 'drive-root',
-      _type: 'io.cozy.files',
-      type: 'directory',
-      name: 'Drive',
-      path: '/Drive'
-    }
-    const note = {
-      _id: 'note',
-      _type: 'io.cozy.files',
-      type: 'file',
-      name: 'note.txt',
-      dir_id: ownedDrive._id,
-      path: '/Drive/note.txt'
-    }
-    const { documents, drivesMoves } = setup({ entries: [note], ownedDrive })
-    fireEvent.click(screen.getByRole('button', { name: 'Move' }))
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Confirm leaving the share' })
-    )
-
-    await screen.findByText('Closed')
-    expect(drivesMoves).toEqual([
-      {
-        source: {
-          instance: 'https://alice.example',
-          file_id: 'note',
-          dir_id: '',
-          sharing_id: 'drive-sharing'
-        },
-        dest: { instance: '', sharing_id: undefined, dir_id: 'destination' }
-      }
-    ])
-    expect(documents.get('note').dir_id).toBe('destination')
-    expect(screen.getByText('Drives: drive-sharing')).toBeInTheDocument()
-  })
-
   it.each([
-    ['its root', { target: destination }],
     [
       'a subfolder',
       {

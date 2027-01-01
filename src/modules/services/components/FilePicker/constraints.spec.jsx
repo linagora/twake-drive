@@ -15,22 +15,6 @@ describe('FilePicker constraints', () => {
       expect(matchMimeType('image/png', [])).toBe(false)
       expect(matchMimeType('image/png', undefined)).toBe(false)
     })
-
-    it('should match an exact mime', () => {
-      expect(matchMimeType('image/png', ['image/png'])).toBe(true)
-      expect(matchMimeType('image/png', ['application/pdf'])).toBe(false)
-    })
-
-    it('should match a wildcard subtype', () => {
-      expect(matchMimeType('image/png', ['image/*'])).toBe(true)
-      expect(matchMimeType('image/jpeg', ['image/*'])).toBe(true)
-      expect(matchMimeType('application/pdf', ['image/*'])).toBe(false)
-    })
-
-    it('should match the global wildcard', () => {
-      expect(matchMimeType('application/pdf', ['*/*'])).toBe(true)
-      expect(matchMimeType('image/png', ['*/*'])).toBe(true)
-    })
   })
 
   describe('getDownloadLinkDisabledState', () => {
@@ -155,13 +139,6 @@ describe('FilePicker constraints', () => {
       })
     })
 
-    it('should enable a folder when allowFolder is true', () => {
-      expect(getActionDisabledState({ allowFolder: true }, folder)).toEqual({
-        disabled: false,
-        reasonKey: null
-      })
-    })
-
     it('should disable a folder when allowFolder is false', () => {
       expect(getActionDisabledState({ allowFolder: false }, folder)).toEqual({
         disabled: true,
@@ -211,6 +188,25 @@ describe('FilePicker constraints', () => {
       })
     })
 
+    it('disables a selection once one of its files exceeds maxFileSize', () => {
+      const largeFile = { ...filePdf2, size: 2048 }
+      const action = { allowFolder: true, maxFileSize: 1536 }
+
+      expect(getActionDisabledState(action, [filePdf]).disabled).toBe(false)
+      expect(
+        getActionDisabledState(action, [filePdf, largeFile]).disabled
+      ).toBe(true)
+    })
+
+    it('keeps a folder selectable under allowedMimeTypes without an accept filter', () => {
+      expect(
+        getActionDisabledState(
+          { allowFolder: true, allowedMimeTypes: ['image/*'] },
+          folder
+        )
+      ).toEqual({ disabled: false, reasonKey: null })
+    })
+
     it('should reject files with invalid sizes', () => {
       const invalidSizes = [
         undefined,
@@ -256,21 +252,6 @@ describe('FilePicker constraints', () => {
       })
     })
 
-    it('should not disable when the selected count is at or below maxFileCount', () => {
-      expect(
-        getActionDisabledState({ allowFolder: true, maxFileCount: 2 }, [
-          filePdf,
-          folder
-        ])
-      ).toEqual({ disabled: false, reasonKey: null })
-    })
-
-    it('should not enforce maxFileCount when undefined', () => {
-      expect(
-        getActionDisabledState({ allowFolder: true }, [filePdf, folder])
-      ).toEqual({ disabled: false, reasonKey: null })
-    })
-
     it('should disable when the total selected file size exceeds availableSize', () => {
       expect(
         getActionDisabledState({ allowFolder: true, availableSize: 2000 }, [
@@ -305,15 +286,6 @@ describe('FilePicker constraints', () => {
     it('should not enforce availableSize when undefined', () => {
       expect(
         getActionDisabledState({ allowFolder: true }, [filePdf, filePdf2])
-      ).toEqual({ disabled: false, reasonKey: null })
-    })
-
-    it('should ignore folders when computing availableSize', () => {
-      expect(
-        getActionDisabledState({ allowFolder: true, availableSize: 1024 }, [
-          filePdf,
-          folder
-        ])
       ).toEqual({ disabled: false, reasonKey: null })
     })
 

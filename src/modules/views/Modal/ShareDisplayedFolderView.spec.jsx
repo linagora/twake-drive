@@ -5,7 +5,7 @@ import { ShareModal } from 'cozy-sharing'
 
 import { ShareDisplayedFolderView } from './ShareDisplayedFolderView'
 
-import { SHARING_TAB_DRIVES, SHARING_TAB_WITH_ME } from '@/constants/config'
+import { SHARING_TAB_DRIVES } from '@/constants/config'
 import { useDisplayedFolder } from '@/hooks'
 
 const mockNavigate = jest.fn()
@@ -58,23 +58,6 @@ describe('ShareDisplayedFolderView', () => {
       {
         replace: true
       }
-    )
-  })
-
-  it('should redirect to the sharings section after leaving a regular sharing', () => {
-    useDisplayedFolder.mockReturnValue({
-      displayedFolder: {
-        name: 'Shared folder'
-      }
-    })
-
-    render(<ShareDisplayedFolderView />)
-
-    fireEvent.click(screen.getByText('Revoke self'))
-
-    expect(mockNavigate).toHaveBeenCalledWith(
-      `/sharings/${SHARING_TAB_WITH_ME}`,
-      { replace: true }
     )
   })
 

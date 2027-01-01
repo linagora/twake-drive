@@ -32,12 +32,6 @@ describe('FolderPickerHeader', () => {
     })
     expect(getByText('2 elements'))
   })
-  it('should display title if title is given and no file', () => {
-    const { getByText } = setupComponent({
-      title: 'My Title'
-    })
-    expect(getByText('My Title'))
-  })
   it('should display the right title if only one io.cozy.files', () => {
     const { getByText } = setupComponent({
       title: 'My Title',
@@ -51,17 +45,6 @@ describe('FolderPickerHeader', () => {
     expect(getByText('FileName.txt'))
   })
 
-  it('should display the right title if it comes from the outside', () => {
-    const { getByText } = setupComponent({
-      title: 'My Title',
-      entries: [
-        {
-          name: 'FileName.txt'
-        }
-      ]
-    })
-    expect(getByText('FileName.txt'))
-  })
   it('should display the right title if more than one files', () => {
     const { getByText } = setupComponent({
       title: 'My Title',

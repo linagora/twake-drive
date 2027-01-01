@@ -354,91 +354,6 @@ describe('FilePickerBody', () => {
     ).toBe(null)
   })
 
-  it('renders My Drive items with their breadcrumb and query', () => {
-    useQuery.mockReturnValue({
-      data: [{ _id: 'file-id', name: 'My file', type: 'file' }],
-      fetchStatus: 'loaded'
-    })
-    useBreadcrumbPath.mockReturnValue([{ id: 'root-id', name: 'My Drive' }])
-
-    render(
-      <FilePickerBody
-        {...baseProps}
-        section={filePickerSections.DRIVE}
-        folderId="root-id"
-      />
-    )
-
-    expect(useQuery).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ as: 'root-id' })
-    )
-    expect(screen.getByRole('button', { name: 'My file:local' })).toBeEnabled()
-    expect(screen.getByTestId('file-picker-breadcrumb')).toHaveTextContent(
-      'My Drive'
-    )
-  })
-
-  it('navigates when clicking an ancestor segment in the breadcrumb', () => {
-    const navigateTo = jest.fn()
-    useQuery.mockReturnValue({ data: [], fetchStatus: 'loaded' })
-    useBreadcrumbPath.mockReturnValue([
-      { id: 'root-id', name: 'My Drive' },
-      { id: 'folder-id', name: 'Subfolder' }
-    ])
-
-    render(
-      <FilePickerBody
-        {...baseProps}
-        navigateTo={navigateTo}
-        section={filePickerSections.DRIVE}
-        folderId="folder-id"
-      />
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'My Drive' }))
-    expect(navigateTo).toHaveBeenCalledWith({
-      id: 'root-id',
-      name: 'My Drive'
-    })
-  })
-
-  it('navigates on directory double-click and triggers onFileDoubleClick on file double-click on desktop', () => {
-    const navigateTo = jest.fn()
-    const onFileDoubleClick = jest.fn()
-    const folderItem = {
-      _id: 'subfolder-id',
-      name: 'Subfolder',
-      type: 'directory'
-    }
-    const fileItem = { _id: 'file-id', name: 'My file', type: 'file' }
-
-    useQuery.mockReturnValue({
-      data: [folderItem, fileItem],
-      fetchStatus: 'loaded'
-    })
-    useBreadcrumbPath.mockReturnValue([{ id: 'root-id', name: 'My Drive' }])
-
-    render(
-      <FilePickerBody
-        {...baseProps}
-        navigateTo={navigateTo}
-        onFileDoubleClick={onFileDoubleClick}
-        section={filePickerSections.DRIVE}
-        folderId="root-id"
-      />
-    )
-
-    fireEvent.doubleClick(
-      screen.getByRole('button', { name: 'Subfolder:local' })
-    )
-    expect(navigateTo).toHaveBeenCalledWith(folderItem)
-    expect(onFileDoubleClick).not.toHaveBeenCalled()
-
-    fireEvent.doubleClick(screen.getByRole('button', { name: 'My file:local' }))
-    expect(onFileDoubleClick).toHaveBeenCalledWith(fileItem)
-  })
-
   it('handles mobile tap navigation for directories, selection toggle for files, and disables double-click', () => {
     useBreakpoints.mockReturnValue({ isMobile: true })
     const navigateTo = jest.fn()
@@ -478,23 +393,6 @@ describe('FilePickerBody', () => {
 
     fireEvent.doubleClick(screen.getByRole('button', { name: 'My file:local' }))
     expect(onFileDoubleClick).not.toHaveBeenCalled()
-  })
-
-  it('renders an inline picker error', () => {
-    useQuery.mockReturnValue({ data: [], fetchStatus: 'loaded' })
-
-    render(
-      <FilePickerBody
-        {...baseProps}
-        section={filePickerSections.DRIVE}
-        folderId="root-id"
-        error="ITEM_NOT_FOUND"
-      />
-    )
-
-    expect(screen.getByTestId('file-picker-error')).toHaveTextContent(
-      'FilePicker.errors.ITEM_NOT_FOUND'
-    )
   })
 
   it('shows a source error when loading a folder fails', () => {

@@ -388,3 +388,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
 - Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.
+
+## 2026-12-29, [Tech] A unit test goes when an end-to-end test checks the same behaviour
+
+- Decision: when an end-to-end test already checks a behaviour, the unit test that checks the same behaviour is removed. Unit tests of error cases, rights, ownership and edge cases keep their own test, even when an end-to-end test covers the nominal path.
+- Decided by: the requester of the 2026-12-29 Drive session, pending maintainer review.
+- Why: an end-to-end test runs the real stack, so it catches what a unit test with mocks can miss, and a duplicated unit test only repeats it at the cost of CI time. Error, rights, ownership and edge cases stay in unit tests, where an end-to-end test rarely reaches them.
+- Scope: unit tests of Drive under `src` and `plugins`. The rule decides which existing tests go; it adds no test.
