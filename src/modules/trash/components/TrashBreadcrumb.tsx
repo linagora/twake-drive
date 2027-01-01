@@ -18,7 +18,7 @@ const TrashBreadcrumb: FC<TrashBreadcrumbProps> = ({ currentFolderId }) => {
   const rootBreadcrumbPath = useMemo(
     () => ({
       id: TRASH_DIR_ID,
-      name: t('breadcrumb.title_trash')
+      name: t('Nav.item_trash')
     }),
     [t]
   )

@@ -105,8 +105,7 @@
     "title_recent": "最近使用したファイル",
     "title_sharings": "共有",
     "title_shared": "自分が共有した",
-    "title_activity": "アクティビティ",
-    "title_trash": "ゴミ箱"
+    "title_activity": "アクティビティ"
   },
   "Toolbar": {
     "more": "さらに"
