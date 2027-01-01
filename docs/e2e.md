@@ -211,9 +211,35 @@ tagged `@e2e-scribe`:
 yarn e2e --grep @e2e-scribe --project=chromium
 ```
 
-The E2E workflow runs them in a job of their own, `Scribe E2E`, and the rest
-with `--grep-invert @e2e-scribe`, split into shards (`Drive E2E (1)`, …),
-each with its own stack.
+The E2E workflow runs them in a job of their own, `Scribe E2E`. The main
+Drive suite excludes Scribe and pointer tests and is split into shards
+(`Drive E2E (1)`, …), each with its own stack.
+
+## Docs and Grist pointer journeys
+
+The pointer journeys install the Docs and Grist manifests as local test apps and
+use a disposable RabbitMQ broker. The test app sends the Stack a pointer
+creation command for the folder passed by Drive, then displays a test document.
+It does not run the real Docs or Grist applications or check their permissions.
+The fixture manifests and icons come from `twake-docs` at
+`9039a98ea2bdb881daf7c57b64f19442afed7ad9` and `twake-grist` at
+`daaa4cc0fb45b0b1360f3cc38fe34606bf084c61`, respectively.
+
+The standard published Stack image predates pointer creation. CI builds
+`linagora/cozy-stack` at revision `a7bd45d63547f202474ad946eb5a708883477de3`
+for these tests.
+To run them locally, build that revision as a separate image following the
+Stack image instructions above, then run:
+
+```sh
+E2E_POINTERS=1 COZY_E2E_STACK_IMAGE=twake-stack-e2e:a7bd45d \
+  COZY_E2E_STACK_PULL_POLICY=never \
+  yarn e2e --grep @e2e-pointer --project=chromium
+```
+
+Without `E2E_POINTERS=1`, the pointer tests are skipped and the usual suite
+uses its normal Stack image. The pointer broker and its data belong to the
+same disposable Compose project as the rest of the test runtime.
 
 ## Debugging and reports
 

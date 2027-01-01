@@ -1,0 +1,64 @@
+{
+  "name": "Grist",
+  "name_prefix": "Twake",
+  "slug": "gristng",
+  "version": "0.3.0",
+  "type": "webapp",
+  "licence": "AGPL-3.0",
+  "source": "https://github.com/linagora/twake-grist",
+  "icon": "icon.svg",
+  "categories": ["cozy"],
+  "editor": "Cozy",
+  "developer": {
+    "name": "Twake Workplace",
+    "url": "https://twake.app"
+  },
+  "standalone": true,
+  "client_url_flag": "gristng.embedded-app-url",
+  "service_url_flag": "gristng.embedded-app-url",
+  "magic_folder": "Grist",
+  "routes": {
+    "/": { "folder": "/", "index": "index.html", "public": false }
+  },
+  "permissions": {
+    "files": {
+      "description": "Required to use Grist with Drive",
+      "type": "io.cozy.files",
+      "verbs": ["ALL"]
+    },
+    "contacts": {
+      "description": "Required to suggest recipients when sharing a document",
+      "type": "io.cozy.contacts",
+      "verbs": ["GET"]
+    },
+    "groups": {
+      "description": "Required to suggest the groups of the organization when sharing a document",
+      "type": "io.cozy.contacts.groups",
+      "verbs": ["GET"]
+    },
+    "apps": {
+      "description": "Required by the Twake bar to display the icons of the apps",
+      "type": "io.cozy.apps",
+      "verbs": ["GET"]
+    },
+    "settings": {
+      "description": "Required by the Twake bar to display the instance",
+      "type": "io.cozy.settings",
+      "verbs": ["GET"]
+    }
+  },
+  "intents": [
+    {
+      "action": "SHARE",
+      "type": ["application/vnd.twake.grist"],
+      "href": "/twake/share/"
+    }
+  ],
+  "pointers": [
+    {
+      "mime": "application/vnd.twake.grist",
+      "open": "/twake/open/{externalId}",
+      "create": "/twake/new?instance={instance}&dir_id={dirId}&drive_id={driveId}"
+    }
+  ]
+}

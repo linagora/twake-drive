@@ -206,7 +206,14 @@ async function setupUser(
   console.log(`[e2e] Ensuring instance for ${user.label} (${user.instance})...`)
   await createInstance(user)
 
-  for (const app of DEFAULT_APPS) {
+  const apps = process.env.E2E_POINTERS === '1'
+    ? [
+        ...DEFAULT_APPS,
+        { slug: 'docsng', source: 'file:///app/docsng', label: 'Docs test app' },
+        { slug: 'gristng', source: 'file:///app/gristng', label: 'Grist test app' }
+      ]
+    : DEFAULT_APPS
+  for (const app of apps) {
     if (isAppInstalled(user.instance, app.slug)) {
       console.log(`[e2e] Reusing ${app.label} app for ${user.label}.`)
     } else {
@@ -310,6 +317,14 @@ export async function setupStack(
   })
 
   console.log('[e2e] Starting Docker containers...')
+  if (process.env.E2E_POINTERS === '1') {
+    compose('up', '--detach', '--wait', 'rabbitmq')
+    const admin = (...args: string[]): void =>
+      compose('exec', '-T', 'rabbitmq', 'rabbitmqadmin', ...args)
+    admin('declare', 'exchange', 'name=activity', 'type=topic', 'durable=true')
+    admin('declare', 'queue', 'name=e2e.pointer-events', 'durable=true')
+    admin('declare', 'binding', 'source=activity', 'destination=e2e.pointer-events', 'routing_key=com.twake.drive.file.created.v1')
+  }
   compose(
     'up',
     '--detach',

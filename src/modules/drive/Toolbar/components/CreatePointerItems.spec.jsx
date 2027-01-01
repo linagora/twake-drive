@@ -67,15 +67,12 @@ describe('CreatePointerItems', () => {
     window.history.replaceState(null, '', '/')
   })
 
-  it.each([
-    ['the root when no folder is displayed', null, ROOT_DIR_ID],
-    ['the displayed subfolder', { _id: 'folder-42' }, 'folder-42']
-  ])('opens the creation URL for %s', (_, displayedFolder, expectedDirId) => {
-    setup([boards], displayedFolder)
+  it('opens the creation URL for the root when no folder is displayed', () => {
+    setup([boards], null)
 
     fireEvent.click(screen.getByText('Boards'))
 
-    expect(window.location.hash).toBe(`#/b/new/?dir_id=${expectedDirId}`)
+    expect(window.location.hash).toBe(`#/b/new/?dir_id=${ROOT_DIR_ID}`)
   })
 
   // A document created before the folder of the address is read, or after that

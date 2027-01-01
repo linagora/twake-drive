@@ -22,7 +22,9 @@ export const DEFAULT_FLAGS: Record<string, boolean | string | number> = {
   'drive.onlyoffice.pdf-editing.enabled': false,
   'drive.onlyoffice.pdf-open-directly.enabled': false,
   'drive.public_link_events.enabled': false,
-  'drive.docs-v2.enabled': true,
+  'drive.docs-v2.enabled': false,
+  'docsng.embedded-app-url': '',
+  'gristng.embedded-app-url': '',
   'drive.recents.enabled': false
 }
 
