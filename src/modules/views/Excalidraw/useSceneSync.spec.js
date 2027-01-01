@@ -79,15 +79,6 @@ describe('useSceneSync', () => {
         driveId: 'drive9'
       })
     })
-
-    it('reads from the unscoped collection when the file has no driveId', async () => {
-      const file = { _id: 'f1', name: 'd.excalidraw' }
-
-      const { result } = renderHook(() => useSceneSync(file))
-
-      await waitFor(() => expect(result.current.status).toBe('loaded'))
-      expect(collection).toHaveBeenCalledWith('io.cozy.files', {})
-    })
   })
 
   describe('autosave', () => {

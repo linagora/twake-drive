@@ -15,6 +15,7 @@ export const DEFAULT_FLAGS: Record<string, boolean | string | number> = {
   'dataproxy.force-trusted-device.enabled': true,
   'drive.move-to-picker.enabled': true,
   'drive.default-updated-at-sort.enabled': true,
+  'drive.excalidraw.enabled': false,
   'drive.office.enabled': true,
   'drive.office.write': true,
   'cozy.assistant.enabled': false,
