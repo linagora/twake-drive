@@ -126,6 +126,18 @@ describe('SelectionProvider', () => {
     expect(screen.queryByText('Hide selection bar')).toBeNull()
   })
 
+  // Kept on purpose by https://github.com/linagora/twake-drive/pull/4790: on a
+  // phone, the next tap would open the row instead of selecting it
+  it('stays in the selection mode opened on purpose when the last item is deselected', () => {
+    setup()
+    fireEvent.click(screen.getByText('Show selection bar'))
+    fireEvent.click(screen.getByText('Item file-foobar1'))
+
+    fireEvent.click(screen.getByText('Item file-foobar1 selected'))
+
+    expect(screen.getByText('Hide selection bar')).toBeInTheDocument()
+  })
+
   it('select and deselects item', () => {
     setup()
 

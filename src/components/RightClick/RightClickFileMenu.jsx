@@ -18,7 +18,7 @@ const RightClickFileMenu = ({
 }) => {
   const { position, isOpen, onOpen, onClose } = useRightClick()
   const { isDesktop } = useBreakpoints()
-  const { selectedItems, isItemSelected, setSelectedItems, showSelectionBar } =
+  const { selectedItems, isItemSelected, setSelectedItems } =
     useSelectionContext()
 
   const targetFiles = isItemSelected(doc._id)
@@ -50,7 +50,6 @@ const RightClickFileMenu = ({
                 // If the file is not already selected, select it (clearing other selections)
                 if (!isItemSelected(doc._id)) {
                   setSelectedItems({ [doc._id]: doc })
-                  showSelectionBar()
                 }
                 onOpen(ev, `${prefixMenuId ?? 'FileMenu'}-${doc._id}`)
                 ev.preventDefault()
