@@ -202,10 +202,13 @@ documents, see `e2e/fixtures/scribe/README.md`.
 `e2e/tests/onlyoffice-scribe-ui.spec.ts` checks Drive's chrome around the
 scribe: its button, its panel and the assistant in it. Both specs install the
 assistant from the registry `stable` channel on the instance of Alice and turn
-on `cozy.assistant.enabled` for their tests, then restore the default flags; the
-rest of the suite runs without the app and the flag. The stack has no LLM, so
-no test waits for an answer of the assistant. The tests of both specs are
-tagged `@e2e-scribe`:
+on `cozy.assistant.enabled` for their tests, then restore the default flags.
+`e2e/tests/ai-summary.spec.ts` turns on the same flag without installing the
+app: it also sets `ai.available` and `drive.summary` to the text types, stubs
+the two assistant routes of the stack in the browser, and checks the simulated
+answer shows in the viewer panel. The stack has no LLM, so that answer is the
+only one a test waits for. The tests of both Scribe specs are tagged
+`@e2e-scribe`:
 
 ```sh
 yarn e2e --grep @e2e-scribe --project=chromium

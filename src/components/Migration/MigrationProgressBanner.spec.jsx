@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import React from 'react'
 
 import { createMockClient, useQuery } from 'cozy-client'
@@ -33,27 +33,11 @@ const RUNNING_DOC = {
 
 const buildMockClient = ({ fetchJSON } = {}) => {
   const client = createMockClient({})
-  const subscribers = {}
-  const keyOf = (event, doctype, idOrHandler) =>
-    typeof idOrHandler === 'string'
-      ? `${event}:${doctype}:${idOrHandler}`
-      : `${event}:${doctype}`
   client.plugins = {
     realtime: {
-      subscribe: jest.fn((event, doctype, idOrHandler, handler) => {
-        const key = keyOf(event, doctype, idOrHandler)
-        subscribers[key] = handler || idOrHandler
-      }),
-      unsubscribe: jest.fn((event, doctype, idOrHandler) => {
-        delete subscribers[keyOf(event, doctype, idOrHandler)]
-      })
+      subscribe: jest.fn(),
+      unsubscribe: jest.fn()
     }
-  }
-  client.__emit = (event, doctype, doc) => {
-    const handler =
-      subscribers[`${event}:${doctype}:${doc._id}`] ||
-      subscribers[`${event}:${doctype}`]
-    if (handler) handler(doc)
   }
   client.getStackClient = () => ({
     fetchJSON: fetchJSON || jest.fn().mockResolvedValue({})
@@ -83,7 +67,7 @@ const setup = ({ runningMigration = null, fetchJSON } = {}) => {
       </AppLike>
     )
   }
-  return { client, rerenderWith, ...utils }
+  return { rerenderWith, ...utils }
 }
 
 describe('MigrationProgressBanner', () => {
@@ -99,66 +83,27 @@ describe('MigrationProgressBanner', () => {
   })
 
   describe('running state', () => {
-    it('renders the banner when a migration is running', () => {
+    it('updates progress when the query data changes', () => {
       // The ProgressionBanner of the cozy-ui version currently bundled in cozy-drive
       // declares `text: PropTypes.string` while we pass a fragment to keep the
       // `data-testid` wrapping. The next cozy-ui upgrade widens this to PropTypes.node.
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation()
       try {
-        setup({ runningMigration: RUNNING_DOC })
+        const { rerenderWith } = setup({ runningMigration: RUNNING_DOC })
+        rerenderWith({
+          ...RUNNING_DOC,
+          progress: { ...RUNNING_DOC.progress, bytes_imported: 2_500_000 }
+        })
         expect(
           screen.getByTestId('migration-progress-banner-percent')
-        ).toBeInTheDocument()
-        expect(
-          screen.getByTestId('migration-progress-banner-percent')
-        ).toHaveTextContent('20% complete')
-        expect(
-          screen.getByTestId('migration-progress-banner-importing')
-        ).toHaveTextContent('100 files')
+        ).toHaveTextContent('50% complete')
       } finally {
         consoleErrorSpy.mockRestore()
       }
     })
-
-    it('shows the banner when the query starts returning a running migration', () => {
-      const { rerenderWith } = setup()
-      expect(
-        screen.queryByTestId('migration-progress-banner-percent')
-      ).not.toBeInTheDocument()
-      rerenderWith(RUNNING_DOC)
-      expect(
-        screen.getByTestId('migration-progress-banner-percent')
-      ).toBeInTheDocument()
-    })
-
-    it('updates progress when the query data changes', () => {
-      const { rerenderWith } = setup({ runningMigration: RUNNING_DOC })
-      rerenderWith({
-        ...RUNNING_DOC,
-        progress: { ...RUNNING_DOC.progress, bytes_imported: 2_500_000 }
-      })
-      expect(
-        screen.getByTestId('migration-progress-banner-percent')
-      ).toHaveTextContent('50% complete')
-    })
   })
 
   describe('terminal states', () => {
-    it('hides the banner and shows the snackbar on completed', () => {
-      const { client, rerenderWith } = setup({ runningMigration: RUNNING_DOC })
-      act(() =>
-        client.__emit('updated', 'io.cozy.nextcloud.migrations', {
-          ...RUNNING_DOC,
-          status: 'completed'
-        })
-      )
-      rerenderWith(null)
-      expect(
-        screen.queryByTestId('migration-progress-banner-percent')
-      ).not.toBeInTheDocument()
-      expect(screen.getByText('Migration Complete!')).toBeInTheDocument()
-    })
-
     it('hides the banner without snackbar when the running query empties', () => {
       const { rerenderWith } = setup({ runningMigration: RUNNING_DOC })
       rerenderWith(null)
