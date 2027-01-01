@@ -36,11 +36,7 @@ jest.mock('cozy-ui/transpiled/react/providers/Breakpoints', () => ({
 }))
 jest.mock('twake-i18n', () => ({ useI18n: () => ({ t: key => key }) }))
 jest.mock('@/hooks', () => ({
-  useCurrentFolderId: () => 'folder-id',
   useDisplayedFolder: () => ({ displayedFolder: null })
-}))
-jest.mock('@/modules/shareddrives/hooks/useSharedDriveFolder', () => ({
-  useSharedDriveFolder: () => ({ sharedDriveResult: null })
 }))
 jest.mock('@/modules/upload/UploadButton', () => ({
   UploadButton: () => null
