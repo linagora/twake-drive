@@ -398,7 +398,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 ## 2026-12-10, [Product] A Docs document Drive cannot open says where it opens
 
 - Decision: with `drive.docs-v2.enabled`, a `.docs-note` file that no installed app opens never links to the `docs` app of the instance. Its link stays on the page, and opening it shows "This document opens in Twake Docs, with a Twake Workplace account." A shared link to the file alone shows the same message instead of the viewer and its download. The viewer arrows skip it.
-- Decided by: agent, to be confirmed by Crash-- (CTO).
+- Decided by: Crash-- (CTO), 2027-01-01, for the message when the file is opened. The shared link and the viewer arrows: agent, to be confirmed by Crash-- (CTO).
 - Why: a shared link cannot read the app catalog, so Drive does not know the route of the Docs app there, and the old fallback opened `<instance>-docs`, which serves nothing, or offered the empty pointer file. Building the Docs URL without the catalog would copy the flag name and the route of the `docsng` manifest into Drive.
 - Scope: `useFileLink`, `FileOpener`, `LightFileViewer`, `useBrowsableFiles`. The explicit download of a selected file is unchanged.
 
@@ -502,14 +502,14 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 ## 2026-12-26, [UX] A copy waiting for its document does not open
 
 - Decision: with `drive.docs-v2.enabled`, a protected pointer whose `pointer.copyOf` is its `externalId` opens from no row. Its row says "Copy in progress", and a click only shows that message.
-- Decided by: an agent session (Claude Code), 2026-12-26, to be confirmed by Crash-- (CTO)
+- Decided by: Crash-- (CTO), 2027-01-01
 - Why: until Docs or Grist creates the new document, the copy still carries the identity of the document copied ([cozy-stack#5763](https://github.com/linagora/cozy-stack/pull/5763)), so opening it opens the original. A copy the app never takes in would do so for good.
 - Scope: `useFileLink` and the file name of list rows and grid cards. It adds to 2026-12-22 and 2026-12-25: once the copy has its own document, it opens under those rules.
 
 ## 2026-12-28, [UX] A copy in the Bin does not say it is in progress
 
 - Decision: with `drive.docs-v2.enabled`, a waiting copy in the Bin has no "Copy in progress" label, and a click says "This file is not available". It still opens nothing. Outside the Bin, the entry of 2026-12-26 applies unchanged.
-- Decided by: an agent session (Claude Code), 2026-12-28, to be confirmed by Crash-- (CTO)
+- Decided by: Crash-- (CTO), 2027-01-01
 - Why: a copy that Docs refuses is put in the Bin and stays a copy ([cozy-stack#5763](https://github.com/linagora/cozy-stack/pull/5763)), so the label would announce a copy that is not coming.
 - Scope: `isPendingPointerCopy`, so the file name of rows and cards and the message of `useFileLink`.
 
@@ -523,6 +523,6 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 ## 2026-12-30, [UX] Move to opens in the folder of the shared drive the files come from
 
 - Decision: from a folder of a shared drive, the MoveTo dialog opens in that folder, under Sharings, with the breadcrumb back to the root of the drive. From My Drive it still opens in the current folder; with files from several folders, at the root of My Drive.
-- Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
+- Decided by: Crash-- (CTO), 2027-01-01, [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
 - Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.
