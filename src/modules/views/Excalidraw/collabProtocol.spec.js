@@ -4,6 +4,7 @@ import {
   isCollabMessage,
   makeSessionId,
   prunePeers,
+  readPointer,
   shouldRespondToHello,
   unwrapMessage
 } from './collabProtocol'
@@ -101,6 +102,66 @@ describe('collabProtocol', () => {
       const result = prunePeers(peers, 1000, 5000)
       expect(result.peers.size).toBe(2)
       expect(result.changed).toBe(false)
+    })
+  })
+
+  describe('readPointer', () => {
+    it.each([undefined, null, {}])('tolerates an absent source %p', source => {
+      expect(readPointer(source)).toStrictEqual({
+        pointer: undefined,
+        button: undefined
+      })
+    })
+
+    it.each([
+      undefined,
+      null,
+      'x',
+      [1, 2],
+      {},
+      { x: 1 },
+      { y: 1 },
+      { x: null, y: 1 },
+      { x: 1, y: null },
+      { x: '1', y: 2 },
+      { x: 1, y: '2' },
+      { x: NaN, y: 1 },
+      { x: 1, y: NaN },
+      { x: Infinity, y: 1 },
+      { x: 1, y: Infinity },
+      { x: -Infinity, y: 1 },
+      { x: 1, y: -Infinity }
+    ])('drops a malformed pointer %p while keeping a valid button', pointer => {
+      expect(readPointer({ pointer, button: 'up' })).toStrictEqual({
+        pointer: undefined,
+        button: 'up'
+      })
+    })
+
+    it.each(['down', 'up'])('keeps a valid pointer and button %s', button => {
+      expect(readPointer({ pointer: { x: 1, y: -2 }, button })).toStrictEqual({
+        pointer: { x: 1, y: -2 },
+        button
+      })
+    })
+
+    it.each([undefined, null, '', 'move', 1, true, {}])(
+      'drops an invalid button %p while keeping a valid pointer',
+      button => {
+        expect(readPointer({ pointer: { x: 0, y: 0.5 }, button })).toStrictEqual({
+          pointer: { x: 0, y: 0.5 },
+          button: undefined
+        })
+      }
+    )
+
+    it('copies only the coordinates of a valid pointer', () => {
+      const pointer = { x: 1, y: 2, renderCursor: false }
+      const result = readPointer({ pointer })
+
+      expect(result.pointer).toStrictEqual({ x: 1, y: 2 })
+      expect(result.pointer).not.toBe(pointer)
+      expect(pointer).toStrictEqual({ x: 1, y: 2, renderCursor: false })
     })
   })
 

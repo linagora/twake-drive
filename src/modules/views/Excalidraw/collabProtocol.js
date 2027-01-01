@@ -154,15 +154,23 @@ export const makePeerEntry = (existing, message, now) => ({
 
 /**
  * Reads the cursor fields out of a pointer source (a raw payload or a message
- * payload), tolerating a missing source so callers stay branch-free.
+ * payload), keeping only finite coordinates and supported button states.
  *
  * @param {object|undefined} source
- * @returns {{ pointer: object|undefined, button: string|undefined }}
+ * @returns {{ pointer: { x: number, y: number }|undefined, button: 'down'|'up'|undefined }}
  */
-export const readPointer = source => ({
-  pointer: source?.pointer,
-  button: source?.button
-})
+export const readPointer = source => {
+  const pointer = source?.pointer
+  const button = source?.button
+
+  return {
+    pointer:
+      Number.isFinite(pointer?.x) && Number.isFinite(pointer?.y)
+        ? { x: pointer.x, y: pointer.y }
+        : undefined,
+    button: button === 'down' || button === 'up' ? button : undefined
+  }
+}
 
 /**
  * Projects the internal presence map onto the Map<id, Collaborator> shape the
