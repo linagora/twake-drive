@@ -72,6 +72,8 @@ function stop(cleanVolumes = false) {
     'compose',
     '-f',
     'docker-compose.e2e.yml',
+    '--profile',
+    'pointers',
     '-p',
     projectName,
     'down',

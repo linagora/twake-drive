@@ -17,7 +17,6 @@ test('@e2e-pointer creates and reopens a Grist document in a personal folder', a
   const app = await startPointerTestApp('grist')
   try {
     setFlags(USERS.alice.instance, {
-      'drive.docs-v2.enabled': true,
       'gristng.embedded-app-url': app.url
     })
     const folderId = await createFolder({

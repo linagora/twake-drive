@@ -47,10 +47,11 @@ yarn e2e
 ### Call the suite from Stack CI
 
 Call `.github/workflows/e2e.yml` with `drive-ref` set to the Drive branch, tag or
-commit to test (normally `master`) and `stack-image` set to a public Docker image. This runs the
-existing four Drive shards, excluding Scribe, with their normal setup, teardown
-and reports. Mutable PR tags use the latest build; re-run all Stack jobs to
-rebuild the original revision.
+commit to test (normally `master`) and `stack-image` set to a public Docker image.
+This runs the four Drive shards and the pointer job, excluding Scribe, with
+their normal setup, teardown and reports. The supplied Stack image must support
+pointer creation. Mutable PR tags use the latest build; re-run all Stack jobs
+to rebuild the original revision.
 
 ### Test an unpublished Stack revision
 
@@ -146,7 +147,7 @@ To remove the runtime without running tests:
 
 ```sh
 E2E_PROJECT_NAME=$(node -p "require('./e2e/.e2e-ports.json').projectName")
-docker compose -f docker-compose.e2e.yml \
+docker compose -f docker-compose.e2e.yml --profile pointers \
   --project-name "$E2E_PROJECT_NAME" down --volumes
 ```
 

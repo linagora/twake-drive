@@ -17,7 +17,6 @@ test('@e2e-pointer creates and reopens a Docs document in a personal folder', as
   const app = await startPointerTestApp('docs')
   try {
     setFlags(USERS.alice.instance, {
-      'drive.docs-v2.enabled': true,
       'docsng.embedded-app-url': app.url
     })
     const folderId = await createFolder({
