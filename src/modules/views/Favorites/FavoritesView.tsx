@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import React, { FC, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 
@@ -49,7 +49,8 @@ const FavoritesView: FC = () => {
   const { isMobile } = useBreakpoints()
   const { t, lang } = useI18n()
   const client = useClient()
-  const { isSelectionBarVisible } = useSelectionContext()
+  const { isSelectionBarVisible, dropUnlistedSelectedItems } =
+    useSelectionContext()
   const { pushModal, popModal } = useModalContext()
   const { allLoaded, refresh } = useSharingContext()
   const { isNativeFileSharingAvailable, shareFilesNative } =
@@ -68,6 +69,12 @@ const FavoritesView: FC = () => {
   ) as {
     data?: IOCozyFile[] | null
   }
+
+  const favorites = favoritesResult.data
+  useEffect(() => {
+    if (!favorites) return
+    dropUnlistedSelectedItems(favorites)
+  }, [favorites, dropUnlistedSelectedItems])
 
   const handleInteractWith = (file: IOCozyFile): boolean =>
     !isNextcloudShortcut(file)

@@ -40,6 +40,9 @@ export interface SelectionContextType {
     items: SelectedItems | ((prev: SelectedItems) => SelectedItems)
   ) => void
 
+  /** Deselect the items that are not among the given ones */
+  dropUnlistedSelectedItems: (items: IOCozyFile[]) => void
+
   /** Set select all status */
   setIsSelectAll: (isSelectAll: boolean) => void
 }
