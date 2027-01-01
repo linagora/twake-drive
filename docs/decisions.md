@@ -502,3 +502,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
 - Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.
+
+## 2027-01-01, [Infra] Prepare the OnlyOffice assets in the local image
+
+- Decision: Generate Document Server fonts, presentation themes and JavaScript caches when building the pinned OnlyOffice image, not at container startup, and retain the readiness check from [58fd0bcd0](https://github.com/linagora/twake-drive/commit/58fd0bcd08f439255270551a7576fd108181c144).
+- Decided by: The requester, 2027-01-01.
+- Why: Preparing assets at startup repeats work, can exceed the health check timeout on slow machines and can restart services after an editor connects.
+- Scope: The local development stack and the Playwright Compose runtime, including CI; not the deployed Document Server.
