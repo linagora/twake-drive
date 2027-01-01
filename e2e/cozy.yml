@@ -51,3 +51,30 @@ contexts:
       auto_accept_trusted_contacts: true
       trusted_domains:
         - "{{if .Env.COZY_E2E_ROOT_DOMAIN}}{{.Env.COZY_E2E_ROOT_DOMAIN}}{{else}}cozy.localhost{{end}}"
+
+pointers:
+  commands: {{if eq .Env.COZY_E2E_POINTERS "1"}}true{{else}}false{{end}}
+  senders:
+    - user: guest
+      app: e2e-pointer-service
+      mimes: [application/vnd.twake.docs, application/vnd.twake.grist]
+
+rabbitmq:
+  enabled: {{if eq .Env.COZY_E2E_POINTERS "1"}}true{{else}}false{{end}}
+  nodes:
+    default:
+      enabled: true
+      url: amqp://guest:guest@localhost:5672/
+  exchanges:
+    - name: drive
+      kind: topic
+      durable: true
+      declare_exchange: true
+      queues:
+        - name: stack.drive.pointers
+          declare: true
+          bindings: [drive.pointer.batch]
+    - name: activity
+      kind: topic
+      durable: true
+      declare_exchange: true

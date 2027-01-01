@@ -1,0 +1,70 @@
+{
+  "name": "Docs",
+  "name_prefix": "Twake",
+  "slug": "docsng",
+  "type": "webapp",
+  "licence": "AGPL-3.0",
+  "icon": "icon.svg",
+  "categories": ["cozy"],
+  "source": "https://github.com/linagora/twake-docs",
+  "editor": "Cozy",
+  "developer": {
+    "name": "Twake Workplace",
+    "url": "https://twake.app"
+  },
+  "standalone": true,
+  "client_url_flag": "docsng.embedded-app-url",
+  "service_url_flag": "docsng.embedded-app-url",
+  "magic_folder": "Docs",
+  "permissions": {
+    "files": {
+      "description": "Required to use Docs with Drive",
+      "type": "io.cozy.files",
+      "verbs": ["ALL"]
+    },
+    "contacts": {
+      "description": "Required to suggest recipients when sharing a document",
+      "type": "io.cozy.contacts",
+      "verbs": ["GET"]
+    },
+    "groups": {
+      "description": "Required to suggest the groups of the organization when sharing a document",
+      "type": "io.cozy.contacts.groups",
+      "verbs": ["GET"]
+    },
+    "apps": {
+      "description": "Required by the Twake bar to display the icons of the apps",
+      "type": "io.cozy.apps",
+      "verbs": ["GET"]
+    },
+    "settings": {
+      "description": "Required by the Twake bar to display the instance",
+      "type": "io.cozy.settings",
+      "verbs": ["GET"]
+    }
+  },
+  "intents": [
+    {
+      "action": "SHARE",
+      "type": ["application/vnd.twake.docs"],
+      "href": "/share/"
+    },
+    {
+      "action": "CREATE",
+      "type": ["application/vnd.twake.docs"],
+      "href": "/create/"
+    },
+    {
+      "action": "OPEN",
+      "type": ["application/vnd.twake.docs"],
+      "href": "/open/"
+    }
+  ],
+  "pointers": [
+    {
+      "mime": "application/vnd.twake.docs",
+      "open": "/docs/{externalId}/",
+      "create": "/docs/new/?instance={instance}&dir_id={dirId}"
+    }
+  ]
+}

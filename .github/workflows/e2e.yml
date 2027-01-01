@@ -43,7 +43,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     env:
-      E2E_ARGS: --grep-invert @e2e-scribe --shard=${{ matrix.shard }}/4
+      E2E_ARGS: --grep-invert '@e2e-scribe|@e2e-pointer' --shard=${{ matrix.shard }}/4
       E2E_REPORT: drive-${{ matrix.shard }}
       COZY_E2E_STACK_IMAGE: ${{ inputs.stack-image || 'cozy/cozy-stack:latest' }}
     steps: &e2e-steps
@@ -67,6 +67,19 @@ jobs:
 
       - name: Build Drive app
         run: yarn build
+
+      - name: Checkout the Stack revision for pointer tests
+        if: env.E2E_POINTERS == '1' && inputs.stack-image == ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: linagora/cozy-stack
+          ref: a7bd45d63547f202474ad946eb5a708883477de3
+          path: pointer-stack-source
+          persist-credentials: false
+
+      - name: Build the Stack image for pointer tests
+        if: env.E2E_POINTERS == '1' && inputs.stack-image == ''
+        run: docker build --build-arg VERSION_STRING=a7bd45d63547f202474ad946eb5a708883477de3 -t twd-e2e-pointer-stack:a7bd45d -f pointer-stack-source/scripts/docker/production/Dockerfile pointer-stack-source
 
       # ImageOS is a runner variable, which the env context does not expose
       - name: Read runner image
@@ -105,6 +118,28 @@ jobs:
           name: playwright-traces-${{ env.E2E_REPORT }}
           path: test-results/
           retention-days: 14
+
+  pointers:
+    name: Pointer E2E
+    if: >
+      inputs.stack-image != '' ||
+      github.event_name != 'pull_request' ||
+      (github.event.action != 'labeled' || github.event.label.name == 'e2e') &&
+      contains(github.event.pull_request.labels.*.name, 'e2e')
+    concurrency:
+      group: e2e-pointers-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      E2E_POINTERS: '1'
+      E2E_ARGS: --grep @e2e-pointer --project=chromium
+      E2E_REPORT: pointers
+      COZY_E2E_STACK_IMAGE: ${{ inputs.stack-image || 'twd-e2e-pointer-stack:a7bd45d' }}
+      COZY_E2E_STACK_PULL_POLICY: ${{ inputs.stack-image != '' && 'always' || 'never' }}
+    steps: *e2e-steps
 
   # The cases of the scribe plugin run in a job of their own, so that they can
   # be run alone: the label e2e-scribe runs only them

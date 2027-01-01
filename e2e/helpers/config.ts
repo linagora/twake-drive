@@ -131,6 +131,9 @@ export function composeArgs(...args: string[]): string[] {
     'compose',
     '--file',
     COMPOSE_FILE,
+    ...(process.env.E2E_POINTERS === '1' || args[0] === 'down'
+      ? ['--profile', 'pointers']
+      : []),
     ...(proj ? ['--project-name', proj] : []),
     ...args
   ]

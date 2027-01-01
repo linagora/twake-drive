@@ -57,12 +57,27 @@ services:
       COZY_CONTEXTS_DEFAULT_SHARING_TRUSTED_DOMAINS: "${COZY_E2E_ROOT_DOMAIN:-cozy.localhost},${COZY_E2E_ROOT_DOMAIN:-cozy.localhost}:${COZY_E2E_STACK_PORT:-18080}"
       COZY_E2E_ONLYOFFICE_PORT: "${COZY_E2E_ONLYOFFICE_PORT:-18081}"
       COZY_SUBDOMAINS: flat
+      COZY_E2E_POINTERS: "${E2E_POINTERS:-0}"
     # Served from its directory: an app installed from file:// is reinstalled
     # by the stack on every load of its index page, one instance at a time.
     command: ["cozy-stack", "serve", "--dev", "--config", "/etc/cozy/cozy.yml", "--appdir", "drive:/app/drive"]
     volumes:
       - ./build:/app/drive
       - ./e2e/cozy.yml:/etc/cozy/cozy.yml
+      - ./e2e/fixtures/pointer-apps/docsng:/app/docsng:ro
+      - ./e2e/fixtures/pointer-apps/gristng:/app/gristng:ro
+
+  rabbitmq:
+    profiles: [pointers]
+    image: rabbitmq:3.13-management@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69
+    network_mode: "service:coredns"
+    depends_on:
+      - coredns
+    healthcheck:
+      test: ["CMD", "rabbitmqadmin", "list", "vhosts", "name"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
 
   onlyoffice:
     image: onlyoffice/documentserver:9.4@sha256:e3da62a847b9a5d51a11f73cfea1d9c13c3be3809614490d4edddcf01dcf919b
