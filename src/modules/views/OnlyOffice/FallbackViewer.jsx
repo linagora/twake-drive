@@ -16,14 +16,24 @@ import Loader from '@/components/Loader'
 import { useRedirectLink } from '@/hooks/useRedirectLink'
 import IntentError from '@/modules/services/components/IntentError'
 import { useOnlyOfficeContext } from '@/modules/views/OnlyOffice/OnlyOfficeProvider'
-import { buildFileOrFolderByIdQuery } from '@/queries'
+import {
+  buildFileOrFolderByIdQuery,
+  buildSharedDriveFileOrFolderByIdQuery
+} from '@/queries'
 
 const FallbackViewer = () => {
   const { t } = useI18n()
-  const { fileId, isPublic, isInIntent, onIntentEnd } = useOnlyOfficeContext()
+  const { fileId, driveId, isPublic, isInIntent, onIntentEnd } =
+    useOnlyOfficeContext()
   const { redirectBack } = useRedirectLink({ isPublic })
 
-  const fileQuery = useMemo(() => buildFileOrFolderByIdQuery(fileId), [fileId])
+  const fileQuery = useMemo(
+    () =>
+      driveId
+        ? buildSharedDriveFileOrFolderByIdQuery({ fileId, driveId })
+        : buildFileOrFolderByIdQuery(fileId),
+    [fileId, driveId]
+  )
   const fileResult = useQuery(fileQuery.definition, fileQuery.options)
   const files = useMemo(() => [fileResult.data], [fileResult])
 
