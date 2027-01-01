@@ -8,7 +8,11 @@ import { SHARINGS_VIEW_ID } from '@/constants/config'
 import { MobileAwareBreadcrumb as Breadcrumb } from '@/modules/breadcrumb/components/MobileAwareBreadcrumb'
 import { useBreadcrumbPath } from '@/modules/breadcrumb/hooks/useBreadcrumbPath.jsx'
 import { getSpacePath, isSpacePath } from '@/modules/routeUtils'
-import { getSharingsRootRoute } from '@/modules/views/Sharings/routes'
+import {
+  getSharingsRootRoute,
+  getSharingsSharedDrivePath,
+  getSharingsTabFromPath
+} from '@/modules/views/Sharings/routes'
 import { buildSharedDriveIdQuery } from '@/queries'
 
 const SharedDriveBreadcrumb = ({ driveId, folderId }) => {
@@ -41,6 +45,10 @@ const SharedDriveBreadcrumb = ({ driveId, folderId }) => {
     ({ id }) => {
       if (id === SHARINGS_VIEW_ID) {
         navigate(getSharingsRootRoute(pathname))
+        return
+      }
+      if (getSharingsTabFromPath(pathname)) {
+        navigate(getSharingsSharedDrivePath(pathname, driveId, id))
         return
       }
       navigate(
