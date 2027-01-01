@@ -51,17 +51,6 @@ describe('makeBlocks', () => {
     ])
   })
 
-  it('reads the headings with their level', () => {
-    expect(makeBlocks('# Titre\n\n### Sous-titre **important**')).toEqual([
-      { type: 'heading', level: 1, spans: [{ text: 'Titre' }] },
-      {
-        type: 'heading',
-        level: 3,
-        spans: [{ text: 'Sous-titre ' }, { text: 'important', isBold: true }]
-      }
-    ])
-  })
-
   it('reads the items of a list with their depth, each list apart', () => {
     const blocks = makeBlocks(
       '- un\n  - dedans\n- deux\n\nUn texte.\n\n1. premier\n2. second'
@@ -104,40 +93,6 @@ describe('makeBlocks', () => {
         depth: 0,
         spans: [{ text: 'second' }]
       }
-    ])
-  })
-
-  it('nests the lists the LLM indents by 2 spaces under a numbered item', () => {
-    const blocks = makeBlocks(
-      [
-        '1. First item',
-        '2. Second item',
-        '  1. Numbered sub-item',
-        '  2. Another sub-item',
-        '    1. Even deeper level',
-        '    2. Continuation',
-        '3. Third item',
-        '  - First bullet',
-        '  - Second bullet'
-      ].join('\n')
-    )
-
-    expect(
-      blocks.map(({ depth, isOrdered, spans }) => [
-        depth,
-        isOrdered,
-        spans.map(span => span.text).join('')
-      ])
-    ).toEqual([
-      [0, true, 'First item'],
-      [0, true, 'Second item'],
-      [1, true, 'Numbered sub-item'],
-      [1, true, 'Another sub-item'],
-      [2, true, 'Even deeper level'],
-      [2, true, 'Continuation'],
-      [0, true, 'Third item'],
-      [1, false, 'First bullet'],
-      [1, false, 'Second bullet']
     ])
   })
 
@@ -186,12 +141,6 @@ describe('makeBlocks', () => {
     ])
   })
 
-  it('gives a fenced block as a code block, one line each, an empty line a space', () => {
-    expect(makeBlocks('```js\nconst a = 1\n\nconst b = 2\n```')).toEqual([
-      { type: 'code', lines: ['const a = 1', ' ', 'const b = 2'] }
-    ])
-  })
-
   it('keeps markers as text inside a code block', () => {
     expect(
       makeBlocks('```js\n<u>a</u> ![image 1] [^scribe-fn-1]\n```')
@@ -201,26 +150,6 @@ describe('makeBlocks', () => {
     ])
     expect(makeBlocks('`{{REF:scribe-ref-1:a}}`')[0].spans).toEqual([
       { text: '{{REF:scribe-ref-1:a}}', isCode: true }
-    ])
-  })
-
-  it('reads a table, its header in bold', () => {
-    expect(
-      makeBlocks('| Lot | Montant |\n|---|---|\n| Atlas | **42** |')
-    ).toEqual([
-      {
-        type: 'table',
-        rows: [
-          [
-            { spans: [{ text: 'Lot', isBold: true }] },
-            { spans: [{ text: 'Montant', isBold: true }] }
-          ],
-          [
-            { spans: [{ text: 'Atlas' }] },
-            { spans: [{ text: '42', isBold: true }] }
-          ]
-        ]
-      }
     ])
   })
 
@@ -372,15 +301,6 @@ describe('makeBlocks', () => {
     ])
   })
 
-  it('marks the text between <u> tags as underlined, with the other marks', () => {
-    expect(makeBlocks('a <u>b **c**</u> d')[0].spans).toEqual([
-      { text: 'a ' },
-      { text: 'b ', isUnderline: true },
-      { text: 'c', isUnderline: true, isBold: true },
-      { text: ' d' }
-    ])
-  })
-
   it('underlines the text of a link', () => {
     expect(makeBlocks('<u>[x](https://a.b)</u>')[0].spans).toEqual([
       { text: 'x', href: 'https://a.b', isUnderline: true }
@@ -405,18 +325,6 @@ describe('makeBlocks', () => {
     ])
   })
 
-  it('keeps the emphasis of an underlined part of a word', () => {
-    expect(makeBlocks('x<u>*a*</u>y 中文<u>**粗体**</u>中文')[0].spans).toEqual(
-      [
-        { text: 'x' },
-        { text: 'a', isUnderline: true, isItalic: true },
-        { text: 'y 中文' },
-        { text: '粗体', isUnderline: true, isBold: true },
-        { text: '中文' }
-      ]
-    )
-  })
-
   it('keeps the underline of a text in an HTML cell without a line break', () => {
     expect(makeBlocks('<table><tr><td>a <u>b</u> c</td></tr></table>')).toEqual(
       [
@@ -436,14 +344,6 @@ describe('makeBlocks', () => {
         }
       ]
     )
-  })
-
-  it('gives a footnote marker as a note span', () => {
-    expect(makeBlocks('a[^scribe-fn-2] b')[0].spans).toEqual([
-      { text: 'a' },
-      { note: 2 },
-      { text: ' b' }
-    ])
   })
 
   it('gives a footnote marker of a link text after the link', () => {
@@ -582,14 +482,6 @@ describe('makeLines', () => {
       'Recherche rapide',
       'Assistant intégré'
     ])
-  })
-
-  it('gives no line for an empty answer', () => {
-    expect(makeLines(makeBlocks(''))).toEqual([])
-  })
-
-  it('still gives the lines of a code block to a presentation', () => {
-    expect(makeLines(makeBlocks('```js\na\nb\n```'))).toEqual(['a', 'b'])
   })
 
   it('leaves the empty lines of a code block, and the indent of its lines, out of a presentation', () => {

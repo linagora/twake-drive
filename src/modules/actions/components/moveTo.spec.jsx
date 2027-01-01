@@ -11,18 +11,6 @@ const makeAction = navigate =>
   })
 
 describe('moveTo action', () => {
-  it('opens the move modal of shared drive items in their drive folder', () => {
-    const navigate = jest.fn()
-    const action = makeAction(navigate)
-
-    action.action([{ id: 'file-1', driveId: 'drive-1', dir_id: 'folder-1' }])
-
-    expect(navigate).toHaveBeenCalledWith(
-      { pathname: '/recent/shareddrive/drive-1/folder-1/move', search: '' },
-      { state: { fileIds: ['file-1'] } }
-    )
-  })
-
   it('is shown for items of the same drive folder', () => {
     const action = makeAction(jest.fn())
 

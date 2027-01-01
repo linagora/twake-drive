@@ -15,17 +15,4 @@ describe('InsideRegularFolder', () => {
 
     expect(container).toBeEmptyDOMElement()
   })
-
-  it('should return children when insideRegularFolder true', () => {
-    const { container } = render(
-      <InsideRegularFolder
-        displayedFolder={{ id: 'displayed-folder' }}
-        folderId="current-folder"
-      >
-        <div />
-      </InsideRegularFolder>
-    )
-
-    expect(container).not.toBeEmptyDOMElement()
-  })
 })

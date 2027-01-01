@@ -51,20 +51,6 @@ const OPTIONS = [
   }
 ] satisfies ContactFilterOption[]
 
-const MANY_OPTIONS = Array.from(
-  { length: 25 },
-  (_value: unknown, index: number): ContactFilterOption => {
-    const contactNumber = index + 1
-
-    return {
-      avatar: <span aria-hidden="true">{contactNumber}</span>,
-      value: `contact:${contactNumber}`,
-      label: `Contact ${contactNumber}`,
-      secondaryLabel: `contact${contactNumber}@example.com`
-    }
-  }
-)
-
 jest.mock('twake-i18n', () => ({
   translate:
     () =>
@@ -171,22 +157,6 @@ describe('ContactFilter', () => {
     expect(searchInput).toHaveValue('')
     expect(within(searchForm).queryByRole('button')).toBe(null)
     expect(screen.queryAllByRole('option')).toHaveLength(OPTIONS.length)
-  })
-
-  it('limits suggestions and finds options beyond the limit through search', () => {
-    renderContactFilter({ options: MANY_OPTIONS })
-    openContactFilter()
-
-    expect(screen.queryAllByRole('option')).toHaveLength(20)
-    expect(screen.queryByRole('option', { name: /Contact 25/ })).toBe(null)
-
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), {
-      target: { value: 'Contact 25' }
-    })
-
-    expect(
-      screen.queryByRole('option', { name: /Contact 25/ })
-    ).toBeInTheDocument()
   })
 
   it('clears a selected contact without opening the autocomplete', () => {

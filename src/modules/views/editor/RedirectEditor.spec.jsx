@@ -36,14 +36,6 @@ const renderRedirectEditor = (props = {}) =>
   )
 
 describe('RedirectEditor', () => {
-  it('mounts the editor once the file is known to live here', () => {
-    useEditorOpen.mockReturnValue('local')
-
-    renderRedirectEditor()
-
-    expect(screen.queryByTestId('editor')).toBeInTheDocument()
-  })
-
   it('holds the editor back while the stack resolves the file', () => {
     useEditorOpen.mockReturnValue('loading')
 

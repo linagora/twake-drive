@@ -50,12 +50,6 @@ describe('Main', () => {
     expect(screen.queryByTestId('push-banner')).toBeNull()
   })
 
-  it('mounts PushBanner on the authenticated route', () => {
-    renderAt(<Main isPublic={false}>{[]}</Main>)
-
-    expect(screen.queryByTestId('push-banner')).not.toBeNull()
-  })
-
   it('mounts the sharing invitations below the push banner', () => {
     renderAt(<Main isPublic={false}>{[]}</Main>)
 

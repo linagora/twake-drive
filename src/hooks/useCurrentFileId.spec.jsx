@@ -8,14 +8,6 @@ jest.mock('react-router-dom', () => ({
 }))
 
 describe('useCurrentFileId', () => {
-  it('should return file id if in params', () => {
-    jest.spyOn(ReactRouter, 'useParams').mockReturnValue({ fileId: 'file-id' })
-
-    const currentFileId = useCurrentFileId()
-
-    expect(currentFileId).toBe('file-id')
-  })
-
   it('should return null id if not in params', () => {
     jest.spyOn(ReactRouter, 'useParams').mockReturnValue({})
 

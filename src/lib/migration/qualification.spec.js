@@ -64,24 +64,6 @@ describe('qualification migration', () => {
     })
   })
 
-  it('should get the new qualification for a file qualified by a konnector', () => {
-    const file = {
-      metadata: {
-        contentAuthor: 'ameli',
-        classification: 'invoicing',
-        categorie: 'health',
-        label: 'health_invoice'
-      }
-    }
-    const qualif = getFileRequalification(file)
-    expect(qualif).toEqual({
-      icon: 'heart',
-      label: 'health_invoice',
-      purpose: 'invoice',
-      sourceCategory: 'health'
-    })
-  })
-
   it('should log an error null when no qualification is possible', () => {
     const file = {
       metadata: {

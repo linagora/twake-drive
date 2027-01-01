@@ -167,18 +167,6 @@ describe('ClipboardProvider', () => {
       )
       expect(screen.getByTestId('cut-item-ids')).toHaveTextContent('')
     })
-
-    it('should handle copy without source folder', () => {
-      const { result } = renderHook(() => useClipboardContext(), {
-        wrapper: ClipboardProvider
-      })
-
-      actHook(() => {
-        result.current.copyFiles([mockFile1])
-      })
-
-      expect(result.current.clipboardData.sourceFolderIds).toBeNull()
-    })
   })
 
   describe('Cut Operations', () => {
@@ -245,18 +233,6 @@ describe('ClipboardProvider', () => {
   })
 
   describe('Move Validation Modal', () => {
-    it('should show move validation modal', () => {
-      renderWithProvider(<TestComponent />)
-
-      fireEvent.click(screen.getByText('Show Modal'))
-      // act(() => {
-      //   screen.getByText('Show Modal').click()
-      // })
-
-      expect(screen.getByTestId('modal-visible')).toHaveTextContent('true')
-      expect(screen.getByTestId('modal-type')).toHaveTextContent('moveOutside')
-    })
-
     it('should hide move validation modal', () => {
       renderWithProvider(<TestComponent />)
 

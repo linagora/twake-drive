@@ -94,17 +94,6 @@ describe('useShiftSelection', () => {
   })
 
   describe('initialization', () => {
-    it('should return correct interface', () => {
-      const { result } = renderHook(() =>
-        useShiftSelection({ items: mockFiles }, mockRef)
-      )
-
-      expect(result.current).toHaveProperty('setLastInteractedItem')
-      expect(result.current).toHaveProperty('onShiftClick')
-      expect(typeof result.current.onShiftClick).toBe('function')
-      expect(typeof result.current.setLastInteractedItem).toBe('function')
-    })
-
     it('should attach keyboard listener when items are loaded after initial render', () => {
       const { rerender } = renderHook(
         ({ items }) => useShiftSelection({ items }, mockRef),

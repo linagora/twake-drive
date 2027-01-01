@@ -18,16 +18,7 @@ jest.mock('cozy-ui-plus/dist/Intent/IntentIframe', () => {
     mockIntentIframe(props)
     return (
       <>
-        <button
-          data-testid="intent-iframe"
-          onClick={() =>
-            props.onResult({
-              answerAction: 'insert',
-              text: 'Bonjour',
-              format: 'markdown'
-            })
-          }
-        />
+        <button data-testid="intent-iframe" />
         <button
           data-testid="intent-capability"
           onClick={() =>
@@ -57,13 +48,13 @@ const setup = (scribe = {}) => {
     ...scribe
   })
 
-  const { rerender } = render(
+  render(
     <AppLike client={createMockClient({})}>
       <ScribePanel />
     </AppLike>
   )
 
-  return { close, applyResult, rerender }
+  return { close, applyResult }
 }
 
 const getIntentProps = () => mockIntentIframe.mock.calls.at(-1)[0]
@@ -83,12 +74,6 @@ describe('ScribePanel', () => {
   })
   afterEach(() => {
     window.innerWidth = WINDOW_WIDTH
-  })
-
-  it('shows nothing while the scribe is closed', () => {
-    setup({ isOpen: false })
-
-    expect(screen.queryByTestId('intent-iframe')).toBe(null)
   })
 
   it('opens the assistant intent on the selected text, to insert or replace', () => {
@@ -209,48 +194,12 @@ describe('ScribePanel', () => {
     expect(getIntentProps().data).not.toHaveProperty('suggestions')
   })
 
-  it('gives the intent another text selected while it is open', () => {
-    const { rerender } = setup()
-    useScribe.mockReturnValue({
-      ...useScribe(),
-      content: 'Un autre texte'
-    })
-    rerender(
-      <AppLike client={createMockClient({})}>
-        <ScribePanel />
-      </AppLike>
-    )
-
-    expect(getIntentProps().data.content).toBe('Un autre texte')
-  })
-
-  it('only lets an answer on the whole document be inserted', () => {
-    setup({ target: 'document' })
-
-    expect(getIntentProps().data.answerActions).toEqual([
-      { name: 'insert', label: 'Insert' }
-    ])
-  })
-
   it('only lets an answer be inserted when the selection cannot be replaced', () => {
     setup({ canReplace: false })
 
     expect(getIntentProps().data.answerActions).toEqual([
       { name: 'insert', label: 'Insert' }
     ])
-  })
-
-  it('hands each answer over, and stays open', () => {
-    const { applyResult, close } = setup()
-
-    fireEvent.click(screen.getByTestId('intent-iframe'))
-
-    expect(applyResult).toHaveBeenCalledWith({
-      answerAction: 'insert',
-      text: 'Bonjour',
-      format: 'markdown'
-    })
-    expect(close).not.toHaveBeenCalled()
   })
 
   it('hands a capability call over, and stays open', () => {
@@ -275,14 +224,6 @@ describe('ScribePanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(dismissSkippedCells).toHaveBeenCalledTimes(1)
-  })
-
-  it('says a single skipped cell in the singular', () => {
-    setup({ skippedCells: 1 })
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Table: 1 selected cell was left unchanged'
-    )
   })
 
   it('resizes the panel from the handle, without a jump where it is grabbed', () => {

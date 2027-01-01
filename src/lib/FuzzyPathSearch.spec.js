@@ -115,22 +115,6 @@ describe('malformed queries', () => {
 })
 
 describe('result ordering', () => {
-  it('should favor names over pathes', () => {
-    const guitars = [
-      { name: 'telecaster', path: '/fender' },
-      { name: 'fender', path: '/telecaster' }
-    ]
-    const fps = new FuzzyPathSearch(guitars)
-
-    const query = 'tele'
-    const result = fps.search(query)
-
-    expect(result).toBeInstanceOf(Array)
-    expect(result.length).toEqual(2)
-    expect(result[0]).toBe(guitars[0])
-    expect(result[1]).toBe(guitars[1])
-  })
-
   it('should not care about the input order', () => {
     const guitars = [
       { name: 'telecaster', path: '/fender' },

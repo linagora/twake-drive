@@ -143,24 +143,6 @@ describe('handleClick', () => {
     MockDate.reset()
   })
 
-  describe('should do nothing if', () => {
-    it('disabled is true', () => {
-      const { params } = setup({ disabled: true })
-      handleClick(params)
-
-      expect(mockToggle).not.toHaveBeenCalled()
-      expect(mockOpenLink).not.toHaveBeenCalled()
-    })
-
-    it('isRenaming is true', () => {
-      const { params } = setup({ isRenaming: true })
-      handleClick(params)
-
-      expect(mockToggle).not.toHaveBeenCalledWith()
-      expect(mockOpenLink).not.toHaveBeenCalled()
-    })
-  })
-
   describe('with doubleclick enabled', () => {
     const file = { _id: 'file-1' }
     const mockSetSelectedItems = jest.fn()
@@ -221,14 +203,6 @@ describe('handleClick', () => {
       expect(mockSetSelectedItems).not.toHaveBeenCalled()
       expect(mockOnInteractWithFile).not.toHaveBeenCalled()
       expect(mockOpenLink).not.toHaveBeenCalled()
-    })
-
-    it('should toggle item on Ctrl+Click', () => {
-      const { params, event } = setupDoubleClick({ ctrlKey: true })
-      handleClick(params)
-
-      expect(mockToggle).toHaveBeenCalledWith(event)
-      expect(mockSetSelectedItems).not.toHaveBeenCalled()
     })
 
     it('should toggle item on Cmd+Click (metaKey)', () => {

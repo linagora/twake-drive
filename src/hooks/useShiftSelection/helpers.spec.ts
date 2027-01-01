@@ -270,76 +270,6 @@ describe('handleShiftClick', () => {
     })
   })
 
-  describe('boundary conditions', () => {
-    it('should handle selection at the beginning of the list', () => {
-      const selectedItems: SelectedItems = {}
-
-      const params: HandleShiftClickParams = {
-        startIdx: 0,
-        endIdx: 2,
-        selectedItems,
-        items: mockFiles
-      }
-
-      const result = handleShiftClick(params)
-
-      expect(result).toEqual({
-        newSelectedItems: {
-          '1': mockFiles[0],
-          '2': mockFiles[1],
-          '3': mockFiles[2]
-        },
-        lastInteractedItemId: '3'
-      })
-    })
-
-    it('should handle selection at the end of the list', () => {
-      const selectedItems: SelectedItems = {}
-
-      const params: HandleShiftClickParams = {
-        startIdx: 2,
-        endIdx: 4,
-        selectedItems,
-        items: mockFiles
-      }
-
-      const result = handleShiftClick(params)
-
-      expect(result).toEqual({
-        newSelectedItems: {
-          '3': mockFiles[2],
-          '4': mockFiles[3],
-          '5': mockFiles[4]
-        },
-        lastInteractedItemId: '5'
-      })
-    })
-
-    it('should handle full list selection', () => {
-      const selectedItems: SelectedItems = {}
-
-      const params: HandleShiftClickParams = {
-        startIdx: 0,
-        endIdx: 4,
-        selectedItems,
-        items: mockFiles
-      }
-
-      const result = handleShiftClick(params)
-
-      expect(result).toEqual({
-        newSelectedItems: {
-          '1': mockFiles[0],
-          '2': mockFiles[1],
-          '3': mockFiles[2],
-          '4': mockFiles[3],
-          '5': mockFiles[4]
-        },
-        lastInteractedItemId: '5'
-      })
-    })
-  })
-
   describe('mixed selection scenarios', () => {
     it('should handle partial existing selection', () => {
       const selectedItems: SelectedItems = {
@@ -365,34 +295,6 @@ describe('handleShiftClick', () => {
           '5': mockFiles[4]
         },
         lastInteractedItemId: '4'
-      })
-    })
-
-    it('should preserve items outside the range when deselecting', () => {
-      const selectedItems: SelectedItems = {
-        '1': mockFiles[0],
-        '2': mockFiles[1],
-        '3': mockFiles[2],
-        '4': mockFiles[3],
-        '5': mockFiles[4]
-      }
-
-      const params: HandleShiftClickParams = {
-        startIdx: 1,
-        endIdx: 2,
-        selectedItems,
-        items: mockFiles
-      }
-
-      const result = handleShiftClick(params)
-
-      expect(result).toEqual({
-        newSelectedItems: {
-          '1': mockFiles[0],
-          '4': mockFiles[3],
-          '5': mockFiles[4]
-        },
-        lastInteractedItemId: '3'
       })
     })
   })

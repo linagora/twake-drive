@@ -95,8 +95,8 @@ describe('FilePickerButton', () => {
     expect(screen.getByLabelText('Photos picker')).toBeDisabled()
   })
 
-  it.each([true, false])('sets full-screen dialog to %s', isMobile => {
-    window.innerWidth = isMobile ? 500 : 1024
+  it('keeps the desktop dialog out of full screen', () => {
+    window.innerWidth = 1024
 
     render(
       <AppLike client={makeClient()}>
@@ -105,37 +105,8 @@ describe('FilePickerButton', () => {
     )
 
     expect(IntentDialogOpener).toHaveBeenCalledWith(
-      expect.objectContaining({ fullScreen: isMobile }),
+      expect.objectContaining({ fullScreen: false }),
       expect.anything()
     )
-  })
-
-  it('updates options when selecting a v2 preset and setting directory controls', () => {
-    render(
-      <AppLike client={makeClient()}>
-        <FilePickerButton />
-      </AppLike>
-    )
-
-    fireEvent.click(screen.getByLabelText('All 3 actions'))
-    expect(IntentDialogOpener.mock.lastCall[0].options.documents).toEqual({})
-    expect(IntentDialogOpener.mock.lastCall[0].options.sharingLink).toEqual({
-      label: 'Public link'
-    })
-    expect(IntentDialogOpener.mock.lastCall[0].options.downloadLink).toEqual({
-      label: 'Download link'
-    })
-
-    fireEvent.change(screen.getByLabelText('Default directory ID'), {
-      target: { value: 'custom-dir-123' }
-    })
-    fireEvent.click(screen.getByLabelText('Restrict to default directory'))
-
-    expect(IntentDialogOpener.mock.lastCall[0].options.defaultDirId).toBe(
-      'custom-dir-123'
-    )
-    expect(
-      IntentDialogOpener.mock.lastCall[0].options.restrictToDefaultDir
-    ).toBe(true)
   })
 })

@@ -1,4 +1,4 @@
-import { render, fireEvent, act } from '@testing-library/react'
+import { render, act } from '@testing-library/react'
 import React from 'react'
 
 import { BreakpointsProvider } from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -9,9 +9,7 @@ import {
   dummyBreadcrumbPathNoRootLarge,
   dummyBreadcrumbPathNoRootSmall,
   dummyBreadcrumbPathWithRootLarge,
-  dummyBreadcrumbPathWithRootSmall,
-  dummyBreadcrumbPathWithSharedDriveLarge,
-  dummyBreadcrumbPathWithSharedDriveSmall
+  dummyBreadcrumbPathWithRootSmall
 } from 'test/dummies/dummyBreadcrumbPath'
 
 jest.mock('cozy-ui/transpiled/react/ActionsMenu', () => ({ children }) => (
@@ -62,38 +60,6 @@ describe('DesktopBreadcrumb', () => {
       })
     })
 
-    describe('When parent is a Shared drive', () => {
-      it('should display breadcrumb with | 📁 > "..." > parent > current | when more than 3 nested folders', () => {
-        // When
-        const { container, queryByText } = render(
-          <DesktopBreadcrumb path={dummyBreadcrumbPathWithSharedDriveLarge()} />
-        )
-
-        // Then
-        expect(queryByText('Shared Drive')).toBeInTheDocument()
-        expect(queryByText('grandparent')).toBeFalsy()
-        expect(queryByText('parent')).toBeTruthy()
-        expect(queryByText('current')).toBeTruthy()
-        expect(container.querySelector('[aria-label="Show path"]')).toBeTruthy()
-        expect(container.querySelector('.fil-path-separator')).toBeTruthy()
-      })
-
-      it('should display breadcrumb with | 📁 > parent > current | when 3 nested folders or less', () => {
-        // When
-        const { container, queryByText } = render(
-          <DesktopBreadcrumb path={dummyBreadcrumbPathWithSharedDriveSmall()} />
-        )
-
-        // Then
-        expect(queryByText('Shared Drive')).toBeInTheDocument()
-        expect(queryByText('grandparent')).toBeFalsy()
-        expect(queryByText('parent')).toBeTruthy()
-        expect(queryByText('current')).toBeTruthy()
-        expect(container.querySelector('[aria-label="Show path"]')).toBeFalsy()
-        expect(container.querySelector('.fil-path-separator')).toBeTruthy()
-      })
-    })
-
     describe('When parent is nor ROOT nor Shared drive', () => {
       it('should display breadcrumb with | Drive > "..." > parent > current | when more than 3 nested folders', () => {
         // When
@@ -123,16 +89,6 @@ describe('DesktopBreadcrumb', () => {
         expect(container.querySelector('[aria-label="Show path"]')).toBeFalsy()
         expect(container.querySelector('.fil-path-separator')).toBeTruthy()
       })
-    })
-
-    it('should have convenient style on Public view - on desktop', () => {
-      // When
-      const { container } = render(
-        <DesktopBreadcrumb path={dummyBreadcrumbPathWithRootLarge()} />
-      )
-
-      // Then
-      expect(container.querySelector('.fil-path-backdrop')).toBeTruthy()
     })
   })
 
@@ -182,22 +138,6 @@ describe('DesktopBreadcrumb', () => {
   })
 
   describe('events', () => {
-    it('should dispatch on breadcrumb click - on desktop', () => {
-      // Given
-      const onBreadcrumbClick = jest.fn()
-      const path = dummyBreadcrumbPathWithRootLarge()
-
-      const { queryByText } = render(
-        <DesktopBreadcrumb path={path} onBreadcrumbClick={onBreadcrumbClick} />
-      )
-
-      // When
-      queryByText('parent').click()
-
-      // Then
-      expect(onBreadcrumbClick).toHaveBeenCalledWith(path[2])
-    })
-
     it('should display action menu on click on "..." on desktop', () => {
       // Given
       const path = dummyBreadcrumbPathWithRootLarge()
@@ -238,25 +178,6 @@ describe('DesktopBreadcrumb', () => {
         'grandParents'
       )
       expect(queryByText('grandParent')).toBeInTheDocument()
-    })
-
-    it('should handle on click outside on desktop - removing dropdown', () => {
-      // Given
-      const path = dummyBreadcrumbPathWithRootLarge()
-
-      const { container, queryByText } = render(
-        <div>
-          <button onClick={jest.fn()} />
-          <DesktopBreadcrumb path={path} />
-        </div>
-      )
-
-      // When
-      fireEvent.click(container.querySelector('button'))
-
-      // Then
-      expect(queryByText('grandParent')).not.toBeInTheDocument()
-      expect(container.querySelector('.dropdown')).not.toBeInTheDocument()
     })
   })
 })

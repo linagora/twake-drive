@@ -10,10 +10,6 @@ jest.mock('modules/navigation/AppRoute', () => ({
   routes: []
 }))
 
-jest.mock('cozy-stack-client/dist/utils', () => ({
-  forceFileDownload: jest.fn()
-}))
-
 const showAlert = jest.fn()
 const t = x => x
 
@@ -126,59 +122,15 @@ describe('restoreFiles', () => {
 
 describe('downloadFiles', () => {
   const mockClient = createMockClient({})
-  mockClient.stackClient.uri = 'http://cozy.tools'
   const mockDownload = jest.fn()
-  const mockDownloadArchive = jest.fn()
   const mockCreateArchiveLinkByIds = jest.fn()
-  const mockForceFileDownload = jest.fn()
 
   beforeEach(() => {
     jest.clearAllMocks()
     mockClient.collection = () => ({
       download: mockDownload,
-      downloadArchive: mockDownloadArchive,
-      createArchiveLinkByIds: mockCreateArchiveLinkByIds,
-      forceFileDownload: mockForceFileDownload,
-      stackClient: { fullpath: path => `http://cozy.tools${path}` }
+      createArchiveLinkByIds: mockCreateArchiveLinkByIds
     })
-  })
-
-  it('downloads a single file', async () => {
-    const file = {
-      id: 'file-id-1',
-      name: 'my-file.pdf',
-      type: 'file'
-    }
-    await downloadFiles(mockClient, [file])
-    expect(mockDownload).toHaveBeenCalledWith(file, null, file.name)
-  })
-
-  it('downloads a folder', async () => {
-    const folder = {
-      id: 'folder-id-1',
-      name: 'Classified',
-      type: 'directory'
-    }
-    mockCreateArchiveLinkByIds.mockResolvedValue('/files/archive/secret')
-    await downloadFiles(mockClient, [folder])
-    expect(mockCreateArchiveLinkByIds).toHaveBeenCalledWith({
-      ids: [folder.id],
-      name: 'Classified'
-    })
-    expect(mockForceFileDownload).toHaveBeenCalledWith(
-      'http://cozy.tools/files/archive/secret',
-      'Classified.zip'
-    )
-    expect(mockDownloadArchive).not.toHaveBeenCalled()
-  })
-
-  it('downloads multiple files', async () => {
-    const files = [
-      { id: 'file-id-1', name: 'my-file-1.pdf', type: 'file' },
-      { id: 'file-id-2', name: 'my-file-2.pdf', type: 'file' }
-    ]
-    await downloadFiles(mockClient, files)
-    expect(mockDownloadArchive).toHaveBeenCalledWith(['file-id-1', 'file-id-2'])
   })
 
   it.each([

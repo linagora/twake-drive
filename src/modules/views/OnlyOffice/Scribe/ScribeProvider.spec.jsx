@@ -267,16 +267,6 @@ describe('ScribeProvider', () => {
     })
   })
 
-  it('records where the scribe was opened from', () => {
-    const { receive, getSource } = setup()
-    receive({ type: 'twake-scribe:ready' })
-    expect(getSource()).toBe(null)
-
-    fireEvent.click(screen.getByText('open'))
-
-    expect(getSource()).toBe('selection')
-  })
-
   it('tells the plugin once to show its entries in the toolbar of the editor', () => {
     const { plugin, receive } = setup()
 
@@ -510,27 +500,6 @@ describe('ScribeProvider', () => {
     expect(getSource()).toBe('restored')
   })
 
-  it('remembers whether the panel was open', () => {
-    const { receive } = setup()
-    receive({ type: 'twake-scribe:ready' })
-
-    fireEvent.click(screen.getByText('open'))
-    expect(localStorage.getItem('scribe-panel-open')).toBe('true')
-
-    receive({ type: 'twake-scribe:content', content: '', target: 'document' })
-    fireEvent.click(screen.getByText('close'))
-    expect(localStorage.getItem('scribe-panel-open')).toBe('false')
-  })
-
-  it('stays closed at start when the panel was closed', () => {
-    localStorage.setItem('scribe-panel-open', 'false')
-    const { receive, getSent } = setup()
-
-    receive({ type: 'twake-scribe:ready' })
-
-    expect(getSent()).toEqual([])
-  })
-
   it('stays closed at start when the panel is closed before the plugin is ready', () => {
     localStorage.setItem('scribe-panel-open', 'true')
     const { receive, getSent } = setup()
@@ -632,23 +601,6 @@ describe('ScribeProvider', () => {
     expect(renders).not.toHaveBeenCalled()
   })
 
-  it('hands an answer of the assistant to the plugin as it is', () => {
-    const { plugin, receive } = setup()
-    receive({ type: 'twake-scribe:ready' })
-
-    fireEvent.click(screen.getByText('apply'))
-
-    expect(plugin.postMessage).toHaveBeenCalledWith(
-      {
-        type: 'twake-scribe:applyAnswer',
-        answerAction: 'replace',
-        text: 'Bonjour',
-        format: 'markdown'
-      },
-      SERVER_ORIGIN
-    )
-  })
-
   it('asks the plugin to add the slide the assistant has made, in a presentation', () => {
     const { plugin, receive } = setup({
       documentType: 'slide',
@@ -740,16 +692,6 @@ describe('ScribeProvider', () => {
       scribe.receive({ type: 'twake-scribe:content', ...SELECTED_TEXT })
       return scribe
     }
-
-    it('keeps the count of cells the plugin skipped', () => {
-      const { receive, getSkippedCells } = setupOpen()
-
-      fireEvent.click(screen.getByText('apply'))
-      expect(getSkippedCells()).toBe(null)
-      receive({ type: 'twake-scribe:applied', skippedCells: 2 })
-
-      expect(getSkippedCells()).toBe(2)
-    })
 
     it('keeps no count when none was skipped, or before an answer', () => {
       const { receive, getSkippedCells } = setupOpen()

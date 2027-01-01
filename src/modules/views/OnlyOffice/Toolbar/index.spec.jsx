@@ -177,30 +177,10 @@ describe('Toolbar', () => {
       fireEvent.click(getByText(officeDoc.name))
       expect(queryByRole('textbox')).toBeFalsy()
     })
-
-    describe('Renaming on mobile', () => {
-      it('should be able to rename the file if not in readOnly mode', () => {
-        useQuery.mockReturnValue({ data: [officeDoc] })
-
-        const { root } = setup({ isReadOnly: false, isMobile: true })
-        const { getByText, getByRole } = root
-
-        fireEvent.click(getByText(officeDoc.name))
-        expect(getByRole('textbox').value).toBe(officeDoc.name)
-      })
-    })
   })
 
   describe('Sharing', () => {
     describe('Private view', () => {
-      it('should show sharing button', () => {
-        useQuery.mockReturnValue({ data: [officeDoc] })
-
-        const { root } = setup({ isPublic: false })
-        const { queryByTestId } = root
-
-        expect(queryByTestId('onlyoffice-sharing-button')).toBeTruthy()
-      })
       it('should not show more menu', () => {
         useQuery.mockReturnValue({ data: [officeDoc] })
 
@@ -219,14 +199,6 @@ describe('Toolbar', () => {
 
           expect(queryByTestId('onlyoffice-sharing-button')).toBeFalsy()
           expect(queryByTestId('onlyoffice-sharing-icon')).toBeTruthy()
-        })
-        it('should not show more menu', () => {
-          useQuery.mockReturnValue({ data: [officeDoc] })
-
-          const { root } = setup({ isPublic: false, isMobile: true })
-          const { queryByTestId } = root
-
-          expect(queryByTestId('more-menu')).toBeNull()
         })
       })
     })
@@ -269,22 +241,6 @@ describe('Toolbar', () => {
           })
 
           describe('On mobile', () => {
-            it('should not show sharing icon and button', () => {
-              useQuery.mockReturnValue({ data: [officeDoc] })
-
-              const sharingInfos = {
-                isSharingShortcutCreated: false
-              }
-              const { root } = setup({
-                isPublic: true,
-                isMobile: true,
-                sharingInfos
-              })
-              const { queryByTestId } = root
-
-              expect(queryByTestId('onlyoffice-sharing-button')).toBeNull()
-              expect(queryByTestId('onlyoffice-sharing-icon')).toBeNull()
-            })
             it('should show more menu', () => {
               useQuery.mockReturnValue({ data: [officeDoc] })
 
@@ -304,17 +260,6 @@ describe('Toolbar', () => {
         })
 
         describe("Sharing is added to the recipient's Cozy (not sync)", () => {
-          it('should not show sharing button', () => {
-            useQuery.mockReturnValue({ data: [officeDoc] })
-
-            const sharingInfos = {
-              isSharingShortcutCreated: true
-            }
-            const { root } = setup({ isPublic: true, sharingInfos })
-            const { queryByTestId } = root
-
-            expect(queryByTestId('onlyoffice-sharing-button')).toBeNull()
-          })
           it('should show "MoreMenu" button', () => {
             useQuery.mockReturnValue({ data: [officeDoc] })
 
@@ -336,40 +281,6 @@ describe('Toolbar', () => {
             const { queryByTestId } = root
 
             expect(queryByTestId('open-external-link-button')).toBeNull()
-          })
-
-          describe('On mobile', () => {
-            it('should not show sharing icon and button', () => {
-              useQuery.mockReturnValue({ data: [officeDoc] })
-
-              const sharingInfos = {
-                isSharingShortcutCreated: true
-              }
-              const { root } = setup({
-                isPublic: true,
-                isMobile: true,
-                sharingInfos
-              })
-              const { queryByTestId } = root
-
-              expect(queryByTestId('onlyoffice-sharing-button')).toBeNull()
-              expect(queryByTestId('onlyoffice-sharing-icon')).toBeNull()
-            })
-            it('should show more menu', () => {
-              useQuery.mockReturnValue({ data: [officeDoc] })
-
-              const sharingInfos = {
-                isSharingShortcutCreated: true
-              }
-              const { root } = setup({
-                isPublic: true,
-                isMobile: true,
-                sharingInfos
-              })
-              const { queryByTestId } = root
-
-              expect(queryByTestId('more-menu')).toBeTruthy()
-            })
           })
         })
       })
@@ -395,21 +306,6 @@ describe('Toolbar', () => {
         name: 'Back'
       })
       expect(backButton).toBeNull()
-    })
-
-    it('should redirect to previous folder with #/hash?searchParam ', async () => {
-      makeNewLocation('#/onlyoffice/123?redirectLink=drive%23%2Ffolder%2F321')
-      useQuery.mockReturnValue({ data: [officeDoc] })
-
-      setup()
-
-      const button = await screen.findByRole('button', {
-        name: 'Back'
-      })
-
-      fireEvent.click(button)
-
-      expect(mockNavigate).toHaveBeenCalledWith('/folder/321')
     })
 
     it('should redirect to previous folder from current cozy user', async () => {

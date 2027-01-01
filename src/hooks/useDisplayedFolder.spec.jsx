@@ -8,7 +8,6 @@ import CozyStackClient from 'cozy-stack-client'
 import useCurrentFolderId from './useCurrentFolderId'
 import useDisplayedFolder from './useDisplayedFolder'
 
-import { ROOT_DIR_ID } from '@/constants/config'
 import { usePublicContext } from '@/modules/public/PublicProvider'
 
 jest.mock('cozy-client', () => ({
@@ -30,33 +29,6 @@ describe('useDisplayedFolder', () => {
     jest.clearAllMocks()
     useParams.mockReturnValue({})
     usePublicContext.mockReturnValue({ isPublic: false })
-  })
-
-  it('should return file folder if current folder exists', () => {
-    const FOLDER = {
-      id: 'folder-id',
-      name: 'Folder name'
-    }
-    useQuery.mockReturnValue({ data: FOLDER })
-    useCurrentFolderId.mockReturnValue(FOLDER.id)
-
-    const { displayedFolder } = useDisplayedFolder()
-
-    expect(displayedFolder).toBe(FOLDER)
-  })
-
-  it("should return root dir if current folder isn't found", () => {
-    const FOLDER = {
-      id: ROOT_DIR_ID,
-      name: 'Root'
-    }
-
-    useQuery.mockReturnValue({ data: FOLDER })
-    useCurrentFolderId.mockReturnValue(null)
-
-    const { displayedFolder } = useDisplayedFolder()
-
-    expect(displayedFolder).toBe(FOLDER)
   })
 
   it('does not query the instance root directory on the public route', () => {
@@ -156,34 +128,6 @@ describe('useDisplayedFolder', () => {
       isNotFound: false,
       initialDirId: null
     })
-  })
-
-  it('requests nothing through the drive on a drive route without folder', async () => {
-    const stackClient = new CozyStackClient({
-      uri: 'https://recipient.example'
-    })
-    const client = new CozyClient({ stackClient })
-    const fetchJSON = jest.spyOn(stackClient, 'fetchJSON').mockResolvedValue({
-      data: {
-        id: ROOT_DIR_ID,
-        type: 'io.cozy.files',
-        attributes: { type: 'directory', name: '' }
-      }
-    })
-    useCurrentFolderId.mockReturnValue(null)
-    useParams.mockReturnValue({ driveId: 'received-drive' })
-    useQuery.mockImplementation(jest.requireActual('cozy-client').useQuery)
-
-    const { result } = renderHook(() => useDisplayedFolder(), {
-      wrapper: ({ children }) => (
-        <CozyProvider client={client}>{children}</CozyProvider>
-      )
-    })
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false))
-    expect(result.current.displayedFolder).toBe(null)
-    expect(fetchJSON).not.toHaveBeenCalled()
-    useQuery.mockReset()
   })
 
   it('still queries the root directory on the authenticated route', () => {

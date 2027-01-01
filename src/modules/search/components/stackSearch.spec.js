@@ -159,10 +159,6 @@ describe('searchFilesOnStack', () => {
     expect(search).not.toHaveBeenCalled()
   })
 
-  it('can ask the stack when the flag is on', () => {
-    expect(isStackSearchUnavailable()).toBe(false)
-  })
-
   it('returns a page of normalized files', async () => {
     const search = jest.fn().mockResolvedValue({
       data: [

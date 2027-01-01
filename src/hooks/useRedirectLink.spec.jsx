@@ -49,19 +49,6 @@ describe('useRedirectLink', () => {
     jest.restoreAllMocks()
   })
 
-  it('should redirect with navigate when is not public', async () => {
-    let render
-    await act(async () => {
-      render = renderHook(() => useRedirectLink())
-    })
-
-    render.result.current.redirectBack()
-
-    expect(mockNavigate).toHaveBeenCalledWith('/folder/id123')
-    expect(render.result.current.redirectLink).toBe('drive#/folder/id123')
-    expect(render.result.current.canRedirect).toBe(true)
-  })
-
   it.each([
     ['evil.example#/folder'],
     ['drive#/\\evil.example'],

@@ -1,4 +1,4 @@
-import { ROOT_DIR_ID, SHARED_DRIVES_DIR_ID } from '@/constants/config'
+import { ROOT_DIR_ID } from '@/constants/config'
 
 const dummyBreadcrumbPathSmall = (parentId, parentName) => [
   { id: parentId, name: parentName },
@@ -22,11 +22,6 @@ export const dummyBreadcrumbPathWithRootSmall = () =>
   dummyBreadcrumbPathSmall(ROOT_DIR_ID, 'Drive')
 export const dummyBreadcrumbPathWithRootLarge = () =>
   dummyBreadcrumbPathLarge(ROOT_DIR_ID, 'Drive')
-
-export const dummyBreadcrumbPathWithSharedDriveSmall = () =>
-  dummyBreadcrumbPathSmall(SHARED_DRIVES_DIR_ID, 'Shared Drive')
-export const dummyBreadcrumbPathWithSharedDriveLarge = () =>
-  dummyBreadcrumbPathLarge(SHARED_DRIVES_DIR_ID, 'Shared Drive')
 
 export const dummyRootBreadcrumbPath = () => ({
   id: ROOT_DIR_ID,
