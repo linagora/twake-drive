@@ -388,3 +388,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
 - Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.
+
+## 2026-12-31, [UX] Public links hide only the inert viewer blocks
+
+- Decision: on a public link, the viewer details panel hides "Document type" when the visitor cannot write and the file has none, and "Summary" when the visitor cannot write and the file has none.
+- Decided by: doubleface, in a session with an agent (Claude Code), 2026-12-31, [#4526](https://github.com/linagora/twake-drive/issues/4526)
+- Why: those empty rows are greyed and do nothing, while a saved value stays readable and a visitor with write access can still set one.
+- Scope: Drive web public folder and single-file links, on the desktop details panel.

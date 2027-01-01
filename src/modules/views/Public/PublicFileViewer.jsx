@@ -7,6 +7,7 @@ import { FilesViewerLoading } from '@/components/FilesViewerLoading'
 import useHead from '@/components/useHead'
 import { useCurrentFolderId } from '@/hooks'
 import { DriveFileViewer } from '@/modules/viewer/DriveFileViewer'
+import { usePublicPanelProps } from '@/modules/viewer/usePublicPanelProps'
 import { usePublicPdfWriteAccess } from '@/modules/viewer/usePublicPdfWriteAccess'
 import usePublicFilesQuery from '@/modules/views/Public/usePublicFilesQuery'
 
@@ -28,6 +29,7 @@ const PublicFileViewer = () => {
   const { canWrite: canWritePdf } = usePublicPdfWriteAccess(
     viewableFiles[currentIndex]
   )
+  const panel = usePublicPanelProps(viewableFiles[currentIndex])
   const hasCurrentIndex = useMemo(() => currentIndex != -1, [currentIndex])
   const viewerIndex = useMemo(
     () => (hasCurrentIndex ? currentIndex : 0),
@@ -93,7 +95,8 @@ const PublicFileViewer = () => {
       componentsProps={{
         toolbarProps: {
           hideSummarizeBtn: true
-        }
+        },
+        panel
       }}
       onChangeRequest={handleChange}
       onCloseRequest={handleClose}
