@@ -83,6 +83,7 @@
   },
   "Nav": {
     "item_sharings": "المشاركات",
+    "item_favorites": "المفضلة",
     "item_drive": "القرص",
     "item_downloads": "التنزيلات",
     "item_recent": "الحديثة",
@@ -99,6 +100,7 @@
   "breadcrumb": {
     "title_drive": "القرص",
     "title_recent": "الحديثة",
+    "title_favorites": "المفضلة",
     "title_shared": "التي شاركتها",
     "title_activity": "النشاط"
   },
