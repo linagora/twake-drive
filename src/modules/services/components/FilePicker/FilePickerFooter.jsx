@@ -15,9 +15,22 @@ import IconButton from 'cozy-ui/transpiled/react/IconButton'
 import Tooltip from 'cozy-ui/transpiled/react/Tooltip'
 import Typography from 'cozy-ui/transpiled/react/Typography'
 import { useBreakpoints } from 'cozy-ui/transpiled/react/providers/Breakpoints'
+import { makeStyles } from 'cozy-ui/transpiled/react/styles'
 import { useI18n } from 'twake-i18n'
 
 import { filePickerLinkModes } from './constants'
+
+const useStyles = makeStyles(theme => ({
+  mobileActions: {
+    minWidth: 0,
+    flexWrap: 'wrap',
+    gap: theme.spacing(1)
+  },
+  mobileAction: {
+    maxWidth: '100%',
+    overflowWrap: 'anywhere'
+  }
+}))
 
 function getTooltipTitle(t, reasonKey, actionConfig) {
   const filesizeTooltip =
@@ -53,6 +66,7 @@ const FilePickerFooter = ({
   selectedItems,
   onClearSelection
 }) => {
+  const classes = useStyles()
   const { t } = useI18n()
   const { isMobile } = useBreakpoints()
   const selectedCount = selectedItems.length
@@ -82,13 +96,9 @@ const FilePickerFooter = ({
   ) => {
     if (!label) return null
 
-    const mobileMarginClass =
-      hasLeftMargin && (downloadLinkLabel || documentsLabel || !isMobile)
-        ? 'u-ml-1'
-        : ''
     const button = (
       <Button
-        className={isMobile ? `u-flex-grow-1 ${mobileMarginClass}` : null}
+        className={isMobile ? `u-flex-grow-1 ${classes.mobileAction}` : null}
         data-testid={testId}
         label={
           isMobile || !IconComponent ? (
@@ -169,7 +179,7 @@ const FilePickerFooter = ({
       <Box
         className={
           isMobile
-            ? `u-flex u-flex-items-center ${
+            ? `u-flex u-flex-items-center ${classes.mobileActions} ${
                 hasSelection ? 'u-flex-grow-1' : 'u-w-100'
               }`
             : 'u-flex u-flex-items-center'
