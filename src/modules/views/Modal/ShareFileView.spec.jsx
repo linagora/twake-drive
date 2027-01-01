@@ -40,8 +40,12 @@ jest.mock('@/components/LoaderModal', () => ({
 }))
 
 jest.mock('@/modules/views/Modal/PointerShareDialog', () => ({
-  PointerShareDialog: ({ unavailable, ownerSlug }) => (
-    <div>{unavailable ? 'Unavailable' : `Intent: ${ownerSlug}`}</div>
+  PointerShareDialog: ({ unavailable, ownerSlug, externalId }) => (
+    <div>
+      {unavailable
+        ? 'Unavailable'
+        : `Intent: ${ownerSlug}${externalId ? ` ${externalId}` : ''}`}
+    </div>
   )
 }))
 
@@ -169,27 +173,67 @@ describe('ShareFileView', () => {
     }
   )
 
+  const protectedFile = (mime, externalId, metadata) => ({
+    ...pointerFile,
+    _type: 'io.cozy.files',
+    mime,
+    pointer: { externalId },
+    metadata
+  })
+
+  it('shares a protected pointer through the SHARE intent of its one owning app, by its protected ID', () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    const mime = 'application/vnd.twake.grist'
+    mockUsePointerApps.mockReturnValue({
+      apps: [{ slug: 'gristng', pointers: [{ mime }] }],
+      loaded: true,
+      failed: false
+    })
+    useQuery.mockReturnValue({
+      data: protectedFile(mime, 'protected-id', { externalId: 'legacy-id' }),
+      fetchStatus: 'loaded'
+    })
+
+    render(<ShareFileView />)
+
+    expect(screen.getByText('Intent: gristng protected-id')).toBeInTheDocument()
+    expect(ShareModal).not.toHaveBeenCalled()
+  })
+
   it.each([
-    ['application/vnd.twake.docs', undefined, false],
-    ['application/vnd.twake.grist', { externalId: 'legacy-id' }, true]
+    [
+      'without an owning app',
+      'application/vnd.twake.grist',
+      'protected-id',
+      []
+    ],
+    [
+      'with an unusable protected ID',
+      'application/vnd.twake.docs',
+      'protected-id',
+      [{ slug: 'docsng', pointers: [{ mime: 'application/vnd.twake.docs' }] }]
+    ],
+    [
+      'claimed by two apps',
+      'application/vnd.twake.grist',
+      'protected-id',
+      [
+        {
+          slug: 'gristng',
+          pointers: [{ mime: 'application/vnd.twake.grist' }]
+        },
+        { slug: 'other', pointers: [{ mime: 'application/vnd.twake.grist' }] }
+      ]
+    ]
   ])(
-    'does not open a sharing flow for a protected %s file',
-    (mime, metadata, loaded) => {
+    'does not open a sharing flow for a protected file %s',
+    (_, mime, externalId, apps) => {
       flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
       mockUseParams.mockReturnValue({ fileId: 'file-id' })
-      mockUsePointerApps.mockReturnValue({
-        apps: loaded ? [{ slug: 'gristng', pointers: [{ mime }] }] : [],
-        loaded,
-        failed: false
-      })
+      mockUsePointerApps.mockReturnValue({ apps, loaded: true, failed: false })
       useQuery.mockReturnValue({
-        data: {
-          ...pointerFile,
-          _type: 'io.cozy.files',
-          mime,
-          pointer: { externalId: 'protected-id' },
-          metadata
-        },
+        data: protectedFile(mime, externalId, { externalId: 'legacy-id' }),
         fetchStatus: 'loaded'
       })
 
@@ -200,6 +244,24 @@ describe('ShareFileView', () => {
       expect(screen.queryByText(/^Intent:/)).toBe(null)
     }
   )
+
+  it('waits for the apps before sharing a protected pointer', () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    mockUseParams.mockReturnValue({ fileId: 'file-id' })
+    mockUsePointerApps.mockReturnValue({
+      apps: [],
+      loaded: false,
+      failed: false
+    })
+    useQuery.mockReturnValue({
+      data: protectedFile('application/vnd.twake.grist', 'protected-id'),
+      fetchStatus: 'loaded'
+    })
+
+    render(<ShareFileView />)
+
+    expect(screen.getByText('Loading')).toBeInTheDocument()
+  })
 
   it('shares a plain file without waiting for the apps', () => {
     mockUseParams.mockReturnValue({ fileId: 'file-id' })

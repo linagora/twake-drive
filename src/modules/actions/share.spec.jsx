@@ -4,14 +4,14 @@ import { share } from './share'
 
 describe('share action', () => {
   it.each([true, false])(
-    'only hides a protected pointer with the feature flag enabled (%p)',
+    'offers sharing a protected pointer, which its app does, whatever the rights on the file (flag %p)',
     enabled => {
       flag.mockImplementation(
         name => name === 'drive.docs-v2.enabled' && enabled
       )
       const action = share({
         allLoaded: true,
-        hasWriteAccess: true,
+        hasWriteAccess: false,
         t: key => key
       })
       const file = {
@@ -19,10 +19,28 @@ describe('share action', () => {
         mime: 'application/vnd.twake.grist'
       }
 
-      expect(action.displayCondition([{ ...file, pointer: {} }])).toBe(!enabled)
-      expect(action.displayCondition([file])).toBe(true)
+      expect(action.displayCondition([{ ...file, pointer: {} }])).toBe(enabled)
+      expect(action.displayCondition([file])).toBe(false)
     }
   )
+
+  it('leaves a protected pointer of a shared drive to the shared drive rule, so the Sharings list shows one Share entry', () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    const action = share({
+      allLoaded: true,
+      hasWriteAccess: true,
+      shouldHideIfSharedDriveRecipient: true,
+      t: key => key
+    })
+    const pointer = {
+      _type: 'io.cozy.files',
+      mime: 'application/vnd.twake.grist',
+      driveId: 'drive-1',
+      pointer: {}
+    }
+
+    expect(action.displayCondition([pointer])).toBe(false)
+  })
 
   afterEach(() => flag.mockReset())
   it('preserves search params when opening the share modal', () => {

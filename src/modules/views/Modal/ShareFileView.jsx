@@ -7,6 +7,7 @@ import { ShareModal } from 'cozy-sharing'
 
 import { LoaderModal } from '@/components/LoaderModal'
 import {
+  getProtectedPointerId,
   isProtectedPointer,
   pointerAppOf
 } from '@/modules/externalApps/pointerApps'
@@ -37,8 +38,27 @@ const ShareFileView = () => {
     navigate(getSharingsRootRoute(pathname), { replace: true })
   }
 
+  // A protected pointer is shared by the SHARE intent of its one owning app, with its protected ID only
   if (isProtectedPointer(fileResult.data)) {
-    return <PointerShareDialog key={fileId} unavailable onClose={handleExit} />
+    const externalId = getProtectedPointerId(fileResult.data)
+    if (externalId && !appsLoaded && !appsFailed) return <LoaderModal />
+    const owner = externalId
+      ? pointerAppOf({ apps, file: fileResult.data, externalId })
+      : null
+    if (!owner || owner === 'ambiguous') {
+      return (
+        <PointerShareDialog key={fileId} unavailable onClose={handleExit} />
+      )
+    }
+    return (
+      <PointerShareDialog
+        key={`${owner.app.slug}:${fileId}`}
+        ownerSlug={owner.app.slug}
+        file={fileResult.data}
+        externalId={externalId}
+        onClose={handleExit}
+      />
+    )
   }
 
   // The document of a pointer is shared by its app, never as a file

@@ -2,6 +2,7 @@ import { renderHook, act } from '@testing-library/react'
 import React from 'react'
 
 import { createMockClient } from 'cozy-client'
+import flag from 'cozy-flags'
 
 import { useMoreMenuActions } from './useMoreMenuActions'
 import AppLike from 'test/components/AppLike'
@@ -9,6 +10,8 @@ import AppLike from 'test/components/AppLike'
 jest.mock('cozy-intent', () => ({
   useWebviewIntent: jest.fn()
 }))
+
+jest.mock('cozy-flags', () => jest.fn())
 
 const file = {
   _id: 'file-1',
@@ -69,6 +72,19 @@ describe('useMoreMenuActions', () => {
 
     const duplicateTo = findAction(result.current, 'duplicateTo')
     expect(duplicateTo.displayCondition([file])).toBe(true)
+  })
+
+  it('offers no Share on a protected pointer, as the viewer has no Share button', async () => {
+    flag.mockImplementation(name => name === 'drive.docs-v2.enabled')
+    const pointer = { ...file, driveId: undefined, pointer: {} }
+
+    const { result } = await setup({
+      hasWriteAccess: true,
+      viewedFile: pointer
+    })
+
+    const share = findAction(result.current, 'share')
+    expect(share.displayCondition([pointer])).toBe(false)
   })
 
   it('leaves only the Bin for an infected file', async () => {
