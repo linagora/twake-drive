@@ -1,7 +1,8 @@
 import {
   findDownloadsSubfolderId,
   makeDriveNavRegExp,
-  makeFoldersNavRegExp
+  makeFoldersNavRegExp,
+  trashNavRegExp
 } from './helpers'
 
 describe('findDownloadsSubfolderId', () => {
@@ -55,6 +56,21 @@ describe('makeDriveNavRegExp', () => {
     expect(driveRegExp.test('/folder/def/file/ghi')).toBe(false)
     expect(driveRegExp.test('/folder/abcd')).toBe(true)
   })
+
+  it('should not match a folder opened from Sharings', () => {
+    const paths = [
+      '/sharings/by-me/folder/abc',
+      '/sharings/with-me/folder/abc/file/ghi'
+    ]
+
+    for (const excludedIds of [[], ['def']]) {
+      const driveRegExp = makeDriveNavRegExp(excludedIds)
+
+      for (const path of paths) {
+        expect(driveRegExp.test(path)).toBe(false)
+      }
+    }
+  })
 })
 
 describe('makeFoldersNavRegExp', () => {
@@ -66,5 +82,19 @@ describe('makeFoldersNavRegExp', () => {
     expect(foldersRegExp.test('/folder/ghi')).toBe(false)
     expect(foldersRegExp.test('/folder/abcd')).toBe(false)
     expect(foldersRegExp.test('/folder')).toBe(false)
+  })
+
+  it('should not match the folders opened from Sharings', () => {
+    const foldersRegExp = makeFoldersNavRegExp(['abc'])
+
+    expect(foldersRegExp.test('/sharings/by-me/folder/abc')).toBe(false)
+  })
+})
+
+describe('trashNavRegExp', () => {
+  it('should match the bin and leave the Nextcloud bin to the drive', () => {
+    expect(trashNavRegExp.test('/trash/abc')).toBe(true)
+    expect(trashNavRegExp.test('/nextcloud/abc/trash')).toBe(false)
+    expect(makeDriveNavRegExp([]).test('/nextcloud/abc/trash')).toBe(true)
   })
 })

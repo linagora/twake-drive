@@ -23,19 +23,22 @@ export const findDownloadsSubfolderId = (downloadsFolder, folder) => {
 const makeFolderIdsPattern = folderIds =>
   folderIds.map(folderId => escapeRegExp(folderId)).join('|')
 
+export const trashNavRegExp = /^\/trash(\/.*)?/
+
 /**
  * Matches the paths of the drive, except the ones of the folders that have
  * their own navigation item.
  */
 export const makeDriveNavRegExp = excludedFolderIds => {
-  if (excludedFolderIds.length === 0) return /\/(folder|nextcloud)(\/.*)?/
+  // Anchored: other sections have `folder` segments in their paths
+  if (excludedFolderIds.length === 0) return /^\/(folder|nextcloud)(\/.*)?/
 
   const excludedIdsPattern = makeFolderIdsPattern(excludedFolderIds)
 
   return new RegExp(
-    `/(folder(?!/(${excludedIdsPattern})(/|$))|nextcloud)(/.*)?`
+    `^/(folder(?!/(${excludedIdsPattern})(/|$))|nextcloud)(/.*)?`
   )
 }
 
 export const makeFoldersNavRegExp = folderIds =>
-  new RegExp(`/folder/(${makeFolderIdsPattern(folderIds)})(/|$)`)
+  new RegExp(`^/folder/(${makeFolderIdsPattern(folderIds)})(/|$)`)
