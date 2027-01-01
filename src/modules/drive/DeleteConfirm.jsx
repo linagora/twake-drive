@@ -53,7 +53,7 @@ export const DeleteConfirm = ({
   const [isDeleting, setDeleting] = useState(false)
   const [isReferencedByManualAlbum, setIsReferencedByManualAlbum] =
     useState(false)
-  const { setSelectedItems } = useSelectionContext()
+  const { deselectItems } = useSelectionContext()
 
   useEffect(() => {
     const fetchAlbums = async () => {
@@ -95,14 +95,7 @@ export const DeleteConfirm = ({
     onClose()
     await trashFiles(client, files, { showAlert, t, driveId })
     afterConfirmation()
-    setSelectedItems(prevSelectedItems => {
-      const fileIdsToRemove = files.map(file => file.id)
-      return Object.fromEntries(
-        Object.entries(prevSelectedItems).filter(
-          ([id]) => !fileIdsToRemove.includes(id)
-        )
-      )
-    })
+    deselectItems(files)
   }, [
     client,
     files,
@@ -110,7 +103,7 @@ export const DeleteConfirm = ({
     onClose,
     showAlert,
     t,
-    setSelectedItems,
+    deselectItems,
     driveId,
     isDeleting
   ])

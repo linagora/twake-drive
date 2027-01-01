@@ -1,99 +1,143 @@
-import { render, fireEvent, waitFor } from '@testing-library/react'
-import React from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import React, { useState } from 'react'
 
 import { createMockClient } from 'cozy-client'
+import { useI18n } from 'twake-i18n'
 
-import { DeleteConfirm } from './DeleteConfirm'
 import AppLike from 'test/components/AppLike'
 import { generateFile } from 'test/generate'
 
+import RightClickFileMenu from '@/components/RightClick/RightClickFileMenu'
+import { trash } from '@/modules/actions/trash'
 import { trashFiles } from '@/modules/actions/utils'
-
-const setSelectedItems = jest.fn()
-
-jest.mock('modules/selection/SelectionProvider', () => ({
-  ...jest.requireActual('modules/selection/SelectionProvider'),
-  useSelectionContext: () => ({
-    setSelectedItems
-  })
-}))
+import { useSelectionContext } from '@/modules/selection/SelectionProvider'
 
 jest.mock('modules/actions/utils', () => ({
   trashFiles: jest.fn().mockResolvedValue({})
 }))
 
-describe('DeleteConfirm', () => {
-  const setup = files => {
-    const client = createMockClient({})
-    const afterConfirmation = jest.fn()
-    const onClose = jest.fn()
+const FileList = ({ files, refresh }) => {
+  const { t } = useI18n()
+  const [modal, setModal] = useState(null)
+  const {
+    isSelectionBarVisible,
+    selectedItems,
+    showSelectionBar,
+    toggleSelectedItem
+  } = useSelectionContext()
+  const trashAction = trash({
+    t,
+    refresh,
+    hasWriteAccess: true,
+    isOwner: () => true,
+    pushModal: setModal,
+    popModal: () => setModal(null)
+  })
 
-    const renderResult = render(
+  return (
+    <>
+      <button onClick={showSelectionBar}>Select items</button>
+      {files.map(file => (
+        <RightClickFileMenu
+          key={file._id}
+          doc={file}
+          actions={[{ trash: trashAction }]}
+        >
+          <div>
+            <button onClick={() => toggleSelectedItem(file)}>
+              {file.name}
+            </button>
+            <button onClick={() => trashAction.action([file])}>
+              {`Trash ${file.name}`}
+            </button>
+          </div>
+        </RightClickFileMenu>
+      ))}
+      {isSelectionBarVisible && (
+        <div role="toolbar">
+          {selectedItems.map(({ name }) => name).join(', ')}
+        </div>
+      )}
+      {modal}
+    </>
+  )
+}
+
+describe('DeleteConfirm', () => {
+  const trashed = generateFile({ i: 1 })
+  const kept = generateFile({ i: 2 })
+
+  const setup = () => {
+    const client = createMockClient({})
+    const refresh = jest.fn()
+
+    render(
       <AppLike client={client}>
-        <DeleteConfirm
-          files={files}
-          afterConfirmation={afterConfirmation}
-          onClose={onClose}
-        />
+        <FileList files={[trashed, kept]} refresh={refresh} />
       </AppLike>
     )
 
-    return { client, afterConfirmation, onClose, ...renderResult }
+    return { client, refresh }
   }
 
-  it('tests the component', async () => {
-    const files = [generateFile({ i: '10', type: 'file' })]
-    const { client, afterConfirmation, onClose, getByText } = setup(files)
+  const confirmTrash = async () => {
+    expect(await screen.findByText('Delete foobar1?')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBe(null))
+  }
 
-    expect(getByText('Delete foobar10?')).toBeTruthy()
+  it('trashes the files once confirmed', async () => {
+    const { client, refresh } = setup()
 
-    const confirmButton = getByText('Remove')
-    fireEvent.click(confirmButton)
+    fireEvent.click(screen.getByText('Trash foobar1.pdf'))
+    await confirmTrash()
 
+    await waitFor(() => expect(refresh).toHaveBeenCalled())
     expect(trashFiles).toHaveBeenCalledWith(
       client,
-      files,
+      [trashed],
       expect.objectContaining({})
     )
-
-    waitFor(() => {
-      expect(afterConfirmation).toHaveBeenCalled()
-      expect(setSelectedItems).toHaveLength(0)
-      expect(onClose).toHaveBeenCalled()
-    })
   })
 
-  it('removes only the deletes file from selection', async () => {
-    const files = Array.from({ length: 10 }, (_, i) =>
-      generateFile({ i: i + 1, type: 'file' })
-    )
-    const selectedItems = {
-      [files[0].id]: files[0],
-      [files[1].id]: files[1],
-      [files[2].id]: files[2]
-    }
-    const fileToDelete = [files[4]]
-    const { client, afterConfirmation, onClose, getByText } =
-      setup(fileToDelete)
-
-    expect(getByText('Delete foobar5?')).toBeTruthy()
-    fireEvent.click(getByText('Remove'))
-
-    expect(trashFiles).toHaveBeenCalledWith(
-      client,
-      fileToDelete,
-      expect.objectContaining({})
+  // Seen while fixing https://github.com/linagora/twake-drive/issues/4468
+  it('leaves no selection bar after trashing a file from its right-click menu', async () => {
+    setup()
+    fireEvent.contextMenu(screen.getByText('foobar1.pdf'))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
+    expect(screen.getByRole('toolbar', { hidden: true })).toHaveTextContent(
+      'foobar1.pdf'
     )
 
-    waitFor(() => {
-      expect(afterConfirmation).toHaveBeenCalled()
-      expect(onClose).toHaveBeenCalled()
-      expect(setSelectedItems).toHaveBeenCalledWith(expect.any(Function))
+    await confirmTrash()
 
-      const updateFn = setSelectedItems.mock.calls[0][0]
-      const result = updateFn(selectedItems)
+    await waitFor(() => expect(screen.queryByRole('toolbar')).toBe(null))
+  })
 
-      expect(result).toEqual(selectedItems)
-    })
+  it('leaves no empty selection bar after trashing a file that is not selected', async () => {
+    setup()
+    fireEvent.click(screen.getByText('Select items'))
+    expect(screen.getByRole('toolbar')).toBeEmptyDOMElement()
+
+    fireEvent.click(screen.getByText('Trash foobar1.pdf'))
+    await confirmTrash()
+
+    await waitFor(() => expect(screen.queryByRole('toolbar')).toBe(null))
+  })
+
+  it('removes only the trashed file from the selection', async () => {
+    setup()
+    fireEvent.click(screen.getByText('foobar1.pdf'))
+    fireEvent.click(screen.getByText('foobar2.pdf'))
+    expect(screen.getByRole('toolbar')).toHaveTextContent(
+      'foobar1.pdf, foobar2.pdf'
+    )
+
+    fireEvent.click(screen.getByText('Trash foobar1.pdf'))
+    await confirmTrash()
+
+    await waitFor(() =>
+      expect(screen.getByRole('toolbar')).toHaveTextContent(/^foobar2\.pdf$/)
+    )
   })
 })
