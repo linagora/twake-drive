@@ -1,4 +1,4 @@
-import { Lexer } from 'marked'
+import { Lexer, Tokenizer, getDefaults } from 'marked'
 
 /**
  * @typedef {object} Inline
@@ -15,6 +15,30 @@ import { Lexer } from 'marked'
  * @property {boolean} [ordered] - of a list
  * @property {Block[][]} [items] - of a list: the blocks of each item
  */
+
+const MAX_QUOTE_DEPTH = 8
+const DEEP_QUOTE_MARKERS = new RegExp(
+  `^((?: {0,3}>[ \\t]?){${MAX_QUOTE_DEPTH}})(?: {0,3}>[ \\t]?)+`,
+  'gm'
+)
+
+// marked reads a nested quote again each time the depth drops: without a
+// limit, a few lines of deep quotes take minutes
+class BoundedQuoteTokenizer extends Tokenizer {
+  blockquote(src) {
+    const quote = src.match(this.rules.block.blockquote)?.[0] ?? ''
+    const boundedQuote = quote.replace(DEEP_QUOTE_MARKERS, '$1')
+    if (boundedQuote === quote) return super.blockquote(src)
+
+    return {
+      type: 'blockquote',
+      // The lexer skips as many characters of its source
+      raw: quote.replace(/\n$/, ''),
+      text: boundedQuote,
+      tokens: this.lexer.blockTokens(boundedQuote, [])
+    }
+  }
+}
 
 const INLINE_MARKS = { strong: { bold: true }, em: { italic: true } }
 
@@ -85,4 +109,10 @@ const toBlocks = tokens =>
   })
 
 /** @returns {Block[]} */
-export const parseMarkdown = markdown => toBlocks(Lexer.lex(markdown))
+export const parseMarkdown = markdown =>
+  toBlocks(
+    Lexer.lex(markdown, {
+      ...getDefaults(),
+      tokenizer: new BoundedQuoteTokenizer()
+    })
+  )
