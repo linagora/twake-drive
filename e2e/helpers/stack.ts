@@ -481,7 +481,17 @@ export async function fetchFileMetadataByPath({
   path: string
 }): Promise<{
   status: number
-  data: { id: string; attributes: { name?: string; type?: string } } | null
+  data: {
+    id: string
+    attributes: {
+      name?: string
+      type?: string
+      metadata?: {
+        decorations?: { color?: string; icon?: string }
+        qualification?: { label?: string }
+      }
+    }
+  } | null
 }> {
   const res = await fetch(
     `http://${instance}/files/metadata?Path=${encodeURIComponent(path)}`,
@@ -499,7 +509,17 @@ export async function fetchFileMetadataByPath({
     )
   }
   const body = (await res.json()) as {
-    data: { id: string; attributes: { name?: string; type?: string } }
+    data: {
+      id: string
+      attributes: {
+        name?: string
+        type?: string
+        metadata?: {
+          decorations?: { color?: string; icon?: string }
+          qualification?: { label?: string }
+        }
+      }
+    }
   }
   return { status: res.status, data: body.data }
 }

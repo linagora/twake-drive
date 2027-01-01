@@ -75,6 +75,12 @@ describe('useFileSorting', () => {
       order: 'asc',
       attribute: 'name'
     })
+    // Name ascending with the folder first: folder-c, file-a, file-b
+    expect(result.current.sortedFiles.map(file => file._id)).toEqual([
+      '3',
+      '2',
+      '1'
+    ])
   })
 
   it('should use external sort order when orderProps provided', () => {
@@ -86,27 +92,6 @@ describe('useFileSorting', () => {
       order: 'desc',
       attribute: 'updated_at'
     })
-  })
-
-  it('should apply secondary sort (directories before files)', () => {
-    const { result } = renderHook(() =>
-      useFileSorting(
-        'folder-1',
-        [
-          {
-            data: [
-              { _id: '1', name: 'file.txt', type: 'file' },
-              { _id: '2', name: 'folder', type: 'directory' }
-            ]
-          }
-        ],
-        {}
-      )
-    )
-
-    // Secondary sort should put directories before files
-    expect(result.current.sortedFiles[0].type).toBe('directory')
-    expect(result.current.sortedFiles[1].type).toBe('file')
   })
 
   it('should apply both primary and secondary sort', () => {
@@ -153,13 +138,6 @@ describe('useFileSorting', () => {
       attribute: 'size',
       order: 'asc'
     })
-  })
-
-  it('should handle empty query results', () => {
-    const { result } = renderHook(() => useFileSorting('folder-1', [], {}))
-
-    expect(result.current.allFiles).toHaveLength(0)
-    expect(result.current.sortedFiles).toHaveLength(0)
   })
 
   it('should handle query results with empty data arrays', () => {

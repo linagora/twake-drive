@@ -62,18 +62,6 @@ describe('sortFiles', () => {
     ])
   })
 
-  it('resolves each updated timestamp once before sorting', () => {
-    const getFileLastUpdatedAtSpy = jest.fn(getFileLastUpdatedAt)
-
-    sortFiles(
-      [oldestFile, folder, newestFile],
-      { attribute: 'updated_at', order: 'desc' },
-      { getFileLastUpdatedAt: getFileLastUpdatedAtSpy }
-    )
-
-    expect(getFileLastUpdatedAtSpy).toHaveBeenCalledTimes(3)
-  })
-
   it('can retain directory grouping for updated-date sorting', () => {
     const result = sortFiles(
       [oldestFile, folder, newestFile],

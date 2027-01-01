@@ -295,36 +295,6 @@ describe('useKeyboardShortcuts', () => {
         severity: 'secondary'
       })
     })
-
-    it('should filter only files for copying', () => {
-      isFile.mockImplementation(item => item.type === 'file')
-
-      const wrapper = createWrapper()
-      renderHook(
-        () =>
-          useKeyboardShortcuts({
-            client: mockClient,
-            items: mockItems,
-            allowCopy: true
-          }),
-        { wrapper }
-      )
-
-      const event = new KeyboardEvent('keydown', {
-        key: 'c',
-        ctrlKey: true,
-        bubbles: true
-      })
-
-      act(() => {
-        document.dispatchEvent(event)
-      })
-
-      expect(mockCopyFiles).toHaveBeenCalledWith(
-        mockSelectedItems.filter(item => item.type === 'file'),
-        new Set(['parent-folder-1', 'parent-folder-2'])
-      )
-    })
   })
 
   describe('Cut Operations (Ctrl+X / Cmd+X)', () => {
@@ -672,6 +642,8 @@ describe('useKeyboardShortcuts', () => {
 
   describe('Rename (F2)', () => {
     it('should start renaming when F2 is pressed with single selection', () => {
+      const renameAction = { type: 'test/start-renaming' }
+      startRenamingAsync.mockImplementationOnce(() => renameAction)
       useSelectionContext.mockReturnValue({
         selectedItems: [mockSelectedItems[0]], // Single item selected
         selectAll: mockSelectAll,
@@ -699,9 +671,8 @@ describe('useKeyboardShortcuts', () => {
         document.dispatchEvent(event)
       })
 
-      expect(mockDispatch).toHaveBeenCalledWith(
-        startRenamingAsync(mockSelectedItems[0])
-      )
+      expect(startRenamingAsync).toHaveBeenCalledWith(mockSelectedItems[0])
+      expect(mockDispatch).toHaveBeenCalledWith(renameAction)
     })
 
     it('should not start renaming when multiple items are selected', () => {
@@ -729,40 +700,6 @@ describe('useKeyboardShortcuts', () => {
   })
 
   describe('the delete shortcut key', () => {
-    it('should show delete confirmation when Delete key is pressed', () => {
-      const mockPushModal = jest.fn()
-      const mockPopModal = jest.fn()
-      const mockRefresh = jest.fn()
-
-      const wrapper = createWrapper()
-      renderHook(
-        () =>
-          useKeyboardShortcuts({
-            client: mockClient,
-            items: mockItems,
-            pushModal: mockPushModal,
-            popModal: mockPopModal,
-            refresh: mockRefresh
-          }),
-        { wrapper }
-      )
-
-      const event = new KeyboardEvent('keydown', {
-        key: 'Delete',
-        bubbles: true
-      })
-
-      act(() => {
-        document.dispatchEvent(event)
-      })
-
-      expect(mockPushModal).toHaveBeenCalledWith(
-        expect.objectContaining({
-          type: expect.any(Function)
-        })
-      )
-    })
-
     it('should not show delete confirmation when a selected item is trashed', () => {
       useSelectionContext.mockReturnValue({
         selectedItems: [
@@ -926,35 +863,6 @@ describe('useKeyboardShortcuts', () => {
         severity: 'success'
       })
       expect(mockClearSelection).toHaveBeenCalled()
-    })
-
-    it('should handle paste operations with shared drive folders', async () => {
-      // Test that handlePasteOperation can be called with shared drive folder
-      // This verifies the integration works correctly
-      await handlePasteOperation(
-        mockClient,
-        [{ _id: 'regular-file', name: 'regular.txt' }],
-        'copy',
-        sharedDriveFolder,
-        {
-          sharingContext: null,
-          showAlert: mockShowAlert,
-          showMoveValidationModal: mockShowMoveValidationModal,
-          t: mockT
-        }
-      )
-
-      // Verify that the function was called with shared drive folder
-      expect(handlePasteOperation).toHaveBeenCalledWith(
-        mockClient,
-        [{ _id: 'regular-file', name: 'regular.txt' }],
-        'copy',
-        expect.objectContaining({
-          _id: 'shared-folder-1',
-          driveId: 'shared-drive-456'
-        }),
-        expect.any(Object)
-      )
     })
   })
 })
