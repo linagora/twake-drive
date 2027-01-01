@@ -9,7 +9,7 @@ import ListItemText from 'cozy-ui/transpiled/react/ListItemText'
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'
 import { useI18n } from 'twake-i18n'
 
-const FavoritesItem = ({ displayedFolder }) => {
+const FavoritesItem = ({ displayedFolder, onClick }) => {
   const { showAlert } = useAlert()
   const { t } = useI18n()
   const client = useClient()
@@ -19,6 +19,8 @@ const FavoritesItem = ({ displayedFolder }) => {
 
   const handleClick = async () => {
     if (!displayedFolder) return
+
+    onClick?.()
 
     try {
       await client.save({

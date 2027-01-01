@@ -11,13 +11,14 @@ import { useI18n } from 'twake-i18n'
 
 import { getPathToShareDisplayedFolder } from '@/modules/drive/Toolbar/share/helpers'
 
-const ShareItem = ({ displayedFolder }) => {
+const ShareItem = ({ displayedFolder, onClick }) => {
   const { t } = useI18n()
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
 
   const share = () => {
     navigate({ pathname: getPathToShareDisplayedFolder(pathname), search })
+    onClick?.()
   }
 
   return (

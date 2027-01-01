@@ -28,7 +28,7 @@ describe('MoreMenu', () => {
           canCreateFolder={false}
           canUpload
           hasWriteAccess
-          displayedFolder={{ id: 'id2' }}
+          displayedFolder={{ id: 'id2', type: 'directory' }}
           folderId="id1"
           showSelectionBar={jest.fn()}
         />
@@ -53,5 +53,25 @@ describe('MoreMenu', () => {
       fireEvent.click(getByText('Download folder'))
       expect(downloadFiles).toHaveBeenCalled()
     })
+  })
+
+  // https://github.com/linagora/twake-drive/issues/4363
+  it.each([
+    'Share folder',
+    'Download folder',
+    'Move to…',
+    'Personalize folder',
+    'Add to favorites',
+    'Remove'
+  ])('closes once "%s" is chosen', async label => {
+    jest.spyOn(console, 'error').mockImplementation()
+    jest.spyOn(console, 'warn').mockImplementation()
+
+    const { getByText, queryByRole, client } = await setup()
+    jest.spyOn(client, 'save').mockResolvedValue({})
+
+    fireEvent.click(getByText(label))
+
+    expect(queryByRole('menu')).toBe(null)
   })
 })

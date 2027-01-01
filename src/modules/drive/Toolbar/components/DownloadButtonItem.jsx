@@ -10,13 +10,14 @@ import { useI18n } from 'twake-i18n'
 
 import { downloadFiles } from '@/modules/actions/utils'
 
-const DownloadButtonItem = ({ files }) => {
+const DownloadButtonItem = ({ files, onClick }) => {
   const { showAlert } = useAlert()
   const { t } = useI18n()
   const client = useClient()
 
   const handleClick = () => {
     downloadFiles(client, files, { showAlert, t })
+    onClick?.()
   }
 
   return (
