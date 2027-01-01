@@ -74,6 +74,9 @@ const getBreadcrumbPath = async ({
   return returnPath
 }
 
+const canWriteToFolder = (fetchStatus, hasWritePermissions) =>
+  fetchStatus !== 'failed' && hasWritePermissions
+
 const PublicFolderView = ({ sharedDocumentId }) => {
   const base = useFolderViewBase()
   const { navigate, pathname } = base
@@ -81,7 +84,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
   const { state } = useLocation()
   const currentFolderId = useCurrentFolderId()
   const { displayedFolder } = useDisplayedFolder()
-  const { hasWritePermissions } = usePublicWritePermissions()
+  const { hasWritePermissions: canEdit } = usePublicWritePermissions()
   const { refresh, isOwner, byDocId } = useSharingContext()
   const sharingInfos = useSharingInfos()
   const isOnSharedFolder =
@@ -93,7 +96,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
   const { hasClipboardData } = useClipboardContext()
 
   const filesResult = usePublicFilesQuery(currentFolderId)
-  const files = filesResult.data
+  const hasWritePermissions = canWriteToFolder(filesResult.fetchStatus, canEdit)
 
   // The public token can't rely on realtime notifications, so refresh manually.
   const { refreshFolderContent, refreshAfterChange } = usePublicRefresh({
@@ -203,7 +206,7 @@ const PublicFolderView = ({ sharedDocumentId }) => {
                   />
                 )}
                 <PublicToolbar
-                  files={files}
+                  files={filesResult.data}
                   hasWriteAccess={hasWritePermissions}
                   refreshFolderContent={refreshFolderContent}
                   sharingInfos={sharingInfos}

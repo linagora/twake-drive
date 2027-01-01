@@ -31,8 +31,11 @@ export const usePublicFilesQuery = currentFolderId => {
 
   const nextCursor = useRef(null)
   const isFetching = useRef(false)
+  // Answers to an earlier folder or refresh can arrive last and must be dropped
+  const currentLoad = useRef(0)
 
   useEffect(() => {
+    const load = ++currentLoad.current
     const initialFetch = async () => {
       try {
         setFetchStatus('loading')
@@ -41,12 +44,14 @@ export const usePublicFilesQuery = currentFolderId => {
         nextCursor.current = null
 
         const { included, cursor } = await statById(client, currentFolderId)
+        if (load !== currentLoad.current) return
         nextCursor.current = cursor
         setData(included || [])
         setHasMore(!!cursor)
         setFetchStatus('loaded')
       } catch (_error) {
-        setFetchStatus('error')
+        if (load !== currentLoad.current) return
+        setFetchStatus('failed')
       }
     }
     initialFetch()
@@ -55,18 +60,22 @@ export const usePublicFilesQuery = currentFolderId => {
   const fetchMore = async () => {
     if (isFetching.current) return
     isFetching.current = true
+    const load = currentLoad.current
     try {
       const { included, cursor } = await statById(
         client,
         currentFolderId,
         nextCursor.current
       )
+      if (load !== currentLoad.current) return
       const safeIncluded = included || []
       setData(prevData => [...prevData, ...safeIncluded])
       setHasMore(!!cursor)
       nextCursor.current = cursor
       setFetchStatus('loaded')
     } catch (_error) {
+      if (load !== currentLoad.current) return
+      // Not 'failed', which would replace the rows already listed with an error
       setFetchStatus('error')
     } finally {
       isFetching.current = false
