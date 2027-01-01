@@ -79,6 +79,25 @@ export class PublicLinkPage {
     return this.drive.row(name)
   }
 
+  /** Opens Remove on the row and leaves the confirmation on screen. */
+  async openRemoveConfirm(name: string): Promise<Locator> {
+    const menu = await this.row(name).openMenu()
+    await menu
+      .getByRole('menuitem', { name: t('SelectionBar.trash') })
+      .click()
+    const dialog = this.page.getByRole('dialog')
+    await dialog.waitFor({ state: 'visible' })
+    return dialog
+  }
+
+  get trashNotice(): Locator {
+    return this.page.getByText(t('DeleteConfirm.trash', { smart_count: 1 }))
+  }
+
+  get restorePromise(): Locator {
+    return this.page.getByText(t('DeleteConfirm.restore', { smart_count: 1 }))
+  }
+
   async uploadFiles(
     files: Parameters<Locator['setInputFiles']>[0]
   ): Promise<void> {

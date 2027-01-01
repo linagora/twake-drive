@@ -388,3 +388,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
 - Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.
+
+## 2026-12-26, [UX] Promise no restore in the remove confirmation of a public page
+
+- Decision: on public pages the confirmation of Remove says the file moves to the Trash and leaves out the line about restoring it. The signed-in app keeps that line.
+- Decided by: the requester of the Claude Code session of 2026-12-26, pending maintainer review.
+- Why: a public page has no Bin and no restore action ([#4604](https://github.com/linagora/twake-drive/issues/4604)). Leaving the line out needs no new text to translate.
+- Scope: Drive web public pages, every way of opening the confirmation.
