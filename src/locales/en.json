@@ -45,7 +45,7 @@
     "item_file_picker": "Pick a file",
     "btn-client": "Get Twake Drive for desktop",
     "btn-client-web": "Get Twake",
-    "btn-client-mobile": "Take your personnal cloud with you: install %{name} on all your devices!",
+    "btn-client-mobile": "Take your personal cloud with you: install %{name} on all your devices!",
     "banner-txt-client": "Get %{name} for Desktop and synchronise your files safely to make them accessible at all times.",
     "banner-btn-client": "Download",
     "link-client": "https://cozy.io/en/download/",
@@ -495,8 +495,8 @@
     "success": "%{subject} has been moved to %{target}. |||| %{smart_count} elements have been moved to %{target}.",
     "error": "Something went wrong while moving this element, please try again later. |||| Something went wrong while moving these elements, please try again later.",
     "partialError": "Moved: %{successCount}. Failed: %{failureCount}.",
-    "cancelled": "%{subject} has been moved back to it's original location. |||| %{smart_count} elements have been moved back to their original location.",
-    "cancelledWithRestoreErrors": "%{subject} has been moved back to it's original location but there was an error while restoring the file from trash. |||| %{smart_count} elements have been moved back to their original location but there was %{restoreErrorsCount} error(s) while restoring the file(s) from trash.",
+    "cancelled": "%{subject} has been moved back to its original location. |||| %{smart_count} elements have been moved back to their original location.",
+    "cancelledWithRestoreErrors": "%{subject} has been moved back to its original location but there was an error while restoring the file from trash. |||| %{smart_count} elements have been moved back to their original location but there was %{restoreErrorsCount} error(s) while restoring the file(s) from trash.",
     "cancelled_error": "Sorry, there was an error while moving the element back. |||| Sorry, there was an error while moving these elements back.",
     "multipleEntries": "%{smart_count} element |||| %{smart_count} elements",
     "addFolder": "Create folder",
@@ -512,7 +512,7 @@
     "outsideSharedFolder": {
       "title": "Moving outside the %{sharedFolder} folder",
       "content_1": "Warning, you want to move %{name} out of the shared %{sharedFolder} folder. |||| Warning, you want to move %{smart_count} %{type} out of the shared %{sharedFolder} folder.",
-      "content_2": "This move, will remove the %{type} %{name} from the share. |||| This move, will remove %{smart_count} %{type} from the share.",
+      "content_2": "This move will remove the %{type} %{name} from the share. |||| This move will remove %{smart_count} %{type} from the share.",
       "cancel": "Cancel",
       "confirm": "I understand"
     },
@@ -626,10 +626,10 @@
     "cancel": "Cancel",
     "create": "Create",
     "created": "Your shortcut has been created",
-    "errored": "An error occured",
+    "errored": "An error occurred",
     "filename_error_ends": "The name should end with .url",
-    "needs_info": "Shorcut needs at least an url and a filename",
-    "url_badformat": "Your url is not in the right format"
+    "needs_info": "Shortcut needs at least a URL and a filename",
+    "url_badformat": "Your URL is not in the right format"
   },
   "Excalidraw": {
     "createFileName": "New drawing",
