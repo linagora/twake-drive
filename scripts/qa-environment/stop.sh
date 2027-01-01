@@ -11,6 +11,6 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 QA_PROJECT="${QA_PROJECT:-twake-drive-qa}"
 
-docker compose -f "$REPO_DIR/docker-compose.e2e.yml" --project-name "$QA_PROJECT" \
+docker compose -f "$REPO_DIR/docker-compose.e2e.yml" --profile pointers --project-name "$QA_PROJECT" \
   down --volumes --remove-orphans
 echo "==> QA environment '$QA_PROJECT' stopped"
