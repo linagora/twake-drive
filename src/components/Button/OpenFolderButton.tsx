@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { NavigateFunction } from 'react-router-dom'
 
 import Button from 'cozy-ui/transpiled/react/Buttons'

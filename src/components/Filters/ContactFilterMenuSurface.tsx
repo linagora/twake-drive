@@ -1,4 +1,4 @@
-import React, {
+import {
   forwardRef,
   type MouseEventHandler,
   type ReactElement,

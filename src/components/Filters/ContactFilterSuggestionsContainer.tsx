@@ -1,4 +1,4 @@
-import React, { type ReactElement } from 'react'
+import { type ReactElement } from 'react'
 import type Autosuggest from 'react-autosuggest'
 
 import CircularProgress from 'cozy-ui/transpiled/react/CircularProgress'

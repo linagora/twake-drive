@@ -1,4 +1,4 @@
-import React, { type FormEvent, type ReactElement } from 'react'
+import { type FormEvent, type ReactElement } from 'react'
 import type Autosuggest from 'react-autosuggest'
 
 import SearchBar from 'cozy-ui/transpiled/react/SearchBar'

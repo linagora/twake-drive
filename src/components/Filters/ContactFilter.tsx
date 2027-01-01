@@ -1,4 +1,4 @@
-import React, { useState, type FormEvent, type ReactElement } from 'react'
+import { useState, type FormEvent, type ReactElement } from 'react'
 import Autosuggest from 'react-autosuggest'
 
 import { Account, Bottom, Icon } from '@linagora/twake-icons'

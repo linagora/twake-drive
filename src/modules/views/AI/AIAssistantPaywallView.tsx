@@ -1,4 +1,3 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { AiAssistantPaywall } from 'cozy-ui-plus/dist/Paywall'

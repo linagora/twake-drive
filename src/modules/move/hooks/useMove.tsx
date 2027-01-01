@@ -1,4 +1,3 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useAlert } from 'cozy-ui/transpiled/react/providers/Alert'

@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react'
+import { forwardRef } from 'react'
 
 import { Icon, Star } from '@linagora/twake-icons'
 import { splitFilename } from 'cozy-client/dist/models/file'
