@@ -47,11 +47,13 @@ const EmptyCanvas = ({
   const iconPixelSize = useSpaceIllustration ? 100 : 160
   const showUploadLayout = type === 'drive'
   const title = localeKey ? t(`empty.${type}_title`) : undefined
-  const text =
-    (hasTextMobileVersion && !isDesktop && t(`empty.mobile_text`)) ||
-    (localeKey && t(`empty.${localeKey}_text`)) ||
-    (showUploadLayout && t('empty.text')) ||
-    (type === 'sharing' && t('empty.sharing_text'))
+  const isUploadRefused = showUploadLayout && canUpload === false
+  const text = isUploadRefused
+    ? t('empty.title')
+    : (hasTextMobileVersion && !isDesktop && t(`empty.mobile_text`)) ||
+      (localeKey && t(`empty.${localeKey}_text`)) ||
+      (showUploadLayout && t('empty.text')) ||
+      (type === 'sharing' && t('empty.sharing_text'))
 
   return (
     <Empty
@@ -73,7 +75,7 @@ const EmptyCanvas = ({
       text={
         <>
           {text}
-          {showUploadLayout && canUpload !== false && (
+          {showUploadLayout && !isUploadRefused && (
             <span className="u-db u-mt-1">
               <UploadButton
                 componentsProps={{
