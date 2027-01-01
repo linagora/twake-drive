@@ -509,3 +509,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
 - Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.
+
+## 2027-01-01, [Product] Offer no app document creation in a shared folder
+
+- Decision: with `drive.docs-v2.enabled`, outside a drive, Drive offers the creation entry of an app only in a folder that no sharing, link, Shared with me or No longer shared exposes, itself or through a parent, and only once the sharings are loaded. A folder received, a folder left in No longer shared, a folder the person shares, a subfolder of any of them and a folder shared by link get no entry. A folder of a drive, a drive the person owns shown in My Drive included, keeps it, as decided on 2026-12-24.
+- Decided by: doubleface, 2027-01-01, [#4752](https://github.com/linagora/twake-drive/pull/4752#issuecomment-8280934272).
+- Why: the stack files the pointer of such a folder in the folder of the app ([`privateFolder`](https://github.com/linagora/cozy-stack/blob/a7bd45d63547f202474ad946eb5a708883477de3/model/pointer/folder.go#L160-L201)), so the document would not be where the person asked for it.
+- Scope: `CreatePointerItems`. A parent that is not in Drive's cache yet counts as unknown, and the entry shows once it is. If the sharings never load, no entry shows outside a drive. The other Add actions are unchanged.
