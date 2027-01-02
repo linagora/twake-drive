@@ -1214,16 +1214,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@emnapi/core@npm:2.0.0-beta.4":
-  version: 2.0.0-beta.4
-  resolution: "@emnapi/core@npm:2.0.0-beta.4"
-  dependencies:
-    "@emnapi/wasi-threads": "npm:2.2.0"
-    tslib: "npm:^2.4.0"
-  checksum: 10/a52d1f2700208992bad064f47c5d54140d44603bc3761db882173e1bb1205791ca2a2d3e565c24f454e0006594cd81bbe9608df3940e932913b4678d7c6c69dd
-  languageName: node
-  linkType: hard
-
 "@emnapi/core@npm:^1.4.3":
   version: 1.11.3
   resolution: "@emnapi/core@npm:1.11.3"
@@ -1240,15 +1230,6 @@ __metadata:
   dependencies:
     tslib: "npm:^2.4.0"
   checksum: 10/abc441829d4b35c30b0a873d364ab75d3b7f3f4f2a2d4d7dacb6514952a43a953af3e1af13bd4453cbc53a8e5d13f4e8e5a57da501b6a974e6fe3bbed1dfe74d
-  languageName: node
-  linkType: hard
-
-"@emnapi/runtime@npm:2.0.0-beta.4":
-  version: 2.0.0-beta.4
-  resolution: "@emnapi/runtime@npm:2.0.0-beta.4"
-  dependencies:
-    tslib: "npm:^2.4.0"
-  checksum: 10/20d58205f4e2d3d8daf1b3564aa3f96e416631ff8ea8fd16ddb4611de3833f824966cfadbccaf7f3dc272741c4d9df004df4357e38dc4b0b02dfedf69b019094
   languageName: node
   linkType: hard
 
@@ -2103,18 +2084,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@napi-rs/wasm-runtime@npm:1.2.7":
-  version: 1.2.7
-  resolution: "@napi-rs/wasm-runtime@npm:1.2.7"
-  dependencies:
-    "@tybys/wasm-util": "npm:^0.10.3"
-  peerDependencies:
-    "@emnapi/core": ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
-    "@emnapi/runtime": ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
-  checksum: 10/e95ccbdeaab96c5f7e6e11c6bb3deb4ed47a795188990f6a025488d8611b82aa2c6c24f3017a6c04747fa4a5975962ed59bb89a44540431a52dac770a8afc165
-  languageName: node
-  linkType: hard
-
 "@napi-rs/wasm-runtime@npm:1.3.1":
   version: 1.3.1
   resolution: "@napi-rs/wasm-runtime@npm:1.3.1"
@@ -2916,7 +2885,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rsbuild/core@npm:^2.4.0":
+"@rsbuild/core@npm:^2.4.0, @rsbuild/core@npm:~2.4.0, @rsbuild/core@npm:~2.4.0-rc.0":
   version: 2.4.0
   resolution: "@rsbuild/core@npm:2.4.0"
   dependencies:
@@ -2930,23 +2899,6 @@ __metadata:
   bin:
     rsbuild: ./bin/rsbuild.js
   checksum: 10/2c4693767dffd870e5b2c110ec71a60bf9353bd629259e0fc4d41465ee599525a465a29222d5b3f2cebbae5bed9d5d7745c1196bdb60cafc9d1ac22a66eb9742
-  languageName: node
-  linkType: hard
-
-"@rsbuild/core@npm:~2.3.0, @rsbuild/core@npm:~2.3.4":
-  version: 2.3.7
-  resolution: "@rsbuild/core@npm:2.3.7"
-  dependencies:
-    "@rspack/core": "npm:~2.3.5"
-    "@swc/helpers": "npm:^0.5.24"
-  peerDependencies:
-    core-js: ">= 3.0.0"
-  peerDependenciesMeta:
-    core-js:
-      optional: true
-  bin:
-    rsbuild: ./bin/rsbuild.js
-  checksum: 10/685f516d03ad2a8c40e3f326953bbabe3d5f9dcaf41ad5224ebe54ddf797d71e0fcb3b655ec38c2ce71ba64ca10de9e60be10488d540b4253bac052993eea576
   languageName: node
   linkType: hard
 
@@ -3083,12 +3035,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rslib/core@npm:~1.1.0":
-  version: 1.1.0
-  resolution: "@rslib/core@npm:1.1.0"
+"@rslib/core@npm:~1.1.5":
+  version: 1.1.5
+  resolution: "@rslib/core@npm:1.1.5"
   dependencies:
-    "@rsbuild/core": "npm:~2.3.4"
-    rsbuild-plugin-dts: "npm:1.1.0"
+    "@rsbuild/core": "npm:~2.4.0"
+    rsbuild-plugin-dts: "npm:1.1.5"
   peerDependencies:
     "@microsoft/api-extractor": ^7
     typescript: ^5 || ^6 || ^7 || ^7.1.0-0
@@ -3099,22 +3051,22 @@ __metadata:
       optional: true
   bin:
     rslib: ./bin/rslib.js
-  checksum: 10/635c9036beff8b10229f46fca3c636c64be2503502d274829c25c3387aa803f620646c0a4fd536c8595342ee789ef49dc8d4c75ee0111b26b23f1856fad7f5b0
+  checksum: 10/4d514f7373e9e0270fae204800c079bd11c6794666094ce4b09635e21215bb17fa11f5f0d63337ed2aa6a497bd32c86525c0d028d7804510263aa3573f7cf2dc
   languageName: node
   linkType: hard
 
-"@rslint/core@npm:0.10.1":
-  version: 0.10.1
-  resolution: "@rslint/core@npm:0.10.1"
+"@rslint/core@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@rslint/core@npm:0.11.2"
   dependencies:
-    "@rslint/native-darwin-arm64": "npm:0.10.1"
-    "@rslint/native-darwin-x64": "npm:0.10.1"
-    "@rslint/native-linux-arm64-gnu": "npm:0.10.1"
-    "@rslint/native-linux-arm64-musl": "npm:0.10.1"
-    "@rslint/native-linux-x64-gnu": "npm:0.10.1"
-    "@rslint/native-linux-x64-musl": "npm:0.10.1"
-    "@rslint/native-win32-arm64-msvc": "npm:0.10.1"
-    "@rslint/native-win32-x64-msvc": "npm:0.10.1"
+    "@rslint/native-darwin-arm64": "npm:0.11.2"
+    "@rslint/native-darwin-x64": "npm:0.11.2"
+    "@rslint/native-linux-arm64-gnu": "npm:0.11.2"
+    "@rslint/native-linux-arm64-musl": "npm:0.11.2"
+    "@rslint/native-linux-x64-gnu": "npm:0.11.2"
+    "@rslint/native-linux-x64-musl": "npm:0.11.2"
+    "@rslint/native-win32-arm64-msvc": "npm:0.11.2"
+    "@rslint/native-win32-x64-msvc": "npm:0.11.2"
   peerDependencies:
     jiti: ^2.7.0
   dependenciesMeta:
@@ -3138,71 +3090,64 @@ __metadata:
     jiti:
       optional: true
   bin:
-    rslint: bin/rslint.js
-  checksum: 10/38c6beed193f08e3f50b5c9de7f3bc71b682e66f7bf7cc7fea8ec7d1b239a622738be7d6b93cc8d3ff910677af1fbbd717029ee995c73de78a9f0025cd5bc743
+    rslint: ./bin/rslint.js
+  checksum: 10/ee923090c30389037dcb7f63e5d365bc902dce0d53af915238d96ff96709e96b3eae51d0a88e9f7428fb2e0acf4ccae7c6f1ea43e75b3ef0d58f10069b3e7cb4
   languageName: node
   linkType: hard
 
-"@rslint/native-darwin-arm64@npm:0.10.1":
-  version: 0.10.1
-  resolution: "@rslint/native-darwin-arm64@npm:0.10.1"
+"@rslint/native-darwin-arm64@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@rslint/native-darwin-arm64@npm:0.11.2"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rslint/native-darwin-x64@npm:0.10.1":
-  version: 0.10.1
-  resolution: "@rslint/native-darwin-x64@npm:0.10.1"
+"@rslint/native-darwin-x64@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@rslint/native-darwin-x64@npm:0.11.2"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@rslint/native-linux-arm64-gnu@npm:0.10.1":
-  version: 0.10.1
-  resolution: "@rslint/native-linux-arm64-gnu@npm:0.10.1"
+"@rslint/native-linux-arm64-gnu@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@rslint/native-linux-arm64-gnu@npm:0.11.2"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rslint/native-linux-arm64-musl@npm:0.10.1":
-  version: 0.10.1
-  resolution: "@rslint/native-linux-arm64-musl@npm:0.10.1"
+"@rslint/native-linux-arm64-musl@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@rslint/native-linux-arm64-musl@npm:0.11.2"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rslint/native-linux-x64-gnu@npm:0.10.1":
-  version: 0.10.1
-  resolution: "@rslint/native-linux-x64-gnu@npm:0.10.1"
+"@rslint/native-linux-x64-gnu@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@rslint/native-linux-x64-gnu@npm:0.11.2"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rslint/native-linux-x64-musl@npm:0.10.1":
-  version: 0.10.1
-  resolution: "@rslint/native-linux-x64-musl@npm:0.10.1"
+"@rslint/native-linux-x64-musl@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@rslint/native-linux-x64-musl@npm:0.11.2"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rslint/native-win32-arm64-msvc@npm:0.10.1":
-  version: 0.10.1
-  resolution: "@rslint/native-win32-arm64-msvc@npm:0.10.1"
+"@rslint/native-win32-arm64-msvc@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@rslint/native-win32-arm64-msvc@npm:0.11.2"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rslint/native-win32-x64-msvc@npm:0.10.1":
-  version: 0.10.1
-  resolution: "@rslint/native-win32-x64-msvc@npm:0.10.1"
+"@rslint/native-win32-x64-msvc@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@rslint/native-win32-x64-msvc@npm:0.11.2"
   conditions: os=win32 & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@rspack/binding-darwin-arm64@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-darwin-arm64@npm:2.3.5"
-  conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
@@ -3213,24 +3158,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/binding-darwin-x64@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-darwin-x64@npm:2.3.5"
-  conditions: os=darwin & cpu=x64
-  languageName: node
-  linkType: hard
-
 "@rspack/binding-darwin-x64@npm:2.4.0":
   version: 2.4.0
   resolution: "@rspack/binding-darwin-x64@npm:2.4.0"
   conditions: os=darwin & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@rspack/binding-linux-arm64-gnu@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-linux-arm64-gnu@npm:2.3.5"
-  conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
@@ -3241,24 +3172,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/binding-linux-arm64-musl@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-linux-arm64-musl@npm:2.3.5"
-  conditions: os=linux & cpu=arm64 & libc=musl
-  languageName: node
-  linkType: hard
-
 "@rspack/binding-linux-arm64-musl@npm:2.4.0":
   version: 2.4.0
   resolution: "@rspack/binding-linux-arm64-musl@npm:2.4.0"
   conditions: os=linux & cpu=arm64 & libc=musl
-  languageName: node
-  linkType: hard
-
-"@rspack/binding-linux-ppc64-gnu@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-linux-ppc64-gnu@npm:2.3.5"
-  conditions: os=linux & cpu=ppc64 & libc=glibc
   languageName: node
   linkType: hard
 
@@ -3269,24 +3186,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/binding-linux-riscv64-gnu@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-linux-riscv64-gnu@npm:2.3.5"
-  conditions: os=linux & cpu=riscv64 & libc=glibc
-  languageName: node
-  linkType: hard
-
 "@rspack/binding-linux-riscv64-gnu@npm:2.4.0":
   version: 2.4.0
   resolution: "@rspack/binding-linux-riscv64-gnu@npm:2.4.0"
   conditions: os=linux & cpu=riscv64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@rspack/binding-linux-riscv64-musl@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-linux-riscv64-musl@npm:2.3.5"
-  conditions: os=linux & cpu=riscv64 & libc=musl
   languageName: node
   linkType: hard
 
@@ -3297,24 +3200,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/binding-linux-s390x-gnu@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-linux-s390x-gnu@npm:2.3.5"
-  conditions: os=linux & cpu=s390x & libc=glibc
-  languageName: node
-  linkType: hard
-
 "@rspack/binding-linux-s390x-gnu@npm:2.4.0":
   version: 2.4.0
   resolution: "@rspack/binding-linux-s390x-gnu@npm:2.4.0"
   conditions: os=linux & cpu=s390x & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@rspack/binding-linux-x64-gnu@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-linux-x64-gnu@npm:2.3.5"
-  conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
@@ -3325,28 +3214,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/binding-linux-x64-musl@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-linux-x64-musl@npm:2.3.5"
-  conditions: os=linux & cpu=x64 & libc=musl
-  languageName: node
-  linkType: hard
-
 "@rspack/binding-linux-x64-musl@npm:2.4.0":
   version: 2.4.0
   resolution: "@rspack/binding-linux-x64-musl@npm:2.4.0"
   conditions: os=linux & cpu=x64 & libc=musl
-  languageName: node
-  linkType: hard
-
-"@rspack/binding-wasm32-wasi@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-wasm32-wasi@npm:2.3.5"
-  dependencies:
-    "@emnapi/core": "npm:2.0.0-beta.4"
-    "@emnapi/runtime": "npm:2.0.0-beta.4"
-    "@napi-rs/wasm-runtime": "npm:1.2.7"
-  conditions: cpu=wasm32
   languageName: node
   linkType: hard
 
@@ -3361,24 +3232,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/binding-win32-arm64-msvc@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-win32-arm64-msvc@npm:2.3.5"
-  conditions: os=win32 & cpu=arm64
-  languageName: node
-  linkType: hard
-
 "@rspack/binding-win32-arm64-msvc@npm:2.4.0":
   version: 2.4.0
   resolution: "@rspack/binding-win32-arm64-msvc@npm:2.4.0"
   conditions: os=win32 & cpu=arm64
-  languageName: node
-  linkType: hard
-
-"@rspack/binding-win32-ia32-msvc@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-win32-ia32-msvc@npm:2.3.5"
-  conditions: os=win32 & cpu=ia32
   languageName: node
   linkType: hard
 
@@ -3389,68 +3246,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/binding-win32-x64-msvc@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding-win32-x64-msvc@npm:2.3.5"
-  conditions: os=win32 & cpu=x64
-  languageName: node
-  linkType: hard
-
 "@rspack/binding-win32-x64-msvc@npm:2.4.0":
   version: 2.4.0
   resolution: "@rspack/binding-win32-x64-msvc@npm:2.4.0"
   conditions: os=win32 & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@rspack/binding@npm:2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/binding@npm:2.3.5"
-  dependencies:
-    "@rspack/binding-darwin-arm64": "npm:2.3.5"
-    "@rspack/binding-darwin-x64": "npm:2.3.5"
-    "@rspack/binding-linux-arm64-gnu": "npm:2.3.5"
-    "@rspack/binding-linux-arm64-musl": "npm:2.3.5"
-    "@rspack/binding-linux-ppc64-gnu": "npm:2.3.5"
-    "@rspack/binding-linux-riscv64-gnu": "npm:2.3.5"
-    "@rspack/binding-linux-riscv64-musl": "npm:2.3.5"
-    "@rspack/binding-linux-s390x-gnu": "npm:2.3.5"
-    "@rspack/binding-linux-x64-gnu": "npm:2.3.5"
-    "@rspack/binding-linux-x64-musl": "npm:2.3.5"
-    "@rspack/binding-wasm32-wasi": "npm:2.3.5"
-    "@rspack/binding-win32-arm64-msvc": "npm:2.3.5"
-    "@rspack/binding-win32-ia32-msvc": "npm:2.3.5"
-    "@rspack/binding-win32-x64-msvc": "npm:2.3.5"
-  dependenciesMeta:
-    "@rspack/binding-darwin-arm64":
-      optional: true
-    "@rspack/binding-darwin-x64":
-      optional: true
-    "@rspack/binding-linux-arm64-gnu":
-      optional: true
-    "@rspack/binding-linux-arm64-musl":
-      optional: true
-    "@rspack/binding-linux-ppc64-gnu":
-      optional: true
-    "@rspack/binding-linux-riscv64-gnu":
-      optional: true
-    "@rspack/binding-linux-riscv64-musl":
-      optional: true
-    "@rspack/binding-linux-s390x-gnu":
-      optional: true
-    "@rspack/binding-linux-x64-gnu":
-      optional: true
-    "@rspack/binding-linux-x64-musl":
-      optional: true
-    "@rspack/binding-wasm32-wasi":
-      optional: true
-    "@rspack/binding-win32-arm64-msvc":
-      optional: true
-    "@rspack/binding-win32-ia32-msvc":
-      optional: true
-    "@rspack/binding-win32-x64-msvc":
-      optional: true
-  checksum: 10/584e5316ca93d3e27d9c3505848b209a390b8740d3ca465dee960003b63057ebe9f70912fefe20b91808922dfd18d3d05f8e8400e1769c4827df3dc786867a2a
   languageName: node
   linkType: hard
 
@@ -3505,23 +3304,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/core@npm:~2.3.5":
-  version: 2.3.5
-  resolution: "@rspack/core@npm:2.3.5"
-  dependencies:
-    "@rspack/binding": "npm:2.3.5"
-  peerDependencies:
-    "@module-federation/runtime-tools": ^0.24.1 || ^2.0.0
-    "@swc/helpers": ^0.5.23
-  peerDependenciesMeta:
-    "@module-federation/runtime-tools":
-      optional: true
-    "@swc/helpers":
-      optional: true
-  checksum: 10/d5d9997aca8cd0e021ee53874dd2b39f09957a5fe6456e5380586a2b475c904c9f7f57f71bf23a142835811b4a6c7f88773185aab9a168ebe231cf49f57b14f8
-  languageName: node
-  linkType: hard
-
 "@rspack/core@npm:~2.4.0":
   version: 2.4.0
   resolution: "@rspack/core@npm:2.4.0"
@@ -3559,106 +3341,106 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-darwin-arm64@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-darwin-arm64@npm:0.9.5"
+"@rstackjs/cli-darwin-arm64@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-darwin-arm64@npm:0.11.0"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-darwin-x64@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-darwin-x64@npm:0.9.5"
+"@rstackjs/cli-darwin-x64@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-darwin-x64@npm:0.11.0"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-linux-arm64-gnu@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-linux-arm64-gnu@npm:0.9.5"
+"@rstackjs/cli-linux-arm64-gnu@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-linux-arm64-gnu@npm:0.11.0"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-linux-arm64-musl@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-linux-arm64-musl@npm:0.9.5"
+"@rstackjs/cli-linux-arm64-musl@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-linux-arm64-musl@npm:0.11.0"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-linux-ppc64-gnu@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-linux-ppc64-gnu@npm:0.9.5"
+"@rstackjs/cli-linux-ppc64-gnu@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-linux-ppc64-gnu@npm:0.11.0"
   conditions: os=linux & cpu=ppc64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-linux-riscv64-gnu@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-linux-riscv64-gnu@npm:0.9.5"
+"@rstackjs/cli-linux-riscv64-gnu@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-linux-riscv64-gnu@npm:0.11.0"
   conditions: os=linux & cpu=riscv64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-linux-riscv64-musl@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-linux-riscv64-musl@npm:0.9.5"
+"@rstackjs/cli-linux-riscv64-musl@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-linux-riscv64-musl@npm:0.11.0"
   conditions: os=linux & cpu=riscv64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-linux-s390x-gnu@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-linux-s390x-gnu@npm:0.9.5"
+"@rstackjs/cli-linux-s390x-gnu@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-linux-s390x-gnu@npm:0.11.0"
   conditions: os=linux & cpu=s390x & libc=glibc
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-linux-x64-gnu@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-linux-x64-gnu@npm:0.9.5"
+"@rstackjs/cli-linux-x64-gnu@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-linux-x64-gnu@npm:0.11.0"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-linux-x64-musl@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-linux-x64-musl@npm:0.9.5"
+"@rstackjs/cli-linux-x64-musl@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-linux-x64-musl@npm:0.11.0"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-win32-arm64-msvc@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-win32-arm64-msvc@npm:0.9.5"
+"@rstackjs/cli-win32-arm64-msvc@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-win32-arm64-msvc@npm:0.11.0"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-win32-ia32-msvc@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-win32-ia32-msvc@npm:0.9.5"
+"@rstackjs/cli-win32-ia32-msvc@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-win32-ia32-msvc@npm:0.11.0"
   conditions: os=win32 & cpu=ia32
   languageName: node
   linkType: hard
 
-"@rstackjs/cli-win32-x64-msvc@npm:0.9.5":
-  version: 0.9.5
-  resolution: "@rstackjs/cli-win32-x64-msvc@npm:0.9.5"
+"@rstackjs/cli-win32-x64-msvc@npm:0.11.0":
+  version: 0.11.0
+  resolution: "@rstackjs/cli-win32-x64-msvc@npm:0.11.0"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"@rstest/core@npm:~0.12.6":
-  version: 0.12.6
-  resolution: "@rstest/core@npm:0.12.6"
+"@rstest/core@npm:1.0.1":
+  version: 1.0.1
+  resolution: "@rstest/core@npm:1.0.1"
   dependencies:
-    "@rsbuild/core": "npm:~2.3.0"
+    "@rsbuild/core": "npm:~2.4.0-rc.0"
     "@types/chai": "npm:^5.2.3"
     cjs-module-lexer: "npm:^2.3.0"
   peerDependencies:
-    happy-dom: ^20.8.3
+    happy-dom: ">=20.0.0"
     jsdom: ">=15.0.0"
   peerDependenciesMeta:
     happy-dom:
@@ -3667,7 +3449,7 @@ __metadata:
       optional: true
   bin:
     rstest: ./bin/rstest.js
-  checksum: 10/cb61ddf3a6fec5ddf6899dbac2a22159284d09f51d15d1c9fe650cd92f54cfac3e32726123f25481c6c63d78c1bab8d624616be915bd8d339d8411b8d9302787
+  checksum: 10/c1df469ec8fa7193891a1ce62da126bc62db0a1be86660efcba9cbfde398b88dec8dad3c29ae26b659a143a18433cf743ecbbfd967105c004b7669f76edc7e23
   languageName: node
   linkType: hard
 
@@ -4005,6 +3787,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@swc-next/parser-binding-darwin-arm64@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-darwin-arm64@npm:0.12.0"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@swc-next/parser-binding-darwin-arm64@npm:0.6.1":
   version: 0.6.1
   resolution: "@swc-next/parser-binding-darwin-arm64@npm:0.6.1"
@@ -4012,17 +3801,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-darwin-arm64@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-darwin-arm64@npm:0.7.0"
-  conditions: os=darwin & cpu=arm64
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-darwin-arm64@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-darwin-arm64@npm:0.8.1"
-  conditions: os=darwin & cpu=arm64
+"@swc-next/parser-binding-darwin-x64@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-darwin-x64@npm:0.12.0"
+  conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
@@ -4033,24 +3815,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-darwin-x64@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-darwin-x64@npm:0.7.0"
-  conditions: os=darwin & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-darwin-x64@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-darwin-x64@npm:0.8.1"
-  conditions: os=darwin & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-linux-arm-gnueabihf@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-linux-arm-gnueabihf@npm:0.8.1"
+"@swc-next/parser-binding-linux-arm-gnueabihf@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-linux-arm-gnueabihf@npm:0.12.0"
   conditions: os=linux & cpu=arm
+  languageName: node
+  linkType: hard
+
+"@swc-next/parser-binding-linux-arm64-gnu@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-linux-arm64-gnu@npm:0.12.0"
+  conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
@@ -4061,17 +3836,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-linux-arm64-gnu@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-linux-arm64-gnu@npm:0.7.0"
-  conditions: os=linux & cpu=arm64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-linux-arm64-gnu@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-linux-arm64-gnu@npm:0.8.1"
-  conditions: os=linux & cpu=arm64 & libc=glibc
+"@swc-next/parser-binding-linux-arm64-musl@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-linux-arm64-musl@npm:0.12.0"
+  conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
@@ -4082,17 +3850,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-linux-arm64-musl@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-linux-arm64-musl@npm:0.7.0"
-  conditions: os=linux & cpu=arm64 & libc=musl
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-linux-arm64-musl@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-linux-arm64-musl@npm:0.8.1"
-  conditions: os=linux & cpu=arm64 & libc=musl
+"@swc-next/parser-binding-linux-ppc64-gnu@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-linux-ppc64-gnu@npm:0.12.0"
+  conditions: os=linux & cpu=ppc64 & libc=glibc
   languageName: node
   linkType: hard
 
@@ -4103,17 +3864,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-linux-ppc64-gnu@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-linux-ppc64-gnu@npm:0.7.0"
-  conditions: os=linux & cpu=ppc64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-linux-ppc64-gnu@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-linux-ppc64-gnu@npm:0.8.1"
-  conditions: os=linux & cpu=ppc64 & libc=glibc
+"@swc-next/parser-binding-linux-riscv64-gnu@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-linux-riscv64-gnu@npm:0.12.0"
+  conditions: os=linux & cpu=riscv64 & libc=glibc
   languageName: node
   linkType: hard
 
@@ -4124,17 +3878,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-linux-riscv64-gnu@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-linux-riscv64-gnu@npm:0.7.0"
-  conditions: os=linux & cpu=riscv64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-linux-riscv64-gnu@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-linux-riscv64-gnu@npm:0.8.1"
-  conditions: os=linux & cpu=riscv64 & libc=glibc
+"@swc-next/parser-binding-linux-riscv64-musl@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-linux-riscv64-musl@npm:0.12.0"
+  conditions: os=linux & cpu=riscv64 & libc=musl
   languageName: node
   linkType: hard
 
@@ -4145,17 +3892,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-linux-riscv64-musl@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-linux-riscv64-musl@npm:0.7.0"
-  conditions: os=linux & cpu=riscv64 & libc=musl
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-linux-riscv64-musl@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-linux-riscv64-musl@npm:0.8.1"
-  conditions: os=linux & cpu=riscv64 & libc=musl
+"@swc-next/parser-binding-linux-s390x-gnu@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-linux-s390x-gnu@npm:0.12.0"
+  conditions: os=linux & cpu=s390x & libc=glibc
   languageName: node
   linkType: hard
 
@@ -4166,17 +3906,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-linux-s390x-gnu@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-linux-s390x-gnu@npm:0.7.0"
-  conditions: os=linux & cpu=s390x & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-linux-s390x-gnu@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-linux-s390x-gnu@npm:0.8.1"
-  conditions: os=linux & cpu=s390x & libc=glibc
+"@swc-next/parser-binding-linux-x64-gnu@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-linux-x64-gnu@npm:0.12.0"
+  conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
@@ -4187,17 +3920,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-linux-x64-gnu@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-linux-x64-gnu@npm:0.7.0"
-  conditions: os=linux & cpu=x64 & libc=glibc
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-linux-x64-gnu@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-linux-x64-gnu@npm:0.8.1"
-  conditions: os=linux & cpu=x64 & libc=glibc
+"@swc-next/parser-binding-linux-x64-musl@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-linux-x64-musl@npm:0.12.0"
+  conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
@@ -4208,17 +3934,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-linux-x64-musl@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-linux-x64-musl@npm:0.7.0"
-  conditions: os=linux & cpu=x64 & libc=musl
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-linux-x64-musl@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-linux-x64-musl@npm:0.8.1"
-  conditions: os=linux & cpu=x64 & libc=musl
+"@swc-next/parser-binding-win32-arm64-msvc@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-win32-arm64-msvc@npm:0.12.0"
+  conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
@@ -4229,17 +3948,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-win32-arm64-msvc@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-win32-arm64-msvc@npm:0.7.0"
-  conditions: os=win32 & cpu=arm64
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-win32-arm64-msvc@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-win32-arm64-msvc@npm:0.8.1"
-  conditions: os=win32 & cpu=arm64
+"@swc-next/parser-binding-win32-ia32-msvc@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-win32-ia32-msvc@npm:0.12.0"
+  conditions: os=win32 & cpu=ia32
   languageName: node
   linkType: hard
 
@@ -4250,37 +3962,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser-binding-win32-ia32-msvc@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-win32-ia32-msvc@npm:0.7.0"
-  conditions: os=win32 & cpu=ia32
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-win32-ia32-msvc@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-win32-ia32-msvc@npm:0.8.1"
-  conditions: os=win32 & cpu=ia32
+"@swc-next/parser-binding-win32-x64-msvc@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser-binding-win32-x64-msvc@npm:0.12.0"
+  conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
 "@swc-next/parser-binding-win32-x64-msvc@npm:0.6.1":
   version: 0.6.1
   resolution: "@swc-next/parser-binding-win32-x64-msvc@npm:0.6.1"
-  conditions: os=win32 & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-win32-x64-msvc@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser-binding-win32-x64-msvc@npm:0.7.0"
-  conditions: os=win32 & cpu=x64
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser-binding-win32-x64-msvc@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser-binding-win32-x64-msvc@npm:0.8.1"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -4340,81 +4031,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/parser@npm:~0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/parser@npm:0.7.0"
+"@swc-next/parser@npm:~0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/parser@npm:0.12.0"
   dependencies:
-    "@swc-next/parser-binding-darwin-arm64": "npm:0.7.0"
-    "@swc-next/parser-binding-darwin-x64": "npm:0.7.0"
-    "@swc-next/parser-binding-linux-arm64-gnu": "npm:0.7.0"
-    "@swc-next/parser-binding-linux-arm64-musl": "npm:0.7.0"
-    "@swc-next/parser-binding-linux-ppc64-gnu": "npm:0.7.0"
-    "@swc-next/parser-binding-linux-riscv64-gnu": "npm:0.7.0"
-    "@swc-next/parser-binding-linux-riscv64-musl": "npm:0.7.0"
-    "@swc-next/parser-binding-linux-s390x-gnu": "npm:0.7.0"
-    "@swc-next/parser-binding-linux-x64-gnu": "npm:0.7.0"
-    "@swc-next/parser-binding-linux-x64-musl": "npm:0.7.0"
-    "@swc-next/parser-binding-win32-arm64-msvc": "npm:0.7.0"
-    "@swc-next/parser-binding-win32-ia32-msvc": "npm:0.7.0"
-    "@swc-next/parser-binding-win32-x64-msvc": "npm:0.7.0"
-    "@swc-next/types": "npm:0.7.0"
+    "@swc-next/parser-binding-darwin-arm64": "npm:0.12.0"
+    "@swc-next/parser-binding-darwin-x64": "npm:0.12.0"
+    "@swc-next/parser-binding-linux-arm-gnueabihf": "npm:0.12.0"
+    "@swc-next/parser-binding-linux-arm64-gnu": "npm:0.12.0"
+    "@swc-next/parser-binding-linux-arm64-musl": "npm:0.12.0"
+    "@swc-next/parser-binding-linux-ppc64-gnu": "npm:0.12.0"
+    "@swc-next/parser-binding-linux-riscv64-gnu": "npm:0.12.0"
+    "@swc-next/parser-binding-linux-riscv64-musl": "npm:0.12.0"
+    "@swc-next/parser-binding-linux-s390x-gnu": "npm:0.12.0"
+    "@swc-next/parser-binding-linux-x64-gnu": "npm:0.12.0"
+    "@swc-next/parser-binding-linux-x64-musl": "npm:0.12.0"
+    "@swc-next/parser-binding-win32-arm64-msvc": "npm:0.12.0"
+    "@swc-next/parser-binding-win32-ia32-msvc": "npm:0.12.0"
+    "@swc-next/parser-binding-win32-x64-msvc": "npm:0.12.0"
+    "@swc-next/types": "npm:0.12.0"
   peerDependencies:
-    "@swc-next/parser-binding-wasm": 0.7.0
-  dependenciesMeta:
-    "@swc-next/parser-binding-darwin-arm64":
-      optional: true
-    "@swc-next/parser-binding-darwin-x64":
-      optional: true
-    "@swc-next/parser-binding-linux-arm64-gnu":
-      optional: true
-    "@swc-next/parser-binding-linux-arm64-musl":
-      optional: true
-    "@swc-next/parser-binding-linux-ppc64-gnu":
-      optional: true
-    "@swc-next/parser-binding-linux-riscv64-gnu":
-      optional: true
-    "@swc-next/parser-binding-linux-riscv64-musl":
-      optional: true
-    "@swc-next/parser-binding-linux-s390x-gnu":
-      optional: true
-    "@swc-next/parser-binding-linux-x64-gnu":
-      optional: true
-    "@swc-next/parser-binding-linux-x64-musl":
-      optional: true
-    "@swc-next/parser-binding-win32-arm64-msvc":
-      optional: true
-    "@swc-next/parser-binding-win32-ia32-msvc":
-      optional: true
-    "@swc-next/parser-binding-win32-x64-msvc":
-      optional: true
-  peerDependenciesMeta:
-    "@swc-next/parser-binding-wasm":
-      optional: true
-  checksum: 10/512e542b843eaa3c0100d7c329d82279a05345959bcdfdf9bb9e7c11516a4bfda84f67ec46d47640a14832c7b879f5e2862c1e3e890102d378f8691440b716c6
-  languageName: node
-  linkType: hard
-
-"@swc-next/parser@npm:~0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/parser@npm:0.8.1"
-  dependencies:
-    "@swc-next/parser-binding-darwin-arm64": "npm:0.8.1"
-    "@swc-next/parser-binding-darwin-x64": "npm:0.8.1"
-    "@swc-next/parser-binding-linux-arm-gnueabihf": "npm:0.8.1"
-    "@swc-next/parser-binding-linux-arm64-gnu": "npm:0.8.1"
-    "@swc-next/parser-binding-linux-arm64-musl": "npm:0.8.1"
-    "@swc-next/parser-binding-linux-ppc64-gnu": "npm:0.8.1"
-    "@swc-next/parser-binding-linux-riscv64-gnu": "npm:0.8.1"
-    "@swc-next/parser-binding-linux-riscv64-musl": "npm:0.8.1"
-    "@swc-next/parser-binding-linux-s390x-gnu": "npm:0.8.1"
-    "@swc-next/parser-binding-linux-x64-gnu": "npm:0.8.1"
-    "@swc-next/parser-binding-linux-x64-musl": "npm:0.8.1"
-    "@swc-next/parser-binding-win32-arm64-msvc": "npm:0.8.1"
-    "@swc-next/parser-binding-win32-ia32-msvc": "npm:0.8.1"
-    "@swc-next/parser-binding-win32-x64-msvc": "npm:0.8.1"
-    "@swc-next/types": "npm:0.8.1"
-  peerDependencies:
-    "@swc-next/parser-binding-wasm": 0.8.1
+    "@swc-next/parser-wasm": 0.12.0
   dependenciesMeta:
     "@swc-next/parser-binding-darwin-arm64":
       optional: true
@@ -4445,9 +4082,16 @@ __metadata:
     "@swc-next/parser-binding-win32-x64-msvc":
       optional: true
   peerDependenciesMeta:
-    "@swc-next/parser-binding-wasm":
+    "@swc-next/parser-wasm":
       optional: true
-  checksum: 10/94ea3428a2cc1341f3cfce09c7b9d4c90e81a4d37bc245bddf6ca773ffc1d7e5d8993585ff49aef9cd4b3aac4a9ee5af4b123ffab385b6a735cd107b56655077
+  checksum: 10/fc2341cf21bb4b7530087d7c357c9cdf63a64839391ea7fb7467921bc2816000afe044064a705eaca165ed783c9394ce7e103a30cd796f453606e601cbce5316
+  languageName: node
+  linkType: hard
+
+"@swc-next/types@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/types@npm:0.12.0"
+  checksum: 10/dabb100a9d0f82f3d588d049c757bbbc8cb646b5156b323aa5ae9960a98418625e97f0fe3f48ca131edcae6ddf670e0ad8f6e816fe219035c56e5ec2d7dd2c29
   languageName: node
   linkType: hard
 
@@ -4458,24 +4102,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swc-next/types@npm:0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/types@npm:0.7.0"
-  checksum: 10/620b768580b4ff9b607950aa9df2c8282e85461c526b8d85a91b8874da122abd93a1388084d7ea931f4e275cb7032dce5de0fba5c31543b2d70ba5f61893db12
-  languageName: node
-  linkType: hard
-
-"@swc-next/types@npm:0.8.1":
-  version: 0.8.1
-  resolution: "@swc-next/types@npm:0.8.1"
-  checksum: 10/1ec1c236467e8c47ebe30b8790b20361751f6736bb029ccd579d4f9ab5e67adbc0b9a29b3b1024ff069dc2a6c9ea7540be68c969fdfed576a647a248a888523f
-  languageName: node
-  linkType: hard
-
-"@swc-next/walker@npm:~0.7.0":
-  version: 0.7.0
-  resolution: "@swc-next/walker@npm:0.7.0"
-  checksum: 10/63792bf07b9420a5f5fcc2065de1707c248776bb0e4455944d4e7a64c9fefa7780c6acdf047c9e8d3ee516b449c5403f180af22633641f169508ebb9bbce4c36
+"@swc-next/walker@npm:~0.12.0":
+  version: 0.12.0
+  resolution: "@swc-next/walker@npm:0.12.0"
+  checksum: 10/6d50c809f51046f73501810b8e3741d0b84062589dae0cf3199186d8fac0ecdeb91a93a70c4ae8522cc271af1d0c748fade67df2b2c42e844cca351b4f98da32
   languageName: node
   linkType: hard
 
@@ -4678,7 +4308,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tybys/wasm-util@npm:^0.10.0, @tybys/wasm-util@npm:^0.10.3":
+"@tybys/wasm-util@npm:^0.10.0":
   version: 0.10.3
   resolution: "@tybys/wasm-util@npm:0.10.3"
   dependencies:
@@ -7170,7 +6800,7 @@ __metadata:
     rooks: "npm:8.4.0"
     rsbuild-config-cozy-app: "npm:^0.12.0"
     rslint-config-cozy-app: "npm:^0.3.2"
-    rstack: "npm:0.9.5"
+    rstack: "npm:0.11.0"
     stylint: "npm:1.5.9"
     stylus-config-cozy-app: "npm:^0.1.0"
     twake-i18n: "npm:^0.8.1"
@@ -13268,12 +12898,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier@npm:3.10.1":
-  version: 3.10.1
-  resolution: "prettier@npm:3.10.1"
+"prettier@npm:3.10.3":
+  version: 3.10.3
+  resolution: "prettier@npm:3.10.3"
   bin:
     prettier: bin/prettier.cjs
-  checksum: 10/ab4fc7bbee5823eb99200f89172e1dc360a8225facc19db336f30aa4e089bd8576f141ca8e129ce6ce850f1d7beb4d6e8b7630c2522b3b2fdc62330114f828b2
+  checksum: 10/45b173b97062db81e82d58d46ee6d88c6053d6607973aa22fa86e33e9ec6fcc52fa52bb2314053c9665766df3e58b264945ec095e8325df3e1f26b7a40ff8947
   languageName: node
   linkType: hard
 
@@ -14419,12 +14049,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rsbuild-plugin-dts@npm:1.1.0":
-  version: 1.1.0
-  resolution: "rsbuild-plugin-dts@npm:1.1.0"
+"rsbuild-plugin-dts@npm:1.1.5":
+  version: 1.1.5
+  resolution: "rsbuild-plugin-dts@npm:1.1.5"
   dependencies:
-    "@swc-next/parser": "npm:~0.7.0"
-    "@swc-next/walker": "npm:~0.7.0"
+    "@swc-next/parser": "npm:~0.12.0"
+    "@swc-next/walker": "npm:~0.12.0"
   peerDependencies:
     "@microsoft/api-extractor": ^7
     "@rsbuild/core": ^2.0.0
@@ -14434,7 +14064,7 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10/7db7f75dfc67eb0c211c6df3a5be54b8abd3f190598f0d3266ab730256842012da733e81b9bdc498f6ac2e4fb8e866f84ec9e427b6ebd07280a38403f799f6ff
+  checksum: 10/ec6836fa8f0f60054ec7d647fa69fb3fe0cd5e8d0fec7c53c9083db06edf99f30ca4f0aba238a2479fcc5dab05259c4c96c51d751f1e3bee1a79807db1a9acae
   languageName: node
   linkType: hard
 
@@ -14462,29 +14092,29 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rstack@npm:0.9.5":
-  version: 0.9.5
-  resolution: "rstack@npm:0.9.5"
+"rstack@npm:0.11.0":
+  version: 0.11.0
+  resolution: "rstack@npm:0.11.0"
   dependencies:
-    "@rsbuild/core": "npm:~2.3.4"
-    "@rslib/core": "npm:~1.1.0"
-    "@rslint/core": "npm:0.10.1"
-    "@rstackjs/cli-darwin-arm64": "npm:0.9.5"
-    "@rstackjs/cli-darwin-x64": "npm:0.9.5"
-    "@rstackjs/cli-linux-arm64-gnu": "npm:0.9.5"
-    "@rstackjs/cli-linux-arm64-musl": "npm:0.9.5"
-    "@rstackjs/cli-linux-ppc64-gnu": "npm:0.9.5"
-    "@rstackjs/cli-linux-riscv64-gnu": "npm:0.9.5"
-    "@rstackjs/cli-linux-riscv64-musl": "npm:0.9.5"
-    "@rstackjs/cli-linux-s390x-gnu": "npm:0.9.5"
-    "@rstackjs/cli-linux-x64-gnu": "npm:0.9.5"
-    "@rstackjs/cli-linux-x64-musl": "npm:0.9.5"
-    "@rstackjs/cli-win32-arm64-msvc": "npm:0.9.5"
-    "@rstackjs/cli-win32-ia32-msvc": "npm:0.9.5"
-    "@rstackjs/cli-win32-x64-msvc": "npm:0.9.5"
-    "@rstest/core": "npm:~0.12.6"
-    "@swc-next/parser": "npm:~0.8.1"
-    prettier: "npm:3.10.1"
+    "@rsbuild/core": "npm:~2.4.0"
+    "@rslib/core": "npm:~1.1.5"
+    "@rslint/core": "npm:0.11.2"
+    "@rstackjs/cli-darwin-arm64": "npm:0.11.0"
+    "@rstackjs/cli-darwin-x64": "npm:0.11.0"
+    "@rstackjs/cli-linux-arm64-gnu": "npm:0.11.0"
+    "@rstackjs/cli-linux-arm64-musl": "npm:0.11.0"
+    "@rstackjs/cli-linux-ppc64-gnu": "npm:0.11.0"
+    "@rstackjs/cli-linux-riscv64-gnu": "npm:0.11.0"
+    "@rstackjs/cli-linux-riscv64-musl": "npm:0.11.0"
+    "@rstackjs/cli-linux-s390x-gnu": "npm:0.11.0"
+    "@rstackjs/cli-linux-x64-gnu": "npm:0.11.0"
+    "@rstackjs/cli-linux-x64-musl": "npm:0.11.0"
+    "@rstackjs/cli-win32-arm64-msvc": "npm:0.11.0"
+    "@rstackjs/cli-win32-ia32-msvc": "npm:0.11.0"
+    "@rstackjs/cli-win32-x64-msvc": "npm:0.11.0"
+    "@rstest/core": "npm:1.0.1"
+    "@swc-next/parser": "npm:~0.12.0"
+    prettier: "npm:3.10.3"
     tinypool: "npm:2.2.0"
   peerDependencies:
     "@rspress/core": ^2.0.17 || ^2.1.0-beta.1
@@ -14521,7 +14151,7 @@ __metadata:
   bin:
     rs: ./bin/rs.js
     rstack: ./bin/rs.js
-  checksum: 10/bc831ebfe6e7242b6f6899ec145484d242e0dee73fe9a8b9e0976aba1131185b9122e4fd93d1edb0d4bfa5df25164750b479fbcaefc7ffdb52bd6047cb02cea5
+  checksum: 10/a581dac55715db34b5fa088a52da5e6fdac1967ea252440517decd1bdea5ce7a9d9dbbecef210c93dbf683a866e6a12eaab7933f1cf95fd4af1b45cd57157aeb
   languageName: node
   linkType: hard
 

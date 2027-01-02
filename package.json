@@ -79,7 +79,7 @@
     "npm-run-all2": "5.0.0",
     "rsbuild-config-cozy-app": "^0.12.0",
     "rslint-config-cozy-app": "^0.3.2",
-    "rstack": "0.9.5",
+    "rstack": "0.11.0",
     "stylint": "1.5.9",
     "stylus-config-cozy-app": "^0.1.0",
     "typescript": "7.0.2",
