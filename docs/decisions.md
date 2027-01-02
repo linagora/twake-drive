@@ -502,3 +502,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (session 9192153), to be confirmed by Crash-- (CTO), [#4792](https://github.com/linagora/twake-drive/issues/4792).
 - Why: the folder picker before MoveTo opened in the current folder of a shared drive too; MoveTo opened at the root of My Drive, away from the drive the user works in.
 - Scope: desktop and mobile, the MoveTo dialog; the MOVE intent keeps the location its caller gives.
+
+## 2027-01-02, [Tech] The e2e suite has OnlyOffice load its modules in order
+
+- Decision: the e2e fixtures add to the configuration of the OnlyOffice editors the dependencies that some of their modules use without declaring them (`e2e/helpers/onlyofficeModules.ts`). Drive itself is unchanged.
+- Decided by: agent, to be confirmed by Crash-- (CTO).
+- Why: Document Server 9.4.0 stays on its spinner when such a module comes before the one it uses ([DocumentServer#3822](https://github.com/ONLYOFFICE/DocumentServer/issues/3822)). Any test that opens OnlyOffice could fail this way, whatever it checks; a retry or a reload would also hide the failures of Drive.
+- Scope: e2e tests only. They no longer meet this defect, which users still do ([#4580](https://github.com/linagora/twake-drive/issues/4580)). To remove once the Document Server of the suite declares these dependencies.

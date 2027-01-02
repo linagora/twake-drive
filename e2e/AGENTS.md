@@ -27,6 +27,9 @@ docs: `../docs/e2e.md`.
   Fixtures: `alicePage`/`bobPage`/`charliePage` (authenticated pages that fail
   on console errors) + `aliceDrive`/`bobDrive`/`charlieDrive`. Also `stamp()`,
   `safeUnlink()`, `escapeRegExp()`.
+  Their pages have OnlyOffice load its modules in order
+  (`helpers/onlyofficeModules.ts`): without it, the editor sometimes never
+  starts.
 - `helpers/config.ts` — `USERS.alice.appUrl`/`.email`/`.instance`,
   `stackExec()`. Never hardcode a URL, port or instance domain.
 - `helpers/sharing.ts` — `createAndShareFolderWithBob()`,
