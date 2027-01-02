@@ -54,7 +54,7 @@
   "devDependencies": {
     "@jest/environment-jsdom-abstract": "30.2.0",
     "@playwright/test": "1.64.1",
-    "@rsbuild/core": "^2.3.7",
+    "@rsbuild/core": "^2.4.0",
     "@swc-contrib/mut-cjs-exports": "^14.7.0",
     "@swc/core": "^1.15.18",
     "@swc/jest": "^0.2.39",
@@ -77,7 +77,7 @@
     "jsdom": "^31.2.0",
     "mockdate": "^3.0.5",
     "npm-run-all2": "5.0.0",
-    "rsbuild-config-cozy-app": "^0.11.1",
+    "rsbuild-config-cozy-app": "^0.12.0",
     "rslint-config-cozy-app": "^0.3.1",
     "rstack": "0.9.5",
     "stylint": "1.5.9",
