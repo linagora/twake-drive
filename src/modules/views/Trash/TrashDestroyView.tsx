@@ -14,16 +14,16 @@ const TrashDestroyView: FC = () => {
   const navigate = useNavigate()
   const client = useClient()
   const { state } = useLocation() as {
-    state: { fileIds?: string[] }
+    state: { fileIds?: string[] } | null
   }
 
   const handleClose = (): void => {
     navigate('..', { replace: true })
   }
 
-  const hasFileIds = state.fileIds !== undefined
+  const hasFileIds = state?.fileIds !== undefined
 
-  const fileQuery = buildParentsByIdsQuery(state.fileIds ?? [])
+  const fileQuery = buildParentsByIdsQuery(state?.fileIds ?? [])
   const fileResult = useQuery(fileQuery.definition, {
     ...fileQuery.options,
     enabled: hasFileIds

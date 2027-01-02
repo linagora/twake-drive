@@ -1,5 +1,5 @@
 import React from 'react'
-import { useNavigate, useLocation, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { LoaderModal } from '@/components/LoaderModal'
 import useDisplayedFolder from '@/hooks/useDisplayedFolder'
@@ -12,10 +12,16 @@ const DuplicateSharedDriveFilesView = () => {
   const { driveId } = useParams()
   const { displayedFolder } = useDisplayedFolder()
 
+  const hasFileIds = state?.fileIds !== null && state?.fileIds !== undefined
+
   const { sharedDriveResults } = useQueryMultipleSharedDriveFolders({
-    folderIds: state?.fileIds ?? [],
+    folderIds: hasFileIds ? state.fileIds : [],
     driveId
   })
+
+  if (!hasFileIds) {
+    return <Navigate to=".." replace={true} />
+  }
 
   if (sharedDriveResults && displayedFolder) {
     const onClose = () => {

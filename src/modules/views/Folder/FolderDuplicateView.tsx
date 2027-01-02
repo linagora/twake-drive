@@ -13,13 +13,13 @@ import { buildParentsByIdsQuery } from '@/queries'
 const FolderDuplicateView: FC = () => {
   const navigate = useNavigate()
   const { state } = useLocation() as {
-    state: { fileIds?: string[] }
+    state: { fileIds?: string[] } | null
   }
   const { displayedFolder } = useDisplayedFolder()
 
-  const hasFileIds = state.fileIds != undefined
+  const hasFileIds = state?.fileIds != undefined
 
-  const fileQuery = buildParentsByIdsQuery(state.fileIds ?? [])
+  const fileQuery = buildParentsByIdsQuery(state?.fileIds ?? [])
   const fileResult = useQuery(fileQuery.definition, {
     ...fileQuery.options,
     enabled: hasFileIds
