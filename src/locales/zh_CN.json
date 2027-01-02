@@ -160,6 +160,7 @@
     }
   },
   "alert": {
+    "folder_name": "名为“%{folderName}”的项目已存在，请选择其他名称。",
     "item_copied": "1个项目已复制",
     "items_copied": "%{count}个项目已复制",
     "item_cut": "1个项目已剪切",

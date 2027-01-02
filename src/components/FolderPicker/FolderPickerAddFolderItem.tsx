@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import React, { FC, useState } from 'react'
 
 import { Icon, FileTypeFolder } from '@linagora/twake-icons'
 import { useClient } from 'cozy-client'
@@ -38,13 +38,14 @@ const FolderPickerAddFolderItem: FC<FolderPickerAddFolderItemProps> = ({
   const { showAlert } = useAlert()
   const { t } = useI18n()
   const client = useClient()
+  const [conflictingName, setConflictingName] = useState<string | null>(null)
 
   const handleSubmit = async (name: string): Promise<void> => {
-    if (onSubmit) {
-      await onSubmit(name)
-      return
-    }
     try {
+      if (onSubmit) {
+        await onSubmit(name)
+        return
+      }
       await client!.create(
         'io.cozy.files',
         { type: 'directory', name, dirId: currentFolderId },
@@ -59,6 +60,10 @@ const FolderPickerAddFolderItem: FC<FolderPickerAddFolderItemProps> = ({
         error !== null &&
         'response' in error &&
         (error.response as { status?: number })?.status === 409
+      if (onSubmit) {
+        setConflictingName(isConflict ? name : null)
+        throw error
+      }
       showAlert({
         message: isConflict
           ? t('alert.folder_name', { folderName: name })
@@ -90,7 +95,11 @@ const FolderPickerAddFolderItem: FC<FolderPickerAddFolderItemProps> = ({
           </ListItemIcon>
           <FilenameInput
             inputAriaLabel={inputAriaLabel}
-            errorMessage={errorMessage}
+            errorMessage={
+              conflictingName
+                ? t('alert.folder_name', { folderName: conflictingName })
+                : errorMessage
+            }
             onSubmit={handleSubmit}
             onAbort={handleAbort}
           />

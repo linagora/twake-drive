@@ -243,6 +243,7 @@
     "public_unshared_title": "抱歉，但此連結已不可用。"
   },
   "alert": {
+    "folder_name": "名為「%{folderName}」的項目已存在，請選擇其他名稱。",
     "could_not_open_file": "此檔案無法開啟",
     "item_copied": "1個項目已複製",
     "items_copied": "%{count}個項目已複製",

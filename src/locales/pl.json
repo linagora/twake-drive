@@ -153,6 +153,7 @@
     }
   },
   "alert": {
+    "folder_name": "Element „%{folderName}” już istnieje. Wybierz inną nazwę.",
     "item_copied": "1 element skopiowany",
     "items_copied": "%{count} elementów skopiowanych",
     "item_cut": "1 element wycięty",

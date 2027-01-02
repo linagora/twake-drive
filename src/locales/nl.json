@@ -169,7 +169,7 @@
     "restore_file_success": "De selectie is succesvol herstelt.",
     "trash_file_success": "De selectie is verplaatst naar de Prullenbak.",
     "destroy_file_success": "De selectie is permanent verwijderd.",
-    "folder_name": "Het element %{foldername} bestaat al, kies een andere naam.",
+    "folder_name": "Het element %{folderName} bestaat al, kies een andere naam.",
     "folder_generic": "Er is een fout opgetreden, probeer het opnieuw.",
     "folder_abort": "Je moet de nieuwe map een naam geven als je het wilt opslaan. De gegevens zijn niet opgeslagen.",
     "offline": "Deze mogelijkheid is niet beschikbaar offline.",

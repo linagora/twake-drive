@@ -773,6 +773,32 @@ describe.each([
     )
   })
 
+  it('names the conflicting folder only for a 409 response', async () => {
+    const t = jest.fn(key => key)
+    useI18n.mockReturnValue({ t })
+    clientCreate.mockRejectedValue({ response: { status: 409 } })
+    setup()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Move.addFolder' }))
+    const input = screen.getByRole('textbox', { name: 'Move.folderName' })
+    fireEvent.change(input, { target: { value: destinationFolder.name } })
+    fireEvent.keyDown(input, { keyCode: 13 })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'alert.folder_name'
+    )
+    expect(t).toHaveBeenCalledWith('alert.folder_name', {
+      folderName: destinationFolder.name
+    })
+
+    clientCreate.mockRejectedValue({ response: { status: 500 } })
+    fireEvent.change(input, { target: { value: 'Another name' } })
+    fireEvent.keyDown(input, { keyCode: 13 })
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Move.folderCreationError'
+    )
+  })
+
   it('keeps the folder name and focus after a creation error', async () => {
     let rejectCreate
     const createPromise = new Promise((resolve, reject) => {
