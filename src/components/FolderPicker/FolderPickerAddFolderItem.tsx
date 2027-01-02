@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 
 import { Icon, FileTypeFolder } from '@linagora/twake-icons'
 import { useClient } from 'cozy-client'

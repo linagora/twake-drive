@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import usePublicFileByIdsQuery from '../Public/usePublicFileByIdsQuery'

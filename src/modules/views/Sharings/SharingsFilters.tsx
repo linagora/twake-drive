@@ -1,5 +1,3 @@
-import React from 'react'
-
 import { Cross, Icon } from '@linagora/twake-icons'
 import { MemberAvatar } from 'cozy-sharing'
 import Button from 'cozy-ui/transpiled/react/Button'

@@ -1,5 +1,4 @@
 import cx from 'classnames'
-import React from 'react'
 
 import { Icon } from '@linagora/twake-icons'
 import Alert from 'cozy-ui/transpiled/react/Alert'

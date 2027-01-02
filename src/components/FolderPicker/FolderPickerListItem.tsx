@@ -1,5 +1,5 @@
 import { filesize } from 'filesize'
-import React, { FC } from 'react'
+import { FC } from 'react'
 
 import { isDirectory } from 'cozy-client/dist/models/file'
 import Divider from 'cozy-ui/transpiled/react/Divider'

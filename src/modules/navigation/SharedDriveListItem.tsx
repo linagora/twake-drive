@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 
 import { FileTypeSharedDrive } from '@linagora/twake-icons'
 import { NavIcon, NavItem } from 'cozy-ui/transpiled/react/Nav'

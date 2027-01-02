@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 
 import { FileTypeServer } from '@linagora/twake-icons'
 import { splitFilename } from 'cozy-client/dist/models/file'

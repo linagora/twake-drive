@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react'
+import { forwardRef } from 'react'
 
 import { Icon, Restore } from '@linagora/twake-icons'
 import CozyClient from 'cozy-client/types/CozyClient'

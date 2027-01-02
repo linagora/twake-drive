@@ -1,5 +1,4 @@
 import { render, fireEvent, waitFor } from '@testing-library/react'
-import React from 'react'
 
 import { createMockClient } from 'cozy-client'
 import { useWebviewIntent } from 'cozy-intent'

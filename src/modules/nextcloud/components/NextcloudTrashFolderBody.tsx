@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
 
 import { useClient } from 'cozy-client'

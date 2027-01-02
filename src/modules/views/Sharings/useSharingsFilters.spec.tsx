@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import React from 'react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 
 import { useSharingsFilters } from './useSharingsFilters'
