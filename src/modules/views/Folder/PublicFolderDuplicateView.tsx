@@ -10,14 +10,14 @@ import { DuplicateModal } from '@/modules/duplicate/components/DuplicateModal'
 const PublicFolderDuplicateView: FC = () => {
   const navigate = useNavigate()
   const { state } = useLocation() as {
-    state: { fileIds?: string[] }
+    state: { fileIds?: string[] } | null
   }
   const { displayedFolder } = useDisplayedFolder()
 
-  const hasFileIds = state.fileIds != undefined
+  const hasFileIds = state?.fileIds != undefined
 
   const { files, fetchStatus } = usePublicFileByIdsQuery(
-    state.fileIds ?? ([] as string[])
+    state?.fileIds ?? ([] as string[])
   )
 
   if (!hasFileIds) {
