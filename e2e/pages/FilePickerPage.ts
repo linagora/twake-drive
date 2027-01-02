@@ -340,6 +340,14 @@ export class FilePickerPage {
     await listItem.getByTestId('choice-onclick').click()
   }
 
+  /** The count of selected items the footer shows on desktop. */
+  selectedCount(count: number): Locator {
+    const label = t('SelectionBar.selected_count', { smart_count: count })
+    return this.getFrameLocator().getByText(`${count} ${label}`, {
+      exact: true
+    })
+  }
+
   item(name: string): Locator {
     return this.getListItemByName(name)
   }

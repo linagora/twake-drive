@@ -8,6 +8,8 @@ import { t } from '../helpers/i18n'
 // 24 px, 12 px inside its left edge and 9 px inside its top edge
 const DISC = { left: 12, top: 9, size: 24 }
 const WHEEL_TURN = 100
+// Drive shows the button under a selection that has kept its size for 400 ms
+const SELECTION_SETTLE_TIME = 1_000
 
 export interface Box {
   x: number
@@ -174,6 +176,18 @@ export class ScribePage {
     return this.page
       .getByTestId('scribe-selection-button')
       .getByRole('button', { name: t('OnlyOffice.scribe.open') })
+  }
+
+  /**
+   * Waits until Drive would show the button under the selection it was last
+   * told of: sooner, the button is hidden in any case. The time is counted in
+   * the page, as Drive does: a busy page delays both.
+   */
+  async waitForSettledSelection(): Promise<void> {
+    await this.page.evaluate(
+      duration => new Promise(resolve => setTimeout(resolve, duration)),
+      SELECTION_SETTLE_TIME
+    )
   }
 
   floatingButton(): Locator {

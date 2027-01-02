@@ -11,6 +11,7 @@ import type {
 
 import { authenticate } from './auth'
 import type { UserLabel } from './config'
+import { orderOnlyOfficeModules } from './onlyofficeModules'
 import { DrivePage } from '../pages/DrivePage'
 
 type AuthedFixtures = {
@@ -57,6 +58,7 @@ const userPageFixture =
     const consoleErrors: string[] = []
     const pageErrors: string[] = []
     try {
+      await orderOnlyOfficeModules(ctx)
       const page = await ctx.newPage()
       page.on('console', msg => {
         if (msg.type() !== 'error') return
@@ -85,6 +87,7 @@ export const test = base.extend<AuthedFixtures>({
   publicPage: async ({ browser, contextOptions }, use) => {
     const context = await browser.newContext(contextOptions)
     try {
+      await orderOnlyOfficeModules(context)
       await use(await context.newPage())
     } finally {
       await context.close()
