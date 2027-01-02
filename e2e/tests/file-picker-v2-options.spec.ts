@@ -460,12 +460,19 @@ test.describe('File Picker v2 Options', () => {
       await picker.selectItem(largeFileName)
       await expect(picker.isDocumentsDisabled()).resolves.toBe(true)
 
+      // A folder has no size: counted, it would make the sum NaN, which no
+      // limit stops
+      await picker.toggleItem(subFolder)
+      await expect(picker.selectedCount(2)).toBeVisible()
+      await expect(picker.isDocumentsDisabled()).resolves.toBe(true)
+
       // textFileName is ~27 bytes <= 1000 bytes: enabled
       await picker.selectItem(textFileName)
       await expect(picker.isDocumentsDisabled()).resolves.toBe(false)
 
       // textFileName (27 bytes) + subFolder: folder is excluded from size sum, remains enabled
       await picker.toggleItem(subFolder)
+      await expect(picker.selectedCount(2)).toBeVisible()
       await expect(picker.isDocumentsDisabled()).resolves.toBe(false)
     })
   })

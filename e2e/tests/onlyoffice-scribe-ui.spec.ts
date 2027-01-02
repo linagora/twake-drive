@@ -67,6 +67,18 @@ const ensureBox = (box: Box | null, name: string): Box => {
   return box
 }
 
+// Once Drive knows a text is selected, and has had the time to show its button
+const expectNoSelectionButton = async (
+  scribe: ScribePage,
+  plugin: ScribePluginPage
+): Promise<void> => {
+  await expect
+    .poll(async () => (await plugin.takeGeometry())?.selection?.hasText)
+    .toBe(true)
+  await scribe.waitForSettledSelection()
+  await expect(scribe.selectionButton()).toBeHidden()
+}
+
 const expectInside = (box: Box, frame: Box): void => {
   expect(box.x).toBeGreaterThanOrEqual(frame.x)
   expect(box.y).toBeGreaterThanOrEqual(frame.y)
@@ -160,18 +172,16 @@ test.describe('the scribe of Drive', { tag: '@e2e-scribe' }, () => {
 
     await scribe.selectionButton().click()
     await expect(scribe.panel()).toBeVisible()
+    await scribe.waitForSettledSelection()
+    await expect(scribe.selectionButton()).toBeHidden()
 
     await scribe.selectInEditor('P2@mid')
-    await expect(scribe.selectionButton()).toBeHidden()
     await expect(scribe.panel()).toBeVisible()
 
     // An answer written at the cursor is left selected: its button waits
     // for the panel to close
     await plugin.applyAnswer('insert', 'Un texte écrit')
-    await expect
-      .poll(async () => (await plugin.takeGeometry())?.selection?.hasText)
-      .toBe(true)
-    await expect(scribe.selectionButton()).toBeHidden()
+    await expectNoSelectionButton(scribe, plugin)
     await scribe.closePanel()
     await expect(scribe.selectionButton()).toBeVisible()
   })
@@ -283,7 +293,9 @@ test.describe('the scribe of Drive', { tag: '@e2e-scribe' }, () => {
       'a-family.docx'
     )
     const scribe = new ScribePage(alicePage)
+    const plugin = new ScribePluginPage(alicePage)
     await scribe.openDocument(USERS.alice.appUrl, fileId)
+    await scribe.watchMessages()
     await scribe.watchIntentData()
 
     await scribe.selectInEditor('P1@start..P1@end')
@@ -301,8 +313,9 @@ test.describe('the scribe of Drive', { tag: '@e2e-scribe' }, () => {
 
     // As a user does: the composer of the open panel has the focus
     await scribe.editorFrame().click()
+    await plugin.takeGeometry()
     await scribe.selectInEditor('P2@start..P2@end')
-    await expect(scribe.selectionButton()).toBeHidden()
+    await expectNoSelectionButton(scribe, plugin)
 
     await expect
       .poll(() => scribe.receivedIntentData(scribe.panel()), {
