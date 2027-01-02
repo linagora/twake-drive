@@ -196,6 +196,7 @@
     }
   },
   "alert": {
+    "folder_name": "العنصر «%{folderName}» موجود بالفعل. يُرجى اختيار اسم آخر.",
     "could_not_open_file": "لقد تعذّر فتح هذا الملف",
     "item_copied": "تم نسخ عنصر واحد",
     "items_copied": "تم نسخ %{count} عنصر",
