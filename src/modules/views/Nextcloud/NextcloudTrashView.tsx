@@ -1,6 +1,7 @@
 import React, { FC } from 'react'
 import { Outlet, useParams } from 'react-router-dom'
 
+import { hasQueryBeenLoaded } from 'cozy-client'
 import type { UseQueryReturnValue } from 'cozy-client/types/types'
 import { Content } from 'cozy-ui/transpiled/react/Layout'
 import useBreakpoints from 'cozy-ui/transpiled/react/providers/Breakpoints'
@@ -27,12 +28,18 @@ const NextcloudTrashView: FC = () => {
     insideTrash: true
   })
 
+  // Only the trash root: emptying from one of its folders empties the whole trash
+  const isTrashEmpty =
+    path === '/trash/' &&
+    !!hasQueryBeenLoaded(nextcloudResult) &&
+    nextcloudResult.data?.length === 0
+
   return (
     <FolderView isNotFound={false}>
       <Content className={isMobile ? '' : 'u-pt-1'}>
         <FolderViewHeader>
           <NextcloudBreadcrumb sourceAccount={sourceAccount} path={path} />
-          <TrashToolbar />
+          <TrashToolbar isTrashEmpty={isTrashEmpty} />
         </FolderViewHeader>
         <NextcloudBanner />
         <NextcloudTrashFolderBody
